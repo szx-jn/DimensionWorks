@@ -22,21 +22,6 @@
 		#Range: 0 ~ 10
 		redcapLootingBonusMax = 1
 
-	#[天境]实体战利品掉落
-	["Entity Loot"."Aether Entity Loot"]
-		#武神女王掉落天使之翼的概率（%）
-		#Chance for Valkyrie Queen to drop Angel Wings (%)
-		#Range: 0.0 ~ 1.0
-		angelWingsDropChance = 1.0
-		#武神女王掉落天使之翼的最小数量
-		#Minimum number of Angel Wings dropped by Valkyrie Queen
-		#Range: 0 ~ 64
-		angelWingsDropMin = 1
-		#武神女王掉落天使之翼的最大数量
-		#Maximum number of Angel Wings dropped by Valkyrie Queen
-		#Range: 0 ~ 64
-		angelWingsDropMax = 1
-
 #方块战利品
 ["Block Loot"]
 	#绯红菌核掉落绯红菌露的概率（%） [无时运, 时运I, 时运II, 时运III]

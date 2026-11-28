@@ -36,11 +36,6 @@
 
 工艺成本、物流、绕过边界与验证要求见 [能量板工业制造](../docs/design/energy-plate-production.md)。
 
-## 天境装备规则
-
-`server_scripts/aether_equipment_lock.js` 禁用天境装备的制作、修复和正常获取流程，保留流程功能物。
-配套的 `defaultconfigs/aether-client.toml` 与 `defaultconfigs/aether-common.toml` 隐藏天境饰品按钮，并启用 Curios 标准菜单。
-
 ## 暮色森林拆解台
 
 `twilight_uncrafting_table.js` 移除拆解台配方，从暮色森林创造栏及 JEI 隐藏物品，清理玩家物品栏，并阻止放置和使用。已放置的拆解台在所在区块加载后移除；未加载的区块不会提前修改。箱子等容器内的存量不会主动扫描，进入玩家物品栏时才清理。启动脚本变更需要完整重启。

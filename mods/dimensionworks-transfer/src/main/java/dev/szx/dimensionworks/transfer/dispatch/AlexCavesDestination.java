@@ -20,22 +20,19 @@ public enum AlexCavesDestination {
     CANDY("candy_cavity");
 
     public static final String AUTHORIZATION = "dw_dispatch_alex_caves_authorized";
-    private final String route;
     private final String path;
 
     AlexCavesDestination(String path) {
-        route = "alex_" + path;
         this.path = path;
     }
 
-    public String route() { return route; }
     public ResourceKey<Level> key() {
         return ResourceKey.create(Registries.DIMENSION, ResourceLocation.fromNamespaceAndPath("alex_caves_dimensions", path));
     }
 
-    public static AlexCavesDestination fromRoute(String route) {
+    public static AlexCavesDestination fromKey(ResourceKey<Level> key) {
         for (AlexCavesDestination destination : values()) {
-            if (destination.route.equals(route)) return destination;
+            if (destination.key().equals(key)) return destination;
         }
         return null;
     }
@@ -54,6 +51,7 @@ public enum AlexCavesDestination {
         }
         if (landing.isEmpty()) return false;
 
+        boolean previous = player.getPersistentData().getBoolean(AUTHORIZATION);
         player.getPersistentData().putBoolean(AUTHORIZATION, true);
         try {
             BlockPos safe = landing.get();
@@ -61,7 +59,8 @@ public enum AlexCavesDestination {
             player.teleportTo(destination, safe.getX() + .5, safe.getY(), safe.getZ() + .5, player.getYRot(), 0);
             return player.serverLevel() == destination;
         } finally {
-            player.getPersistentData().remove(AUTHORIZATION);
+            if (previous) player.getPersistentData().putBoolean(AUTHORIZATION, true);
+            else player.getPersistentData().remove(AUTHORIZATION);
         }
     }
 }

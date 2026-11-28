@@ -11,5 +11,4 @@ public interface ITransferNetworkRouter {
 
     void onDispatchClosed(ServerPlayer player);
 
-    boolean isAlexCavesUnlocked(ServerPlayer player);
 }

@@ -43,11 +43,3 @@
 	#Show Void Worm
 	VoidWormBossBar = true
 
-[aether]
-	#Show Slider
-	SliderBossBar = true
-	#Show Valkyrie Queen
-	ValkyrieQueenBossBar = true
-	#Show Sun Spirit
-	SunSpiritBossBar = true
-

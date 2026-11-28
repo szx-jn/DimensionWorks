@@ -8,6 +8,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
@@ -16,7 +17,7 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 public final class TransferNetwork {
     private TransferNetwork() {}
     public static void register(RegisterPayloadHandlersEvent event) {
-        var registrar=event.registrar("4");
+        var registrar=event.registrar("5");
         registrar.playToServer(TransferToggleRequest.TYPE, TransferToggleRequest.CODEC, (packet,context)->{
             if(context.player() instanceof ServerPlayer player)TransferServices.networkRouter().onToggleRequested(player);
         });
@@ -35,16 +36,30 @@ public final class TransferNetwork {
         return new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(WDTransfer.MOD_ID,name));
     }
     public static void sendToggleRequest(){PacketDistributor.sendToServer(new TransferToggleRequest());}
-    public static void open(ServerPlayer player,BlockPos pos){PacketDistributor.sendToPlayer(player,new OpenDispatch(pos,TransferServices.networkRouter().isAlexCavesUnlocked(player)));}
+    public static void open(ServerPlayer player,BlockPos pos){
+        var dimensions = player.server.registryAccess().registryOrThrow(Registries.LEVEL_STEM).keySet().stream()
+            .filter(key -> !key.equals(dev.szx.dimensionworks.transfer.WDKeys.TRANSFER_LEVEL.location()))
+            .sorted(java.util.Comparator.comparing(ResourceLocation::toString)).toList();
+        PacketDistributor.sendToPlayer(player,new OpenDispatch(pos,dimensions));
+    }
     public static void sendChoice(BlockPos pos,String route){PacketDistributor.sendToServer(new ChooseDestination(pos,route));}
     public static void sendClose(){PacketDistributor.sendToServer(new CloseDispatch());}
     public static void tutorial(ServerPlayer player,boolean locked){PacketDistributor.sendToPlayer(player,new TutorialState(locked));}
     public static void chainRide(ServerPlayer player,BlockPos pos,float position,BlockPos connection){PacketDistributor.sendToPlayer(player,new ChainRide(pos,position,connection));}
     public static void closeScreen(ServerPlayer player){PacketDistributor.sendToPlayer(player,new CloseDispatchScreen());}
 
-    public record OpenDispatch(BlockPos pos,boolean alexCavesUnlocked) implements CustomPacketPayload {
+    public record OpenDispatch(BlockPos pos,java.util.List<ResourceLocation> dimensions) implements CustomPacketPayload {
         public static final Type<OpenDispatch> TYPE=TransferNetwork.type("open_dispatch");
-        public static final StreamCodec<RegistryFriendlyByteBuf,OpenDispatch> CODEC=StreamCodec.of((buf,p)->{buf.writeBlockPos(p.pos);buf.writeBoolean(p.alexCavesUnlocked);},buf->new OpenDispatch(buf.readBlockPos(),buf.readBoolean()));
+        public static final StreamCodec<RegistryFriendlyByteBuf,OpenDispatch> CODEC=StreamCodec.of((buf,p)->{
+            buf.writeBlockPos(p.pos); buf.writeVarInt(p.dimensions.size());
+            p.dimensions.forEach(buf::writeResourceLocation);
+        },buf->{
+            BlockPos pos=buf.readBlockPos(); int size=buf.readVarInt();
+            if(size<0 || size>4096) throw new IllegalArgumentException("Invalid dispatch dimension count: "+size);
+            var dimensions=new java.util.ArrayList<ResourceLocation>(size);
+            for(int i=0;i<size;i++) dimensions.add(buf.readResourceLocation());
+            return new OpenDispatch(pos,java.util.List.copyOf(dimensions));
+        });
         @Override public Type<OpenDispatch> type(){return TYPE;}
     }
     public record ChooseDestination(BlockPos pos,String route) implements CustomPacketPayload {

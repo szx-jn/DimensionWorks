@@ -22,7 +22,6 @@ import net.minecraft.resources.ResourceLocation;
 
 public final class CFEvents {
     private static final java.util.Set<ResourceLocation> BLOCKED_DIMENSIONS = java.util.Set.of(
-        ResourceLocation.fromNamespaceAndPath("aether", "the_aether"),
         ResourceLocation.fromNamespaceAndPath("alex_caves_dimensions", "abyssal_chasm"),
         ResourceLocation.fromNamespaceAndPath("alex_caves_dimensions", "candy_cavity"),
         ResourceLocation.fromNamespaceAndPath("alex_caves_dimensions", "prismatic_depths"),
@@ -80,7 +79,7 @@ public final class CFEvents {
             && (player.getTags().contains("dimensionworks_transfer.unlocked")
                 || (player.level().dimension().location().equals(ResourceLocation.fromNamespaceAndPath("dw", "transfer"))
                     && player.getPersistentData().getBoolean("dw_dispatch_twilight_authorized")))) return;
-        if (!(CaveFactoryConfig.blockAetherAndAlexCaves() && BLOCKED_DIMENSIONS.contains(destination))
+        if (!(CaveFactoryConfig.blockAlexCaves() && BLOCKED_DIMENSIONS.contains(destination))
             && !(CaveFactoryConfig.blockTwilightForest() && TWILIGHT_FOREST.equals(destination))) {
             return;
         }

@@ -12,7 +12,7 @@ public final class CaveFactoryConfig {
     public static final ModConfigSpec.IntValue KINETIC_SATURATION_RPM;
     public static final ModConfigSpec.DoubleValue STRESS_IMPACT;
     public static final ModConfigSpec.IntValue NUMERIC_MODULE_PERCENT;
-    public static final ModConfigSpec.BooleanValue BLOCK_AETHER_AND_ALEX_CAVES;
+    public static final ModConfigSpec.BooleanValue BLOCK_ALEX_CAVES;
     public static final ModConfigSpec.BooleanValue BLOCK_TWILIGHT_FOREST;
 
     static {
@@ -44,8 +44,8 @@ public final class CaveFactoryConfig {
             .defineInRange("numericModulePercent", 25, 10, 25);
         builder.pop();
         builder.push("dimension_access");
-        BLOCK_AETHER_AND_ALEX_CAVES = builder
-            .comment("Prevent players from traveling to the Aether or Dimensions of Alex's Caves.")
+        BLOCK_ALEX_CAVES = builder
+            .comment("Prevent ordinary travel to the additional dimensions of Alex's Caves.")
             .define("blockAetherAndAlexCaves", true);
         BLOCK_TWILIGHT_FOREST = builder
             .comment("Prevent players from traveling to the Twilight Forest.")
@@ -70,9 +70,9 @@ public final class CaveFactoryConfig {
         }
     }
 
-    public static boolean blockAetherAndAlexCaves() {
+    public static boolean blockAlexCaves() {
         try {
-            return BLOCK_AETHER_AND_ALEX_CAVES.get();
+            return BLOCK_ALEX_CAVES.get();
         } catch (IllegalStateException | NullPointerException ignored) {
             return true;
         }

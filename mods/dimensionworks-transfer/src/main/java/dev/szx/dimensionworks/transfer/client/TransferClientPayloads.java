@@ -12,7 +12,7 @@ public final class TransferClientPayloads {
     private TransferClientPayloads() {}
 
     public static void open(TransferNetwork.OpenDispatch packet) {
-        DispatchScreen.open(packet.pos(), packet.alexCavesUnlocked());
+        DispatchScreen.open(packet.pos(), packet.dimensions());
     }
     public static void tutorial(TransferNetwork.TutorialState packet) {
         DispatchScreen.tutorial(packet.locked());

@@ -84,57 +84,19 @@ public final class AlexDispatchGameTests {
     }
 
     @GameTest(template = TEMPLATE)
-    public static void actualRecipeAcceptsRepeatedTrophiesAndRejectsWrongMaterials(GameTestHelper helper) {
-        var recipe = (CraftingRecipe) helper.getLevel().getRecipeManager()
-            .byKey(ResourceLocation.parse("dimensionworks_transfer:twilight_dispatch_upgrade")).orElseThrow().value();
-        var menu = new AbstractContainerMenu(null, -1) {
-            @Override public ItemStack quickMoveStack(Player player, int slot) { return ItemStack.EMPTY; }
-            @Override public boolean stillValid(Player player) { return true; }
-        };
-        var grid = new TransientCraftingContainer(menu, 2, 2);
-        grid.setItem(0, item("twilightforest:twilight_oak_log"));
-        for (int slot = 1; slot < 4; slot++) grid.setItem(slot, item("twilightforest:naga_trophy"));
-        helper.assertTrue(recipe.matches(grid.asCraftInput(), helper.getLevel()), "Three identical Boss trophies must be accepted");
-        helper.assertTrue(recipe.assemble(grid.asCraftInput(), helper.getLevel().registryAccess()).is(DispatchItems.TWILIGHT_UPGRADE.get()),
-            "Actual recipe must produce the registered terminal upgrade");
-        grid.setItem(0, item("twilightforest:stripped_canopy_wood"));
-        grid.setItem(2, item("twilightforest:lich_trophy"));
-        helper.assertTrue(recipe.matches(grid.asCraftInput(), helper.getLevel()), "Mixed trophies and stripped Twilight wood must work");
-        grid.setItem(3, ItemStack.EMPTY);
-        helper.assertTrue(!recipe.matches(grid.asCraftInput(), helper.getLevel()), "Two trophies are insufficient");
-        grid.setItem(3, item("twilightforest:naga_trophy"));
-        grid.setItem(0, new ItemStack(Items.OAK_LOG));
-        helper.assertTrue(!recipe.matches(grid.asCraftInput(), helper.getLevel()), "Vanilla wood must not substitute for Twilight wood");
-        grid.setItem(0, item("twilightforest:twilight_oak_log"));
-        grid.setItem(3, item("twilightforest:quest_ram_trophy"));
-        helper.assertTrue(!recipe.matches(grid.asCraftInput(), helper.getLevel()), "Quest Ram is not a killed Boss trophy");
-        helper.succeed();
-    }
-
-    @GameTest(template = TEMPLATE)
-    public static void installationIsPersonalIdempotentAndPersistsWithThePlot(GameTestHelper helper) throws Exception {
+    public static void retiredUpgradeCardIsInertAndNotConsumed(GameTestHelper helper) throws Exception {
         var owner = player(helper);
-        var visitor = player(helper);
         try {
-            visitor.setPos(owner.getX(), owner.getY(), owner.getZ());
-            helper.assertTrue(install(visitor, terminal(owner)) == InteractionResult.FAIL, "Visitor cannot upgrade another plot");
-            helper.assertTrue(visitor.getMainHandItem().getCount() == 2 && !DispatchController.alexCavesUnlocked(visitor),
-                "Rejected installation must preserve card and visitor access");
-            helper.assertTrue(install(owner, terminal(owner)) == InteractionResult.CONSUME, "Owner must be able to install");
-            helper.assertTrue(owner.getMainHandItem().getCount() == 1 && DispatchController.alexCavesUnlocked(owner),
-                "Installation consumes exactly one card and unlocks routes");
-            helper.assertTrue(install(owner, terminal(owner)) == InteractionResult.FAIL && owner.getMainHandItem().getCount() == 1,
-                "Repeated installation must not consume another card");
-            CompoundTag saved = TerritorySavedData.get(owner.server.overworld()).save(new CompoundTag(), owner.registryAccess());
-            var reloaded = TerritorySavedData.load(saved);
-            helper.assertTrue(reloaded.alexCavesUnlocked(owner.getUUID()) && !reloaded.alexCavesUnlocked(visitor.getUUID()),
-                "Save/load must retain the owner upgrade without unlocking other plots");
-        } finally { close(owner); close(visitor); }
+            helper.assertTrue(install(owner, terminal(owner)) == InteractionResult.FAIL,
+                "Retired card cannot alter terminal access");
+            helper.assertTrue(owner.getMainHandItem().getCount() == 2,
+                "Retired card remains unconsumed");
+        } finally { close(owner); }
         helper.succeed();
     }
 
     @GameTest(template = TEMPLATE)
-    public static void lockedRequestsPreserveParcelAndReturnPointAndAetherStaysLocked(GameTestHelper helper) throws Exception {
+    public static void unregisteredRequestsPreserveParcelAndReturnPoint(GameTestHelper helper) throws Exception {
         var player = player(helper);
         try {
             var source = new ReturnPoint(Level.OVERWORLD.location(), 0, 64, 0, 0, 0);
@@ -142,22 +104,15 @@ public final class AlexDispatchGameTests {
             returns.put(player.getUUID(), source);
             PackedPlayerState.setPacked(player, true, false);
             DispatchController.touch(player, terminal(player));
-            helper.assertTrue(!DispatchController.send(player, terminal(player), AlexCavesDestination.MAGNETIC.route()),
-                "A forged cave request cannot bypass the missing upgrade");
+            helper.assertTrue(!DispatchController.send(player, terminal(player), "missing:dimension"),
+                "An unregistered dimension ID must be rejected");
             helper.assertTrue(player.level().dimension().equals(WDKeys.TRANSFER_LEVEL) && PlayerParcel.isPacked(player)
                 && returns.get(player.getUUID()).orElseThrow().equals(source), "Rejected dispatch must preserve traveller and source");
             var blocked = new EntityTravelToDimensionEvent(player, AlexCavesDestination.MAGNETIC.key());
             NeoForge.EVENT_BUS.post(blocked);
             helper.assertTrue(blocked.isCanceled(), "Cave Factory must still reject unauthorized cave travel");
             player.getPersistentData().putBoolean(AlexCavesDestination.AUTHORIZATION, true);
-            var aether = new EntityTravelToDimensionEvent(player, net.minecraft.resources.ResourceKey.create(
-                net.minecraft.core.registries.Registries.DIMENSION, ResourceLocation.fromNamespaceAndPath("aether", "the_aether")));
-            NeoForge.EVENT_BUS.post(aether);
-            helper.assertTrue(aether.isCanceled(), "Cave authorization must never unlock Aether");
             player.getPersistentData().remove(AlexCavesDestination.AUTHORIZATION);
-            TerritorySavedData.get(player.server.overworld()).unlockAlexCaves(player.getUUID());
-            helper.assertTrue(!DispatchController.send(player, terminal(player), AlexCavesDestination.MAGNETIC.route()),
-                "Consumed terminal sessions cannot be replayed after unlocking");
         } finally { player.getPersistentData().remove(AlexCavesDestination.AUTHORIZATION); close(player); }
         helper.succeed();
     }
@@ -165,12 +120,12 @@ public final class AlexDispatchGameTests {
     private static void arrive(GameTestHelper helper, AlexCavesDestination cave) throws Exception {
         var player = player(helper);
         try {
-            install(player, terminal(player));
             PackedPlayerState.setPacked(player, true, false);
             ReturnPointSavedData.get(player.server.overworld()).put(player.getUUID(),
                 new ReturnPoint(Level.OVERWORLD.location(), 0, 64, 0, 0, 0));
             DispatchController.touch(player, terminal(player));
-            helper.assertTrue(DispatchController.send(player, terminal(player), cave.route()), "Actual dispatch must reach " + cave.key().location());
+            helper.assertTrue(DispatchController.send(player, terminal(player), cave.key().location().toString()),
+                "Actual dispatch must reach " + cave.key().location());
             helper.assertTrue(player.level().dimension().equals(cave.key()), "Traveller must arrive in the selected real dimension");
             helper.assertTrue(SafeLanding.safe(player.serverLevel(), player.blockPosition()), "Arrival must have safe support and full player clearance");
             helper.assertTrue(!PlayerParcel.isPacked(player) && !player.getPersistentData().getBoolean(AlexCavesDestination.AUTHORIZATION)

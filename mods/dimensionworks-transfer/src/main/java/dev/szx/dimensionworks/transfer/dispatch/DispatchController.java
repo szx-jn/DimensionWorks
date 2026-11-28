@@ -8,7 +8,6 @@ import dev.szx.dimensionworks.transfer.returnpoint.ReturnPoint;
 import dev.szx.dimensionworks.transfer.returnpoint.ReturnPointSavedData;
 import dev.szx.dimensionworks.transfer.territory.Territory;
 import dev.szx.dimensionworks.transfer.territory.TerritoryManager;
-import dev.szx.dimensionworks.transfer.territory.TerritorySavedData;
 import dev.szx.dimensionworks.transfer.api.TransferServices;
 import dev.szx.dimensionworks.transfer.territory.SafeLanding;
 import java.io.IOException;
@@ -54,10 +53,6 @@ public final class DispatchController {
 
     public static boolean authorized(ServerPlayer player) {
         return AUTHORIZED_TWILIGHT_TRAVEL.contains(player.getUUID());
-    }
-
-    public static boolean alexCavesUnlocked(ServerPlayer player) {
-        return TerritorySavedData.get(player.server.overworld()).alexCavesUnlocked(player.getUUID());
     }
 
     public static boolean eligible(ServerPlayer player, BlockPos pos) {
@@ -171,24 +166,13 @@ public final class DispatchController {
         }
 
         forceClose(player);
-        if (!DispatchPolicy.routeAllowed(route, alexCavesUnlocked(player))) {
-            player.displayClientMessage(
-                Component.translatable("message.dimensionworks_transfer.destination_locked"), true);
-            return false;
-        }
-
         ReturnPoint source = ReturnPointSavedData.get(player.server.overworld())
             .get(player.getUUID())
             .orElse(null);
         boolean arrived;
         try {
-            arrived = switch (route) {
-                case "overworld" -> toOverworld(player);
-                case "nether" -> toNether(player, source);
-                case "end" -> toEnd(player);
-                case "twilight" -> toTwilight(player, source);
-                default -> AlexCavesDestination.fromRoute(route).travel(player, source);
-            };
+            ResourceLocation destinationId = ResourceLocation.tryParse(route);
+            arrived = destinationId != null && travel(player, source, destinationId);
         } catch (ReflectiveOperationException | IOException | RuntimeException exception) {
             WDTransfer.LOGGER.error("Could not dispatch player to route {}", route, exception);
             arrived = false;
@@ -211,6 +195,40 @@ public final class DispatchController {
         player.fallDistance = 0;
         player.inventoryMenu.sendAllDataToRemote();
         return true;
+    }
+
+    private static boolean travel(ServerPlayer player, ReturnPoint source, ResourceLocation id)
+            throws ReflectiveOperationException, IOException {
+        ResourceKey<Level> key = ResourceKey.create(Registries.DIMENSION, id);
+        if (id.equals(WDKeys.TRANSFER_LEVEL.location())) return false;
+        if (!player.server.registryAccess().registryOrThrow(Registries.LEVEL_STEM).containsKey(id)) return false;
+        if (id.equals(Level.OVERWORLD.location())) return toOverworld(player);
+        if (id.equals(Level.NETHER.location())) return toNether(player, source);
+        if (id.equals(Level.END.location())) return toEnd(player);
+        if (id.equals(TwilightDestination.KEY.location())) return toTwilight(player, source);
+        AlexCavesDestination alexCavesDestination = AlexCavesDestination.fromKey(key);
+        if (alexCavesDestination != null) return alexCavesDestination.travel(player, source);
+
+        ServerLevel destination = DispatchLevel.getOrLoad(player.server, key);
+        if (destination == null) return false;
+        ServerLevel origin = source == null ? player.server.overworld()
+            : player.server.getLevel(ResourceKey.create(Registries.DIMENSION, source.dimension()));
+        double scale = origin == null ? 1 : net.minecraft.world.level.dimension.DimensionType
+            .getTeleportationScale(origin.dimensionType(), destination.dimensionType());
+        BlockPos desired = destination.getWorldBorder().clampToBounds(
+            (int) ((source == null ? player.getX() : source.x()) * scale),
+            destination.getMinBuildHeight() + destination.getHeight() / 2,
+            (int) ((source == null ? player.getZ() : source.z()) * scale));
+        BlockPos heightmap = destination.getHeightmapPos(
+            net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, desired);
+        var landing = SafeLanding.around(destination, heightmap, 24,
+            destination.getMinBuildHeight() + 1, destination.getMaxBuildHeight() - 3, pos -> true);
+        if (landing.isEmpty()) return false;
+
+        BlockPos safe = landing.get();
+        player.setPortalCooldown();
+        player.teleportTo(destination, safe.getX() + .5, safe.getY(), safe.getZ() + .5, player.getYRot(), 0);
+        return player.serverLevel() == destination;
     }
 
     private static boolean toOverworld(ServerPlayer player) {

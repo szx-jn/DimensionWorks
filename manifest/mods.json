@@ -98,28 +98,6 @@
       "url": "https://www.curseforge.com/minecraft/mc-mods/neo-eco-ae-extension"
     },
     {
-      "id": "aether",
-      "name": "The Aether",
-      "required": true,
-      "environment": "both",
-      "source": "modrinth",
-      "project_id": "YhmgMVyu",
-      "version": "1.21.1-1.5.10-neoforge",
-      "version_id": "K5X5qMwG",
-      "url": "https://modrinth.com/mod/aether"
-    },
-    {
-      "id": "aethersdelight",
-      "name": "Aether's Delight",
-      "required": true,
-      "environment": "both",
-      "source": "modrinth",
-      "project_id": "XUztKPS9",
-      "version": "0.1.4.2",
-      "version_id": "l6fgFjUf",
-      "url": "https://modrinth.com/mod/the-aethers-delight"
-    },
-    {
       "id": "alex_caves_dimensions",
       "name": "Dimensions of Alex's Caves",
       "required": true,
@@ -2032,17 +2010,6 @@
       "required": true,
       "environment": "both",
       "url": "https://github.com/szx-jn/DimensionWorks/tree/1.21.1-neoforge/mods/dimensionworks-pressure-crystals"
-    },
-    {
-      "id": "owo",
-      "name": "oωo (owo-lib)",
-      "required": true,
-      "environment": "both",
-      "source": "modrinth",
-      "project_id": "ccKDOlHs",
-      "version": "0.12.15.6-beta.1+1.21",
-      "version_id": "wbdHEItB",
-      "url": "https://modrinth.com/mod/owo-lib"
     },
     {
       "id": "sodium",

@@ -126,7 +126,7 @@ public final class CustomGuiClientCheck {
             server(mc, player -> { PackedPlayerState.setPacked(player, true, false); move(player, true); });
         } else if (stage == 101 && mc.screen instanceof DispatchScreen) {
             refuseNext = true;
-            button(mc, "dimensionworks_transfer.destination.overworld").onPress(); stage = 102; ticks = 0;
+            destinationButton(mc, "overworld").onPress(); stage = 102; ticks = 0;
         } else if (stage == 102 && ticks > 30) {
             require(refused == 1 && mc.screen == null, "Failed dispatch left/reopened a stale picker");
             require(mc.level.dimension().equals(WDKeys.TRANSFER_LEVEL), "Refused dispatch changed dimension");
@@ -146,7 +146,7 @@ public final class CustomGuiClientCheck {
         } else if (stage == 106 && ticks > 5) {
             server(mc, player -> move(player, true)); stage = 107; ticks = 0;
         } else if (stage == 107 && mc.screen instanceof DispatchScreen) {
-            button(mc, "dimensionworks_transfer.destination.overworld").onPress(); stage = 108; ticks = 0;
+            destinationButton(mc, "overworld").onPress(); stage = 108; ticks = 0;
         } else if (stage == 108 && ticks > 20 && mc.level.dimension().equals(Level.OVERWORLD)) {
             require(mc.screen == null, "Successful dispatch retained the picker");
             server(mc, player -> {
@@ -165,8 +165,12 @@ public final class CustomGuiClientCheck {
         var inv = mc.player.getInventory();
         Component title = Component.literal("GUI regression");
         switch (index) {
-            case 0 -> DispatchScreen.open(BlockPos.ZERO, true);
-            case 1 -> { DispatchScreen.open(BlockPos.ZERO, true); button(mc, "dimensionworks_transfer.destination.alexscaves").onPress(); }
+            case 0 -> DispatchScreen.open(BlockPos.ZERO, List.of(ResourceLocation.parse("minecraft:overworld")));
+            case 1 -> {
+                DispatchScreen.open(BlockPos.ZERO, java.util.stream.IntStream.range(0, 16)
+                    .mapToObj(i -> ResourceLocation.fromNamespaceAndPath("test", "dimension_" + i)).toList());
+                button(mc, "gui.next").onPress();
+            }
             case 2 -> TopologyScreen.show(new NetworkSnapshot(BlockPos.ZERO, BlockPos.ZERO, 1, 0, 0, 1, 0, 256,
                 1024, 128, 0, 0, 1024, 128, List.of(new NetworkSnapshot.Node(BlockPos.ZERO, null,
                     "block.minecraft.iron_block", new ItemStack(Items.IRON_BLOCK), 32, 32, 256, 128, 1024, false, false))));
@@ -207,6 +211,11 @@ public final class CustomGuiClientCheck {
     private static Button button(Minecraft mc, String key) {
         return mc.screen.children().stream().filter(Button.class::isInstance).map(Button.class::cast)
             .filter(button -> button.getMessage().equals(Component.translatable(key))).findFirst().orElseThrow();
+    }
+
+    private static Button destinationButton(Minecraft mc, String path) {
+        return mc.screen.children().stream().filter(Button.class::isInstance).map(Button.class::cast)
+            .filter(button -> button.getMessage().equals(Component.literal(path))).findFirst().orElseThrow();
     }
 
     private static void capture(Minecraft mc, String name) {

@@ -45,11 +45,6 @@ public final class WDTransfer {
                 public void onDispatchClosed(ServerPlayer player) {
                     DispatchController.close(player);
                 }
-
-                @Override
-                public boolean isAlexCavesUnlocked(ServerPlayer player) {
-                    return DispatchController.alexCavesUnlocked(player);
-                }
             }
         ));
         modEventBus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent event) ->
