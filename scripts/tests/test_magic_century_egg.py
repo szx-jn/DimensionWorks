@@ -141,6 +141,9 @@ class MagicCenturyEggContractTest(unittest.TestCase):
         self.assertIn("dwStartMagicEggFireworks(player.level(), player.x, player.y, player.z)", server)
         self.assertIn("player.setHealth(0)", server)
         self.assertIn("player.die(player.damageSources().genericKill())", server)
+        self.assertIn("data.putLong(DW_MAGIC_EGG_DEADLINE, player.tickCount)", server)
+        self.assertIn("if (player.tickCount < data.getLong(DW_MAGIC_EGG_DEADLINE)) return", server)
+        self.assertNotIn("player.age", server)
         self.assertNotIn("DW_MAGIC_EGG_DAMAGE", server)
         finish = server.split("function dwFinishMagicEggDeath(player) {", 1)[1].split("\n}", 1)[0]
         self.assertLess(finish.index("dwClearMagicEggCountdown(player)"), finish.index("player.setHealth(0)"))

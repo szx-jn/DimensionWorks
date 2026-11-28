@@ -43,7 +43,7 @@ ServerEvents.recipes(event => {
   register({
     type: 'create:sequenced_assembly',
     ingredient: { item: 'create:andesite_alloy' },
-    transitional_item: 'kubejs:incomplete_gear_heart_repair_fragment_1',
+    transitional_item: { id: 'kubejs:incomplete_gear_heart_repair_fragment_1' },
     loops: 1,
     sequence: sequence,
     results: [{ id: repairFragmentIds[0] }]

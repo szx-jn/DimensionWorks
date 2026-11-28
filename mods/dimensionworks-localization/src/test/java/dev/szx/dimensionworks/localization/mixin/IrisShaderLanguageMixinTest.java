@@ -16,7 +16,9 @@ class IrisShaderLanguageMixinTest {
 
     @Test
     void translationIsAvailableFromMixinClasspathDuringEarlyInitialization() throws IOException {
-        try (InputStream input = IrisShaderLanguageMixin.class.getResourceAsStream(TRANSLATION_RESOURCE)) {
+        try (InputStream input = Thread.currentThread()
+                .getContextClassLoader()
+                .getResourceAsStream(TRANSLATION_RESOURCE.substring(1))) {
             assertNotNull(input, "The shader translation must be bundled beside the localization mod");
             Properties translations = new Properties();
             try (InputStreamReader reader = new InputStreamReader(input, StandardCharsets.UTF_8)) {

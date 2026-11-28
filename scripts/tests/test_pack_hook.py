@@ -127,6 +127,19 @@ class GearHeartRecipeContractTest(unittest.TestCase):
         for index in range(1, 8):
             self.assertIn(f"kubejs:gear_heart_repair_fragment_{index}", source)
 
+    def test_create_transitional_item_uses_item_stack_json_object(self) -> None:
+        source = (ROOT / "kubejs" / "server_scripts" / "gear_heart_recipes.js").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn(
+            "transitional_item: { id: 'kubejs:incomplete_gear_heart_repair_fragment_1' }",
+            source,
+        )
+        self.assertNotIn(
+            "transitional_item: 'kubejs:incomplete_gear_heart_repair_fragment_1'",
+            source,
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

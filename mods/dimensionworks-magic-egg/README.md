@@ -22,7 +22,7 @@ const $DWMagicEggSelection = Java.loadClass('dev.szx.dimensionworks.magicegg.Mag
 $DWMagicEggSelection.open(player, player.persistentData)
 ```
 
-`open(ServerPlayer, CompoundTag countdownData)` 必须在服务端线程调用；只应从魔法皮蛋的食用事件调用。界面不暂停单人世界。第二个参数必须是原食用事件的 KubeJS `persistentData`；它与 NeoForge 的 `getPersistentData()` 是不同数据。服务端只有收到有效会话的确认后才向这份 KubeJS 数据写入原有 `dw_magic_century_egg_pending` 和 `dw_magic_century_egg_deadline`，持续时间常量为 `MagicEggSelection.DURATION_TICKS = 12000`，与 KubeJS 使用的玩家 age/tickCount 对齐。
+`open(ServerPlayer, CompoundTag countdownData)` 必须在服务端线程调用；只应从魔法皮蛋的食用事件调用。界面不暂停单人世界。第二个参数必须是原食用事件的 KubeJS `persistentData`；它与 NeoForge 的 `getPersistentData()` 是不同数据。服务端只有收到有效会话的确认后才向这份 KubeJS 数据写入原有 `dw_magic_century_egg_pending` 和 `dw_magic_century_egg_deadline`，持续时间常量为 `MagicEggSelection.DURATION_TICKS = 12000`。KubeJS 使用 `player.tickCount` 读取玩家游戏刻；不可用不存在的 `player.age`，否则倒计时可能立即到期。
 
 每次食用生成独立会话，效果 ID 必须来自该次打开的注册表；继承读取服务端记录，不信任客户端提交的历史列表。会话一次有效，关闭、退出、玩家替换与服务端关闭时清理。NeoForge 载荷协议为 `2`，网络集合上限为 4096 个效果；只提供目标版本网络接口。效果实例使用 1.21.1 Holder，历史仍按注册 ID 保存，离线迁移必须保全原 `PlayerPersisted` 记录。
 

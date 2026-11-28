@@ -42,8 +42,11 @@ public abstract class IrisShaderLanguageMixin {
             return;
         }
 
+        // This mixin is merged into Iris's LanguageMap at runtime. A class-relative
+        // resource lookup therefore searches Iris's JAR, not this localization mod.
+        ClassLoader resourceLoader = Thread.currentThread().getContextClassLoader();
         try (InputStream translationStream =
-                IrisShaderLanguageMixin.class.getResourceAsStream("/" + DIMENSIONWORKS$TRANSLATION_RESOURCE)) {
+                resourceLoader.getResourceAsStream(DIMENSIONWORKS$TRANSLATION_RESOURCE)) {
             if (translationStream == null) {
                 throw new IOException("Bundled Complementary Unbound zh_cn translation not found");
             }

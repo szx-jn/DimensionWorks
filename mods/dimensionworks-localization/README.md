@@ -39,7 +39,7 @@ Patchouli 页面从锁定版本的 `en_us` 页面复制结构，可见文本通�
 ./gradlew :dimensionworks-localization:build --no-daemon
 ```
 
-当前本地验证产物为 `mods/dimensionworks-localization/build/libs/dimensionworks_localization-0.1.11.jar`。模块内 `assets/` 通过 `build.gradle` 的 `processResources` 映射到 Jar 内同名 `assets/` 目录；NeoForge lowcodefml 元数据和资源格式已切换到 1.21.1。
+当前本地验证产物为 `mods/dimensionworks-localization/build/libs/dimensionworks_localization-0.1.12.jar`。模块内 `assets/` 通过 `build.gradle` 的 `processResources` 映射到 Jar 内同名 `assets/` 目录；NeoForge lowcodefml 元数据和资源格式已切换到 1.21.1。
 
 ## 校验
 
@@ -90,9 +90,9 @@ python3 scripts/check_localization.py
 
 Iris 创建光影语言表时，Minecraft 资源管理器可能尚未初始化。改为直接从汉化模组自身的归档资源读取译文，避免访问空资源管理器；读取失败仍只记录错误，不中断光影加载。
 
-## Iris 启动时序修复（0.1.11）
+## Iris 启动时序与资源定位修复（0.1.12）
 
-Iris 可能在 Minecraft 构造期间加载已启用的光影包，此时 NeoForge 的 `ModList` 还未建立。Mixin 改为从自身类路径读取打包译文，不再访问 `ModList`，避免启动阶段的空指针导致 Iris 回退到无光影渲染。
+Iris 可能在 Minecraft 构造期间加载已启用的光影包，此时 NeoForge 的 `ModList` 还未建立。Mixin 改为从线程上下文类加载器读取打包译文，避开尚未建立的 `ModList`，同时避免因 Mixin 合并到 Iris 类后按 Iris 的类路径查找汉化资源。
 
 ## Sophisticated Core 创造页签（0.1.5）
 

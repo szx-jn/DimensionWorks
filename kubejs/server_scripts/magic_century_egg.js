@@ -141,7 +141,7 @@ ItemEvents.foodEaten(DW_MAGIC_EGG_ID, event => {
   dwResetMagicEggCountdownForServerSession(player)
   const data = player.persistentData
   if (data.getBoolean(DW_MAGIC_EGG_PENDING)) {
-    data.putLong(DW_MAGIC_EGG_DEADLINE, player.age)
+    data.putLong(DW_MAGIC_EGG_DEADLINE, player.tickCount)
     dwFinishMagicEggDeath(player)
     return
   }
@@ -169,12 +169,12 @@ PlayerEvents.cloned(event => {
 
 PlayerEvents.tick(event => {
   const player = event.player
-  if (player.age % 20 === 0) {
+  if (player.tickCount % 20 === 0) {
     dwPurgeOriginalCenturyEgg(player)
   }
   const data = player.persistentData
   if (!data.getBoolean(DW_MAGIC_EGG_PENDING)) return
-  if (player.age < data.getLong(DW_MAGIC_EGG_DEADLINE)) return
+  if (player.tickCount < data.getLong(DW_MAGIC_EGG_DEADLINE)) return
 
   dwFinishMagicEggDeath(player)
 })
