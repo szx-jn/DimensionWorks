@@ -24,5 +24,20 @@ public final class TransferClientPayloads {
     public static void close() {
         Minecraft client = Minecraft.getInstance();
         if (client.screen instanceof DispatchScreen) client.setScreen(null);
+        TransitSequence.cancel();
+    }
+    public static void cabin(TransferNetwork.CabinEntry packet) {
+        TransitSequence.cabin(packet.terminal(), packet.start());
+    }
+    public static void flight(TransferNetwork.CinematicFlight packet) {
+        TransitSequence.flight(packet.color(), packet.emitter());
+    }
+    public static void arrived(TransferNetwork.FlightArrival packet) {
+        TransitSequence.markArrival(packet.position());
+    }
+    public static void cancelCinematic() {
+        Minecraft client = Minecraft.getInstance();
+        if (client.screen instanceof TransitFlightScreen) client.setScreen(null);
+        TransitSequence.cancel();
     }
 }

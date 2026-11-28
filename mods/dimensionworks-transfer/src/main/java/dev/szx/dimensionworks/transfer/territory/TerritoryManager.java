@@ -3,6 +3,7 @@ package dev.szx.dimensionworks.transfer.territory;
 import dev.szx.dimensionworks.transfer.WDKeys;
 import dev.szx.dimensionworks.transfer.api.TransferServices;
 import java.util.Set;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.network.chat.Component;
@@ -27,11 +28,19 @@ public final class TerritoryManager {
      * teleport happens, so the player never lands in unclaimed void.
      */
     public static boolean sendToTransfer(ServerPlayer player) {
+        Optional<net.minecraft.core.BlockPos> landing = prepareTransfer(player);
+        if (landing.isEmpty()) return false;
+        arriveTransfer(player, landing.get());
+        return player.serverLevel().dimension().equals(WDKeys.TRANSFER_LEVEL);
+    }
+
+    /** Prepares the personal plot and its landing before a client flight begins. */
+    public static Optional<net.minecraft.core.BlockPos> prepareTransfer(ServerPlayer player) {
         ServerLevel transfer = player.server.getLevel(WDKeys.TRANSFER_LEVEL);
         if (transfer == null) {
             player.displayClientMessage(
                     Component.literal("The dw:transfer dimension is not loaded on this server."), false);
-            return false;
+            return Optional.empty();
         }
 
         Territory territory = prepare(player, transfer);
@@ -40,14 +49,19 @@ public final class TerritoryManager {
         if (landing.isEmpty()) {
             if (player.serverLevel() != transfer) PlotChunkLoading.deactivate(player.getUUID());
             player.displayClientMessage(Component.translatable("message.dimensionworks_transfer.no_safe_landing"), false);
-            return false;
+            return Optional.empty();
         }
+        return landing;
+    }
+
+    /** Enters a previously prepared landing without repeating chunk and territory setup. */
+    public static void arriveTransfer(ServerPlayer player, net.minecraft.core.BlockPos landing) {
+        ServerLevel transfer = player.server.getLevel(WDKeys.TRANSFER_LEVEL);
+        if (transfer == null) throw new IllegalStateException("The transfer dimension disappeared during flight");
         ENTERING.add(player.getUUID());
         try {
-            teleportInto(player, transfer, landing.get());
-            boolean arrived = player.serverLevel() == transfer;
-            if (!arrived) PlotChunkLoading.deactivate(player.getUUID());
-            return arrived;
+            teleportInto(player, transfer, landing);
+            if (player.serverLevel() != transfer) PlotChunkLoading.deactivate(player.getUUID());
         } finally {
             ENTERING.remove(player.getUUID());
         }

@@ -18,4 +18,14 @@ public final class DispatchPolicy {
         if (!available) return Decision.UNAVAILABLE;
         return Decision.ALLOWED;
     }
+
+    public static Decision decideEntry(boolean inTransfer, boolean owner, boolean inRange,
+                                       boolean locked, boolean available) {
+        if (!inTransfer) return Decision.WRONG_DIMENSION;
+        if (!owner) return Decision.NOT_OWNER;
+        if (!inRange) return Decision.TOO_FAR;
+        if (locked) return Decision.LOCKED;
+        if (!available) return Decision.UNAVAILABLE;
+        return Decision.ALLOWED;
+    }
 }

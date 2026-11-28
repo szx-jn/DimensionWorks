@@ -2,10 +2,14 @@ package dev.szx.dimensionworks.transfer.handler;
 
 import dev.szx.dimensionworks.transfer.WDKeys;
 import dev.szx.dimensionworks.transfer.access.TransferAccess;
+import dev.szx.dimensionworks.transfer.flight.ParcelFlight;
+import dev.szx.dimensionworks.transfer.dispatch.DispatchController;
+import dev.szx.dimensionworks.transfer.flight.FlightMotion;
 import dev.szx.dimensionworks.transfer.returnpoint.ReturnPoint;
 import dev.szx.dimensionworks.transfer.returnpoint.ReturnPointSavedData;
 import dev.szx.dimensionworks.transfer.territory.TerritoryManager;
 import java.util.Optional;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
@@ -31,7 +35,14 @@ public final class TransferController {
                     Component.translatable("message.dimensionworks_transfer.locked"), true);
             return false;
         }
-        return toggle(player);
+        if (ParcelFlight.active(player) || DispatchController.docked(player)) return false;
+        if (!player.level().dimension().equals(WDKeys.TRANSFER_LEVEL)) {
+            return startEntryFlight(player);
+        }
+        Optional<ReturnPoint> point = ReturnPointSavedData.get(player.server.overworld()).get(player.getUUID());
+        if (point.isEmpty()) return returnToSavedPoint(player);
+        return ParcelFlight.start(player, point.get().dimension(), player.getEyePosition(),
+            TransferController::completeReturn);
     }
 
     private static boolean toggle(ServerPlayer player) {
@@ -58,6 +69,25 @@ public final class TransferController {
         }
         ReturnPointSavedData.get(player.server.overworld()).put(player.getUUID(), point);
         return true;
+    }
+
+    private static boolean startEntryFlight(ServerPlayer player) {
+        ReturnPoint point = new ReturnPoint(
+            player.level().dimension().location(),
+            player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot());
+        Optional<BlockPos> landing = TerritoryManager.prepareTransfer(player);
+        if (landing.isEmpty()) return false;
+        return ParcelFlight.start(player, WDKeys.TRANSFER_LEVEL.location(), player.getEyePosition(), traveller -> {
+            TerritoryManager.arriveTransfer(traveller, landing.get());
+            if (!traveller.serverLevel().dimension().equals(WDKeys.TRANSFER_LEVEL)) return false;
+            ReturnPointSavedData.get(traveller.server.overworld()).put(traveller.getUUID(), point);
+            return true;
+        });
+    }
+
+    private static boolean completeReturn(ServerPlayer player) {
+        if (!returnToSavedPoint(player)) return false;
+        return dev.szx.dimensionworks.transfer.compat.PlayerParcel.unpack(player);
     }
 
     private static boolean returnToSavedPoint(ServerPlayer player) {

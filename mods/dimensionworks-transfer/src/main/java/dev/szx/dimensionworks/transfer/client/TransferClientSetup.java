@@ -4,10 +4,13 @@ import dev.szx.dimensionworks.transfer.WDKeys;
 import dev.szx.dimensionworks.transfer.WDTransfer;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.neoforge.client.event.RegisterDimensionSpecialEffectsEvent;
+import net.neoforged.neoforge.client.event.RegisterDimensionTransitionScreenEvent;
+import net.minecraft.client.gui.screens.ReceivingLevelScreen;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.Mod;
 
-@net.neoforged.fml.common.EventBusSubscriber(modid = WDTransfer.MOD_ID, value = Dist.CLIENT)
+@net.neoforged.fml.common.EventBusSubscriber(modid = WDTransfer.MOD_ID, value = Dist.CLIENT,
+    bus = net.neoforged.fml.common.EventBusSubscriber.Bus.MOD)
 public final class TransferClientSetup {
     private TransferClientSetup() {
     }
@@ -15,5 +18,15 @@ public final class TransferClientSetup {
     @SubscribeEvent
     public static void registerDimensionEffects(RegisterDimensionSpecialEffectsEvent event) {
         event.register(WDKeys.TRANSFER_ID, new TransferDimensionEffects());
+    }
+
+    @SubscribeEvent
+    public static void registerTransitScreens(RegisterDimensionTransitionScreenEvent event) {
+        net.neoforged.neoforge.client.DimensionTransitionScreenManager.ReceivingLevelScreenFactory factory =
+            (ready, reason) -> TransitSequence.flightActive()
+                ? new TransitFlightScreen(ready, reason)
+                : new ReceivingLevelScreen(ready, reason);
+        event.registerIncomingEffect(WDKeys.TRANSFER_LEVEL, factory);
+        event.registerOutgoingEffect(WDKeys.TRANSFER_LEVEL, factory);
     }
 }

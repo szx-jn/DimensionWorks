@@ -18,6 +18,7 @@ public final class DispatchScreen extends Screen {
     private final List<ResourceLocation> dimensions;
     private int page;
     private static volatile boolean tutorialLocked;
+    private boolean closingForCinematic;
 
     private DispatchScreen(BlockPos terminal, List<ResourceLocation> dimensions) {
         super(Component.translatable("screen.dimensionworks_transfer.dispatch"));
@@ -70,7 +71,7 @@ public final class DispatchScreen extends Screen {
 
     @Override
     public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        super.renderBackground(graphics, mouseX, mouseY, partialTick);
+        graphics.fill(0, 0, width, height, 0x50070C12);
         graphics.drawCenteredString(font, title, width / 2, 13, 0xFFFFFFFF);
         int pages = Math.max(1, (dimensions.size() + PAGE_SIZE - 1) / PAGE_SIZE);
         graphics.drawCenteredString(font, Component.literal((page + 1) + " / " + pages),
@@ -90,8 +91,16 @@ public final class DispatchScreen extends Screen {
 
     @Override
     public void onClose() {
-        TransferNetwork.sendClose();
+        if (!closingForCinematic) TransferNetwork.sendClose();
         super.onClose();
+    }
+
+    public static void beginCinematicClose() {
+        Minecraft client = Minecraft.getInstance();
+        if (client.screen instanceof DispatchScreen screen) {
+            screen.closingForCinematic = true;
+            client.setScreen(null);
+        }
     }
 
     @Override

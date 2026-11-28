@@ -1,6 +1,8 @@
 package dev.szx.dimensionworks.transfer;
 
 import dev.szx.dimensionworks.transfer.access.TransferAccess;
+import dev.szx.dimensionworks.transfer.client.TransitFlightScreen;
+import dev.szx.dimensionworks.transfer.compat.PlayerParcel;
 import dev.szx.dimensionworks.transfer.network.TransferNetwork;
 import dev.szx.dimensionworks.transfer.returnpoint.ReturnPoint;
 import dev.szx.dimensionworks.transfer.returnpoint.ReturnPointSavedData;
@@ -25,12 +27,24 @@ public final class TransferTravelClientCheck {
     private static volatile ReturnPoint source;
     private static volatile Territory plot;
     private static volatile boolean ready;
+    private static volatile boolean packedStateCheckStarted;
+    private static volatile boolean packedStateChecked;
+    private static volatile boolean packedAtTransfer;
+    private static volatile boolean unpackedAtReturn;
+    private static volatile boolean returnPointCleared;
+    private static boolean entryCinematicSeen;
+    private static boolean returnCinematicSeen;
 
     @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
         if (!Boolean.getBoolean("dimensionworks.transferTravelClientCheck") || stage == 8) return;
         var client = Minecraft.getInstance();
         require(System.nanoTime() < DEADLINE, "Travel client timed out at stage " + stage);
-        if (client.player == null || client.level == null || client.getOverlay() != null || client.getSingleplayerServer() == null) return;
+        if (client.player == null || client.level == null || client.getSingleplayerServer() == null) return;
+        if (client.screen instanceof TransitFlightScreen) {
+            require(client.getOverlay() == null, "Cinematic travel must not display the vanilla loading overlay");
+            if (stage == 4) entryCinematicSeen = true;
+            if (stage == 6) returnCinematicSeen = true;
+        }
         ticks++;
         if (stage == 0) {
             stage = 1; ticks = 0;
@@ -66,27 +80,45 @@ public final class TransferTravelClientCheck {
             });
             else if (!ready) client.getSingleplayerServer().execute(() -> ready = TerritorySavedData.get(client.getSingleplayerServer().overworld()).isComplete(id));
             if (plot == null || !ready || !allPlotChunks(client)) return;
+            if (!packedStateCheckStarted) {
+                packedStateCheckStarted = true;
+                client.getSingleplayerServer().execute(() -> {
+                    var player = client.getSingleplayerServer().getPlayerList().getPlayer(id);
+                    packedAtTransfer = PlayerParcel.isPacked(player);
+                    packedStateChecked = true;
+                });
+                return;
+            }
+            if (!packedStateChecked) return;
+            require(entryCinematicSeen, "P-key entry must use the custom cinematic transition screen");
             require(ItemStack.matches(client.player.getMainHandItem(), original), "Entry changed item count or components");
+            require(packedAtTransfer, "P-key entry must preserve the packed-player state");
             WDTransfer.LOGGER.info("TRANSFER CLIENT COVERAGE CHECK PASSED: native key access, unchanged item components and all 25 plot/border chunks");
             stage = 5; ticks = 0;
             client.getSingleplayerServer().execute(() -> {
                 var player = client.getSingleplayerServer().getPlayerList().getPlayer(id);
                 player.teleportTo(plot.chunkX() * 16 + 1.5, player.getY(), plot.chunkZ() * 16 + 1.5);
             });
-        } else if (stage == 5 && ticks >= 20) {
+        } else if (stage == 5 && ticks >= 20 && !(client.screen instanceof TransitFlightScreen)) {
             require(allPlotChunks(client), "Moving to the plot edge unloaded its fixed coverage");
             require(!client.level.getChunkSource().hasChunk(plot.chunkX() + 4, plot.chunkZ() + 1), "A chunk outside the render border reached the client");
             TransferNetwork.sendToggleRequest(); stage = 6; ticks = 0;
         } else if (stage == 6 && client.level.dimension().equals(Level.OVERWORLD) && ticks > 10) {
             require(ItemStack.matches(client.player.getMainHandItem(), original), "Return changed original inventory");
+            require(returnCinematicSeen, "P-key return must use the custom cinematic transition screen");
             require(client.player.position().distanceTo(new net.minecraft.world.phys.Vec3(source.x(), source.y(), source.z())) < .1,
                 "Return did not restore the saved source location");
             stage = 7; ready = false; var id = client.player.getUUID();
             client.getSingleplayerServer().execute(() -> {
-                require(ReturnPointSavedData.get(client.getSingleplayerServer().overworld()).get(id).isEmpty(), "Successful return retained a stale return point");
+                var server = client.getSingleplayerServer();
+                var player = server.getPlayerList().getPlayer(id);
+                unpackedAtReturn = !PlayerParcel.isPacked(player);
+                returnPointCleared = ReturnPointSavedData.get(server.overworld()).get(id).isEmpty();
                 ready = true;
             });
         } else if (stage == 7 && ready) {
+            require(unpackedAtReturn, "P-key return must unpack the player after arrival");
+            require(returnPointCleared, "Successful return retained a stale return point");
             WDTransfer.LOGGER.info("TRANSFER TRAVEL CLIENT CHECK PASSED: actual locked/unlocked payloads, fixed plot coverage at edges, source return and inventory preservation");
             stage = 8; client.stop();
         }

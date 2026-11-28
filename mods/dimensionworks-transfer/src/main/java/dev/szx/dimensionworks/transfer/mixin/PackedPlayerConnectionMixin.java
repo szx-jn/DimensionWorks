@@ -2,6 +2,8 @@ package dev.szx.dimensionworks.transfer.mixin;
 
 import dev.szx.dimensionworks.transfer.compat.PackedPlayerTransport;
 import dev.szx.dimensionworks.transfer.elastic.ElasticVerticalBelt;
+import dev.szx.dimensionworks.transfer.dispatch.DispatchController;
+import dev.szx.dimensionworks.transfer.flight.ParcelFlight;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
@@ -23,6 +25,16 @@ public abstract class PackedPlayerConnectionMixin {
     private void dimensionworks$allowChainParcel(LevelReader level, AABB oldBox, double x, double y, double z,
                                                CallbackInfoReturnable<Boolean> cir) {
         if (PackedPlayerTransport.ignoresBlocks(player)) cir.setReturnValue(false);
+    }
+
+    @Inject(method = "handleMovePlayer", at = @At(value = "INVOKE",
+        target = "Lnet/minecraft/network/protocol/PacketUtils;ensureRunningOnSameThread(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/PacketListener;Lnet/minecraft/server/level/ServerLevel;)V",
+        shift = At.Shift.AFTER), cancellable = true)
+    private void dimensionworks$holdInTransit(ServerboundMovePlayerPacket packet, CallbackInfo ci) {
+        if (ParcelFlight.active(player) || DispatchController.docked(player)) {
+            clientIsFloating = false;
+            ci.cancel();
+        }
     }
 
     @Inject(method = "handleMovePlayer", at = @At("RETURN"))

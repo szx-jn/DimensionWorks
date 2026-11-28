@@ -1365,11 +1365,6 @@
     "sha256": "55c6521377a917268ba1cbef03985e61597ad0f0eb68c60a1a7b6ce8fc770e2c"
   },
   {
-    "resource": "assets/dimensionworks_transfer/models/block/dispatch_terminal.json",
-    "source": "mods/dimensionworks-transfer/src/main/resources/assets/dimensionworks_transfer/models/block/dispatch_terminal.json",
-    "sha256": "6469da6b5f50bc4d41f375a0d92d9f820b47008afbdf4fee002e5d75ee5e8fc6"
-  },
-  {
     "resource": "assets/dimensionworks_transfer/textures/block/dispatch_terminal.png",
     "source": "mods/dimensionworks-transfer/src/main/resources/assets/dimensionworks_transfer/textures/block/dispatch_terminal.png",
     "sha256": "dda0de51815f190f1455d23c0878ab1fba471b9c8d69223a5ec19cea468e9f64"
@@ -2863,5 +2858,25 @@
     "resource": "assets/minecraft/textures/entity/player/wide/steve.png",
     "source": "client-1.20.1-20230612.114412-extra.jar",
     "sha256": "090da8d92c9f54fcbea87e6a2fb94125604a5a92a9ed6a52c10ee61c3b84bb79"
+  },
+  {
+    "resource": "assets/dimensionworks_transfer/models/block/dispatch_terminal.json",
+    "source": "mods/dimensionworks-transfer/src/main/resources/assets/dimensionworks_transfer/models/block/dispatch_terminal.json",
+    "sha256": "a5b142d6d4d1a4f30c843f5d54b83a9a35f5a6797244750c3ef626caec58d94e"
+  },
+  {
+    "resource": "assets/dimensionworks_transfer/textures/block/dispatch_terminal_frame.png",
+    "source": "mods/dimensionworks-transfer/src/main/resources/assets/dimensionworks_transfer/textures/block/dispatch_terminal_frame.png",
+    "sha256": "c448b87799b2e761a2664c1a98b35e5cfa220b3d6e78b68c05b3f530705dfa0d"
+  },
+  {
+    "resource": "assets/dimensionworks_transfer/textures/block/dispatch_terminal_brass.png",
+    "source": "mods/dimensionworks-transfer/src/main/resources/assets/dimensionworks_transfer/textures/block/dispatch_terminal_brass.png",
+    "sha256": "e3bed62b30fb7a2ef9b1c2a3dd666f9d3a6e9ce4da2260c7ffbf03342bad03e5"
+  },
+  {
+    "resource": "assets/dimensionworks_transfer/textures/block/dispatch_terminal_signal.png",
+    "source": "mods/dimensionworks-transfer/src/main/resources/assets/dimensionworks_transfer/textures/block/dispatch_terminal_signal.png",
+    "sha256": "08e6e2a676bfec8f515ed3aa9ff1b0c1f3da2f287653362a406da3e8a0049428"
   }
 ]

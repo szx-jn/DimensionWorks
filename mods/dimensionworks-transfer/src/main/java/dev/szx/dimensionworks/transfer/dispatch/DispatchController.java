@@ -3,6 +3,8 @@ package dev.szx.dimensionworks.transfer.dispatch;
 import dev.szx.dimensionworks.transfer.WDKeys;
 import dev.szx.dimensionworks.transfer.WDTransfer;
 import dev.szx.dimensionworks.transfer.compat.PlayerParcel;
+import dev.szx.dimensionworks.transfer.flight.FlightMotion;
+import dev.szx.dimensionworks.transfer.flight.ParcelFlight;
 import dev.szx.dimensionworks.transfer.network.TransferNetwork;
 import dev.szx.dimensionworks.transfer.returnpoint.ReturnPoint;
 import dev.szx.dimensionworks.transfer.returnpoint.ReturnPointSavedData;
@@ -31,7 +33,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** Validates parcel dispatch requests and performs the selected dimension transfer. */
 public final class DispatchController {
-    private static final Map<UUID, Long> OPEN = new HashMap<>();
+    private static final Map<UUID, Dock> OPEN = new HashMap<>();
     private static final Set<UUID> TERMINAL_CONTACT = new HashSet<>();
     private static final Set<UUID> AUTHORIZED_TWILIGHT_TRAVEL = new HashSet<>();
 
@@ -60,18 +62,44 @@ public final class DispatchController {
     }
 
     private static DispatchPolicy.Decision eligibility(ServerPlayer player, BlockPos pos) {
+        DispatchPolicy.Decision entry = entryEligibility(player, pos);
+        if (entry != DispatchPolicy.Decision.ALLOWED) return entry;
+        if (!PlayerParcel.isPacked(player)) return DispatchPolicy.Decision.NOT_PACKED;
+        return DispatchPolicy.Decision.ALLOWED;
+    }
+
+    private static DispatchPolicy.Decision entryEligibility(ServerPlayer player, BlockPos pos) {
         Territory territory = TerritoryManager.getTerritory(player);
-        return DispatchPolicy.decide(
+        return DispatchPolicy.decideEntry(
             player.level().dimension().equals(WDKeys.TRANSFER_LEVEL),
             territory != null && terminal(territory).equals(pos),
             player.distanceToSqr(Vec3.atCenterOf(pos)) < 9,
-            PlayerParcel.isPacked(player),
             TransferServices.isTutorialLocked(player),
             true);
     }
 
+    public static Vec3 cabinPosition(BlockPos pos) {
+        return Vec3.atBottomCenterOf(pos).add(0, 2.5 / 16, 0);
+    }
+
+    public static boolean docked(ServerPlayer player) {
+        return OPEN.containsKey(player.getUUID());
+    }
+
+    public static boolean readyToDispatch(ServerPlayer player) {
+        Dock dock = OPEN.get(player.getUUID());
+        return dock != null && dock.ready;
+    }
+
+    private static boolean nearMouth(ServerPlayer player, BlockPos pos) {
+        return Math.abs(player.getX() - pos.getX() - .5) <= .48
+            && player.getZ() >= pos.getZ() - .95 && player.getZ() <= pos.getZ() + .62
+            && Math.abs(player.getY() - pos.getY()) <= .38;
+    }
+
     public static void touch(ServerPlayer player, BlockPos pos) {
-        if (!eligible(player, pos)) {
+        if (entryEligibility(player, pos) != DispatchPolicy.Decision.ALLOWED || !nearMouth(player, pos) || ParcelFlight.active(player)
+            || !player.isAlive() || !player.level().getBlockState(pos).is(DispatchBlocks.TERMINAL.get())) {
             return;
         }
 
@@ -91,8 +119,11 @@ public final class DispatchController {
         if (!TERMINAL_CONTACT.add(player.getUUID()) || OPEN.containsKey(player.getUUID())) {
             return;
         }
-        OPEN.put(player.getUUID(), player.server.overworld().getGameTime());
-        TransferNetwork.open(player, pos);
+        player.stopRiding();
+        PlayerParcel.pack(player);
+        player.setDeltaMovement(Vec3.ZERO);
+        OPEN.put(player.getUUID(), new Dock(pos.immutable(), player.position(), player.server.getTickCount(), false));
+        TransferNetwork.cabin(player, pos, player.position());
     }
 
     public static void close(ServerPlayer player) {
@@ -100,8 +131,10 @@ public final class DispatchController {
     }
 
     public static void forceClose(ServerPlayer player) {
-        close(player);
-        TransferNetwork.closeScreen(player);
+        if (OPEN.remove(player.getUUID()) != null) {
+            TransferNetwork.closeScreen(player);
+            TransferNetwork.cancelCinematic(player);
+        }
     }
 
     public static void forget(ServerPlayer player) {
@@ -111,24 +144,34 @@ public final class DispatchController {
 
     public static void tick(ServerPlayer player) {
         if (!player.level().dimension().equals(WDKeys.TRANSFER_LEVEL)) {
-            TERMINAL_CONTACT.remove(player.getUUID());
+            forget(player);
             return;
         }
 
         Territory territory = TerritoryManager.getTerritory(player);
-        // Closing a picker must not reopen it every tick while still inside the terminal.
-        if (territory == null || !player.getBoundingBox().intersects(
-                new net.minecraft.world.phys.AABB(terminal(territory)))) {
+        BlockPos pos = territory == null ? null : terminal(territory);
+        Dock dock = OPEN.get(player.getUUID());
+        if (dock != null) {
+            int age = player.server.getTickCount() - dock.started;
+            if (pos == null || !pos.equals(dock.terminal) || !player.isAlive() || !eligible(player, pos)
+                || !player.level().getBlockState(pos).is(DispatchBlocks.TERMINAL.get())
+                || (dock.ready && age - FlightMotion.DOCK > 600)) {
+                forceClose(player);
+            } else {
+                Vec3 center = cabinPosition(pos);
+                Vec3 position = dock.start.lerp(center, FlightMotion.smooth(FlightMotion.progress(age, FlightMotion.DOCK)));
+                player.connection.teleport(position.x, position.y, position.z, player.getYRot(), player.getXRot());
+                player.setDeltaMovement(Vec3.ZERO);
+                player.fallDistance = 0;
+                if (!dock.ready && age >= FlightMotion.DOCK) {
+                    OPEN.put(player.getUUID(), new Dock(dock.terminal, dock.start, dock.started, true));
+                    TransferNetwork.open(player, pos, DispatchLevel.availableDimensions(player.server));
+                }
+            }
+        } else if (pos == null || !nearMouth(player, pos)) {
             TERMINAL_CONTACT.remove(player.getUUID());
-        }
-        long now = player.server.overworld().getGameTime();
-        Long openedAt = OPEN.get(player.getUUID());
-        if (openedAt != null && (territory == null
-            || !PlayerParcel.isPacked(player)
-            || TransferServices.isTutorialLocked(player)
-            || player.distanceToSqr(Vec3.atCenterOf(terminal(territory))) > 144
-            || now - openedAt > 600)) {
-            forceClose(player);
+        } else {
+            touch(player, pos);
         }
 
         if (player.tickCount % 40 != 0 || territory == null) {
@@ -156,25 +199,34 @@ public final class DispatchController {
                 Component.translatable("message.dimensionworks_transfer.dispatch_conditions_invalid"), true);
             return false;
         }
-        if (!OPEN.containsKey(player.getUUID())) {
-            WDTransfer.LOGGER.warn(
-                "Rejected dispatch for player {} to route {}: terminal selection session expired",
-                player.getGameProfile().getName(), route);
+        Dock dock = OPEN.get(player.getUUID());
+        if (dock == null || !dock.ready || !dock.terminal.equals(terminal)) {
             player.displayClientMessage(
                 Component.translatable("message.dimensionworks_transfer.dispatch_session_expired"), true);
             return false;
         }
+        ResourceLocation destination = ResourceLocation.tryParse(route);
+        if (destination == null || !DispatchLevel.availableDimensions(player.server).contains(destination)) {
+            forceClose(player);
+            player.displayClientMessage(Component.translatable("message.dimensionworks_transfer.destination_unavailable"), true);
+            return false;
+        }
+        if (!ParcelFlight.start(player, destination, Vec3.atBottomCenterOf(terminal).add(0, 1.5, 0),
+            traveller -> travelFromTerminal(traveller, destination))) return false;
+        OPEN.remove(player.getUUID());
+        TERMINAL_CONTACT.remove(player.getUUID());
+        return true;
+    }
 
-        forceClose(player);
+    private static boolean travelFromTerminal(ServerPlayer player, ResourceLocation destinationId) {
         ReturnPoint source = ReturnPointSavedData.get(player.server.overworld())
             .get(player.getUUID())
             .orElse(null);
         boolean arrived;
         try {
-            ResourceLocation destinationId = ResourceLocation.tryParse(route);
-            arrived = destinationId != null && travel(player, source, destinationId);
+            arrived = travel(player, source, destinationId);
         } catch (ReflectiveOperationException | IOException | RuntimeException exception) {
-            WDTransfer.LOGGER.error("Could not dispatch player to route {}", route, exception);
+            WDTransfer.LOGGER.error("Could not dispatch player to route {}", destinationId, exception);
             arrived = false;
         }
 
@@ -197,11 +249,12 @@ public final class DispatchController {
         return true;
     }
 
+    private record Dock(BlockPos terminal, Vec3 start, int started, boolean ready) {}
+
     private static boolean travel(ServerPlayer player, ReturnPoint source, ResourceLocation id)
             throws ReflectiveOperationException, IOException {
         ResourceKey<Level> key = ResourceKey.create(Registries.DIMENSION, id);
-        if (id.equals(WDKeys.TRANSFER_LEVEL.location())) return false;
-        if (!player.server.registryAccess().registryOrThrow(Registries.LEVEL_STEM).containsKey(id)) return false;
+        if (!DispatchLevel.availableDimensions(player.server).contains(id)) return false;
         if (id.equals(Level.OVERWORLD.location())) return toOverworld(player);
         if (id.equals(Level.NETHER.location())) return toNether(player, source);
         if (id.equals(Level.END.location())) return toEnd(player);

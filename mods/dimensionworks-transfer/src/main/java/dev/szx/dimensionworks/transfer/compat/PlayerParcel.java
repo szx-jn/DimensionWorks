@@ -6,6 +6,7 @@ import net.minecraft.world.entity.player.Player;
 public final class PlayerParcel {
     private PlayerParcel() {}
     public static boolean isPacked(Player player){return PackedPlayerState.isPacked(player);}
+    public static void pack(ServerPlayer player){if(!isPacked(player))PackedPlayerState.setPacked(player,true,false);}
     public static boolean unpack(ServerPlayer player){
         if(isPacked(player))PackedPlayerState.setPacked(player,false,false);
         return !isPacked(player);

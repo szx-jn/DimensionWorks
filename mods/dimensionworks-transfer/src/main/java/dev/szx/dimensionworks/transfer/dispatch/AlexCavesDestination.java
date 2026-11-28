@@ -1,5 +1,6 @@
 package dev.szx.dimensionworks.transfer.dispatch;
 
+import dev.szx.dimensionworks.transfer.WDTransfer;
 import dev.szx.dimensionworks.transfer.returnpoint.ReturnPoint;
 import dev.szx.dimensionworks.transfer.territory.SafeLanding;
 import java.io.IOException;
@@ -39,7 +40,10 @@ public enum AlexCavesDestination {
 
     public boolean travel(ServerPlayer player, ReturnPoint source) throws IOException {
         var destination = DispatchLevel.getOrLoad(player.server, key());
-        if (destination == null) return false;
+        if (destination == null) {
+            WDTransfer.LOGGER.warn("Alex cave destination {} has no loadable dimension definition", key().location());
+            return false;
+        }
         // Use the source world's coordinates, never the isolated plot's grid coordinates.
         BlockPos desired = destination.getWorldBorder().clampToBounds(
             source == null ? 0 : source.x(), 64, source == null ? 0 : source.z());
@@ -49,7 +53,10 @@ public enum AlexCavesDestination {
             int surfaceY = destination.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, desired.getX(), desired.getZ());
             landing = SafeLanding.prepareDryOceanPlatform(destination, new BlockPos(desired.getX(), surfaceY, desired.getZ()));
         }
-        if (landing.isEmpty()) return false;
+        if (landing.isEmpty()) {
+            WDTransfer.LOGGER.warn("Alex cave destination {} has no safe landing near {}", key().location(), desired);
+            return false;
+        }
 
         boolean previous = player.getPersistentData().getBoolean(AUTHORIZATION);
         player.getPersistentData().putBoolean(AUTHORIZATION, true);
@@ -57,7 +64,12 @@ public enum AlexCavesDestination {
             BlockPos safe = landing.get();
             player.setPortalCooldown();
             player.teleportTo(destination, safe.getX() + .5, safe.getY(), safe.getZ() + .5, player.getYRot(), 0);
-            return player.serverLevel() == destination;
+            boolean arrived = player.serverLevel() == destination;
+            if (!arrived) {
+                WDTransfer.LOGGER.warn("Alex cave dispatch to {} left player in {}", key().location(),
+                    player.level().dimension().location());
+            }
+            return arrived;
         } finally {
             if (previous) player.getPersistentData().putBoolean(AUTHORIZATION, true);
             else player.getPersistentData().remove(AUTHORIZATION);

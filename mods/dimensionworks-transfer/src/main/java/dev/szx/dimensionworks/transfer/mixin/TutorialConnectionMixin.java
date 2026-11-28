@@ -1,6 +1,8 @@
 package dev.szx.dimensionworks.transfer.mixin;
 
 import dev.szx.dimensionworks.transfer.tutorial.TutorialManager;
+import dev.szx.dimensionworks.transfer.flight.ParcelFlight;
+import dev.szx.dimensionworks.transfer.dispatch.DispatchController;
 import net.minecraft.network.protocol.game.ServerboundChatCommandPacket;
 import net.minecraft.network.protocol.game.ServerboundContainerClickPacket;
 import net.minecraft.network.protocol.game.ServerboundContainerButtonClickPacket;
@@ -10,11 +12,15 @@ import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.network.protocol.game.ServerboundPlaceRecipePacket;
 import net.minecraft.network.protocol.game.ServerboundSetCreativeModeSlotPacket;
 import net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket;
+import net.minecraft.network.protocol.game.ServerboundUseItemOnPacket;
+import net.minecraft.network.protocol.game.ServerboundUseItemPacket;
+import net.minecraft.network.protocol.game.ServerboundInteractPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -24,44 +30,64 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class TutorialConnectionMixin {
     @Shadow public ServerPlayer player;
 
+    @Unique
+    private boolean dimensionworks$inputLocked() {
+        return TutorialManager.locked(player) || ParcelFlight.active(player) || DispatchController.docked(player);
+    }
+
     @Inject(method = "handleMovePlayer", at = @At("HEAD"), cancellable = true)
     private void freezeMovement(ServerboundMovePlayerPacket packet, CallbackInfo ci) {
-        if (TutorialManager.locked(player)) ci.cancel();
+        if (dimensionworks$inputLocked()) ci.cancel();
     }
 
     @Inject(method = "handleContainerClick", at = @At("HEAD"), cancellable = true)
     private void freezeInventory(ServerboundContainerClickPacket packet, CallbackInfo ci) {
-        if (TutorialManager.locked(player)) { player.containerMenu.sendAllDataToRemote(); ci.cancel(); }
+        if (dimensionworks$inputLocked()) { player.containerMenu.sendAllDataToRemote(); ci.cancel(); }
     }
 
     @Inject(method = "handleContainerButtonClick", at = @At("HEAD"), cancellable = true)
     private void freezeContainerButtons(ServerboundContainerButtonClickPacket packet, CallbackInfo ci) {
-        if (TutorialManager.locked(player)) ci.cancel();
+        if (dimensionworks$inputLocked()) ci.cancel();
     }
 
     @Inject(method = "handlePlaceRecipe", at = @At("HEAD"), cancellable = true)
     private void freezeRecipePlacement(ServerboundPlaceRecipePacket packet, CallbackInfo ci) {
-        if (TutorialManager.locked(player)) { player.containerMenu.sendAllDataToRemote(); ci.cancel(); }
+        if (dimensionworks$inputLocked()) { player.containerMenu.sendAllDataToRemote(); ci.cancel(); }
     }
 
     @Inject(method = "handleSetCreativeModeSlot", at = @At("HEAD"), cancellable = true)
     private void freezeCreativeInventory(ServerboundSetCreativeModeSlotPacket packet, CallbackInfo ci) {
-        if (TutorialManager.locked(player)) ci.cancel();
+        if (dimensionworks$inputLocked()) ci.cancel();
     }
 
     @Inject(method = "handleChatCommand", at = @At("HEAD"), cancellable = true)
     private void freezeCommands(ServerboundChatCommandPacket packet, CallbackInfo ci) {
-        if (TutorialManager.locked(player)) ci.cancel();
+        if (dimensionworks$inputLocked()) ci.cancel();
     }
 
     @Inject(method = "handleSetCarriedItem", at = @At("HEAD"), cancellable = true)
     private void freezeHotbar(ServerboundSetCarriedItemPacket packet, CallbackInfo ci) {
-        if (TutorialManager.locked(player)) ci.cancel();
+        if (dimensionworks$inputLocked()) ci.cancel();
     }
 
     @Inject(method = "handlePlayerAction", at = @At("HEAD"), cancellable = true)
     private void freezeActions(ServerboundPlayerActionPacket packet, CallbackInfo ci) {
-        if (TutorialManager.locked(player)) ci.cancel();
+        if (dimensionworks$inputLocked()) ci.cancel();
+    }
+
+    @Inject(method = "handleUseItemOn", at = @At("HEAD"), cancellable = true)
+    private void freezeBlockUse(ServerboundUseItemOnPacket packet, CallbackInfo ci) {
+        if (dimensionworks$inputLocked()) ci.cancel();
+    }
+
+    @Inject(method = "handleUseItem", at = @At("HEAD"), cancellable = true)
+    private void freezeItemUse(ServerboundUseItemPacket packet, CallbackInfo ci) {
+        if (dimensionworks$inputLocked()) ci.cancel();
+    }
+
+    @Inject(method = "handleInteract", at = @At("HEAD"), cancellable = true)
+    private void freezeEntityUse(ServerboundInteractPacket packet, CallbackInfo ci) {
+        if (dimensionworks$inputLocked()) ci.cancel();
     }
 
     @Inject(method = "handlePlayerCommand", at = @At("HEAD"), cancellable = true)
@@ -77,7 +103,9 @@ abstract class TutorialPackedEscapeMixin {
     @Inject(method = "handle", at = @At("HEAD"), cancellable = true, remap = false)
     private void dimensionworks$freezeEscape(ServerPlayer player,
             CallbackInfo callback) {
-        if (TutorialManager.locked(player)) {
+        if (TutorialManager.locked(player)
+            || dev.szx.dimensionworks.transfer.flight.ParcelFlight.active(player)
+            || dev.szx.dimensionworks.transfer.dispatch.DispatchController.docked(player)) {
             callback.cancel();
         }
     }

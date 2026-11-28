@@ -5,7 +5,10 @@ import com.mojang.serialization.JsonOps;
 import dev.szx.dimensionworks.transfer.WDTransfer;
 import dev.szx.dimensionworks.transfer.mixin.MinecraftServerAccess;
 import java.io.IOException;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.Comparator;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
@@ -24,6 +27,22 @@ import net.neoforged.neoforge.event.level.LevelEvent;
 /** Loads a destination's owning datapack definition, without copying third-party generators. */
 public final class DispatchLevel {
     private DispatchLevel() {}
+
+    public static List<ResourceLocation> availableDimensions(MinecraftServer server) {
+        Set<ResourceLocation> dimensions = new HashSet<>(
+            server.registryAccess().registryOrThrow(Registries.LEVEL_STEM).keySet());
+        String prefix = "dimension/";
+        String suffix = ".json";
+        server.getResourceManager().listResources("dimension", id -> id.getPath().endsWith(suffix)).keySet()
+            .forEach(resource -> {
+                String path = resource.getPath();
+                if (path.startsWith(prefix)) path = path.substring(prefix.length());
+                if (path.endsWith(suffix)) path = path.substring(0, path.length() - suffix.length());
+                if (!path.isBlank()) dimensions.add(ResourceLocation.fromNamespaceAndPath(resource.getNamespace(), path));
+            });
+        dimensions.remove(dev.szx.dimensionworks.transfer.WDKeys.TRANSFER_LEVEL.location());
+        return dimensions.stream().sorted(Comparator.comparing(ResourceLocation::toString)).toList();
+    }
 
     public static ServerLevel getOrLoad(MinecraftServer server, ResourceKey<Level> key) throws IOException {
         ServerLevel existing = server.getLevel(key);

@@ -29,7 +29,8 @@
     "ElasticParcelRenderMixin",
     "PackedPlayerPushMixin",
     "PackedPlayerSyncMixin",
-    "PackedPlayerChainRidingMixin"
+    "PackedPlayerChainRidingMixin",
+    "TransitCameraMixin"
   ],
   "injectors": {
     "defaultRequire": 1

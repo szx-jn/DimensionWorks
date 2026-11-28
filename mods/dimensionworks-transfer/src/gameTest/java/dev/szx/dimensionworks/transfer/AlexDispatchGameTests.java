@@ -1,13 +1,14 @@
 package dev.szx.dimensionworks.transfer;
 
 import com.mojang.authlib.GameProfile;
-import de.theidler.create_mobile_packages.items.mobile_packager.PackedPlayerState;
 import dev.szx.dimensionworks.transfer.access.TransferAccess;
 import dev.szx.dimensionworks.transfer.compat.PlayerParcel;
 import dev.szx.dimensionworks.transfer.dispatch.AlexCavesDestination;
 import dev.szx.dimensionworks.transfer.dispatch.DispatchController;
 import dev.szx.dimensionworks.transfer.dispatch.DispatchItems;
 import dev.szx.dimensionworks.transfer.dispatch.DispatchLevel;
+import dev.szx.dimensionworks.transfer.flight.FlightMotion;
+import dev.szx.dimensionworks.transfer.flight.ParcelFlight;
 import dev.szx.dimensionworks.transfer.returnpoint.ReturnPoint;
 import dev.szx.dimensionworks.transfer.returnpoint.ReturnPointSavedData;
 import dev.szx.dimensionworks.transfer.territory.SafeLanding;
@@ -98,42 +99,70 @@ public final class AlexDispatchGameTests {
     @GameTest(template = TEMPLATE)
     public static void unregisteredRequestsPreserveParcelAndReturnPoint(GameTestHelper helper) throws Exception {
         var player = player(helper);
-        try {
-            var source = new ReturnPoint(Level.OVERWORLD.location(), 0, 64, 0, 0, 0);
-            var returns = ReturnPointSavedData.get(player.server.overworld());
-            returns.put(player.getUUID(), source);
-            PackedPlayerState.setPacked(player, true, false);
-            DispatchController.touch(player, terminal(player));
-            helper.assertTrue(!DispatchController.send(player, terminal(player), "missing:dimension"),
-                "An unregistered dimension ID must be rejected");
-            helper.assertTrue(player.level().dimension().equals(WDKeys.TRANSFER_LEVEL) && PlayerParcel.isPacked(player)
-                && returns.get(player.getUUID()).orElseThrow().equals(source), "Rejected dispatch must preserve traveller and source");
-            var blocked = new EntityTravelToDimensionEvent(player, AlexCavesDestination.MAGNETIC.key());
-            NeoForge.EVENT_BUS.post(blocked);
-            helper.assertTrue(blocked.isCanceled(), "Cave Factory must still reject unauthorized cave travel");
-            player.getPersistentData().putBoolean(AlexCavesDestination.AUTHORIZATION, true);
-            player.getPersistentData().remove(AlexCavesDestination.AUTHORIZATION);
-        } finally { player.getPersistentData().remove(AlexCavesDestination.AUTHORIZATION); close(player); }
-        helper.succeed();
+        var source = new ReturnPoint(Level.OVERWORLD.location(), 0, 64, 0, 0, 0);
+        var returns = ReturnPointSavedData.get(player.server.overworld());
+        returns.put(player.getUUID(), source);
+        DispatchController.touch(player, terminal(player));
+        helper.assertTrue(PlayerParcel.isPacked(player), "Approaching the intake must turn the player into a CMP parcel");
+        helper.runAfterDelay(FlightMotion.DOCK + 3, () -> {
+            try {
+                DispatchController.tick(player);
+                helper.assertTrue(DispatchController.docked(player), "Docking must finish before selecting a destination");
+                helper.assertTrue(DispatchController.readyToDispatch(player),
+                    "Destination screen must be ready by server tick " + player.server.getTickCount());
+                helper.assertTrue(!DispatchController.send(player, terminal(player), "missing:dimension"),
+                    "An unregistered dimension ID must be rejected");
+                helper.assertTrue(player.level().dimension().equals(WDKeys.TRANSFER_LEVEL) && PlayerParcel.isPacked(player)
+                    && returns.get(player.getUUID()).orElseThrow().equals(source), "Rejected dispatch must preserve traveller and source");
+                var blocked = new EntityTravelToDimensionEvent(player, AlexCavesDestination.MAGNETIC.key());
+                NeoForge.EVENT_BUS.post(blocked);
+                helper.assertTrue(blocked.isCanceled(), "Cave Factory must still reject unauthorized cave travel");
+                player.getPersistentData().putBoolean(AlexCavesDestination.AUTHORIZATION, true);
+                player.getPersistentData().remove(AlexCavesDestination.AUTHORIZATION);
+            } finally {
+                player.getPersistentData().remove(AlexCavesDestination.AUTHORIZATION);
+                close(player);
+            }
+            helper.succeed();
+        });
     }
 
     private static void arrive(GameTestHelper helper, AlexCavesDestination cave) throws Exception {
         var player = player(helper);
-        try {
-            PackedPlayerState.setPacked(player, true, false);
-            ReturnPointSavedData.get(player.server.overworld()).put(player.getUUID(),
-                new ReturnPoint(Level.OVERWORLD.location(), 0, 64, 0, 0, 0));
-            DispatchController.touch(player, terminal(player));
+        ReturnPointSavedData.get(player.server.overworld()).put(player.getUUID(),
+            new ReturnPoint(Level.OVERWORLD.location(), 0, 64, 0, 0, 0));
+        DispatchController.touch(player, terminal(player));
+        helper.assertTrue(PlayerParcel.isPacked(player), "Approaching the intake must turn the player into a CMP parcel");
+        helper.runAfterDelay(FlightMotion.DOCK + 3, () -> {
+            DispatchController.tick(player);
+            helper.assertTrue(DispatchController.docked(player), "Docking must finish before selecting a destination");
+            helper.assertTrue(DispatchController.readyToDispatch(player),
+                "Destination screen must be ready by server tick " + player.server.getTickCount());
+            helper.assertTrue(player.isAlive() && !player.isSpectator() && !ParcelFlight.active(player),
+                "Traveller must be alive and idle before starting the flight");
+            helper.assertTrue(DispatchLevel.availableDimensions(player.server).contains(cave.key().location()),
+                "Selected Alex cave dimension must be present in the server dimension directory");
             helper.assertTrue(DispatchController.send(player, terminal(player), cave.key().location().toString()),
                 "Actual dispatch must reach " + cave.key().location());
-            helper.assertTrue(player.level().dimension().equals(cave.key()), "Traveller must arrive in the selected real dimension");
-            helper.assertTrue(SafeLanding.safe(player.serverLevel(), player.blockPosition()), "Arrival must have safe support and full player clearance");
-            helper.assertTrue(!PlayerParcel.isPacked(player) && !player.getPersistentData().getBoolean(AlexCavesDestination.AUTHORIZATION)
-                && ReturnPointSavedData.get(player.server.overworld()).get(player.getUUID()).isEmpty(),
-                "Successful dispatch must unpack, clear temporary authorization and consume the source point");
-            WDTransfer.LOGGER.info("ALEX_DISPATCH_ARRIVAL: {} at {}", cave.key().location(), player.blockPosition());
-        } finally { close(player); }
-        helper.succeed();
+            helper.runAfterDelay(FlightMotion.DEPARTURE + 3, () -> {
+                try {
+                    ParcelFlight.tick(player);
+                    helper.assertTrue(player.level().dimension().equals(cave.key()),
+                        "Traveller must arrive in " + cave.key().location() + " but was "
+                            + player.level().dimension().location() + "; flightActive=" + ParcelFlight.active(player));
+                    helper.assertTrue(SafeLanding.safe(player.serverLevel(), player.blockPosition()), "Arrival must have safe support and full player clearance");
+                    helper.assertTrue(!PlayerParcel.isPacked(player) && !player.getPersistentData().getBoolean(AlexCavesDestination.AUTHORIZATION)
+                        && ReturnPointSavedData.get(player.server.overworld()).get(player.getUUID()).isEmpty(),
+                        "Successful dispatch must unpack, clear temporary authorization and consume the source point");
+                    ParcelFlight.arrivedClient(player);
+                    helper.assertTrue(!ParcelFlight.active(player), "Arrival acknowledgement must clear in-flight state");
+                    WDTransfer.LOGGER.info("ALEX_DISPATCH_ARRIVAL: {} at {}", cave.key().location(), player.blockPosition());
+                } finally {
+                    close(player);
+                }
+                helper.succeed();
+            });
+        });
     }
 
     @GameTest(template = TEMPLATE, timeoutTicks = 600) public static void magneticArrival(GameTestHelper h) throws Exception { arrive(h, AlexCavesDestination.MAGNETIC); }

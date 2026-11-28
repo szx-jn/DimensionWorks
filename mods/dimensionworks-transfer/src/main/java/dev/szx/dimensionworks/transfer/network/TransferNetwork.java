@@ -1,6 +1,8 @@
 package dev.szx.dimensionworks.transfer.network;
 
 import dev.szx.dimensionworks.transfer.WDTransfer;
+import dev.szx.dimensionworks.transfer.flight.ParcelFlight;
+import net.minecraft.world.phys.Vec3;
 import dev.szx.dimensionworks.transfer.api.TransferServices;
 import dev.szx.dimensionworks.transfer.client.TransferClientPayloads;
 import net.minecraft.core.BlockPos;
@@ -8,7 +10,6 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
@@ -17,7 +18,7 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 public final class TransferNetwork {
     private TransferNetwork() {}
     public static void register(RegisterPayloadHandlersEvent event) {
-        var registrar=event.registrar("5");
+        var registrar=event.registrar("6");
         registrar.playToServer(TransferToggleRequest.TYPE, TransferToggleRequest.CODEC, (packet,context)->{
             if(context.player() instanceof ServerPlayer player)TransferServices.networkRouter().onToggleRequested(player);
         });
@@ -31,19 +32,36 @@ public final class TransferNetwork {
         registrar.playToClient(TutorialState.TYPE, TutorialState.CODEC, (packet,context)->TransferClientPayloads.tutorial(packet));
         registrar.playToClient(ChainRide.TYPE, ChainRide.CODEC, (packet,context)->TransferClientPayloads.chainRide(packet));
         registrar.playToClient(CloseDispatchScreen.TYPE, CloseDispatchScreen.CODEC, (packet,context)->TransferClientPayloads.close());
+        registrar.playToServer(FlightFinished.TYPE, FlightFinished.CODEC, (packet, context) -> {
+            if (context.player() instanceof ServerPlayer player) ParcelFlight.arrivedClient(player);
+        });
+        registrar.playToClient(FlightArrival.TYPE, FlightArrival.CODEC, (packet,context)->TransferClientPayloads.arrived(packet));
+        registrar.playToClient(CabinEntry.TYPE, CabinEntry.CODEC, (packet,context)->TransferClientPayloads.cabin(packet));
+        registrar.playToClient(CinematicFlight.TYPE, CinematicFlight.CODEC, (packet,context)->TransferClientPayloads.flight(packet));
+        registrar.playToClient(CancelCinematic.TYPE, CancelCinematic.CODEC, (packet,context)->TransferClientPayloads.cancelCinematic());
     }
     public static <T extends CustomPacketPayload> CustomPacketPayload.Type<T> type(String name) {
         return new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(WDTransfer.MOD_ID,name));
     }
     public static void sendToggleRequest(){PacketDistributor.sendToServer(new TransferToggleRequest());}
-    public static void open(ServerPlayer player,BlockPos pos){
-        var dimensions = player.server.registryAccess().registryOrThrow(Registries.LEVEL_STEM).keySet().stream()
-            .filter(key -> !key.equals(dev.szx.dimensionworks.transfer.WDKeys.TRANSFER_LEVEL.location()))
-            .sorted(java.util.Comparator.comparing(ResourceLocation::toString)).toList();
+    public static void open(ServerPlayer player,BlockPos pos,java.util.List<ResourceLocation> dimensions){
         PacketDistributor.sendToPlayer(player,new OpenDispatch(pos,dimensions));
     }
     public static void sendChoice(BlockPos pos,String route){PacketDistributor.sendToServer(new ChooseDestination(pos,route));}
     public static void sendClose(){PacketDistributor.sendToServer(new CloseDispatch());}
+    public static void cabin(ServerPlayer player,BlockPos terminal,Vec3 start) {
+        PacketDistributor.sendToPlayer(player,new CabinEntry(terminal,start));
+    }
+    public static void flight(ServerPlayer player,ResourceLocation destination,Vec3 emitter) {
+        PacketDistributor.sendToPlayer(player,new CinematicFlight(TransitColor.forDimension(destination),emitter));
+    }
+    public static void arrived(ServerPlayer player,Vec3 position) {
+        PacketDistributor.sendToPlayer(player,new FlightArrival(position));
+    }
+    public static void flightFinished(){PacketDistributor.sendToServer(new FlightFinished());}
+    public static void cancelCinematic(ServerPlayer player) {
+        PacketDistributor.sendToPlayer(player,new CancelCinematic());
+    }
     public static void tutorial(ServerPlayer player,boolean locked){PacketDistributor.sendToPlayer(player,new TutorialState(locked));}
     public static void chainRide(ServerPlayer player,BlockPos pos,float position,BlockPos connection){PacketDistributor.sendToPlayer(player,new ChainRide(pos,position,connection));}
     public static void closeScreen(ServerPlayer player){PacketDistributor.sendToPlayer(player,new CloseDispatchScreen());}
@@ -88,5 +106,39 @@ public final class TransferNetwork {
         public static final Type<CloseDispatchScreen> TYPE=TransferNetwork.type("close_dispatch_screen");
         public static final StreamCodec<RegistryFriendlyByteBuf,CloseDispatchScreen> CODEC=StreamCodec.unit(new CloseDispatchScreen());
         @Override public Type<CloseDispatchScreen> type(){return TYPE;}
+    }
+    private static void writeVec(RegistryFriendlyByteBuf buf,Vec3 pos) {
+        buf.writeDouble(pos.x); buf.writeDouble(pos.y); buf.writeDouble(pos.z);
+    }
+    private static Vec3 readVec(RegistryFriendlyByteBuf buf) {
+        return new Vec3(buf.readDouble(),buf.readDouble(),buf.readDouble());
+    }
+    public record CabinEntry(BlockPos terminal,Vec3 start) implements CustomPacketPayload {
+        public static final Type<CabinEntry> TYPE=TransferNetwork.type("cabin_entry");
+        public static final StreamCodec<RegistryFriendlyByteBuf,CabinEntry> CODEC=StreamCodec.of(
+            (buf,p)->{buf.writeBlockPos(p.terminal); writeVec(buf,p.start);},buf->new CabinEntry(buf.readBlockPos(),readVec(buf)));
+        @Override public Type<CabinEntry> type(){return TYPE;}
+    }
+    public record CinematicFlight(int color,Vec3 emitter) implements CustomPacketPayload {
+        public static final Type<CinematicFlight> TYPE=TransferNetwork.type("cinematic_flight");
+        public static final StreamCodec<RegistryFriendlyByteBuf,CinematicFlight> CODEC=StreamCodec.of(
+            (buf,p)->{buf.writeVarInt(p.color); writeVec(buf,p.emitter);},buf->new CinematicFlight(buf.readVarInt(),readVec(buf)));
+        @Override public Type<CinematicFlight> type(){return TYPE;}
+    }
+    public record FlightArrival(Vec3 position) implements CustomPacketPayload {
+        public static final Type<FlightArrival> TYPE=TransferNetwork.type("flight_arrival");
+        public static final StreamCodec<RegistryFriendlyByteBuf,FlightArrival> CODEC=StreamCodec.of(
+            (buf,p)->writeVec(buf,p.position),buf->new FlightArrival(readVec(buf)));
+        @Override public Type<FlightArrival> type(){return TYPE;}
+    }
+    public record FlightFinished() implements CustomPacketPayload {
+        public static final Type<FlightFinished> TYPE=TransferNetwork.type("flight_finished");
+        public static final StreamCodec<RegistryFriendlyByteBuf,FlightFinished> CODEC=StreamCodec.unit(new FlightFinished());
+        @Override public Type<FlightFinished> type(){return TYPE;}
+    }
+    public record CancelCinematic() implements CustomPacketPayload {
+        public static final Type<CancelCinematic> TYPE=TransferNetwork.type("cancel_cinematic");
+        public static final StreamCodec<RegistryFriendlyByteBuf,CancelCinematic> CODEC=StreamCodec.unit(new CancelCinematic());
+        @Override public Type<CancelCinematic> type(){return TYPE;}
     }
 }
