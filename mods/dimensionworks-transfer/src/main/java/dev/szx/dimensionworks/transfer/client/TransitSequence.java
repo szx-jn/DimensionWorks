@@ -6,6 +6,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import dev.szx.dimensionworks.transfer.dispatch.DispatchScreen;
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.CameraType;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -17,27 +19,55 @@ import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 /** Client-only camera and beam animation; authoritative player movement stays server-side. */
 @EventBusSubscriber(modid = "dimensionworks_transfer", value = Dist.CLIENT)
 public final class TransitSequence {
-    private enum Phase { IDLE, CABIN, FLIGHT, LANDING }
+    private enum Phase { IDLE, CABIN, SELECTING, CABIN_EXIT, FLIGHT, LANDING }
     private static Phase phase = Phase.IDLE;
     private static int ticks;
     private static int color = 0x59C9FF;
     private static Vec3 emitter = Vec3.ZERO;
     private static Vec3 arrival;
+    private static ResourceLocation sourceDimension;
+    private static ResourceLocation targetDimension;
+    private static CameraType previousCameraType;
+    private static boolean targetReady;
+    private static double loadedProgress;
+    private static int loadingSampleTicks;
+    private static int cabinExitTicks;
 
     private TransitSequence() {}
 
     public static void cabin(BlockPos terminal, Vec3 start) {
+        rememberAndSetThirdPerson();
         phase = Phase.CABIN;
         ticks = 0;
         arrival = null;
     }
 
-    public static void flight(int rgb, Vec3 origin) {
+    public static void cabinExit() {
+        rememberAndSetThirdPerson();
+        phase = Phase.CABIN_EXIT;
+        cabinExitTicks = 0;
+        ticks = 0;
+    }
+
+    public static void selecting() {
+        if (phase == Phase.CABIN) {
+            phase = Phase.SELECTING;
+            ticks = 0;
+        }
+    }
+
+    public static void flight(int rgb, Vec3 origin, ResourceLocation source, ResourceLocation destination) {
+        rememberAndSetThirdPerson();
         phase = Phase.FLIGHT;
         ticks = 0;
         color = rgb & 0xFFFFFF;
         emitter = origin;
         arrival = null;
+        sourceDimension = source;
+        targetDimension = destination;
+        targetReady = false;
+        loadedProgress = 0;
+        loadingSampleTicks = 0;
         DispatchScreen.beginCinematicClose();
     }
 
@@ -50,7 +80,13 @@ public final class TransitSequence {
             phase = Phase.LANDING;
             ticks = 0;
             arrival = position;
+            targetReady = true;
         }
+    }
+
+    public static void targetReady() {
+        targetReady = true;
+        loadedProgress = 1;
     }
 
     public static boolean flightActive() {
@@ -69,10 +105,53 @@ public final class TransitSequence {
         return arrival;
     }
 
-    public static CameraFrame cameraFrame(float partialTick) {
+    public static double loadingProgress() {
+        return targetReady ? 1 : loadedProgress;
+    }
+
+    private static void sampleLoadingProgress() {
+        Minecraft client = Minecraft.getInstance();
+        if (client.level == null || client.player == null || targetDimension == null
+            || !client.level.dimension().location().equals(targetDimension)) {
+            loadedProgress = 0;
+            return;
+        }
+        int centerX = client.player.chunkPosition().x;
+        int centerZ = client.player.chunkPosition().z;
+        int loaded = 0;
+        int expected = 9;
+        for (int dz = -1; dz <= 1; dz++) {
+            for (int dx = -1; dx <= 1; dx++) {
+                if (client.level.getChunkSource().getChunk(centerX + dx, centerZ + dz,
+                    net.minecraft.world.level.chunk.status.ChunkStatus.FULL, false) != null) loaded++;
+            }
+        }
+        loadedProgress = loaded / (double) expected;
+    }
+
+    public static double flightHeight(float partialTick) {
         if (phase == Phase.FLIGHT) {
             double fraction = FlightMotion.progress(ticks + partialTick - FlightMotion.CHARGE, FlightMotion.ASCENT);
-            double height = FlightMotion.HEIGHT * FlightMotion.accelerate(fraction);
+            return FlightMotion.HEIGHT * FlightMotion.accelerate(fraction);
+        }
+        return phase == Phase.LANDING
+            ? FlightMotion.HEIGHT * (1 - FlightMotion.accelerate(
+                FlightMotion.progress(ticks + partialTick, FlightMotion.DESCENT)))
+            : 0;
+    }
+
+    public static float orbRadius(float partialTick) {
+        return (float) (0.2 + 0.4 * FlightMotion.smooth(FlightMotion.progress(flightHeight(partialTick), 10)));
+    }
+
+    public static float blackout(float partialTick) {
+        return (float) FlightMotion.smooth(FlightMotion.progress(flightHeight(partialTick) - 10, 10));
+    }
+
+    public static CameraFrame cameraFrame(float partialTick) {
+        if (phase == Phase.FLIGHT) {
+            double height = flightHeight(partialTick);
+            double fraction = FlightMotion.progress(ticks + partialTick - FlightMotion.CHARGE, FlightMotion.ASCENT);
             float pitch = (float) (-78 * FlightMotion.smooth(fraction)
                 - 18 * FlightMotion.progress(ticks + partialTick, FlightMotion.CHARGE));
             return new CameraFrame(new Vec3(emitter.x, emitter.y + height, emitter.z), pitch, true);
@@ -83,20 +162,32 @@ public final class TransitSequence {
             float pitch = (float) (78 * FlightMotion.smooth(1 - fraction));
             return new CameraFrame(null, pitch, false, height);
         }
-        if (phase == Phase.CABIN) {
+        if (phase == Phase.CABIN || phase == Phase.SELECTING || phase == Phase.CABIN_EXIT) {
             float fraction = (float) FlightMotion.progress(ticks + partialTick, FlightMotion.DOCK);
-            return new CameraFrame(null, -5 * (float) FlightMotion.smooth(fraction), false, 0);
+            return new CameraFrame(null, 18 + 3 * (float) FlightMotion.smooth(fraction), false, 0);
         }
         return null;
     }
 
     @SubscribeEvent
     public static void tick(ClientTickEvent.Post event) {
+        Minecraft client = Minecraft.getInstance();
+        if (phase != Phase.IDLE && client.options.getCameraType() != CameraType.THIRD_PERSON_BACK) {
+            client.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+        }
         if (phase == Phase.CABIN && ++ticks >= FlightMotion.DOCK + 2) {
+            phase = Phase.SELECTING;
+            ticks = 0;
+        } else if (phase == Phase.CABIN_EXIT && ++cabinExitTicks >= FlightMotion.EJECT + 1) {
             phase = Phase.IDLE;
             ticks = 0;
+            restoreCameraType();
         } else if (phase == Phase.FLIGHT) {
             ticks = Math.min(ticks + 1, FlightMotion.DEPARTURE + 1);
+            if (++loadingSampleTicks >= 3) {
+                loadingSampleTicks = 0;
+                sampleLoadingProgress();
+            }
         } else if (phase == Phase.LANDING) {
             ticks++;
         }
@@ -104,8 +195,8 @@ public final class TransitSequence {
 
     @SubscribeEvent
     public static void render(RenderGuiEvent.Post event) {
-        if (phase == Phase.FLIGHT) {
-            int black = (int) (255 * FlightMotion.fadeToBlack(ticks));
+        if (phase == Phase.FLIGHT && !(Minecraft.getInstance().screen instanceof TransitFlightScreen)) {
+            int black = (int) (255 * blackout(0));
             renderBeam(event.getGuiGraphics(), black);
         }
     }
@@ -130,6 +221,9 @@ public final class TransitSequence {
             ? 1 - FlightMotion.progress(ticks - FlightMotion.DEPARTURE + 8, 8)
             : 1 - FlightMotion.progress(ticks - FlightMotion.DESCENT, FlightMotion.SETTLE);
         int orbY = height / 2;
+        if (overlayAlpha > 0) {
+            graphics.fill(0, 0, width, height, overlayAlpha << 24);
+        }
         int tailLength = Math.max(4, (int) ((phase == Phase.FLIGHT ? progress : 1 - progress) * height * .72));
         int direction = phase == Phase.FLIGHT ? 1 : -1;
         for (int segment = 0; segment < 20; segment++) {
@@ -139,13 +233,9 @@ public final class TransitSequence {
             int alpha = (int) (175 * (1 - portion) * fade);
             graphics.fill(x - 2, Math.min(y1, y2), x + 3, Math.max(y1, y2) + 1, alpha << 24 | color);
         }
-        int orbAlpha = (int) (255 * fade);
-        int glowAlpha = Math.min(110, orbAlpha / 2);
-        graphics.fill(x - 8, orbY - 8, x + 9, orbY + 9, glowAlpha << 24 | color);
-        graphics.fill(x - 4, orbY - 4, x + 5, orbY + 5, orbAlpha << 24 | color);
-        graphics.fill(x - 2, orbY - 2, x + 3, orbY + 3, 0xFFFFFFFF);
-        if (overlayAlpha > 0) {
-            graphics.fill(0, 0, width, height, overlayAlpha << 24);
+        if (overlayAlpha > 220 || phase == Phase.LANDING) {
+            int silhouetteColor = overlayAlpha > 220 ? 0xFFBFCBD0 : color;
+            drawOrb(graphics, x, orbY, ticks * 0.24f, silhouetteColor);
         }
     }
 
@@ -155,6 +245,11 @@ public final class TransitSequence {
         ticks = 0;
         arrival = null;
         emitter = Vec3.ZERO;
+        sourceDimension = null;
+        targetDimension = null;
+        targetReady = false;
+        loadedProgress = 0;
+        restoreCameraType();
     }
 
     public static void cancel() {
@@ -162,7 +257,45 @@ public final class TransitSequence {
         ticks = 0;
         arrival = null;
         emitter = Vec3.ZERO;
+        sourceDimension = null;
+        targetDimension = null;
+        targetReady = false;
+        loadedProgress = 0;
+        loadingSampleTicks = 0;
+        cabinExitTicks = 0;
+        restoreCameraType();
     }
+
+    private static void rememberAndSetThirdPerson() {
+        Minecraft client = Minecraft.getInstance();
+        if (previousCameraType == null) previousCameraType = client.options.getCameraType();
+        client.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+    }
+
+    private static void restoreCameraType() {
+        if (previousCameraType == null) return;
+        Minecraft.getInstance().options.setCameraType(previousCameraType);
+        previousCameraType = null;
+    }
+
+    private static void drawOrb(GuiGraphics graphics, int cx, int cy, float rotation, int color) {
+        graphics.pose().pushPose();
+        graphics.pose().translate(cx, cy, 0);
+        for (int layer = 0; layer < 3; layer++) {
+            graphics.pose().pushPose();
+            graphics.pose().mulPose(com.mojang.math.Axis.ZP.rotation(rotation + layer * (float) Math.PI / 3));
+            int halfSize = layer == 1 ? 6 : 5;
+            int alpha = layer == 2 ? 0xA0 : 0xD8;
+            graphics.fill(-halfSize, -halfSize, halfSize, halfSize, alpha << 24 | color);
+            graphics.pose().popPose();
+        }
+        graphics.fill(-2, -2, 2, 2, 0xFFFFFFFF);
+        graphics.pose().popPose();
+    }
+
+    public static ResourceLocation sourceDimension() { return sourceDimension; }
+    public static ResourceLocation targetDimension() { return targetDimension; }
+    public static int orbColor() { return color; }
 
     public record CameraFrame(Vec3 absolutePosition, float pitch, boolean absolute, double verticalOffset) {
         public CameraFrame(Vec3 position, float pitch, boolean absolute) {

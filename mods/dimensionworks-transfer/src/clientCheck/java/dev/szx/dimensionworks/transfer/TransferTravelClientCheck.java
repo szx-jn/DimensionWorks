@@ -34,6 +34,8 @@ public final class TransferTravelClientCheck {
     private static volatile boolean returnPointCleared;
     private static boolean entryCinematicSeen;
     private static boolean returnCinematicSeen;
+    private static boolean entryProgressCompleteSeen;
+    private static boolean returnProgressCompleteSeen;
 
     @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
         if (!Boolean.getBoolean("dimensionworks.transferTravelClientCheck") || stage == 8) return;
@@ -42,8 +44,20 @@ public final class TransferTravelClientCheck {
         if (client.player == null || client.level == null || client.getSingleplayerServer() == null) return;
         if (client.screen instanceof TransitFlightScreen) {
             require(client.getOverlay() == null, "Cinematic travel must not display the vanilla loading overlay");
-            if (stage == 4) entryCinematicSeen = true;
-            if (stage == 6) returnCinematicSeen = true;
+            if (stage == 4) {
+                entryCinematicSeen = true;
+                if (ticks % 10 == 0) WDTransfer.LOGGER.info("Entry progress sample: {}",
+                    dev.szx.dimensionworks.transfer.client.TransitSequence.loadingProgress());
+                if (dev.szx.dimensionworks.transfer.client.TransitSequence.loadingProgress() >= 1)
+                    entryProgressCompleteSeen = true;
+            }
+            if (stage == 6) {
+                returnCinematicSeen = true;
+                if (ticks % 10 == 0) WDTransfer.LOGGER.info("Return progress sample: {}",
+                    dev.szx.dimensionworks.transfer.client.TransitSequence.loadingProgress());
+                if (dev.szx.dimensionworks.transfer.client.TransitSequence.loadingProgress() >= 1)
+                    returnProgressCompleteSeen = true;
+            }
         }
         ticks++;
         if (stage == 0) {
@@ -91,6 +105,7 @@ public final class TransferTravelClientCheck {
             }
             if (!packedStateChecked) return;
             require(entryCinematicSeen, "P-key entry must use the custom cinematic transition screen");
+            if (!entryProgressCompleteSeen) return;
             require(ItemStack.matches(client.player.getMainHandItem(), original), "Entry changed item count or components");
             require(packedAtTransfer, "P-key entry must preserve the packed-player state");
             WDTransfer.LOGGER.info("TRANSFER CLIENT COVERAGE CHECK PASSED: native key access, unchanged item components and all 25 plot/border chunks");
@@ -106,6 +121,7 @@ public final class TransferTravelClientCheck {
         } else if (stage == 6 && client.level.dimension().equals(Level.OVERWORLD) && ticks > 10) {
             require(ItemStack.matches(client.player.getMainHandItem(), original), "Return changed original inventory");
             require(returnCinematicSeen, "P-key return must use the custom cinematic transition screen");
+            if (!returnProgressCompleteSeen) return;
             require(client.player.position().distanceTo(new net.minecraft.world.phys.Vec3(source.x(), source.y(), source.z())) < .1,
                 "Return did not restore the saved source location");
             stage = 7; ready = false; var id = client.player.getUUID();

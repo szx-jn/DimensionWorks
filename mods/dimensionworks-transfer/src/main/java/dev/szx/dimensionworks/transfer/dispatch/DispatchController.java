@@ -88,7 +88,7 @@ public final class DispatchController {
 
     public static boolean readyToDispatch(ServerPlayer player) {
         Dock dock = OPEN.get(player.getUUID());
-        return dock != null && dock.ready;
+        return dock != null && dock.ready && !dock.exiting;
     }
 
     private static boolean nearMouth(ServerPlayer player, BlockPos pos) {
@@ -122,12 +122,16 @@ public final class DispatchController {
         player.stopRiding();
         PlayerParcel.pack(player);
         player.setDeltaMovement(Vec3.ZERO);
-        OPEN.put(player.getUUID(), new Dock(pos.immutable(), player.position(), player.server.getTickCount(), false));
+        OPEN.put(player.getUUID(), new Dock(pos.immutable(), player.position(), player.server.getTickCount(), false, false, 0));
         TransferNetwork.cabin(player, pos, player.position());
     }
 
     public static void close(ServerPlayer player) {
-        OPEN.remove(player.getUUID());
+        Dock dock = OPEN.get(player.getUUID());
+        if (dock == null || dock.exiting) return;
+        OPEN.put(player.getUUID(), new Dock(dock.terminal, dock.start, dock.started, false, true,
+            player.server.getTickCount()));
+        TransferNetwork.cabinExit(player, dock.terminal, dock.start);
     }
 
     public static void forceClose(ServerPlayer player) {
@@ -153,10 +157,22 @@ public final class DispatchController {
         Dock dock = OPEN.get(player.getUUID());
         if (dock != null) {
             int age = player.server.getTickCount() - dock.started;
-            if (pos == null || !pos.equals(dock.terminal) || !player.isAlive() || !eligible(player, pos)
+            if (pos == null || !pos.equals(dock.terminal) || !player.isAlive()
+                || (!dock.exiting && !eligible(player, pos))
                 || !player.level().getBlockState(pos).is(DispatchBlocks.TERMINAL.get())
                 || (dock.ready && age - FlightMotion.DOCK > 600)) {
                 forceClose(player);
+            } else if (dock.exiting) {
+                int exitAge = player.server.getTickCount() - dock.exitStarted;
+                Vec3 cabin = cabinPosition(pos);
+                Vec3 position = cabin.lerp(dock.start, FlightMotion.smooth(FlightMotion.progress(exitAge, FlightMotion.EJECT)));
+                player.connection.teleport(position.x, position.y, position.z, player.getYRot(), player.getXRot());
+                player.setDeltaMovement(Vec3.ZERO);
+                player.fallDistance = 0;
+                if (exitAge >= FlightMotion.EJECT) {
+                    OPEN.remove(player.getUUID());
+                    PlayerParcel.unpack(player);
+                }
             } else {
                 Vec3 center = cabinPosition(pos);
                 Vec3 position = dock.start.lerp(center, FlightMotion.smooth(FlightMotion.progress(age, FlightMotion.DOCK)));
@@ -164,7 +180,7 @@ public final class DispatchController {
                 player.setDeltaMovement(Vec3.ZERO);
                 player.fallDistance = 0;
                 if (!dock.ready && age >= FlightMotion.DOCK) {
-                    OPEN.put(player.getUUID(), new Dock(dock.terminal, dock.start, dock.started, true));
+                    OPEN.put(player.getUUID(), new Dock(dock.terminal, dock.start, dock.started, true, false, 0));
                     TransferNetwork.open(player, pos, DispatchLevel.availableDimensions(player.server));
                 }
             }
@@ -200,7 +216,7 @@ public final class DispatchController {
             return false;
         }
         Dock dock = OPEN.get(player.getUUID());
-        if (dock == null || !dock.ready || !dock.terminal.equals(terminal)) {
+        if (dock == null || !dock.ready || dock.exiting || !dock.terminal.equals(terminal)) {
             player.displayClientMessage(
                 Component.translatable("message.dimensionworks_transfer.dispatch_session_expired"), true);
             return false;
@@ -249,7 +265,7 @@ public final class DispatchController {
         return true;
     }
 
-    private record Dock(BlockPos terminal, Vec3 start, int started, boolean ready) {}
+    private record Dock(BlockPos terminal, Vec3 start, int started, boolean ready, boolean exiting, int exitStarted) {}
 
     private static boolean travel(ServerPlayer player, ReturnPoint source, ResourceLocation id)
             throws ReflectiveOperationException, IOException {

@@ -12,6 +12,7 @@ public final class TransferClientPayloads {
     private TransferClientPayloads() {}
 
     public static void open(TransferNetwork.OpenDispatch packet) {
+        TransitSequence.selecting();
         DispatchScreen.open(packet.pos(), packet.dimensions());
     }
     public static void tutorial(TransferNetwork.TutorialState packet) {
@@ -30,7 +31,10 @@ public final class TransferClientPayloads {
         TransitSequence.cabin(packet.terminal(), packet.start());
     }
     public static void flight(TransferNetwork.CinematicFlight packet) {
-        TransitSequence.flight(packet.color(), packet.emitter());
+        TransitSequence.flight(packet.color(), packet.emitter(), packet.source(), packet.destination());
+    }
+    public static void cabinExit(TransferNetwork.CabinExit packet) {
+        TransitSequence.cabinExit();
     }
     public static void arrived(TransferNetwork.FlightArrival packet) {
         TransitSequence.markArrival(packet.position());

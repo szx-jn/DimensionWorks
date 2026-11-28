@@ -18,7 +18,7 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 public final class TransferNetwork {
     private TransferNetwork() {}
     public static void register(RegisterPayloadHandlersEvent event) {
-        var registrar=event.registrar("6");
+        var registrar=event.registrar("7");
         registrar.playToServer(TransferToggleRequest.TYPE, TransferToggleRequest.CODEC, (packet,context)->{
             if(context.player() instanceof ServerPlayer player)TransferServices.networkRouter().onToggleRequested(player);
         });
@@ -37,6 +37,7 @@ public final class TransferNetwork {
         });
         registrar.playToClient(FlightArrival.TYPE, FlightArrival.CODEC, (packet,context)->TransferClientPayloads.arrived(packet));
         registrar.playToClient(CabinEntry.TYPE, CabinEntry.CODEC, (packet,context)->TransferClientPayloads.cabin(packet));
+        registrar.playToClient(CabinExit.TYPE, CabinExit.CODEC, (packet,context)->TransferClientPayloads.cabinExit(packet));
         registrar.playToClient(CinematicFlight.TYPE, CinematicFlight.CODEC, (packet,context)->TransferClientPayloads.flight(packet));
         registrar.playToClient(CancelCinematic.TYPE, CancelCinematic.CODEC, (packet,context)->TransferClientPayloads.cancelCinematic());
     }
@@ -52,8 +53,12 @@ public final class TransferNetwork {
     public static void cabin(ServerPlayer player,BlockPos terminal,Vec3 start) {
         PacketDistributor.sendToPlayer(player,new CabinEntry(terminal,start));
     }
+    public static void cabinExit(ServerPlayer player,BlockPos terminal,Vec3 start) {
+        PacketDistributor.sendToPlayer(player,new CabinExit(terminal,start));
+    }
     public static void flight(ServerPlayer player,ResourceLocation destination,Vec3 emitter) {
-        PacketDistributor.sendToPlayer(player,new CinematicFlight(TransitColor.forDimension(destination),emitter));
+        PacketDistributor.sendToPlayer(player,new CinematicFlight(TransitColor.forDimension(destination),emitter,
+            player.level().dimension().location(),destination));
     }
     public static void arrived(ServerPlayer player,Vec3 position) {
         PacketDistributor.sendToPlayer(player,new FlightArrival(position));
@@ -119,10 +124,18 @@ public final class TransferNetwork {
             (buf,p)->{buf.writeBlockPos(p.terminal); writeVec(buf,p.start);},buf->new CabinEntry(buf.readBlockPos(),readVec(buf)));
         @Override public Type<CabinEntry> type(){return TYPE;}
     }
-    public record CinematicFlight(int color,Vec3 emitter) implements CustomPacketPayload {
+    public record CabinExit(BlockPos terminal,Vec3 start) implements CustomPacketPayload {
+        public static final Type<CabinExit> TYPE=TransferNetwork.type("cabin_exit");
+        public static final StreamCodec<RegistryFriendlyByteBuf,CabinExit> CODEC=StreamCodec.of(
+            (buf,p)->{buf.writeBlockPos(p.terminal); writeVec(buf,p.start);},
+            buf->new CabinExit(buf.readBlockPos(),readVec(buf)));
+        @Override public Type<CabinExit> type(){return TYPE;}
+    }
+    public record CinematicFlight(int color,Vec3 emitter,ResourceLocation source,ResourceLocation destination) implements CustomPacketPayload {
         public static final Type<CinematicFlight> TYPE=TransferNetwork.type("cinematic_flight");
         public static final StreamCodec<RegistryFriendlyByteBuf,CinematicFlight> CODEC=StreamCodec.of(
-            (buf,p)->{buf.writeVarInt(p.color); writeVec(buf,p.emitter);},buf->new CinematicFlight(buf.readVarInt(),readVec(buf)));
+            (buf,p)->{buf.writeVarInt(p.color); writeVec(buf,p.emitter); buf.writeResourceLocation(p.source); buf.writeResourceLocation(p.destination);},
+            buf->new CinematicFlight(buf.readVarInt(),readVec(buf),buf.readResourceLocation(),buf.readResourceLocation()));
         @Override public Type<CinematicFlight> type(){return TYPE;}
     }
     public record FlightArrival(Vec3 position) implements CustomPacketPayload {

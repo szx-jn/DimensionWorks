@@ -126,7 +126,7 @@ public final class CustomGuiClientCheck {
             server(mc, player -> { PackedPlayerState.setPacked(player, true, false); move(player, true); });
         } else if (stage == 101 && mc.screen instanceof DispatchScreen) {
             refuseNext = true;
-            destinationButton(mc, "overworld").onPress(); stage = 102; ticks = 0;
+            clickOverworld(mc); stage = 102; ticks = 0;
         } else if (stage == 102 && ticks > 30) {
             require(refused == 1 && mc.screen == null, "Failed dispatch left/reopened a stale picker");
             require(mc.level.dimension().equals(WDKeys.TRANSFER_LEVEL), "Refused dispatch changed dimension");
@@ -146,7 +146,7 @@ public final class CustomGuiClientCheck {
         } else if (stage == 106 && ticks > 5) {
             server(mc, player -> move(player, true)); stage = 107; ticks = 0;
         } else if (stage == 107 && mc.screen instanceof DispatchScreen) {
-            destinationButton(mc, "overworld").onPress(); stage = 108; ticks = 0;
+            clickOverworld(mc); stage = 108; ticks = 0;
         } else if (stage == 108 && ticks > 20 && mc.level.dimension().equals(Level.OVERWORLD)) {
             require(mc.screen == null, "Successful dispatch retained the picker");
             server(mc, player -> {
@@ -213,9 +213,17 @@ public final class CustomGuiClientCheck {
             .filter(button -> button.getMessage().equals(Component.translatable(key))).findFirst().orElseThrow();
     }
 
-    private static Button destinationButton(Minecraft mc, String path) {
-        return mc.screen.children().stream().filter(Button.class::isInstance).map(Button.class::cast)
-            .filter(button -> button.getMessage().equals(Component.literal(path))).findFirst().orElseThrow();
+    private static void clickOverworld(Minecraft mc) {
+        int width = mc.getWindow().getGuiScaledWidth();
+        int height = mc.getWindow().getGuiScaledHeight();
+        int panelWidth = Math.min(width - 24, 480);
+        int panelHeight = Math.min(height - 24, 440);
+        int gridWidth = Math.min(panelWidth - 20, 142);
+        int gridHeight = 118;
+        int startX = (width - gridWidth) / 2;
+        int startY = (height - panelHeight) / 2 + 39 + Math.max(0, (panelHeight - 48 - gridHeight) / 2);
+        if (!mc.screen.mouseClicked(startX + gridWidth / 2, startY + 59, 0))
+            throw new AssertionError("Could not select the first dimension card");
     }
 
     private static void capture(Minecraft mc, String name) {
