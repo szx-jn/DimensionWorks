@@ -67,9 +67,9 @@ public final class DispatchScreen extends Screen {
         long alexCount = dimensions.stream().filter(ALEX_ROUTES::contains).count();
         if (alexCount > 0) {
             result.add(new Card("alex", Component.translatable("dispatch.dimensionworks_transfer.category.alex"),
-                Component.translatable("dispatch.dimensionworks_transfer.alex_subtitle"),
+                Component.translatable("dispatch.dimensionworks_transfer.alex_count", (int) alexCount),
                 Component.translatable("dispatch.dimensionworks_transfer.category.alex_hint"),
-                ALEX, null, 0x38BDF8, Integer.toString((int) alexCount)));
+                ALEX, null, 0x38BDF8, null));
         }
         return List.copyOf(result);
     }

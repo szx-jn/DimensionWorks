@@ -5,7 +5,7 @@
   "screen.dimensionworks_transfer.dispatch": "选择运输目的地",
   "dispatch.dimensionworks_transfer.category.alex": "亚历克斯洞穴",
   "dispatch.dimensionworks_transfer.category.alex_hint": "浏览洞穴目的地",
-  "dispatch.dimensionworks_transfer.alex_subtitle": "洞穴维度",
+  "dispatch.dimensionworks_transfer.alex_count": "%d 个洞穴维度",
   "dispatch.dimensionworks_transfer.category.single": "点击立即发运",
   "dispatch.dimensionworks_transfer.select_hint": "选择目的地以启动发运",
   "dispatch.dimensionworks_transfer.transition_title": "%s  →  %s",
