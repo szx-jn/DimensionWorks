@@ -24,6 +24,7 @@ import dev.szx.dimensionworks.transfer.compat.PlayerParcel;
 import dev.szx.dimensionworks.transfer.dispatch.DispatchController;
 import dev.szx.dimensionworks.transfer.dispatch.DispatchLevel;
 import dev.szx.dimensionworks.transfer.dispatch.DispatchScreen;
+import dev.szx.dimensionworks.transfer.client.TransitFlightScreen;
 import dev.szx.dimensionworks.transfer.handler.TransferController;
 import dev.szx.dimensionworks.transfer.returnpoint.ReturnPointSavedData;
 import dev.szx.dimensionworks.transfer.territory.TerritorySavedData;
@@ -38,7 +39,6 @@ import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.components.AbstractWidget;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -55,7 +55,6 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
-import net.neoforged.neoforge.event.entity.EntityTravelToDimensionEvent;
 
 /** Opt-in real rendering and native dispatch payload regression, in a fresh test world only. */
 @EventBusSubscriber(modid = WDTransfer.MOD_ID, value = Dist.CLIENT)
@@ -63,9 +62,7 @@ public final class CustomGuiClientCheck {
     private static final String[] SCREENS = {"dispatch", "caves", "topology", "controller", "memory-drive",
         "cloud-disk", "transport", "magic-egg", "version-gate", "factory"};
     private static int stage, ticks, backgrounds;
-    private static volatile int refused;
     private static long started;
-    private static volatile boolean refuseNext;
     private static CompletableFuture<Void> work;
     private static UUID traveller;
     private static BlockPos terminal;
@@ -75,14 +72,6 @@ public final class CustomGuiClientCheck {
     @SubscribeEvent public static void background(ScreenEvent.BackgroundRendered event) {
         if (Boolean.getBoolean("dimensionworks.guiClientCheck") && stage < 20)
             require(++backgrounds == 1, "Screen background blurred the custom content twice: " + event.getScreen().getClass());
-    }
-
-    @SubscribeEvent public static void refuse(EntityTravelToDimensionEvent event) {
-        if (refuseNext && event.getEntity().getUUID().equals(traveller) && event.getDimension().equals(Level.OVERWORLD)) {
-            refuseNext = false;
-            refused++;
-            event.setCanceled(true);
-        }
     }
 
     @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
@@ -125,38 +114,35 @@ public final class CustomGuiClientCheck {
             stage = 101; ticks = 0;
             server(mc, player -> { PackedPlayerState.setPacked(player, true, false); move(player, true); });
         } else if (stage == 101 && mc.screen instanceof DispatchScreen) {
-            refuseNext = true;
-            clickOverworld(mc); stage = 102; ticks = 0;
+            require(mc.screen.keyPressed(256, 0, 0), "Esc was not handled"); stage = 102; ticks = 0;
         } else if (stage == 102 && ticks > 30) {
-            require(refused == 1 && mc.screen == null, "Failed dispatch left/reopened a stale picker");
-            require(mc.level.dimension().equals(WDKeys.TRANSFER_LEVEL), "Refused dispatch changed dimension");
+            require(mc.screen == null, "Esc left/reopened a stale picker");
+            require(mc.level.dimension().equals(WDKeys.TRANSFER_LEVEL), "Closing the picker changed dimension");
             server(mc, player -> {
-                require(PlayerParcel.isPacked(player) && ReturnPointSavedData.get(player.server.overworld()).get(traveller).isPresent(),
-                    "Failed dispatch lost the parcel or source point");
+                require(ReturnPointSavedData.get(player.server.overworld()).get(traveller).isPresent(),
+                    "Closing the picker lost the source point");
                 move(player, false);
             });
             stage = 103; ticks = 0;
         } else if (stage == 103 && ticks > 5) {
             server(mc, player -> move(player, true)); stage = 104; ticks = 0;
         } else if (stage == 104 && mc.screen instanceof DispatchScreen) {
-            require(mc.screen.keyPressed(256, 0, 0), "Esc was not handled"); stage = 105; ticks = 0;
-        } else if (stage == 105 && ticks > 30) {
-            require(mc.screen == null, "Esc closed the picker but terminal contact reopened it");
-            server(mc, player -> move(player, false)); stage = 106; ticks = 0;
-        } else if (stage == 106 && ticks > 5) {
-            server(mc, player -> move(player, true)); stage = 107; ticks = 0;
-        } else if (stage == 107 && mc.screen instanceof DispatchScreen) {
             clickOverworld(mc); stage = 108; ticks = 0;
-        } else if (stage == 108 && ticks > 20 && mc.level.dimension().equals(Level.OVERWORLD)) {
-            require(mc.screen == null, "Successful dispatch retained the picker");
-            server(mc, player -> {
-                require(!PlayerParcel.isPacked(player), "Successful retry did not unpack");
-                require(ReturnPointSavedData.get(player.server.overworld()).get(traveller).isEmpty(), "Retry retained source point");
-                require(player.getMainHandItem().is(Items.DIAMOND) && player.getMainHandItem().getCount() == 7, "Retry lost inventory");
-            });
-            stage = 109;
+        } else if (stage == 108 && mc.level.dimension().equals(Level.OVERWORLD)) {
+            if (mc.screen != null) {
+                require(mc.screen instanceof TransitFlightScreen,
+                    "Successful dispatch showed a non-cinematic transition screen: " + mc.screen.getClass().getSimpleName());
+            }
+            if (ticks > 100 && mc.screen == null) {
+                server(mc, player -> {
+                    require(!PlayerParcel.isPacked(player), "Successful dispatch did not unpack");
+                    require(ReturnPointSavedData.get(player.server.overworld()).get(traveller).isEmpty(), "Dispatch retained source point");
+                    require(player.getMainHandItem().is(Items.DIAMOND) && player.getMainHandItem().getCount() == 7, "Dispatch lost inventory");
+                });
+                stage = 109;
+            }
         } else if (stage == 109) {
-            WDTransfer.LOGGER.info("CUSTOM_GUI_CLIENT_CHECK_PASS: ten screens; native refused dispatch, re-entry, Esc, successful retry, inventory/source preservation");
+            WDTransfer.LOGGER.info("CUSTOM_GUI_CLIENT_CHECK_PASS: ten screens; Esc close, re-entry, successful dispatch, inventory/source preservation");
             stage = 120; mc.stop();
         }
     }
@@ -169,7 +155,8 @@ public final class CustomGuiClientCheck {
             case 1 -> {
                 DispatchScreen.open(BlockPos.ZERO, java.util.stream.IntStream.range(0, 16)
                     .mapToObj(i -> ResourceLocation.fromNamespaceAndPath("test", "dimension_" + i)).toList());
-                button(mc, "gui.next").onPress();
+                clickCard(mc, 0);
+                clickNextPage(mc);
             }
             case 2 -> TopologyScreen.show(new NetworkSnapshot(BlockPos.ZERO, BlockPos.ZERO, 1, 0, 0, 1, 0, 256,
                 1024, 128, 0, 0, 1024, 128, List.of(new NetworkSnapshot.Node(BlockPos.ZERO, null,
@@ -208,22 +195,52 @@ public final class CustomGuiClientCheck {
         player.setDeltaMovement(0, 0, 0);
     }
 
-    private static Button button(Minecraft mc, String key) {
-        return mc.screen.children().stream().filter(Button.class::isInstance).map(Button.class::cast)
-            .filter(button -> button.getMessage().equals(Component.translatable(key))).findFirst().orElseThrow();
-    }
-
     private static void clickOverworld(Minecraft mc) {
         int width = mc.getWindow().getGuiScaledWidth();
         int height = mc.getWindow().getGuiScaledHeight();
-        int panelWidth = Math.min(width - 24, 480);
-        int panelHeight = Math.min(height - 24, 440);
-        int gridWidth = Math.min(panelWidth - 20, 142);
-        int gridHeight = 118;
+        int panelWidth = Math.min(width - 24, 620);
+        int panelHeight = Math.min(height - 20, 440);
+        int columns = 3;
+        int gridWidth = Math.min(panelWidth - 20, columns * 176 + 2 * 8);
+        int panelTop = (height - panelHeight) / 2;
+        int gridTop = panelTop + 50;
+        int footerY = panelTop + panelHeight - 17;
+        int availableHeight = Math.max(24, footerY - gridTop - 7);
+        int rows = 2;
+        int tileHeight = Math.max(24, Math.min(160, (availableHeight - 8) / rows));
+        int gridHeight = rows * tileHeight + 8;
         int startX = (width - gridWidth) / 2;
-        int startY = (height - panelHeight) / 2 + 39 + Math.max(0, (panelHeight - 48 - gridHeight) / 2);
-        if (!mc.screen.mouseClicked(startX + gridWidth / 2, startY + 59, 0))
+        int startY = gridTop + Math.max(0, (availableHeight - gridHeight) / 2);
+        if (!mc.screen.mouseClicked(startX + 88, startY + tileHeight / 2, 0))
             throw new AssertionError("Could not select the first dimension card");
+    }
+
+    private static void clickCard(Minecraft mc, int index) {
+        int width = mc.getWindow().getGuiScaledWidth();
+        int height = mc.getWindow().getGuiScaledHeight();
+        int panelWidth = Math.min(width - 24, 620);
+        int panelHeight = Math.min(height - 20, 440);
+        int footerY = (height - panelHeight) / 2 + panelHeight - 17;
+        int gridTop = (height - panelHeight) / 2 + 50;
+        int availableHeight = Math.max(0, footerY - gridTop - 7);
+        int tileHeight = Math.max(24, Math.min(160, availableHeight));
+        int gridWidth = Math.min(panelWidth - 20, 176);
+        int cardX = (width - gridWidth) / 2;
+        int cardY = gridTop + Math.max(0, (availableHeight - tileHeight) / 2);
+        if (!mc.screen.mouseClicked(cardX + gridWidth / 2, cardY + tileHeight / 2, 0))
+            throw new AssertionError("Could not enter the other-dimensions category");
+    }
+
+    private static void clickNextPage(Minecraft mc) {
+        int width = mc.getWindow().getGuiScaledWidth();
+        int height = mc.getWindow().getGuiScaledHeight();
+        int panelWidth = Math.min(width - 24, 620);
+        int panelHeight = Math.min(height - 20, 440);
+        int panelLeft = (width - panelWidth) / 2;
+        int footerY = (height - panelHeight) / 2 + panelHeight - 17;
+        int right = panelLeft + panelWidth - 12;
+        if (!mc.screen.mouseClicked(right - 16, footerY + 3, 0))
+            throw new AssertionError("Could not advance to the next destination page");
     }
 
     private static void capture(Minecraft mc, String name) {

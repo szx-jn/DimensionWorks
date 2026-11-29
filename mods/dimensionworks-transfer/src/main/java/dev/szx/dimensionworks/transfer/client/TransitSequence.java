@@ -30,6 +30,7 @@ public final class TransitSequence {
     private static CameraType previousCameraType;
     private static boolean targetReady;
     private static double loadedProgress;
+    private static int loadedChunks;
     private static int loadingSampleTicks;
     private static int cabinExitTicks;
 
@@ -67,6 +68,7 @@ public final class TransitSequence {
         targetDimension = destination;
         targetReady = false;
         loadedProgress = 0;
+        loadedChunks = 0;
         loadingSampleTicks = 0;
         DispatchScreen.beginCinematicClose();
     }
@@ -106,7 +108,15 @@ public final class TransitSequence {
     }
 
     public static double loadingProgress() {
-        return targetReady ? 1 : loadedProgress;
+        return loadedProgress;
+    }
+
+    public static int loadedChunks() {
+        return loadedChunks;
+    }
+
+    public static boolean arrivalReady() {
+        return targetReady;
     }
 
     private static void sampleLoadingProgress() {
@@ -114,6 +124,7 @@ public final class TransitSequence {
         if (client.level == null || client.player == null || targetDimension == null
             || !client.level.dimension().location().equals(targetDimension)) {
             loadedProgress = 0;
+            loadedChunks = 0;
             return;
         }
         int centerX = client.player.chunkPosition().x;
@@ -126,6 +137,7 @@ public final class TransitSequence {
                     net.minecraft.world.level.chunk.status.ChunkStatus.FULL, false) != null) loaded++;
             }
         }
+        loadedChunks = loaded;
         loadedProgress = loaded / (double) expected;
     }
 
@@ -249,6 +261,7 @@ public final class TransitSequence {
         targetDimension = null;
         targetReady = false;
         loadedProgress = 0;
+        loadedChunks = 0;
         restoreCameraType();
     }
 
@@ -261,6 +274,7 @@ public final class TransitSequence {
         targetDimension = null;
         targetReady = false;
         loadedProgress = 0;
+        loadedChunks = 0;
         loadingSampleTicks = 0;
         cabinExitTicks = 0;
         restoreCameraType();
