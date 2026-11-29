@@ -31,17 +31,10 @@ public final class TransitOrbRenderer {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES
             || (!TransitSequence.flightActive() && !TransitSequence.landingActive())) return;
         Minecraft client = Minecraft.getInstance();
-        Vec3 position;
         float partialTick = event.getPartialTick().getGameTimeDeltaPartialTick(false);
         TransitSequence.CameraFrame frame = TransitSequence.cameraFrame(partialTick);
-        if (frame == null) return;
-        if (frame.absolute()) {
-            position = frame.absolutePosition();
-        } else {
-            Vec3 arrival = TransitSequence.arrival();
-            if (arrival == null) return;
-            position = arrival.add(0, frame.verticalOffset() + 0.8, 0);
-        }
+        Vec3 position = TransitSequence.orbPosition(partialTick);
+        if (frame == null || position == null) return;
         Vec3 camera = event.getCamera().getPosition();
         PoseStack pose = event.getPoseStack();
         pose.pushPose();

@@ -1,6 +1,7 @@
 package dev.szx.dimensionworks.transfer;
 
 import dev.szx.dimensionworks.transfer.access.TransferAccess;
+import dev.szx.dimensionworks.transfer.client.TransitSequence;
 import dev.szx.dimensionworks.transfer.client.TransitFlightScreen;
 import dev.szx.dimensionworks.transfer.compat.PlayerParcel;
 import dev.szx.dimensionworks.transfer.network.TransferNetwork;
@@ -9,6 +10,7 @@ import dev.szx.dimensionworks.transfer.returnpoint.ReturnPointSavedData;
 import dev.szx.dimensionworks.transfer.territory.Territory;
 import dev.szx.dimensionworks.transfer.territory.TerritorySavedData;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.CameraType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
@@ -36,6 +38,10 @@ public final class TransferTravelClientCheck {
     private static boolean returnCinematicSeen;
     private static boolean entryProgressCompleteSeen;
     private static boolean returnProgressCompleteSeen;
+    private static boolean entryCinematicFinished;
+    private static boolean returnCinematicFinished;
+    private static int entryCompletionBaseline;
+    private static int returnCompletionBaseline;
 
     @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
         if (!Boolean.getBoolean("dimensionworks.transferTravelClientCheck") || stage == 8) return;
@@ -44,6 +50,13 @@ public final class TransferTravelClientCheck {
         if (client.player == null || client.level == null || client.getSingleplayerServer() == null) return;
         if (client.screen instanceof TransitFlightScreen) {
             require(client.getOverlay() == null, "Cinematic travel must not display the vanilla loading overlay");
+            require(client.options.getCameraType() == CameraType.THIRD_PERSON_BACK,
+                "The cinematic must keep an external third-person camera");
+            var cameraFrame = TransitSequence.cameraFrame(0);
+            var orbPosition = TransitSequence.orbPosition(0);
+            require(cameraFrame != null && cameraFrame.absolute() && cameraFrame.absolutePosition() != null
+                && orbPosition != null && cameraFrame.absolutePosition().distanceTo(orbPosition) >= 2.5,
+                "The flight camera must remain outside the player orb");
             if (stage == 4) {
                 entryCinematicSeen = true;
                 if (ticks % 10 == 0) WDTransfer.LOGGER.info("Entry progress sample: {}",
@@ -58,6 +71,18 @@ public final class TransferTravelClientCheck {
                 if (dev.szx.dimensionworks.transfer.client.TransitSequence.loadingProgress() >= 1)
                     returnProgressCompleteSeen = true;
             }
+        }
+        if (stage == 4 && entryCinematicSeen
+            && TransitSequence.successfulFlights() > entryCompletionBaseline) {
+            entryCinematicFinished = true;
+            require(client.options.getCameraType() == CameraType.FIRST_PERSON,
+                "Successful arrival must restore first-person view");
+        }
+        if (stage == 6 && returnCinematicSeen
+            && TransitSequence.successfulFlights() > returnCompletionBaseline) {
+            returnCinematicFinished = true;
+            require(client.options.getCameraType() == CameraType.FIRST_PERSON,
+                "Successful return must restore first-person view");
         }
         ticks++;
         if (stage == 0) {
@@ -84,6 +109,7 @@ public final class TransferTravelClientCheck {
                 ready = true;
             });
         } else if (stage == 3 && ready) {
+            entryCompletionBaseline = TransitSequence.successfulFlights();
             TransferNetwork.sendToggleRequest(); stage = 4; ticks = 0; ready = false;
         } else if (stage == 4 && client.level.dimension().equals(WDKeys.TRANSFER_LEVEL)) {
             var id = client.player.getUUID();
@@ -94,6 +120,7 @@ public final class TransferTravelClientCheck {
             });
             else if (!ready) client.getSingleplayerServer().execute(() -> ready = TerritorySavedData.get(client.getSingleplayerServer().overworld()).isComplete(id));
             if (plot == null || !ready || !allPlotChunks(client)) return;
+            if (!entryCinematicFinished) return;
             if (!packedStateCheckStarted) {
                 packedStateCheckStarted = true;
                 client.getSingleplayerServer().execute(() -> {
@@ -117,11 +144,14 @@ public final class TransferTravelClientCheck {
         } else if (stage == 5 && ticks >= 20 && !(client.screen instanceof TransitFlightScreen)) {
             require(allPlotChunks(client), "Moving to the plot edge unloaded its fixed coverage");
             require(!client.level.getChunkSource().hasChunk(plot.chunkX() + 4, plot.chunkZ() + 1), "A chunk outside the render border reached the client");
+            returnCompletionBaseline = TransitSequence.successfulFlights();
             TransferNetwork.sendToggleRequest(); stage = 6; ticks = 0;
         } else if (stage == 6 && client.level.dimension().equals(Level.OVERWORLD) && ticks > 10) {
+            require(entryCinematicFinished, "Entry cinematic did not finish before returning");
             require(ItemStack.matches(client.player.getMainHandItem(), original), "Return changed original inventory");
             require(returnCinematicSeen, "P-key return must use the custom cinematic transition screen");
             if (!returnProgressCompleteSeen) return;
+            if (!returnCinematicFinished) return;
             require(client.player.position().distanceTo(new net.minecraft.world.phys.Vec3(source.x(), source.y(), source.z())) < .1,
                 "Return did not restore the saved source location");
             stage = 7; ready = false; var id = client.player.getUUID();

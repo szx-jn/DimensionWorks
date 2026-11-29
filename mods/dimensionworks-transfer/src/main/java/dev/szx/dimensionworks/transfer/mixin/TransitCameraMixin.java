@@ -25,11 +25,12 @@ public abstract class TransitCameraMixin {
         if (frame == null) return;
         if (frame.absolute()) {
             Vec3 pos = frame.absolutePosition();
+            if (TransitSequence.landingActive()) {
+                pos = TransitSequence.clipLandingCamera(pos, level, entity);
+            }
             setPosition(pos.x, pos.y, pos.z);
-        } else if (frame.verticalOffset() != 0) {
-            Vec3 pos = getPosition();
-            setPosition(pos.x, pos.y + frame.verticalOffset(), pos.z);
         }
-        setRotation(getYRot(), frame.pitch());
+        float yaw = Float.isNaN(frame.yaw()) ? getYRot() : frame.yaw();
+        setRotation(yaw, frame.pitch());
     }
 }

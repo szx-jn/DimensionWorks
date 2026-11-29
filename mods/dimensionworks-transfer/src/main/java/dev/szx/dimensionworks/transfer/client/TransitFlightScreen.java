@@ -36,16 +36,10 @@ public final class TransitFlightScreen extends net.minecraft.client.gui.screens.
         if (destinationReady && !descentStarted
             && System.currentTimeMillis() - openedAt >= JOURNEY_INTRO_MILLIS
             && targetReadyTicks >= 10) {
-            if (!descentStarted) {
-                descentStarted = true;
-                TransitSequence.beginLanding(Minecraft.getInstance().player.position());
-            }
-            if (TransitSequence.landingActive()
-                && TransitSequence.landingTicks() >= FlightMotion.DESCENT + FlightMotion.SETTLE) {
-                TransitSequence.finish();
-                Minecraft.getInstance().setScreen(null);
-            }
-        } else if (System.currentTimeMillis() - openedAt > 60_000) {
+            descentStarted = true;
+            TransitSequence.beginLanding(Minecraft.getInstance().player.position());
+        }
+        if (System.currentTimeMillis() - openedAt > 60_000) {
             TransitSequence.cancel();
             Minecraft.getInstance().setScreen(null);
         }
