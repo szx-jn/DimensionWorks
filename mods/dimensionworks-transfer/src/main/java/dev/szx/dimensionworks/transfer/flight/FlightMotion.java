@@ -4,11 +4,11 @@ package dev.szx.dimensionworks.transfer.flight;
 public final class FlightMotion {
     public static final int DOCK = 14;
     public static final int EJECT = 10;
-    public static final int CHARGE = 15;
-    public static final int ASCENT = 29;
+    public static final int CHARGE = 20;
+    public static final int ASCENT = 42;
     public static final int DEPARTURE = CHARGE + ASCENT + 4;
-    public static final int DESCENT = 32;
-    public static final int SETTLE = 12;
+    public static final int DESCENT = 42;
+    public static final int SETTLE = 16;
     public static final double HEIGHT = 192;
 
     private FlightMotion() {}
@@ -26,6 +26,6 @@ public final class FlightMotion {
     }
 
     public static double fadeToBlack(double tick) {
-        return smooth(progress(tick - (DEPARTURE - 8), 8));
+        return smooth(progress(tick - (DEPARTURE - 14), 14));
     }
 }

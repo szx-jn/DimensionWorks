@@ -11,11 +11,12 @@ import net.minecraft.resources.ResourceLocation;
 public final class TransitFlightScreen extends net.minecraft.client.gui.screens.ReceivingLevelScreen {
     private final BooleanSupplier levelReady;
     private final long openedAt = System.currentTimeMillis();
-    private static final long JOURNEY_INTRO_MILLIS = 850;
+    private static final long JOURNEY_INTRO_MILLIS = 1_200;
+    private final dev.szx.dimensionworks.transfer.flight.LoadingProgressAnimation loadingAnimation =
+        new dev.szx.dimensionworks.transfer.flight.LoadingProgressAnimation();
     private boolean descentStarted;
     private boolean targetReadyShown;
     private int targetReadyTicks;
-    private double displayedProgress;
 
     TransitFlightScreen(BooleanSupplier levelReady, net.minecraft.client.gui.screens.ReceivingLevelScreen.Reason reason) {
         super(levelReady, reason);
@@ -24,6 +25,7 @@ public final class TransitFlightScreen extends net.minecraft.client.gui.screens.
 
     @Override
     public void tick() {
+        long now = System.currentTimeMillis();
         boolean destinationReady = levelReady.getAsBoolean() || TransitSequence.loadingProgress() >= 1;
         if (destinationReady) {
             if (!targetReadyShown) {
@@ -33,13 +35,15 @@ public final class TransitFlightScreen extends net.minecraft.client.gui.screens.
                 targetReadyTicks++;
             }
         }
-        if (destinationReady && !descentStarted
-            && System.currentTimeMillis() - openedAt >= JOURNEY_INTRO_MILLIS
-            && targetReadyTicks >= 10) {
+        if (now - openedAt >= JOURNEY_INTRO_MILLIS) {
+            loadingAnimation.observe(TransitSequence.loadingProgress(), now);
+        }
+        if (destinationReady && !descentStarted && targetReadyTicks >= 10
+            && loadingAnimation.complete(now)) {
             descentStarted = true;
             TransitSequence.beginLanding(Minecraft.getInstance().player.position());
         }
-        if (System.currentTimeMillis() - openedAt > 60_000) {
+        if (now - openedAt > 60_000) {
             TransitSequence.cancel();
             Minecraft.getInstance().setScreen(null);
         }
@@ -60,10 +64,10 @@ public final class TransitFlightScreen extends net.minecraft.client.gui.screens.
     }
 
     private void renderJourney(GuiGraphics graphics, float partialTick) {
-        double loadProgress = TransitSequence.loadingProgress();
-        double intro = Math.clamp((System.currentTimeMillis() - openedAt) / (double) JOURNEY_INTRO_MILLIS, 0, 1);
+        long now = System.currentTimeMillis();
+        double intro = Math.clamp((now - openedAt) / (double) JOURNEY_INTRO_MILLIS, 0, 1);
         double introProgress = smooth(intro);
-        displayedProgress = Math.max(displayedProgress, loadProgress);
+        double displayedProgress = intro < 1 ? 0 : loadingAnimation.progress(now);
 
         graphics.fill(0, 0, width, height, 0xFF050912);
         drawBrassFrame(graphics);

@@ -4,6 +4,7 @@ import dev.szx.dimensionworks.transfer.access.TransferAccess;
 import dev.szx.dimensionworks.transfer.client.TransitSequence;
 import dev.szx.dimensionworks.transfer.client.TransitFlightScreen;
 import dev.szx.dimensionworks.transfer.compat.PlayerParcel;
+import dev.szx.dimensionworks.transfer.dispatch.AlexCavesDestination;
 import dev.szx.dimensionworks.transfer.network.TransferNetwork;
 import dev.szx.dimensionworks.transfer.returnpoint.ReturnPoint;
 import dev.szx.dimensionworks.transfer.returnpoint.ReturnPointSavedData;
@@ -40,6 +41,7 @@ public final class TransferTravelClientCheck {
     private static boolean returnProgressCompleteSeen;
     private static boolean entryCinematicFinished;
     private static boolean returnCinematicFinished;
+    private static boolean alexTransitionFactoriesChecked;
     private static int entryCompletionBaseline;
     private static int returnCompletionBaseline;
 
@@ -58,6 +60,10 @@ public final class TransferTravelClientCheck {
                 && orbPosition != null && cameraFrame.absolutePosition().distanceTo(orbPosition) >= 2.5,
                 "The flight camera must remain outside the player orb");
             if (stage == 4) {
+                if (!alexTransitionFactoriesChecked) {
+                    requireAlexTransitionFactories();
+                    alexTransitionFactoriesChecked = true;
+                }
                 entryCinematicSeen = true;
                 if (ticks % 10 == 0) WDTransfer.LOGGER.info("Entry progress sample: {}",
                     dev.szx.dimensionworks.transfer.client.TransitSequence.loadingProgress());
@@ -134,7 +140,7 @@ public final class TransferTravelClientCheck {
             require(entryCinematicSeen, "P-key entry must use the custom cinematic transition screen");
             if (!entryProgressCompleteSeen) return;
             require(ItemStack.matches(client.player.getMainHandItem(), original), "Entry changed item count or components");
-            require(packedAtTransfer, "P-key entry must preserve the packed-player state");
+            require(!packedAtTransfer, "P-key entry must not pack the player");
             WDTransfer.LOGGER.info("TRANSFER CLIENT COVERAGE CHECK PASSED: native key access, unchanged item components and all 25 plot/border chunks");
             stage = 5; ticks = 0;
             client.getSingleplayerServer().execute(() -> {
@@ -175,5 +181,17 @@ public final class TransferTravelClientCheck {
                 if (!client.level.getChunkSource().hasChunk(x, z)) return false;
         return true;
     }
+
+    private static void requireAlexTransitionFactories() {
+        for (AlexCavesDestination destination : AlexCavesDestination.values()) {
+            var factory = net.neoforged.neoforge.client.DimensionTransitionScreenManager.getScreen(
+                destination.key(), WDKeys.TRANSFER_LEVEL);
+            var screen = factory.create(() -> false,
+                net.minecraft.client.gui.screens.ReceivingLevelScreen.Reason.OTHER);
+            require(screen instanceof TransitFlightScreen,
+                "Dispatch to " + destination.key().location() + " must use the custom transition screen");
+        }
+    }
+
     private static void require(boolean condition, String message) { if (!condition) throw new AssertionError(message); }
 }

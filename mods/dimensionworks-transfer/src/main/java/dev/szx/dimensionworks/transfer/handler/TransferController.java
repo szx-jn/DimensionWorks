@@ -42,6 +42,7 @@ public final class TransferController {
         Optional<ReturnPoint> point = ReturnPointSavedData.get(player.server.overworld()).get(player.getUUID());
         if (point.isEmpty()) return returnToSavedPoint(player);
         return ParcelFlight.start(player, point.get().dimension(), player.getEyePosition(),
+            ParcelFlight.PackingPolicy.PRESERVE,
             TransferController::completeReturn);
     }
 
@@ -77,7 +78,8 @@ public final class TransferController {
             player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot());
         Optional<BlockPos> landing = TerritoryManager.prepareTransfer(player);
         if (landing.isEmpty()) return false;
-        return ParcelFlight.start(player, WDKeys.TRANSFER_LEVEL.location(), player.getEyePosition(), traveller -> {
+        return ParcelFlight.start(player, WDKeys.TRANSFER_LEVEL.location(), player.getEyePosition(),
+            ParcelFlight.PackingPolicy.PRESERVE, traveller -> {
             TerritoryManager.arriveTransfer(traveller, landing.get());
             if (!traveller.serverLevel().dimension().equals(WDKeys.TRANSFER_LEVEL)) return false;
             ReturnPointSavedData.get(traveller.server.overworld()).put(traveller.getUUID(), point);

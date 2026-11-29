@@ -3,11 +3,8 @@ package dev.szx.dimensionworks.transfer.dispatch;
 import dev.szx.dimensionworks.transfer.network.TransferNetwork;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
-import java.util.Set;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -17,7 +14,6 @@ import net.minecraft.resources.ResourceLocation;
 public final class DispatchScreen extends Screen {
     private static final int MAX_PANEL_WIDTH = 620;
     private static final int MAX_PANEL_HEIGHT = 440;
-    private static final int PAGE_SIZE = 6;
     private static final int CARD_GAP = 8;
     private static final ResourceLocation OVERWORLD = texture("overworld");
     private static final ResourceLocation NETHER = texture("nether");
@@ -27,22 +23,12 @@ public final class DispatchScreen extends Screen {
     private static final List<ResourceLocation> ALEX_ROUTES = List.of(
         dim("magnetic_caves"), dim("primordial_caves"), dim("toxic_caves"),
         dim("abyssal_chasm"), dim("forlorn_hollows"), dim("candy_cavity"));
-    private static final Set<ResourceLocation> VANILLA_AND_TWILIGHT = Set.of(
-        ResourceLocation.withDefaultNamespace("overworld"),
-        ResourceLocation.withDefaultNamespace("the_nether"),
-        ResourceLocation.withDefaultNamespace("the_end"),
-        ResourceLocation.fromNamespaceAndPath("twilightforest", "twilight_forest"));
-
     private final BlockPos terminal;
     private final List<ResourceLocation> dimensions;
     private static volatile boolean tutorialLocked;
     private boolean closingForCinematic;
     private String category;
-    private String searchQuery = "";
-    private int page;
-    private List<Card> allCards = List.of();
     private List<Card> cards = List.of();
-    private EditBox searchField;
 
     private DispatchScreen(BlockPos terminal, List<ResourceLocation> dimensions) {
         super(Component.translatable("screen.dimensionworks_transfer.dispatch"));
@@ -69,44 +55,7 @@ public final class DispatchScreen extends Screen {
 
     @Override
     protected void init() {
-        allCards = category == null ? categoryCards() : destinationCards();
-        updatePage();
-        searchField = null;
-        if ("other".equals(category)) {
-            int left = panelLeft();
-            int top = panelTop();
-            int panelWidth = panelWidth();
-            searchField = new EditBox(font, left + 14, top + 49, Math.max(80, panelWidth - 132), 18,
-                Component.translatable("dispatch.dimensionworks_transfer.search"));
-            searchField.setBordered(false);
-            searchField.setTextColor(0xFFF2F5F3);
-            searchField.setMaxLength(128);
-            searchField.setHint(Component.translatable("dispatch.dimensionworks_transfer.search"));
-            searchField.setValue(searchQuery);
-            searchField.setResponder(value -> {
-                searchQuery = value;
-                page = 0;
-                updatePage();
-            });
-            addRenderableWidget(searchField);
-        }
-    }
-
-    private void updatePage() {
-        List<Card> filtered = allCards;
-        if ("other".equals(category) && !searchQuery.isBlank()) {
-            String needle = searchQuery.trim().toLowerCase(Locale.ROOT);
-            filtered = allCards.stream().filter(card -> {
-                String name = card.title.getString().toLowerCase(Locale.ROOT);
-                String subtitle = card.subtitle.getString().toLowerCase(Locale.ROOT);
-                String id = card.route == null ? "" : card.route.toString().toLowerCase(Locale.ROOT);
-                return name.contains(needle) || subtitle.contains(needle) || id.contains(needle);
-            }).toList();
-        }
-        int pages = Math.max(1, (filtered.size() + PAGE_SIZE - 1) / PAGE_SIZE);
-        page = Math.clamp(page, 0, pages - 1);
-        int start = Math.min(page * PAGE_SIZE, filtered.size());
-        cards = filtered.subList(start, Math.min(start + PAGE_SIZE, filtered.size()));
+        cards = category == null ? categoryCards() : destinationCards();
     }
 
     private List<Card> categoryCards() {
@@ -120,15 +69,7 @@ public final class DispatchScreen extends Screen {
             result.add(new Card("alex", Component.translatable("dispatch.dimensionworks_transfer.category.alex"),
                 Component.translatable("dispatch.dimensionworks_transfer.alex_count", (int) alexCount),
                 Component.translatable("dispatch.dimensionworks_transfer.category.alex_hint"),
-                ALEX, null, 0x38BDF8, Integer.toString((int) alexCount)));
-        }
-        int otherCount = (int) dimensions.stream()
-            .filter(id -> !VANILLA_AND_TWILIGHT.contains(id) && !ALEX_ROUTES.contains(id)).count();
-        if (otherCount > 0) {
-            result.add(new Card("other", Component.translatable("dispatch.dimensionworks_transfer.category.other"),
-                Component.translatable("dispatch.dimensionworks_transfer.category.other_hint"),
-                Component.translatable("dispatch.dimensionworks_transfer.registered_count", otherCount),
-                texture("other"), null, 0x94A3B8, Integer.toString(otherCount)));
+                ALEX, null, 0x38BDF8, null));
         }
         return List.copyOf(result);
     }
@@ -144,16 +85,12 @@ public final class DispatchScreen extends Screen {
     private List<Card> destinationCards() {
         List<ResourceLocation> routes = switch (category) {
             case "alex" -> dimensions.stream().filter(ALEX_ROUTES::contains).toList();
-            case "other" -> dimensions.stream()
-                .filter(id -> !VANILLA_AND_TWILIGHT.contains(id) && !ALEX_ROUTES.contains(id)).toList();
             default -> List.of();
         };
         List<Card> result = new ArrayList<>();
         for (ResourceLocation route : routes) {
-            boolean alexRoute = ALEX_ROUTES.contains(route);
-            ResourceLocation image = alexRoute ? texture(route.getPath()) : texture("other");
             result.add(new Card(route.toString(), dimensionName(route), dimensionSubtitle(route),
-                landingHint(route), image, route, accent(route), null));
+                landingHint(route), texture(route.getPath()), route, accent(route), null));
         }
         return List.copyOf(result);
     }
@@ -244,7 +181,7 @@ public final class DispatchScreen extends Screen {
     }
 
     private int gridTop() {
-        return panelTop() + ("other".equals(category) ? 75 : 50);
+        return panelTop() + 50;
     }
 
     private int footerY() {
@@ -334,17 +271,9 @@ public final class DispatchScreen extends Screen {
         graphics.fill(panelLeft + 10, panelTop + 34, panelRight - 10, panelTop + 35, 0xFFC89B54);
         graphics.fill(panelLeft + 10, panelTop + 36, panelRight - 10, panelTop + 37, 0xFF262C3A);
 
-        if ("other".equals(category)) {
-            graphics.fill(panelLeft + 10, panelTop + 45, panelRight - 10, panelTop + 69, 0xFF111821);
-            graphics.fill(panelLeft + 10, panelTop + 45, panelRight - 10, panelTop + 46, 0xFF394858);
-            int filtered = filteredCount();
-            Component count = Component.translatable("dispatch.dimensionworks_transfer.registered_count", filtered);
-            graphics.drawString(font, ellipsize(count, 96), panelRight - 106, panelTop + 54, 0xFF94A3B8);
-        } else {
-            Component current = currentDimensionLabel();
-            graphics.drawString(font, ellipsize(current, panelWidth - 32),
-                panelLeft + 14, panelTop + 40, 0xFFCBD5E1);
-        }
+        Component current = currentDimensionLabel();
+        graphics.drawString(font, ellipsize(current, panelWidth - 32),
+            panelLeft + 14, panelTop + 40, 0xFFCBD5E1);
 
         drawCards(graphics, mouseX, mouseY);
         drawFooter(graphics, mouseX, mouseY);
@@ -354,9 +283,6 @@ public final class DispatchScreen extends Screen {
         if (category == null) return title;
         if ("alex".equals(category)) {
             return Component.translatable("dispatch.dimensionworks_transfer.category.alex");
-        }
-        if ("other".equals(category)) {
-            return Component.translatable("dispatch.dimensionworks_transfer.category.other");
         }
         return title;
     }
@@ -368,16 +294,6 @@ public final class DispatchScreen extends Screen {
         ResourceLocation id = Minecraft.getInstance().level.dimension().location();
         return Component.translatable("dispatch.dimensionworks_transfer.current_dimension",
             dimensionName(id), id.toString());
-    }
-
-    private int filteredCount() {
-        if (!"other".equals(category) || searchQuery.isBlank()) return allCards.size();
-        return (int) allCards.stream().filter(card -> {
-            String needle = searchQuery.trim().toLowerCase(Locale.ROOT);
-            return card.title.getString().toLowerCase(Locale.ROOT).contains(needle)
-                || card.subtitle.getString().toLowerCase(Locale.ROOT).contains(needle)
-                || (card.route != null && card.route.toString().toLowerCase(Locale.ROOT).contains(needle));
-        }).count();
     }
 
     private void drawCards(GuiGraphics graphics, int mouseX, int mouseY) {
@@ -493,23 +409,6 @@ public final class DispatchScreen extends Screen {
             : preview.hint;
         graphics.drawString(font, ellipsize(hint, panelWidth - 180), left + 26, y - 1, 0xFFCBD5E1);
 
-        int pages = Math.max(1, (filteredCount() + PAGE_SIZE - 1) / PAGE_SIZE);
-        if (pages > 1) {
-            int right = left + panelWidth - 12;
-            drawPageControl(graphics, right - 88, y - 4, "‹", page > 0, mouseX, mouseY);
-            Component pageText = Component.translatable("dispatch.dimensionworks_transfer.page", page + 1, pages);
-            graphics.drawCenteredString(font, pageText, right - 47, y - 1, 0xFFE6BE7A);
-            drawPageControl(graphics, right - 24, y - 4, "›", page + 1 < pages, mouseX, mouseY);
-        }
-    }
-
-    private void drawPageControl(GuiGraphics graphics, int x, int y, String text, boolean enabled,
-                                 int mouseX, int mouseY) {
-        boolean hover = mouseX >= x && mouseX < x + 16 && mouseY >= y && mouseY < y + 14;
-        graphics.fill(x, y, x + 16, y + 14,
-            enabled ? hover ? 0xFF4A4030 : 0xFF2D2A24 : 0xFF1B2028);
-        graphics.drawCenteredString(font, text, x + 8, y + 3,
-            enabled ? 0xFFE6BE7A : 0xFF64707E);
     }
 
     private void drawCloseButton(GuiGraphics graphics, int x, int y, int mouseX, int mouseY) {
@@ -560,24 +459,8 @@ public final class DispatchScreen extends Screen {
         if (category != null && mouseX >= panelLeft + 10 && mouseX < panelLeft + 76
             && mouseY >= panelTop + 5 && mouseY < panelTop + 31) {
             category = null;
-            searchQuery = "";
-            page = 0;
             rebuildWidgets();
             return true;
-        }
-        int pages = Math.max(1, (filteredCount() + PAGE_SIZE - 1) / PAGE_SIZE);
-        if (pages > 1 && mouseY >= footerY() - 5) {
-            int right = panelLeft + panelWidth() - 12;
-            if (mouseX >= right - 88 && mouseX < right - 72 && page > 0) {
-                page--;
-                updatePage();
-                return true;
-            }
-            if (mouseX >= right - 24 && mouseX < right - 8 && page + 1 < pages) {
-                page++;
-                updatePage();
-                return true;
-            }
         }
         for (int index = 0; index < cards.size(); index++) {
             int x = cardX(index);
@@ -590,7 +473,6 @@ public final class DispatchScreen extends Screen {
                 TransferNetwork.sendChoice(terminal, card.route.toString());
             } else {
                 category = card.key;
-                page = 0;
                 rebuildWidgets();
             }
             return true;
@@ -601,14 +483,8 @@ public final class DispatchScreen extends Screen {
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if (keyCode == 256) {
-            if (searchField != null && searchField.isFocused()) {
-                searchField.setFocused(false);
-                return true;
-            }
             if (category != null) {
                 category = null;
-                searchQuery = "";
-                page = 0;
                 rebuildWidgets();
                 return true;
             }

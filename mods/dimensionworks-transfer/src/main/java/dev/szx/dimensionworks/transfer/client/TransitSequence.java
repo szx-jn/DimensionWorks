@@ -98,7 +98,6 @@ public final class TransitSequence {
 
     public static void targetReady() {
         targetReady = true;
-        loadedProgress = 1;
     }
 
     public static boolean flightActive() {
@@ -177,7 +176,7 @@ public final class TransitSequence {
     }
 
     public static float blackout(float partialTick) {
-        return (float) FlightMotion.smooth(FlightMotion.progress(flightHeight(partialTick) - 10, 10));
+        return (float) FlightMotion.fadeToBlack(ticks + partialTick);
     }
 
     public static CameraFrame cameraFrame(float partialTick) {
@@ -232,7 +231,11 @@ public final class TransitSequence {
 
     @SubscribeEvent
     public static void render(RenderGuiEvent.Post event) {
-        if (phase == Phase.FLIGHT && !(Minecraft.getInstance().screen instanceof TransitFlightScreen)) {
+        Minecraft client = Minecraft.getInstance();
+        boolean destinationReached = targetDimension != null && client.level != null
+            && client.level.dimension().location().equals(targetDimension);
+        if (phase == Phase.FLIGHT && !destinationReached
+            && !(client.screen instanceof TransitFlightScreen)) {
             int black = (int) (255 * blackout(0));
             renderBeam(event.getGuiGraphics(), black);
         }

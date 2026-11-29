@@ -31,11 +31,12 @@ public final class ParcelFlight {
     }
 
     public static boolean start(ServerPlayer player, ResourceLocation destination, Vec3 emitter,
+                                PackingPolicy packingPolicy,
                                 Predicate<ServerPlayer> travel) {
         if (!player.isAlive() || player.isSpectator() || active(player)) return false;
-        boolean temporary = !PlayerParcel.isPacked(player);
+        boolean temporary = packingPolicy == PackingPolicy.ENSURE_PACKED && !PlayerParcel.isPacked(player);
         player.stopRiding();
-        if (temporary) PlayerParcel.pack(player);
+        if (packingPolicy == PackingPolicy.ENSURE_PACKED && !PlayerParcel.pack(player)) return false;
         hold(player, player.position());
         ACTIVE.put(player.getUUID(), new Flight(player.level().dimension(), player.position(), temporary,
             travel, player.server.getTickCount() + FlightMotion.DEPARTURE));
@@ -117,4 +118,9 @@ public final class ParcelFlight {
 
     private record Flight(ResourceKey<Level> dimension, Vec3 anchor, boolean temporary,
                           Predicate<ServerPlayer> travel, int until) {}
+
+    public enum PackingPolicy {
+        ENSURE_PACKED,
+        PRESERVE
+    }
 }

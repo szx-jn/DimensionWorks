@@ -40,8 +40,8 @@ final class FlightMotionTest {
 
     @Test
     void screenFadesToBlackDuringTheFinalAscentTicks() {
-        assertEquals(0, FlightMotion.fadeToBlack(FlightMotion.DEPARTURE - 8));
-        assertTrue(FlightMotion.fadeToBlack(FlightMotion.DEPARTURE - 4) > 0.45);
+        assertEquals(0, FlightMotion.fadeToBlack(FlightMotion.DEPARTURE - 14));
+        assertTrue(FlightMotion.fadeToBlack(FlightMotion.DEPARTURE - 7) > 0.45);
         assertEquals(1, FlightMotion.fadeToBlack(FlightMotion.DEPARTURE));
     }
 }

@@ -153,10 +153,10 @@ public final class CustomGuiClientCheck {
         switch (index) {
             case 0 -> DispatchScreen.open(BlockPos.ZERO, List.of(ResourceLocation.parse("minecraft:overworld")));
             case 1 -> {
-                DispatchScreen.open(BlockPos.ZERO, java.util.stream.IntStream.range(0, 16)
-                    .mapToObj(i -> ResourceLocation.fromNamespaceAndPath("test", "dimension_" + i)).toList());
+                DispatchScreen.open(BlockPos.ZERO, List.of("magnetic_caves", "primordial_caves", "toxic_caves",
+                    "abyssal_chasm", "forlorn_hollows", "candy_cavity").stream()
+                    .map(path -> ResourceLocation.fromNamespaceAndPath("alex_caves_dimensions", path)).toList());
                 clickCard(mc, 0);
-                clickNextPage(mc);
             }
             case 2 -> TopologyScreen.show(new NetworkSnapshot(BlockPos.ZERO, BlockPos.ZERO, 1, 0, 0, 1, 0, 256,
                 1024, 128, 0, 0, 1024, 128, List.of(new NetworkSnapshot.Node(BlockPos.ZERO, null,
@@ -228,19 +228,7 @@ public final class CustomGuiClientCheck {
         int cardX = (width - gridWidth) / 2;
         int cardY = gridTop + Math.max(0, (availableHeight - tileHeight) / 2);
         if (!mc.screen.mouseClicked(cardX + gridWidth / 2, cardY + tileHeight / 2, 0))
-            throw new AssertionError("Could not enter the other-dimensions category");
-    }
-
-    private static void clickNextPage(Minecraft mc) {
-        int width = mc.getWindow().getGuiScaledWidth();
-        int height = mc.getWindow().getGuiScaledHeight();
-        int panelWidth = Math.min(width - 24, 620);
-        int panelHeight = Math.min(height - 20, 440);
-        int panelLeft = (width - panelWidth) / 2;
-        int footerY = (height - panelHeight) / 2 + panelHeight - 17;
-        int right = panelLeft + panelWidth - 12;
-        if (!mc.screen.mouseClicked(right - 16, footerY + 3, 0))
-            throw new AssertionError("Could not advance to the next destination page");
+            throw new AssertionError("Could not enter the Alex Caves category");
     }
 
     private static void capture(Minecraft mc, String name) {

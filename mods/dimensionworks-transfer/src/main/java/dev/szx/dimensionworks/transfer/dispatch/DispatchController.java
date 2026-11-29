@@ -102,10 +102,13 @@ public final class DispatchController {
             || !player.isAlive() || !player.level().getBlockState(pos).is(DispatchBlocks.TERMINAL.get())) {
             return;
         }
+        if (OPEN.containsKey(player.getUUID()) || TERMINAL_CONTACT.contains(player.getUUID())) return;
 
         boolean firstVisit = !player.getPersistentData()
             .getCompound(Player.PERSISTED_NBT_TAG)
             .getBoolean("dw_terminal_seen");
+        player.stopRiding();
+        if (!PlayerParcel.pack(player)) return;
         if (firstVisit) {
             player.displayClientMessage(
                 Component.translatable("message.dimensionworks_transfer.terminal_hint")
@@ -115,12 +118,7 @@ public final class DispatchController {
         net.minecraft.nbt.CompoundTag persisted = player.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG);
         persisted.putBoolean("dw_terminal_seen", true);
         player.getPersistentData().put(Player.PERSISTED_NBT_TAG, persisted);
-
-        if (!TERMINAL_CONTACT.add(player.getUUID()) || OPEN.containsKey(player.getUUID())) {
-            return;
-        }
-        player.stopRiding();
-        PlayerParcel.pack(player);
+        TERMINAL_CONTACT.add(player.getUUID());
         player.setDeltaMovement(Vec3.ZERO);
         OPEN.put(player.getUUID(), new Dock(pos.immutable(), player.position(), player.server.getTickCount(), false, false, 0));
         TransferNetwork.cabin(player, pos, player.position());
@@ -228,6 +226,7 @@ public final class DispatchController {
             return false;
         }
         if (!ParcelFlight.start(player, destination, Vec3.atBottomCenterOf(terminal).add(0, 1.5, 0),
+            ParcelFlight.PackingPolicy.ENSURE_PACKED,
             traveller -> travelFromTerminal(traveller, destination))) return false;
         OPEN.remove(player.getUUID());
         TERMINAL_CONTACT.remove(player.getUUID());

@@ -2,6 +2,7 @@ package dev.szx.dimensionworks.transfer.client;
 
 import dev.szx.dimensionworks.transfer.WDKeys;
 import dev.szx.dimensionworks.transfer.WDTransfer;
+import dev.szx.dimensionworks.transfer.dispatch.AlexCavesDestination;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.neoforge.client.event.RegisterDimensionSpecialEffectsEvent;
 import net.neoforged.neoforge.client.event.RegisterDimensionTransitionScreenEvent;
@@ -28,5 +29,11 @@ public final class TransferClientSetup {
                 : new ReceivingLevelScreen(ready, reason);
         event.registerIncomingEffect(WDKeys.TRANSFER_LEVEL, factory);
         event.registerOutgoingEffect(WDKeys.TRANSFER_LEVEL, factory);
+        for (AlexCavesDestination destination : AlexCavesDestination.values()) {
+            if (!event.registerConditionalEffect(destination.key(), WDKeys.TRANSFER_LEVEL, factory)) {
+                WDTransfer.LOGGER.warn("A conflicting transition screen is registered for transfer to {}",
+                    destination.key().location());
+            }
+        }
     }
 }
