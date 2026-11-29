@@ -16,7 +16,7 @@ import org.lwjgl.glfw.GLFW;
 @net.neoforged.fml.common.EventBusSubscriber(modid = DimensionWorksMekStress.MOD_ID, value = Dist.CLIENT)
 public final class CloudDiskKeyEvents {
     public static final KeyMapping OPEN_CLOUD = new KeyMapping("key.dimensionworks_mek_stress.cloud_disk",
-        KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_F12, "key.categories.dimensionworks_mek_stress");
+        KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_F10, "key.categories.dimensionworks_mek_stress");
     private CloudDiskKeyEvents() {}
 
     @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
