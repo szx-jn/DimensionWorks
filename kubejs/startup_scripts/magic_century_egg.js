@@ -52,8 +52,8 @@ StartupEvents.registry('item', event => {
 
   event.create('magic_century_egg')
     .displayName(Text.translate('item.kubejs.magic_century_egg'))
-    .tooltip(Text.translate('item.kubejs.magic_century_egg.tooltip.1').gold())
-    .tooltip(Text.translate('item.kubejs.magic_century_egg.tooltip.2').gold())
+    .tooltip(Text.translate('item.kubejs.magic_century_egg.tooltip.1').lightPurple())
+    .tooltip(Text.translate('item.kubejs.magic_century_egg.tooltip.2').lightPurple())
     .texture('kaleidoscope_chinesefood:item/century_egg')
     .rarity($DWMagicEggRarity)
     .glow(true)
