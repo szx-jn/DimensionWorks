@@ -1,3 +1,6 @@
+const $DWMagicEggRarity = Java.loadClass('net.minecraft.world.item.Rarity')
+  .valueOf('DIMENSIONWORKS_TRANSFER_ADVANCED')
+
 StartupEvents.registry('item', event => {
   event.create('century_egg_mixture')
     .displayName(Text.translate('item.kubejs.century_egg_mixture'))
@@ -48,11 +51,11 @@ StartupEvents.registry('item', event => {
     .maxStackSize(1)
 
   event.create('magic_century_egg')
-    .displayName(Text.translate('item.kubejs.magic_century_egg').gold())
-    .tooltip(Text.translate('item.kubejs.magic_century_egg.tooltip.1'))
-    .tooltip(Text.translate('item.kubejs.magic_century_egg.tooltip.2'))
+    .displayName(Text.translate('item.kubejs.magic_century_egg'))
+    .tooltip(Text.translate('item.kubejs.magic_century_egg.tooltip.1').gold())
+    .tooltip(Text.translate('item.kubejs.magic_century_egg.tooltip.2').gold())
     .texture('kaleidoscope_chinesefood:item/century_egg')
-    .rarity('epic')
+    .rarity($DWMagicEggRarity)
     .glow(true)
     .food(food => food
       .nutrition(20)
