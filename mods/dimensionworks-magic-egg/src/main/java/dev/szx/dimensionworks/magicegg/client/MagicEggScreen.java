@@ -352,7 +352,7 @@ public final class MagicEggScreen extends Screen {
         if (page == Page.LEVEL) {
             graphics.drawString(font, fit(text("level_title", editingEntry.name()), panelWidth - 28),
                     left + 14, top + 14, TEXT, false);
-            graphics.drawString(font, fit(editingEntry.id(), panelWidth - 28),
+            graphics.drawString(font, fit(Component.literal(editingEntry.id()), panelWidth - 28),
                     left + 14, top + 36, MUTED, false);
             graphics.drawString(font, text("level_hint"), left + 28, top + 113, RARITY_COLOR, false);
             graphics.fill(left + 24, top + 140, left + panelWidth - 24, top + 172, 0xFF0E1825);
