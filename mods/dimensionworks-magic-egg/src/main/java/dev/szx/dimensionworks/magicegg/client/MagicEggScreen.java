@@ -380,8 +380,9 @@ public final class MagicEggScreen extends Screen {
 
         if (animation == Animation.INJECTION) {
             float progress = Math.max(0.0f, Math.min(1.0f, (animationTicks + partialTick) / INJECTION_TICKS));
-            float total = Math.max(1, Math.min(64, confirmed.size()));
-            for (int index = 0; index < total; index++) {
+            int visualCount = Math.min(64, confirmed.size());
+            float total = Math.max(1, visualCount);
+            for (int index = 0; index < visualCount; index++) {
                 SelectionSession.Choice choice = confirmed.get(index);
                 Entry entry = entriesById.get(choice.id());
                 float delay = total <= 1 ? 0.0f : (index / (total - 1.0f)) * 0.22f;
