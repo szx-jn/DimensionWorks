@@ -11,43 +11,64 @@ class SelectionSessionTest {
     private static final List<String> CATALOGUE = List.of("minecraft:speed", "minecraft:levitation", "minecraft:poison");
 
     @Test
-    void confirmationValidatesIdsAndCannotBeReplayed() {
+    void prepareValidatesTokenIdsLevelsAndDuplicateEntries() {
         SelectionSession session = new SelectionSession(CATALOGUE, List.of(), false, new CompoundTag());
-        assertNull(session.consume(UUID.randomUUID(), false, List.of("minecraft:speed")));
-        assertNull(session.consume(session.token(), false, List.of("missing:effect")));
-        assertEquals(List.of("minecraft:speed", "minecraft:poison"),
-                session.consume(session.token(), false, List.of("minecraft:poison", "minecraft:speed", "minecraft:speed")));
-        assertNull(session.consume(session.token(), false, List.of("minecraft:levitation")));
+        assertNull(session.prepare(UUID.randomUUID(), List.of(new SelectionSession.Choice("minecraft:speed", 5))));
+        assertNull(session.prepare(session.token(), List.of(new SelectionSession.Choice("missing:effect", 5))));
+        assertNull(session.prepare(session.token(), List.of(new SelectionSession.Choice("minecraft:speed", 0))));
+        assertNull(session.prepare(session.token(), List.of(new SelectionSession.Choice("minecraft:speed", 256))));
+        assertNull(session.prepare(session.token(), List.of(
+                new SelectionSession.Choice("minecraft:speed", 1),
+                new SelectionSession.Choice("minecraft:speed", 255))));
+
+        assertEquals(List.of(
+                new SelectionSession.Choice("minecraft:speed", 255),
+                new SelectionSession.Choice("minecraft:poison", 1)),
+                session.prepare(session.token(), List.of(
+                        new SelectionSession.Choice("minecraft:poison", 1),
+                        new SelectionSession.Choice("minecraft:speed", 255))));
     }
 
     @Test
-    void reuseUsesServerHistoryAndIgnoresClientSuppliedSelection() {
-        SelectionSession session = new SelectionSession(CATALOGUE, List.of("minecraft:poison", "removed:effect"), true, new CompoundTag());
-        assertEquals(List.of("minecraft:poison"), session.previous());
-        assertEquals(List.of("minecraft:poison"), session.consume(session.token(), true, List.of("minecraft:speed")));
+    void effectsAreNotReleasedUntilPreparedSessionCompletes() {
+        SelectionSession session = new SelectionSession(CATALOGUE, List.of(), false, new CompoundTag());
+        var choices = List.of(new SelectionSession.Choice("minecraft:speed", 255));
+        assertNull(session.complete(session.token()));
+        assertEquals(choices, session.prepare(session.token(), choices));
+        assertNull(session.prepare(session.token(), choices));
+        assertNull(session.complete(UUID.randomUUID()));
+        assertEquals(choices, session.complete(session.token()));
+        assertNull(session.complete(session.token()));
+        assertNull(session.prepare(session.token(), choices));
     }
 
     @Test
-    void choosingAgainStartsEmptyAndOnlyNewConfirmationReplacesHistory() {
-        SelectionSession session = new SelectionSession(CATALOGUE, List.of("minecraft:poison"), true, new CompoundTag());
-        assertEquals(List.of("minecraft:speed"), session.consume(session.token(), false, List.of("minecraft:speed")));
+    void reuseUsesServerHistoryIncludingEachLevel() {
+        SelectionSession session = new SelectionSession(CATALOGUE, List.of(
+                new SelectionSession.Choice("minecraft:poison", 255),
+                new SelectionSession.Choice("removed:effect", 3),
+                new SelectionSession.Choice("minecraft:speed", 1)), true, new CompoundTag());
+        assertEquals(List.of(
+                new SelectionSession.Choice("minecraft:speed", 1),
+                new SelectionSession.Choice("minecraft:poison", 255)), session.previous());
+        assertTrue(session.hasPrevious());
     }
 
     @Test
-    void emptyConfirmationIsValidAndCanBeReused() {
-        SelectionSession fresh = new SelectionSession(CATALOGUE, List.of(), false, new CompoundTag());
-        assertNull(fresh.consume(fresh.token(), true, List.of()));
-        assertEquals(List.of(), fresh.consume(fresh.token(), false, List.of()));
-        SelectionSession returning = new SelectionSession(CATALOGUE, List.of(), true, new CompoundTag());
-        assertEquals(List.of(), returning.consume(returning.token(), true, List.of()));
+    void emptyConfirmationIsValidAndCanBeCompleted() {
+        SelectionSession session = new SelectionSession(CATALOGUE, List.of(), false, new CompoundTag());
+        assertEquals(List.of(), session.prepare(session.token(), List.of()));
+        assertEquals(List.of(), session.complete(session.token()));
     }
 
     @Test
-    void playersAndNewMealsDoNotShareAuthorization() {
+    void sessionsDoNotShareAuthorization() {
         SelectionSession first = new SelectionSession(CATALOGUE, List.of(), false, new CompoundTag());
         SelectionSession second = new SelectionSession(CATALOGUE, List.of(), false, new CompoundTag());
-        assertNull(second.consume(first.token(), false, List.of("minecraft:speed")));
-        assertEquals(List.of("minecraft:levitation"), second.consume(second.token(), false, List.of("minecraft:levitation")));
-        assertEquals(List.of("minecraft:speed"), first.consume(first.token(), false, List.of("minecraft:speed")));
+        var choice = List.of(new SelectionSession.Choice("minecraft:levitation", 42));
+        assertNull(second.prepare(first.token(), choice));
+        assertEquals(choice, second.prepare(second.token(), choice));
+        assertNull(first.complete(second.token()));
+        assertEquals(choice, second.complete(second.token()));
     }
 }

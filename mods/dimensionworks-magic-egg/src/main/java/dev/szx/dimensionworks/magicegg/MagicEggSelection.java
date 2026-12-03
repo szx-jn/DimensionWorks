@@ -5,17 +5,17 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent;
-import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 
 @EventBusSubscriber(modid = DimensionWorksMagicEgg.MOD_ID)
 public final class MagicEggSelection {
@@ -30,12 +30,12 @@ public final class MagicEggSelection {
     public static void open(ServerPlayer player, CompoundTag countdownData) {
         if (!player.isAlive() || countdownData.getBoolean(PENDING)) return;
         player.closeContainer();
-        // 与原菜单相同，按增益、中立、减益依次应用，同类保留注册顺序。
         List<String> catalogue = BuiltInRegistries.MOB_EFFECT.stream()
                 .sorted(Comparator.comparingInt(effect -> categoryOrder(effect.getCategory())))
                 .map(effect -> BuiltInRegistries.MOB_EFFECT.getKey(effect).toString()).toList();
         SelectionSession session = new SelectionSession(catalogue,
-                SelectionHistory.read(player.getPersistentData()), SelectionHistory.exists(player.getPersistentData()), countdownData);
+                SelectionHistory.readChoices(player.getPersistentData()),
+                SelectionHistory.exists(player.getPersistentData()), countdownData);
         SESSIONS.put(player.getUUID(), session);
         MagicEggNetwork.open(player, session);
     }
@@ -44,23 +44,34 @@ public final class MagicEggSelection {
         return category == MobEffectCategory.BENEFICIAL ? 0 : category == MobEffectCategory.NEUTRAL ? 1 : 2;
     }
 
-    public static void submit(ServerPlayer player, UUID token, boolean reuse, List<String> requested) {
+    /** 收到客户端等级清单后只进行授权与校验；此时还不应用效果。 */
+    public static void prepare(ServerPlayer player, UUID token, List<SelectionSession.Choice> requested) {
         SelectionSession session = SESSIONS.get(player.getUUID());
         if (session == null || !player.isAlive() || session.countdownData().getBoolean(PENDING)) return;
-        List<String> selected = session.consume(token, reuse, requested);
-        if (selected == null) return;
+        List<SelectionSession.Choice> accepted = session.prepare(token, requested);
+        if (accepted != null) MagicEggNetwork.prepared(player, token, accepted);
+    }
+
+    /** 客户端完成注入及爆裂动画后调用，效果与十分钟死亡倒计时在此刻一起生效。 */
+    public static void complete(ServerPlayer player, UUID token) {
+        SelectionSession session = SESSIONS.get(player.getUUID());
+        if (session == null || !player.isAlive() || session.countdownData().getBoolean(PENDING)) return;
+        List<SelectionSession.Choice> choices = session.complete(token);
+        if (choices == null) return;
+
         SESSIONS.remove(player.getUUID());
-        // 先保存，即使某个瞬时效果致死，复活后也能继承这次确认的完整选择。
-        SelectionHistory.save(player.getPersistentData(), selected);
+        SelectionHistory.saveChoices(player.getPersistentData(), choices);
         session.countdownData().putBoolean(PENDING, true);
         session.countdownData().putLong(DEADLINE, player.tickCount + DURATION_TICKS);
-        for (String id : selected) {
-            var holder = BuiltInRegistries.MOB_EFFECT.getHolder(ResourceLocation.parse(id)).orElseThrow();
+
+        for (SelectionSession.Choice choice : choices) {
+            var holder = BuiltInRegistries.MOB_EFFECT.getHolder(ResourceLocation.parse(choice.id())).orElseThrow();
             MobEffect effect = holder.value();
+            int amplifier = choice.level() - 1;
             if (effect.isInstantenous()) {
-                effect.applyInstantenousEffect(player, player, player, 4, 1.0);
+                effect.applyInstantenousEffect(player, player, player, amplifier, 1.0);
             } else {
-                player.addEffect(new MobEffectInstance(holder, DURATION_TICKS, 4, false, true));
+                player.addEffect(new MobEffectInstance(holder, DURATION_TICKS, amplifier, false, true));
             }
             if (!player.isAlive()) return;
         }

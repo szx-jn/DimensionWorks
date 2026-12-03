@@ -1,37 +1,40 @@
 # 魔法皮蛋效果界面
 
-Minecraft 1.21.1 / NeoForge 21.1.267 / Java 21，自研模组 `dimensionworks_magic_egg`，客户端和服务端均需安装。仅负责界面、确认效果与保存选择，不新增物品、配方、创造页签或第三方依赖。
+Minecraft 1.21.1 / NeoForge 21.1.267 / Java 21，自研模组 dimensionworks_magic_egg，客户端和服务端均需安装。仅负责界面、效果等级配置、确认动画与历史记录，不新增物品、配方、创造页签或第三方依赖。
 
-面板、标题与说明在 1.21.1 的 `renderBackground` 阶段绘制，随后由原生 `Screen.render` 绘制控件，避免背景模糊覆盖自定义内容。跨模块图形回归入口见 Transfer 的 `-PtransferClientCheck=gui`。
+## 交互流程
 
-## 行为与界面
+- 食用后打开带缩放淡入的配置界面；存在历史记录时，玩家可选择载入上次配置或从头开始。
+- 效果列表中的每一项都会打开独立等级页。玩家输入 1～255 级，保存后返回列表；已配置项目显示当前等级，可重新编辑或移除。
+- 确认后，服务端先校验会话、效果 ID、重复项和等级并回执。客户端随后播放效果汇聚至皮蛋的收束动画，再播放皮蛋闪光爆裂；只有动画完成后才向服务端释放确认。
+- 服务端收到有效释放后保存历史、启动 10 分钟死亡倒计时，并施加对应等级效果。持续效果持续 10 分钟；瞬时效果在爆裂释放时触发。再次食用仍立即死亡，倒计时与烟花沿用现有 KubeJS 逻辑。
+- 选择列表支持效果名称/模组 ID 搜索、增益/中立/减益分类、滚动、仅看已选和清空。GUI 采用代码绘制，不增加贴图或每 tick 服务端扫描。
+- 取消或关闭不会给予效果、启动倒计时或覆盖历史。空选择仍是有效配置，确认后启动倒计时。
+- 历史记录同时保留旧 ID 列表键，并在新键中保存 ID 与等级。旧版本只含效果 ID 的历史按原有 V 级（5级）读取；新历史可跨死亡、重连、玩家替换与服务器重启继承。
 
-- 保留 `kubejs:magic_century_egg`、原皮蛋禁用规则及现有制作链。KubeJS 在成功食用且没有死亡倒计时时调用界面；倒计时内再次食用仍立即死亡。
-- 所有效果固定 V 级，持续效果改为 10 分钟；瞬时效果在确认时立即应用。确认后同时启动 10 分钟死亡倒计时，死亡及烟花粒子沿用 KubeJS。
-- 倒计时只在当前服务端运行周期内有效：服务端重启后玩家首次登录会清除旧计时；死亡重生及倒计时触发的处决都会清除 `pending/deadline`。上一次效果选择单独保存，仍可跨死亡、重连和重启继承。
-- 管理员可执行 `/dw magicegg clear <玩家>` 手动清除指定在线玩家的 `pending/deadline`，并取消其未完成的选择会话；效果选择历史不受影响。
-- 界面使用代码绘制面板、文字按钮和勾选框，没有物品槽，不新增 GUI 贴图。支持效果名称/模组 ID 搜索、增益/中立/减益分类、滚动多选、仅看已选、清空，以及悬停查看完整名称和 ID。宽屏显示两列，窄屏显示一列；Tab 导航，方向键、PageUp/PageDown、Home/End 可滚动（搜索框有焦点时保留文本编辑功能）。
-- 首次食用进入空选择。已有上次确认记录时，先询问“是否继承上一次的选择”，并列出上次效果供滚动查看。“是”直接应用上次选择并启动倒计时；“否”进入空白选择界面，确认后更新记录。
-- 关闭或取消不返还皮蛋，不给予效果，不启动倒计时，也不覆盖上次记录。确认空选择仍会启动倒计时，并记录空选择。
-- 选择记录存放于玩家 NeoForge 持久化数据的 `PlayerPersisted.dw_magic_century_egg_last_selection`，保存效果 ID 列表；死亡复活、退出重连与服务器重启后保留。更新后已移除的效果不再继承。此前箱子界面没有存储记录，升级后的首次确认才开始记录。
+## 等级语义
 
-## KubeJS 接口
+GUI 的“1～255级”对应 Minecraft 效果实例的 amplifier 0～254：实际传给效果实例的数值为“等级 - 1”。这遵从本功能明确的 255 级上限，不使用原版 amplifier=255 对应的 256 级。
 
-```js
-const $DWMagicEggSelection = Java.loadClass('dev.szx.dimensionworks.magicegg.MagicEggSelection')
-$DWMagicEggSelection.open(player, player.persistentData)
-```
+高等级效果的具体表现取决于各效果自身的实现；数值增加并不保证所有效果都线性增强。尤其瞬时伤害、治疗和具有数值运算的效果可能出现极端结果。
 
-`open(ServerPlayer, CompoundTag countdownData)` 必须在服务端线程调用；只应从魔法皮蛋的食用事件调用。界面不暂停单人世界。第二个参数必须是原食用事件的 KubeJS `persistentData`；它与 NeoForge 的 `getPersistentData()` 是不同数据。服务端只有收到有效会话的确认后才向这份 KubeJS 数据写入原有 `dw_magic_century_egg_pending` 和 `dw_magic_century_egg_deadline`，持续时间常量为 `MagicEggSelection.DURATION_TICKS = 12000`。KubeJS 使用 `player.tickCount` 读取玩家游戏刻；不可用不存在的 `player.age`，否则倒计时可能立即到期。
+## KubeJS 接口与网络时序
 
-每次食用生成独立会话，效果 ID 必须来自该次打开的注册表；继承读取服务端记录，不信任客户端提交的历史列表。会话一次有效，关闭、退出、玩家替换与服务端关闭时清理。NeoForge 载荷协议为 `2`，网络集合上限为 4096 个效果；只提供目标版本网络接口。效果实例使用 1.21.1 Holder，历史仍按注册 ID 保存，离线迁移必须保全原 `PlayerPersisted` 记录。
+KubeJS 食用事件继续调用：
+ 
+    const $DWMagicEggSelection = Java.loadClass('dev.szx.dimensionworks.magicegg.MagicEggSelection')
+    $DWMagicEggSelection.open(player, player.persistentData)
 
-搜索、分类、滚动和勾选只在客户端处理；服务端仅在打开时枚举注册表、确认时保存和应用效果，不新增每 tick 扫描、实体或区块加载。到期死亡及烟花继续复用现有 KubeJS tick。
+open(ServerPlayer, CompoundTag countdownData) 必须在服务端线程调用；只应从魔法皮蛋食用事件调用。第二个参数必须是原食用事件的 KubeJS persistentData，它与 NeoForge 的 getPersistentData() 不同。服务端仅在客户端动画完成、收到有效释放包后写入原有 dw_magic_century_egg_pending 与 dw_magic_century_egg_deadline。持续时间常量为 MagicEggSelection.DURATION_TICKS = 12000。
+
+网络协议提升为 3，拆分为打开配置、提交待注入配置、服务端确认、动画完成释放和取消五类消息。服务端在准备阶段校验客户端所选 ID 是否属于该次注册表目录、等级是否处于 1～255、是否存在重复效果；未收到有效释放前不保存历史、不施加效果、不启动倒计时。每个会话仅能准备和释放一次，退出、玩家替换或服务端停止时清理会话。
 
 ## 开发验证
 
-使用 Java 21，在仓库根目录执行 `./gradlew :dimensionworks-magic-egg:build :dimensionworks-magic-egg:runGameTestServer --no-daemon`，本地 JAR 仅用于开发验证。已通过 7 项 JUnit 回归；JUnit 覆盖会话隔离、无效 ID、重复提交、服务端继承、重新选择、空选择、NBT 保存重载及玩家替换后的历史保留。整合包原有静态契约检查为 `python3 -m unittest scripts.tests.test_magic_century_egg`。
+使用 Java 21，在仓库根目录执行：
 
-`scripts/integration/magic_century_egg_regression.js` 仅用于独立测试世界，尚需同步 NeoForge + KubeJS 接口，验证食用、确认、取消、继承、10 分钟持续时间与再次食用死亡；不随包分发。客户端还需实际检查不同 GUI 缩放下的文字、搜索、多选、滚动和继承提示。构建和单元测试通过不代表已完成游戏内验证。
+    ./gradlew :dimensionworks-magic-egg:build :dimensionworks-magic-egg:runGameTestServer --no-daemon
+    python3 -m unittest scripts.tests.test_magic_century_egg
+    python3 scripts/check_architecture.py
 
-实际 NeoForge 服务器 GameTest 2 项通过：无效 token 被拒绝、有效确认才给予 V 级 10 分钟效果并保存历史与原倒计时、重放被拒绝，以及超限载荷在分配列表前被拒绝。测试使用 NeoForge 的模拟连接配置，仍需实际客户端界面、KubeJS 食用事件、取消/继承和到期死亡联合验收。
+JUnit 覆盖等级范围、无效 ID、重复项、准备/释放时序、空配置、跨会话授权和历史 NBT 迁移。NeoForge GameTest 覆盖最高/最低等级的效果应用、动画释放前不施加效果、死亡倒计时、网络集合上限和管理员恢复。构建与测试通过不等于已在实际 Minecraft 客户端验证转场手感、GUI 缩放或 KubeJS 食用事件。

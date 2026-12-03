@@ -19,12 +19,11 @@ import net.neoforged.neoforge.network.registration.NetworkRegistry;
 @SuppressWarnings("removal")
 public final class MagicEggGameTests {
     @GameTest(template = "empty")
-    public static void selectionAppliesHolderEffectOnlyAfterAuthorizedConfirmation(GameTestHelper helper) throws Exception {
+    public static void effectsApplyOnlyAfterAnimationReleaseAndRespectRequestedLevels(GameTestHelper helper) throws Exception {
         var player = helper.makeMockServerPlayerInLevel();
         NetworkRegistry.configureMockConnection(player.connection.getConnection());
         var countdown = new CompoundTag();
         MagicEggSelection.open(player, countdown);
-        // 仅测试夹具读取会话 token，不向生产接口增加调试或客户端授权入口。
         var field = MagicEggSelection.class.getDeclaredField("SESSIONS");
         field.setAccessible(true);
         @SuppressWarnings("unchecked")
@@ -32,20 +31,33 @@ public final class MagicEggGameTests {
         try {
             var session = sessions.get(player.getUUID());
             helper.assertTrue(session != null, "食用应创建服务端会话");
-            MagicEggSelection.submit(player, UUID.randomUUID(), false, List.of("minecraft:speed"));
+            var choices = List.of(
+                    new SelectionSession.Choice("minecraft:speed", 255),
+                    new SelectionSession.Choice("minecraft:poison", 1));
+            MagicEggSelection.prepare(player, UUID.randomUUID(), choices);
             helper.assertTrue(!countdown.getBoolean("dw_magic_century_egg_pending"), "无效 token 不能启动倒计时");
-            helper.assertTrue(!player.hasEffect(MobEffects.MOVEMENT_SPEED), "无效 token 不能给予效果");
-            MagicEggSelection.submit(player, session.token(), false, List.of("minecraft:speed"));
-            var effect = player.getEffect(MobEffects.MOVEMENT_SPEED);
-            helper.assertTrue(effect != null && effect.getAmplifier() == 4 && effect.getDuration() == 12000,
-                    "授权确认必须给予 V 级、10 分钟效果");
-            helper.assertTrue(countdown.getBoolean("dw_magic_century_egg_pending"), "必须写入原 KubeJS 倒计时数据");
+            helper.assertTrue(!player.hasEffect(MobEffects.MOVEMENT_SPEED), "准备阶段不能提前给予效果");
+
+            MagicEggSelection.prepare(player, session.token(), choices);
+            helper.assertTrue(!countdown.getBoolean("dw_magic_century_egg_pending"), "注入动画前不能启动倒计时");
+            helper.assertTrue(!player.hasEffect(MobEffects.MOVEMENT_SPEED), "注入动画前不能提前给予效果");
+
+            MagicEggSelection.complete(player, session.token());
+            var speed = player.getEffect(MobEffects.MOVEMENT_SPEED);
+            var poison = player.getEffect(MobEffects.POISON);
+            helper.assertTrue(speed != null && speed.getAmplifier() == 254 && speed.getDuration() == 12000,
+                    "255级应映射为 amplifier 254，持续10分钟");
+            helper.assertTrue(poison != null && poison.getAmplifier() == 0 && poison.getDuration() == 12000,
+                    "1级应映射为 amplifier 0，持续10分钟");
+            helper.assertTrue(countdown.getBoolean("dw_magic_century_egg_pending"), "释放动画后必须启动死亡倒计时");
             helper.assertTrue(countdown.getLong("dw_magic_century_egg_deadline") == player.tickCount + 12000,
                     "倒计时必须沿用玩家 tickCount");
-            helper.assertTrue(SelectionHistory.read(player.getPersistentData()).equals(List.of("minecraft:speed")),
-                    "必须保存实际确认的选择");
-            MagicEggSelection.submit(player, session.token(), false, List.of("minecraft:poison"));
-            helper.assertTrue(!player.hasEffect(MobEffects.POISON), "已消费的会话不能重放");
+            helper.assertTrue(SelectionHistory.readChoices(player.getPersistentData()).equals(choices),
+                    "必须保存每个效果的实际等级");
+
+            MagicEggSelection.complete(player, session.token());
+            helper.assertTrue(player.getEffect(MobEffects.MOVEMENT_SPEED).getAmplifier() == 254,
+                    "会话释放不能被重放");
         } finally {
             sessions.remove(player.getUUID());
             player.discard();
@@ -58,11 +70,10 @@ public final class MagicEggGameTests {
         var buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), helper.getLevel().registryAccess());
         try {
             buffer.writeUUID(UUID.randomUUID());
-            buffer.writeBoolean(false);
             buffer.writeVarInt(4097);
             boolean rejected = false;
             try {
-                MagicEggNetwork.Submit.CODEC.decode(buffer);
+                MagicEggNetwork.Prepare.CODEC.decode(buffer);
             } catch (DecoderException expected) {
                 rejected = true;
             }
