@@ -322,6 +322,11 @@ public final class MagicEggScreen extends Screen {
         graphics.fill(0, 0, width, height, (shade << 24) | 0x00081019);
         graphics.fill(left, top, left + panelWidth, top + panelHeight, 0xFA172130);
         graphics.fill(left, top, left + panelWidth, top + 2, RARITY_COLOR);
+        if (animation == Animation.WAITING) {
+            graphics.drawCenteredString(font, text("title"), width / 2, top + 96, TEXT);
+            graphics.drawCenteredString(font, text("waiting"), width / 2, top + 132, RARITY_COLOR);
+            return;
+        }
 
         if (page == Page.REUSE) {
             graphics.drawString(font, text("reuse_title"), left + 14, top + 13, TEXT, false);
@@ -514,7 +519,7 @@ public final class MagicEggScreen extends Screen {
     public boolean keyPressed(int key, int scanCode, int modifiers) {
         if (animation == Animation.INJECTION || animation == Animation.BURST
                 || animation == Animation.COLLAPSING || animation == Animation.EXPANDING) return true;
-        if (page == Page.LIST && !search.isFocused()) {
+        if (page == Page.LIST && search != null && !search.isFocused()) {
             int next = switch (key) {
                 case 264 -> scrollRow + 1;
                 case 265 -> scrollRow - 1;
