@@ -5,6 +5,7 @@ import io.netty.handler.codec.DecoderException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import net.minecraft.client.Minecraft;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -17,28 +18,43 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.handling.IPayloadHandler;
 
 public final class MagicEggNetwork {
-    // 协议中的集合上限，用于限制网络包分配；超过此规模的效果注册表不支持。
     private static final int MAX_EFFECTS = 4096;
 
-    record Open(UUID token, List<String> catalogue, boolean hasPrevious, List<String> previous) implements CustomPacketPayload {
+    record Open(UUID token, List<String> catalogue, boolean hasPrevious,
+                List<SelectionSession.Choice> previous) implements CustomPacketPayload {
         static final Type<Open> TYPE = new Type<>(id("open"));
         static final StreamCodec<RegistryFriendlyByteBuf, Open> CODEC = StreamCodec.of((buffer, message) -> {
             buffer.writeUUID(message.token());
             writeIds(buffer, message.catalogue());
             buffer.writeBoolean(message.hasPrevious());
-            writeIds(buffer, message.previous());
-        }, buffer -> new Open(buffer.readUUID(), readIds(buffer), buffer.readBoolean(), readIds(buffer)));
+            writeChoices(buffer, message.previous());
+        }, buffer -> new Open(buffer.readUUID(), readIds(buffer), buffer.readBoolean(), readChoices(buffer)));
         @Override public Type<Open> type() { return TYPE; }
     }
 
-    record Submit(UUID token, boolean reuse, List<String> selected) implements CustomPacketPayload {
-        static final Type<Submit> TYPE = new Type<>(id("submit"));
-        static final StreamCodec<RegistryFriendlyByteBuf, Submit> CODEC = StreamCodec.of((buffer, message) -> {
+    record Prepare(UUID token, List<SelectionSession.Choice> choices) implements CustomPacketPayload {
+        static final Type<Prepare> TYPE = new Type<>(id("prepare"));
+        static final StreamCodec<RegistryFriendlyByteBuf, Prepare> CODEC = StreamCodec.of((buffer, message) -> {
             buffer.writeUUID(message.token());
-            buffer.writeBoolean(message.reuse());
-            writeIds(buffer, message.selected());
-        }, buffer -> new Submit(buffer.readUUID(), buffer.readBoolean(), readIds(buffer)));
-        @Override public Type<Submit> type() { return TYPE; }
+            writeChoices(buffer, message.choices());
+        }, buffer -> new Prepare(buffer.readUUID(), readChoices(buffer)));
+        @Override public Type<Prepare> type() { return TYPE; }
+    }
+
+    record Prepared(UUID token, List<SelectionSession.Choice> choices) implements CustomPacketPayload {
+        static final Type<Prepared> TYPE = new Type<>(id("prepared"));
+        static final StreamCodec<RegistryFriendlyByteBuf, Prepared> CODEC = StreamCodec.of((buffer, message) -> {
+            buffer.writeUUID(message.token());
+            writeChoices(buffer, message.choices());
+        }, buffer -> new Prepared(buffer.readUUID(), readChoices(buffer)));
+        @Override public Type<Prepared> type() { return TYPE; }
+    }
+
+    record Release(UUID token) implements CustomPacketPayload {
+        static final Type<Release> TYPE = new Type<>(id("release"));
+        static final StreamCodec<RegistryFriendlyByteBuf, Release> CODEC = StreamCodec.of(
+                (buffer, message) -> buffer.writeUUID(message.token()), buffer -> new Release(buffer.readUUID()));
+        @Override public Type<Release> type() { return TYPE; }
     }
 
     record Cancel(UUID token) implements CustomPacketPayload {
@@ -56,14 +72,22 @@ public final class MagicEggNetwork {
 
     public static void register(IEventBus modBus, Dist dist) {
         IPayloadHandler<Open> openHandler = dist == Dist.CLIENT
-                ? (message, context) -> MagicEggScreen.open(message.token(), message.catalogue(),
-                        message.hasPrevious(), message.previous())
+                ? (message, context) -> Minecraft.getInstance().execute(() ->
+                        MagicEggScreen.open(message.token(), message.catalogue(), message.hasPrevious(), message.previous()))
                 : (message, context) -> { throw new IllegalStateException("Client payload received on a dedicated server"); };
+        IPayloadHandler<Prepared> preparedHandler = dist == Dist.CLIENT
+                ? (message, context) -> Minecraft.getInstance().execute(() ->
+                        MagicEggScreen.prepared(message.token(), message.choices()))
+                : (message, context) -> { throw new IllegalStateException("Client payload received on a dedicated server"); };
+
         modBus.addListener((net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent event) -> {
-            var registrar = event.registrar("2");
+            var registrar = event.registrar("3");
             registrar.playToClient(Open.TYPE, Open.CODEC, openHandler);
-            registrar.playToServer(Submit.TYPE, Submit.CODEC, (message, context) ->
-                    MagicEggSelection.submit((ServerPlayer) context.player(), message.token(), message.reuse(), message.selected()));
+            registrar.playToClient(Prepared.TYPE, Prepared.CODEC, preparedHandler);
+            registrar.playToServer(Prepare.TYPE, Prepare.CODEC, (message, context) ->
+                    MagicEggSelection.prepare((ServerPlayer) context.player(), message.token(), message.choices()));
+            registrar.playToServer(Release.TYPE, Release.CODEC, (message, context) ->
+                    MagicEggSelection.complete((ServerPlayer) context.player(), message.token()));
             registrar.playToServer(Cancel.TYPE, Cancel.CODEC, (message, context) ->
                     MagicEggSelection.cancel((ServerPlayer) context.player(), message.token()));
         });
@@ -83,13 +107,40 @@ public final class MagicEggNetwork {
         return List.copyOf(ids);
     }
 
+    private static void writeChoices(FriendlyByteBuf buffer, List<SelectionSession.Choice> choices) {
+        if (choices.size() > MAX_EFFECTS) throw new IllegalArgumentException("Too many magic egg effects");
+        buffer.writeVarInt(choices.size());
+        for (SelectionSession.Choice choice : choices) {
+            buffer.writeResourceLocation(ResourceLocation.parse(choice.id()));
+            buffer.writeVarInt(choice.level());
+        }
+    }
+
+    private static List<SelectionSession.Choice> readChoices(FriendlyByteBuf buffer) {
+        int count = buffer.readVarInt();
+        if (count < 0 || count > MAX_EFFECTS) throw new DecoderException("Invalid magic egg effect count");
+        List<SelectionSession.Choice> choices = new ArrayList<>(count);
+        for (int index = 0; index < count; index++) {
+            choices.add(new SelectionSession.Choice(buffer.readResourceLocation().toString(), buffer.readVarInt()));
+        }
+        return List.copyOf(choices);
+    }
+
     public static void open(ServerPlayer player, SelectionSession session) {
         PacketDistributor.sendToPlayer(player, new Open(session.token(),
                 session.catalogue(), session.hasPrevious(), session.previous()));
     }
 
-    public static void submit(UUID token, boolean reuse, List<String> selected) {
-        PacketDistributor.sendToServer(new Submit(token, reuse, selected));
+    public static void prepare(UUID token, List<SelectionSession.Choice> choices) {
+        PacketDistributor.sendToServer(new Prepare(token, choices));
+    }
+
+    public static void prepared(ServerPlayer player, UUID token, List<SelectionSession.Choice> choices) {
+        PacketDistributor.sendToPlayer(player, new Prepared(token, choices));
+    }
+
+    public static void release(UUID token) {
+        PacketDistributor.sendToServer(new Release(token));
     }
 
     public static void cancel(UUID token) {

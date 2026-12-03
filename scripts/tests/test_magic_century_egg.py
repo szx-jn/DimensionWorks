@@ -115,21 +115,28 @@ class MagicCenturyEggContractTest(unittest.TestCase):
         self.assertIn("event.remove('kaleidoscope_chinesefood:century_egg')", startup)
         self.assertIn("event.remove('kaleidoscope_chinesefood:century_egg')", client)
 
-    def test_magic_egg_uses_stable_food_definition(self) -> None:
+    def test_magic_egg_uses_stable_food_definition_and_rarity(self) -> None:
         startup = (ROOT / "kubejs" / "startup_scripts" / "magic_century_egg.js").read_text(encoding="utf-8")
         server = (ROOT / "kubejs" / "server_scripts" / "magic_century_egg.js").read_text(encoding="utf-8")
 
         self.assertNotIn(".name(", startup)
         self.assertNotIn(".hunger(99999)", startup)
-        self.assertIn(".rarity('epic')", startup)
+        self.assertIn(".rarity($DWMagicEggRarity)", startup)
+        self.assertIn("DIMENSIONWORKS_TRANSFER_ADVANCED", startup)
         self.assertIn(".nutrition(20)", startup)
         self.assertNotIn(".effect(", startup)
         self.assertNotIn(".eaten(", startup)
         gui = (ROOT / "mods/dimensionworks-magic-egg/src/main/java/dev/szx/dimensionworks/magicegg/MagicEggSelection.java").read_text(encoding="utf-8")
+        session = (ROOT / "mods/dimensionworks-magic-egg/src/main/java/dev/szx/dimensionworks/magicegg/SelectionSession.java").read_text(encoding="utf-8")
+        screen = (ROOT / "mods/dimensionworks-magic-egg/src/main/java/dev/szx/dimensionworks/magicegg/client/MagicEggScreen.java").read_text(encoding="utf-8")
         self.assertIn("effect.getCategory()", gui)
         self.assertIn("$DWMagicEggSelection.open(player, data)", server)
         self.assertIn("ItemEvents.foodEaten(DW_MAGIC_EGG_ID", server)
         self.assertIn("DURATION_TICKS = 20 * 60 * 10", gui)
+        self.assertIn("MAX_LEVEL = 255", session)
+        self.assertIn("MagicEggNetwork.prepare(token, confirmed)", screen)
+        self.assertIn("MagicEggNetwork.release(token)", screen)
+        self.assertIn("Animation.INJECTION", screen)
 
     def test_eating_again_triggers_death_immediately(self) -> None:
         startup = (ROOT / "kubejs" / "startup_scripts" / "magic_century_egg.js").read_text(encoding="utf-8")
