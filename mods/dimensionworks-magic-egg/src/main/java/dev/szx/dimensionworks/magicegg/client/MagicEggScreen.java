@@ -25,6 +25,7 @@ public final class MagicEggScreen extends Screen {
     private static final int ROW_HEIGHT = 32;
     private static final int TEXT = 0xFFE9EEF5;
     private static final int MUTED = 0xFFA8B4C7;
+    private static final int RARITY_COLOR = 0xFFFFAA00;
     private final UUID token;
     private final List<Entry> catalogue;
     private final List<Entry> previous;
@@ -232,9 +233,9 @@ public final class MagicEggScreen extends Screen {
     public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         graphics.fill(0, 0, width, height, 0xB0081019);
         graphics.fill(left, top, left + panelWidth, top + panelHeight, 0xFA172130);
-        graphics.fill(left, top, left + panelWidth, top + 2, 0xFF75D9AC);
+        graphics.fill(left, top, left + panelWidth, top + 2, RARITY_COLOR);
         graphics.drawString(font, title, left + 14, top + 13, TEXT, false);
-        graphics.drawString(font, fit(text("subtitle"), panelWidth - 28), left + 14, top + 27, MUTED, false);
+        graphics.drawString(font, fit(text("subtitle"), panelWidth - 28), left + 14, top + 27, RARITY_COLOR, false);
         if (reusePrompt) {
             graphics.drawString(font, text("reuse_question"), left + 14, top + 48, TEXT, false);
             graphics.drawString(font, text("reuse_count", previous.size()), left + 14, top + 64, MUTED, false);
