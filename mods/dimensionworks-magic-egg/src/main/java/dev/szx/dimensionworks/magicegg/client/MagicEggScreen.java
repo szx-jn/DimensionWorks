@@ -25,7 +25,7 @@ public final class MagicEggScreen extends Screen {
     private static final int ROW_HEIGHT = 32;
     private static final int TEXT = 0xFFE9EEF5;
     private static final int MUTED = 0xFFA8B4C7;
-    private static final int RARITY_COLOR = 0xFFFFAA00;
+    private static final int RARITY_COLOR = 0xFFFF55FF;
     private final UUID token;
     private final List<Entry> catalogue;
     private final List<Entry> previous;
