@@ -706,6 +706,17 @@
       "url": "https://modrinth.com/mod/omnisearch"
     },
     {
+      "id": "effortlessbuilding",
+      "name": "Effortless Building",
+      "required": true,
+      "environment": "both",
+      "source": "modrinth",
+      "project_id": "DYtfQEYj",
+      "version": "4.2",
+      "version_id": "YxnBXtLv",
+      "url": "https://modrinth.com/mod/effortless-building"
+    },
+    {
       "id": "entityculling",
       "name": "Entity Culling",
       "required": true,
