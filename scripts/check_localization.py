@@ -272,6 +272,36 @@ def build_report(instance_dir: Path, override_root: Path) -> LocalizationReport:
         existing = source_zh.get(namespace, {})
         override = overrides.get(namespace, {})
         if namespace in optional_namespaces:
+            # Optional namespaces are normally outside the pack's complete
+            # localization audit. Their registered effects can still appear in
+            # the magic-egg selector, so validate those visible names and any
+            # matching descriptions whenever the optional mod is installed.
+            effect_prefix = f"effect.{namespace}."
+            effect_keys = {
+                key for key in english if key.startswith(effect_prefix)
+            }
+            for key in sorted(effect_keys):
+                if key in existing:
+                    continue
+                translated = override.get(key)
+                if translated is None:
+                    report.missing_language_keys.append((namespace, key))
+                    continue
+                report.language_key_count += 1
+                if _placeholder_shape(english[key]) != _placeholder_shape(translated):
+                    report.placeholder_mismatches.append(
+                        (
+                            namespace,
+                            key,
+                            _placeholder_signature(english[key]),
+                            _placeholder_signature(translated),
+                        )
+                    )
+            report.unknown_override_keys.extend(
+                (namespace, key)
+                for key in sorted(override)
+                if key.startswith(effect_prefix) and key not in english
+            )
             continue
         for key in sorted(set(override) - set(english)):
             report.unknown_override_keys.append((namespace, key))

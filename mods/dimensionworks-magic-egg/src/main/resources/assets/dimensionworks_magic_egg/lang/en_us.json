@@ -11,7 +11,7 @@
   "gui.dimensionworks_magic_egg.cancel": "Cancel",
   "gui.dimensionworks_magic_egg.confirm": "Inject · Death in 10 min",
   "gui.dimensionworks_magic_egg.count": "%s configured · %s matches",
-  "gui.dimensionworks_magic_egg.disclaimer_1": "High levels may produce extreme values or visual effects.",
+  "gui.dimensionworks_magic_egg.disclaimer_1": "High levels can be extreme; instant effects trigger on burst.",
   "gui.dimensionworks_magic_egg.disclaimer_2": "Instant effects trigger when the egg bursts. Choose carefully.",
   "gui.dimensionworks_magic_egg.empty": "No matching effects",
   "gui.dimensionworks_magic_egg.none": "No effects were selected last time",
