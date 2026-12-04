@@ -1,0 +1,23 @@
+[
+  {
+    "map": "diffuse",
+    "file": "metal_plate_diff_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/metal_plate/metal_plate_diff_1k.jpg",
+    "md5": "bd9daf4c04046ca392a38b8df955ed26",
+    "size_bytes": 692234
+  },
+  {
+    "map": "normal",
+    "file": "metal_plate_nor_gl_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/metal_plate/metal_plate_nor_gl_1k.jpg",
+    "md5": "d379e66130ad6ccff217ac9b13de935d",
+    "size_bytes": 770307
+  },
+  {
+    "map": "roughness",
+    "file": "metal_plate_rough_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/metal_plate/metal_plate_rough_1k.jpg",
+    "md5": "6e1c8672d804b90546a23db621515b16",
+    "size_bytes": 775206
+  }
+]

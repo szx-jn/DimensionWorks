@@ -1,0 +1,7 @@
+node_modules/
+.venv-tts/
+.tools/
+.cache/
+out/
+.DS_Store
+public/assets/block-atlas/

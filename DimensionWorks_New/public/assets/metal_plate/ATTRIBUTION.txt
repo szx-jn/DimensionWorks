@@ -1,0 +1,5 @@
+Material: metal_plate
+Source: https://polyhaven.com/a/metal_plate
+License: CC0 (Poly Haven asset license)
+Maps: 1K diffuse, OpenGL normal, and roughness JPG files.
+Downloaded and used as a material on original 3D models in this video.

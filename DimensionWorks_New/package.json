@@ -1,0 +1,33 @@
+{
+  "name": "dimensionworks-promo",
+  "version": "1.0.0",
+  "description": "A new six-minute 3D Remotion promo for DimensionWorks",
+  "private": true,
+  "scripts": {
+    "assets": "python3 scripts/download_assets.py && python3 scripts/prepare_block_assets.py",
+    "music": "python3 scripts/generate_music.py",
+    "voice": "./.venv-tts/bin/python scripts/generate_voiceover.py",
+    "prepare-video": "npm run assets && npm run music && npm run voice",
+    "studio": "remotion studio src/index.ts",
+    "render": "npm run prepare-video && remotion render src/index.ts DimensionWorksPromo out/DimensionWorks-Promo-6min.mp4 --codec=h264 --crf=18 --concurrency=2",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": ["dimensionworks", "remotion", "3d", "promo"],
+  "license": "MIT",
+  "type": "commonjs",
+  "dependencies": {
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
+    "@remotion/captions": "4.0.547",
+    "@remotion/cli": "^4.0.547",
+    "@remotion/media": "4.0.547",
+    "@remotion/three": "4.0.547",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.547",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "typescript": "5.8.3"
+  }
+}
