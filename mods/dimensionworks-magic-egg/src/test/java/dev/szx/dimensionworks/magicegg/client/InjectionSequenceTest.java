@@ -2,80 +2,124 @@ package dev.szx.dimensionworks.magicegg.client;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.util.concurrent.atomic.AtomicLong;
 import org.junit.jupiter.api.Test;
 
 class InjectionSequenceTest {
     @Test
-    void completesAfterBothPhasesAndSignalsReleaseOnlyOnce() {
-        InjectionSequence sequence = new InjectionSequence();
+    void completesWithinOneAndAHalfSecondsAndSignalsReleaseOnlyOnce() {
+        AtomicLong clock = new AtomicLong(50_000_000_000L);
+        InjectionSequence sequence = new InjectionSequence(clock::get);
         assertTrue(sequence.start());
-        for (int tick = 0; tick < InjectionSequence.INJECTION_TICKS; tick++) {
-            assertFalse(sequence.tick());
-        }
+        clock.addAndGet(InjectionSequence.INJECTION_MILLIS * 1_000_000L);
+        assertFalse(sequence.tick());
         assertEquals(InjectionSequence.Stage.BURST, sequence.stage());
-        assertEquals(0, sequence.ticks());
-        for (int tick = 1; tick < InjectionSequence.BURST_TICKS; tick++) {
-            assertFalse(sequence.tick());
-        }
+        assertEquals(0.0f, sequence.progress());
+        clock.addAndGet(InjectionSequence.BURST_MILLIS * 1_000_000L - 1);
+        assertFalse(sequence.tick());
+        clock.incrementAndGet();
         assertTrue(sequence.tick());
         assertEquals(InjectionSequence.Stage.COMPLETE, sequence.stage());
+        assertTrue(InjectionSequence.TOTAL_MILLIS <= 1450);
         for (int tick = 0; tick < 200; tick++) assertFalse(sequence.tick());
-        assertEquals(InjectionSequence.BURST_TICKS, sequence.ticks());
-        assertEquals(1.0f, sequence.progress(1000.0f));
+        assertEquals(1.0f, sequence.progress());
     }
 
     @Test
     void duplicatePreparedMessagesCannotRestartTheAnimation() {
-        InjectionSequence sequence = new InjectionSequence();
+        AtomicLong clock = new AtomicLong();
+        InjectionSequence sequence = new InjectionSequence(clock::get);
         assertFalse(sequence.tick());
         assertTrue(sequence.start());
-        sequence.tick();
+        clock.set(300_000_000L);
         assertFalse(sequence.start());
-        assertEquals(1, sequence.ticks());
-        for (int tick = 1; tick < InjectionSequence.INJECTION_TICKS; tick++) sequence.tick();
-        assertFalse(sequence.start());
-        for (int tick = 0; tick < InjectionSequence.BURST_TICKS; tick++) sequence.tick();
+        assertEquals(0.25f, sequence.progress());
+        clock.set(InjectionSequence.TOTAL_MILLIS * 1_000_000L);
+        assertTrue(sequence.tick());
         assertFalse(sequence.start());
     }
 
     @Test
-    void renderingCannotAdvanceTheSequenceAndInterpolatedProgressIsBounded() {
-        InjectionSequence sequence = new InjectionSequence();
+    void renderingAdvancesBetweenGameTicksWithoutCompletingOrReleasing() {
+        AtomicLong clock = new AtomicLong();
+        InjectionSequence sequence = new InjectionSequence(clock::get);
         sequence.start();
-        for (int frame = 0; frame < 2000; frame++) {
-            assertEquals(0.5f / InjectionSequence.INJECTION_TICKS, sequence.progress(0.5f));
+        for (int millis = 0; millis < InjectionSequence.INJECTION_MILLIS; millis++) {
+            clock.set(millis * 1_000_000L);
+            assertEquals((float) millis / InjectionSequence.INJECTION_MILLIS, sequence.progress(), 0.00001f);
+            assertEquals(InjectionSequence.Stage.INJECTION, sequence.stage());
         }
-        assertEquals(0, sequence.ticks());
-        assertEquals(0.0f, sequence.progress(-1000.0f));
-        assertEquals(1.0f, sequence.progress(1000.0f));
-        for (int tick = 0; tick < InjectionSequence.INJECTION_TICKS; tick++) sequence.tick();
-        assertEquals(0.0f, sequence.progress(-1000.0f));
-        assertEquals(1.0f, sequence.progress(1000.0f));
+        clock.set(1_325_000_000L);
+        assertEquals(InjectionSequence.Stage.BURST, sequence.stage());
+        assertEquals(0.5f, sequence.progress(), 0.00001f);
+        clock.set(10_000_000_000L);
+        for (int frame = 0; frame < 200; frame++) {
+            assertEquals(InjectionSequence.Stage.BURST, sequence.stage());
+            assertEquals(1.0f, sequence.progress());
+        }
+        assertTrue(sequence.tick());
+        assertFalse(sequence.tick());
+    }
+
+    @Test
+    void delayedTickSkipsExpiredPhasesAndCompletesImmediately() {
+        AtomicLong clock = new AtomicLong();
+        InjectionSequence sequence = new InjectionSequence(clock::get);
+        sequence.start();
+        clock.set(2_000_000_000L);
+        assertTrue(sequence.tick());
+        assertEquals(InjectionSequence.Stage.COMPLETE, sequence.stage());
+        assertFalse(sequence.tick());
     }
 
     @Test
     void removalDuringEitherPhaseCancelsWithoutReleasingEffects() {
-        for (int beforeCancel : new int[] {0, 8, InjectionSequence.INJECTION_TICKS + 2}) {
-            InjectionSequence sequence = new InjectionSequence();
+        for (int millis : new int[] {0, 400, InjectionSequence.INJECTION_MILLIS + 100}) {
+            AtomicLong clock = new AtomicLong();
+            InjectionSequence sequence = new InjectionSequence(clock::get);
             sequence.start();
-            for (int tick = 0; tick < beforeCancel; tick++) sequence.tick();
+            clock.set(millis * 1_000_000L);
+            sequence.tick();
             sequence.cancel();
             sequence.cancel();
             assertEquals(InjectionSequence.Stage.CANCELLED, sequence.stage());
             assertFalse(sequence.start());
+            clock.set(10_000_000_000L);
             for (int tick = 0; tick < 100; tick++) assertFalse(sequence.tick());
         }
     }
 
     @Test
     void removalAfterCompletionPreservesTheTerminalState() {
-        InjectionSequence sequence = new InjectionSequence();
+        AtomicLong clock = new AtomicLong();
+        InjectionSequence sequence = new InjectionSequence(clock::get);
         sequence.start();
-        for (int tick = 0; tick < InjectionSequence.INJECTION_TICKS + InjectionSequence.BURST_TICKS; tick++) {
-            sequence.tick();
-        }
+        clock.set(InjectionSequence.TOTAL_MILLIS * 1_000_000L);
+        assertTrue(sequence.tick());
         sequence.cancel();
         assertEquals(InjectionSequence.Stage.COMPLETE, sequence.stage());
         assertFalse(sequence.tick());
+    }
+
+    @Test
+    void everyCardArrivesAndProducesABoundedPulseRegardlessOfSelectionCount() {
+        assertEquals(0.0f, InjectionSequence.absorptionPulse(0.5f, 0));
+        for (int count : new int[] {1, 2, 7, 64, 256, 1024}) {
+            float previousArrival = -1.0f;
+            for (int index = 0; index < count; index++) {
+                assertEquals(0.0f, InjectionSequence.cardProgress(0.0f, index, count));
+                assertEquals(1.0f, InjectionSequence.cardProgress(1.0f, index, count));
+                float arrival = count == 1 ? 0.62f : 0.38f + 0.44f * index / (count - 1);
+                assertTrue(arrival > previousArrival);
+                previousArrival = arrival;
+                assertTrue(InjectionSequence.absorptionPulse(arrival + 0.045f, count) > 0.0f);
+            }
+            for (int frame = 0; frame <= 200; frame++) {
+                float pulse = InjectionSequence.absorptionPulse(frame / 200.0f, count);
+                assertTrue(pulse >= 0.0f && pulse <= 1.0f);
+            }
+            assertEquals(0.0f, InjectionSequence.absorptionPulse(0.0f, count));
+            assertEquals(0.0f, InjectionSequence.absorptionPulse(1.0f, count));
+        }
     }
 }

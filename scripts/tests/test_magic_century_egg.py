@@ -132,11 +132,34 @@ class MagicCenturyEggContractTest(unittest.TestCase):
         self.assertIn("effect.getCategory()", gui)
         self.assertIn("$DWMagicEggSelection.open(player, data)", server)
         self.assertIn("ItemEvents.foodEaten(DW_MAGIC_EGG_ID", server)
-        self.assertIn("DURATION_TICKS = 20 * 60 * 10", gui)
+        self.assertIn("DURATION_TICKS = 20 * 60 * 30", gui)
         self.assertIn("MAX_LEVEL = 255", session)
         self.assertIn("MagicEggNetwork.prepare(token, confirmed)", screen)
         self.assertIn("MagicEggNetwork.release(token)", screen)
         self.assertIn("Animation.INJECTION", screen)
+
+    def test_gui_and_item_tooltips_match_thirty_minute_duration(self) -> None:
+        expected = {
+            "zh_cn": {
+                "gui": {"subtitle": "30 分钟", "confirm": "30 分钟", "duration": "30 分钟"},
+                "item": {"1": "30 分钟", "2": "30 分钟"},
+            },
+            "en_us": {
+                "gui": {"subtitle": "30 minutes", "confirm": "30 min", "duration": "30 minutes"},
+                "item": {"1": "30 minutes", "2": "30-minute"},
+            },
+        }
+        for locale, labels in expected.items():
+            gui = json.loads((
+                ROOT / "mods/dimensionworks-magic-egg/src/main/resources/assets"
+                / "dimensionworks_magic_egg/lang" / f"{locale}.json"
+            ).read_text(encoding="utf-8"))
+            item = json.loads((ROOT / "kubejs/assets/kubejs/lang" / f"{locale}.json")
+                              .read_text(encoding="utf-8"))
+            for suffix, duration in labels["gui"].items():
+                self.assertIn(duration, gui[f"gui.dimensionworks_magic_egg.{suffix}"], locale)
+            for suffix, duration in labels["item"].items():
+                self.assertIn(duration, item[f"item.kubejs.magic_century_egg.tooltip.{suffix}"], locale)
 
     def test_eating_again_triggers_death_immediately(self) -> None:
         startup = (ROOT / "kubejs" / "startup_scripts" / "magic_century_egg.js").read_text(encoding="utf-8")
