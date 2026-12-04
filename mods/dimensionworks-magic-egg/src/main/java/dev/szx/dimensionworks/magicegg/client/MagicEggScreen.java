@@ -26,12 +26,13 @@ import net.minecraft.world.item.Items;
 /** 魔法皮蛋效果配置界面及本地转场、注入动画。 */
 public final class MagicEggScreen extends Screen {
     private static final int ROW_HEIGHT = 32;
-    private static final int TEXT = 0xFFE9EEF5;
-    private static final int MUTED = 0xFFA8B4C7;
-    private static final int RARITY_COLOR = 0xFFFF55FF;
+    private static final int TEXT = 0xFF1D1B20;
+    private static final int MUTED = 0xFF625B71;
+    private static final int RARITY_COLOR = 0xFF6750A4;
+    private static final int SURFACE = 0xFFFDF7FF;
+    private static final int SURFACE_CONTAINER = 0xFFF2ECF6;
+    private static final int OUTLINE = 0xFFCAC4D0;
     private static final int PAGE_TRANSITION_TICKS = 4;
-    private static final int INJECTION_TICKS = 24;
-    private static final int BURST_TICKS = 6;
 
     private enum Page { REUSE, LIST, LEVEL }
     private enum Animation { NONE, OPENING, COLLAPSING, EXPANDING, WAITING, INJECTION, BURST }
@@ -49,6 +50,8 @@ public final class MagicEggScreen extends Screen {
     private Animation animation = Animation.OPENING;
     private int animationTicks;
     private boolean released;
+    private boolean disposed;
+    private final InjectionSequence injection = new InjectionSequence();
     private boolean selectedOnly;
     private String query = "";
     private int category;
@@ -68,7 +71,7 @@ public final class MagicEggScreen extends Screen {
             return effect.getCategory() == MobEffectCategory.BENEFICIAL ? 1
                     : effect.getCategory() == MobEffectCategory.NEUTRAL ? 2 : 3;
         }
-        int color() { return category() == 1 ? 0xFF75D9AC : category() == 2 ? 0xFFE4C477 : 0xFFFF9298; }
+        int color() { return category() == 1 ? 0xFF26734D : category() == 2 ? 0xFF806016 : 0xFFB3261E; }
     }
 
     public static void open(UUID token, List<String> catalogue, boolean hasPrevious,
@@ -79,7 +82,8 @@ public final class MagicEggScreen extends Screen {
     public static void prepared(UUID token, List<SelectionSession.Choice> choices) {
         Minecraft.getInstance().execute(() -> {
             if (Minecraft.getInstance().screen instanceof MagicEggScreen screen
-                    && screen.token.equals(token) && screen.animation == Animation.WAITING) {
+                    && !screen.disposed && screen.token.equals(token)
+                    && screen.animation == Animation.WAITING) {
                 screen.beginInjection(choices);
             }
         });
@@ -110,8 +114,8 @@ public final class MagicEggScreen extends Screen {
         panelHeight = Math.min(430, height - 16);
         left = (width - panelWidth) / 2;
         top = (height - panelHeight) / 2;
-        listTop = top + 98;
-        listBottom = top + panelHeight - 80;
+        listTop = top + 88;
+        listBottom = top + panelHeight - 62;
         columns = panelWidth >= 460 ? 2 : 1;
         visibleRows = Math.max(1, (listBottom - listTop) / ROW_HEIGHT);
         effectButtons.clear();
@@ -121,22 +125,22 @@ public final class MagicEggScreen extends Screen {
 
         if (animation == Animation.INJECTION || animation == Animation.BURST) return;
         if (animation == Animation.WAITING) {
-            int buttonWidth = 110;
+            int buttonWidth = Math.min(132, panelWidth - 40);
             addRenderableWidget(new FlatButton(width / 2 - buttonWidth / 2, top + panelHeight - 34,
-                    buttonWidth, 22, text("cancel"), 0xFF364052, button -> onClose()));
+                    buttonWidth, 24, text("cancel"), 0xFFE9E3EF, button -> onClose()));
             return;
         }
 
         if (page == Page.REUSE) {
-            int buttonWidth = Math.min(170, (panelWidth - 44) / 2);
+            int buttonWidth = Math.min(194, (panelWidth - 36) / 2);
             int y = top + panelHeight - 34;
             addRenderableWidget(new FlatButton(left + 14, y, buttonWidth, 22,
-                    text("reuse_no"), 0xFF364052, button -> {
+                    text("reuse_no"), 0xFFE9E3EF, button -> {
                         selected.clear();
                         switchPage(Page.LIST);
                     }));
             addRenderableWidget(new FlatButton(left + panelWidth - 14 - buttonWidth, y, buttonWidth, 22,
-                    text("reuse_yes"), 0xFF275F50, button -> {
+                    text("reuse_yes"), 0xFF6750A4, button -> {
                         selected.clear();
                         previous.forEach(choice -> selected.put(choice.id(), choice.level()));
                         switchPage(Page.LIST);
@@ -145,20 +149,26 @@ public final class MagicEggScreen extends Screen {
         }
 
         if (page == Page.LEVEL) {
-            addRenderableWidget(new FlatButton(left + 14, top + panelHeight - 34, 90, 22,
-                    text("level_back"), 0xFF364052, button -> switchPage(Page.LIST)));
-            if (selected.containsKey(editingEntry.id())) {
-                addRenderableWidget(new FlatButton(left + 112, top + panelHeight - 34, 90, 22,
-                        text("level_remove"), 0xFF63343E, button -> {
+            int available = panelWidth - 28;
+            int buttonY = top + panelHeight - 32;
+            int gap = 5;
+            int backWidth = Math.min(68, available / 4);
+            int saveWidth = Math.min(112, available / 3);
+            boolean hasSelected = selected.containsKey(editingEntry.id());
+            int removeWidth = hasSelected ? available - backWidth - saveWidth - gap * 2 : 0;
+            addRenderableWidget(new FlatButton(left + 14, buttonY, backWidth, 24,
+                    text("level_back"), 0xFFE9E3EF, button -> switchPage(Page.LIST)));
+            if (hasSelected) {
+                addRenderableWidget(new FlatButton(left + 14 + backWidth + gap, buttonY, removeWidth, 24,
+                        text("level_remove"), 0xFFF5DEDF, button -> {
                             selected.remove(editingEntry.id());
                             switchPage(Page.LIST);
                         }));
             }
-            int saveWidth = 112;
             levelSaveButton = addRenderableWidget(new FlatButton(left + panelWidth - 14 - saveWidth,
-                    top + panelHeight - 34, saveWidth, 22, text("level_save"), 0xFF275F50, button -> saveLevel()));
-            levelInput = new EditBox(font, left + 28, top + 146, panelWidth - 56, 24, text("level_input"));
-            levelInput.setBordered(true);
+                    buttonY, saveWidth, 24, text("level_save"), 0xFF6750A4, button -> saveLevel()));
+            levelInput = new EditBox(font, left + 28, top + 90, panelWidth - 56, 28, text("level_input"));
+            levelInput.setBordered(false);
             levelInput.setTextColor(TEXT);
             levelInput.setMaxLength(3);
             levelInput.setFilter(value -> value.matches("[0-9]{0,3}"));
@@ -171,7 +181,7 @@ public final class MagicEggScreen extends Screen {
         }
 
         int searchWidth = panelWidth - 132;
-        search = new EditBox(font, left + 18, top + 43, searchWidth - 8, 16, text("search"));
+        search = new EditBox(font, left + 26, top + 41, searchWidth - 20, 18, text("search"));
         search.setBordered(false);
         search.setTextColor(TEXT);
         search.setMaxLength(128);
@@ -183,8 +193,8 @@ public final class MagicEggScreen extends Screen {
             refreshEffects();
         });
         addRenderableWidget(search);
-        selectedFilter = addRenderableWidget(new FlatButton(left + panelWidth - 110, top + 40, 96, 22,
-                text("selected_only"), 0xFF364052, button -> {
+        selectedFilter = addRenderableWidget(new FlatButton(left + panelWidth - 110, top + 39, 96, 22,
+                text("selected_only"), 0xFFE9E3EF, button -> {
                     selectedOnly = !selectedOnly;
                     scrollRow = 0;
                     refreshEffects();
@@ -193,22 +203,22 @@ public final class MagicEggScreen extends Screen {
         int tabWidth = (panelWidth - 28 - 18) / 4;
         for (int index = 0; index < categories.length; index++) {
             int filter = index;
-            filters.add(addRenderableWidget(new FlatButton(left + 14 + index * (tabWidth + 6), top + 70,
-                    tabWidth, 20, text(categories[index]), 0xFF364052, button -> {
+            filters.add(addRenderableWidget(new FlatButton(left + 14 + index * (tabWidth + 6), top + 64,
+                    tabWidth, 20, text(categories[index]), 0xFFE9E3EF, button -> {
                         category = filter;
                         scrollRow = 0;
                         refreshEffects();
                     })));
         }
-        int y = top + panelHeight - 30;
-        addRenderableWidget(new FlatButton(left + 14, y, 60, 22, text("clear"), 0xFF364052, button -> {
+        int y = top + panelHeight - 31;
+        addRenderableWidget(new FlatButton(left + 14, y, 60, 24, text("clear"), 0xFFE9E3EF, button -> {
             selected.clear();
             refreshEffects();
         }));
-        addRenderableWidget(new FlatButton(left + 80, y, 60, 22, text("cancel"), 0xFF364052, button -> onClose()));
-        int confirmWidth = Math.min(190, (panelWidth - 28) / 2);
+        addRenderableWidget(new FlatButton(left + 80, y, 64, 24, text("cancel"), 0xFFE9E3EF, button -> onClose()));
+        int confirmWidth = Math.min(220, panelWidth - 170);
         addRenderableWidget(new FlatButton(left + panelWidth - 14 - confirmWidth, y, confirmWidth, 22,
-                text("confirm"), 0xFF275F50, button -> prepareSelection()));
+                text("confirm"), 0xFF6750A4, button -> prepareSelection()));
         refreshEffects();
     }
 
@@ -223,9 +233,9 @@ public final class MagicEggScreen extends Screen {
                 && (entry.name().getString().toLowerCase(Locale.ROOT).contains(needle)
                     || entry.id().contains(needle))).toList();
         scrollRow = Math.max(0, Math.min(scrollRow, maxScroll()));
-        if (selectedFilter != null) selectedFilter.fill = selectedOnly ? 0xFF275F50 : 0xFF364052;
+        if (selectedFilter != null) selectedFilter.fill = selectedOnly ? 0xFFE8DEF8 : 0xFFE9E3EF;
         for (int index = 0; index < filters.size(); index++) {
-            filters.get(index).fill = category == index ? 0xFF325876 : 0xFF364052;
+            filters.get(index).fill = category == index ? 0xFFE8DEF8 : 0xFFE9E3EF;
         }
         int cellWidth = (panelWidth - 34 - (columns - 1) * 6) / columns;
         for (int index = 0; index < visibleRows * columns; index++) {
@@ -270,10 +280,15 @@ public final class MagicEggScreen extends Screen {
     }
 
     private void beginInjection(List<SelectionSession.Choice> accepted) {
+        if (!injection.start()) return;
         confirmed = List.copyOf(accepted);
         animation = Animation.INJECTION;
         animationTicks = 0;
         rebuildWidgets();
+    }
+
+    private float injectionProgress(float partialTick) {
+        return injection.progress(partialTick);
     }
 
     private int maxScroll() {
@@ -318,29 +333,33 @@ public final class MagicEggScreen extends Screen {
         }
 
         int shade = animation == Animation.OPENING
-                ? (int) (30 + 146 * easedProgress((animationTicks + partialTick) / 7.0f)) : 176;
-        graphics.fill(0, 0, width, height, (shade << 24) | 0x00081019);
-        graphics.fill(left, top, left + panelWidth, top + panelHeight, 0xFA172130);
-        graphics.fill(left, top, left + panelWidth, top + 2, RARITY_COLOR);
+                ? (int) (72 + 38 * easedProgress((animationTicks + partialTick) / 7.0f)) : 110;
+        graphics.fill(0, 0, width, height, (shade << 24) | 0x001D1730);
+        fillRoundedRect(graphics, left, top, panelWidth, panelHeight, 12, SURFACE);
+        fillRoundedRect(graphics, left + 14, top + 5, panelWidth - 28, 3, 2, 0xFFB8A8DD);
         if (animation == Animation.WAITING) {
-            graphics.drawCenteredString(font, text("title"), width / 2, top + 96, TEXT);
-            graphics.drawCenteredString(font, text("waiting"), width / 2, top + 132, RARITY_COLOR);
+            graphics.drawCenteredString(font, text("title"), width / 2, top + 92, TEXT);
+            fillRoundedRect(graphics, width / 2 - 94, top + 119, 188, 32, 8, 0xFFE8DEF8);
+            graphics.drawCenteredString(font, text("waiting"), width / 2, top + 131, RARITY_COLOR);
             return;
         }
 
         if (page == Page.REUSE) {
-            graphics.drawString(font, text("reuse_title"), left + 14, top + 13, TEXT, false);
+            graphics.drawString(font, text("reuse_title"), left + 14, top + 14, TEXT, false);
             graphics.drawString(font, fit(text("reuse_question"), panelWidth - 28),
-                    left + 14, top + 36, RARITY_COLOR, false);
-            graphics.drawString(font, text("reuse_count", previous.size()), left + 14, top + 58, MUTED, false);
-            graphics.drawString(font, text("reuse_warning"), left + 14, top + 76, 0xFFE4C477, false);
+                    left + 14, top + 34, RARITY_COLOR, false);
+            graphics.drawString(font, text("reuse_count", previous.size()), left + 14, top + 50, MUTED, false);
+            graphics.drawString(font, fit(text("reuse_warning"), panelWidth - 28),
+                    left + 14, top + 66, MUTED, false);
             int rows = Math.max(1, (top + panelHeight - 52 - listTop) / 18);
             scrollRow = Math.min(scrollRow, Math.max(0, previous.size() - rows));
             for (int row = 0; row < rows && scrollRow + row < previous.size(); row++) {
                 SelectionSession.Choice choice = previous.get(scrollRow + row);
                 Entry entry = entriesById.get(choice.id());
+                int rowY = listTop + row * 18 - 3;
+                fillRoundedRect(graphics, left + 14, rowY, panelWidth - 28, 17, 5, SURFACE_CONTAINER);
                 graphics.drawString(font, fit(entry.name(), panelWidth - 88),
-                        left + 18, listTop + row * 18, entry.color(), false);
+                        left + 22, listTop + row * 18, entry.color(), false);
                 graphics.drawString(font, text("level_short", choice.level()),
                         left + panelWidth - 64, listTop + row * 18, RARITY_COLOR, false);
             }
@@ -353,33 +372,42 @@ public final class MagicEggScreen extends Screen {
             graphics.drawString(font, fit(text("level_title", editingEntry.name()), panelWidth - 28),
                     left + 14, top + 14, TEXT, false);
             graphics.drawString(font, fit(Component.literal(editingEntry.id()), panelWidth - 28),
-                    left + 14, top + 36, MUTED, false);
-            graphics.drawString(font, text("level_hint"), left + 28, top + 113, RARITY_COLOR, false);
-            graphics.fill(left + 24, top + 140, left + panelWidth - 24, top + 172, 0xFF0E1825);
-            graphics.drawString(font, text("level_range"), left + 28, top + 183, MUTED, false);
-            graphics.drawString(font, text("level_description"), left + 28, top + 211, MUTED, false);
+                    left + 14, top + 34, MUTED, false);
+            graphics.drawString(font, text("level_hint"), left + 28, top + 68, RARITY_COLOR, false);
+            fillRoundedRect(graphics, left + 24, top + 84, panelWidth - 48, 40, 9, SURFACE_CONTAINER);
+            if (levelInput != null && levelInput.isFocused()) {
+                graphics.renderOutline(left + 24, top + 84, panelWidth - 48, 40, RARITY_COLOR);
+            }
+            graphics.drawString(font, text("level_range"), left + 28, top + 136, MUTED, false);
+            graphics.drawString(font, fit(text("level_description"), panelWidth - 56),
+                    left + 28, top + 154, MUTED, false);
             return;
         }
 
         graphics.drawString(font, title, left + 14, top + 13, TEXT, false);
         graphics.drawString(font, fit(text("subtitle"), panelWidth - 28),
-                left + 14, top + 27, RARITY_COLOR, false);
-        graphics.fill(left + 14, top + 40, left + panelWidth - 118, top + 62, 0xFF0E1825);
+                left + 14, top + 27, MUTED, false);
+        fillRoundedRect(graphics, left + 14, top + 38, panelWidth - 132, 24, 8, SURFACE_CONTAINER);
+        if (search != null && search.isFocused()) {
+            graphics.renderOutline(left + 14, top + 38, panelWidth - 132, 24, RARITY_COLOR);
+        }
+        graphics.fill(left + 22, top + 47, left + 29, top + 54, MUTED);
         if (filtered.isEmpty()) graphics.drawCenteredString(font, text("empty"), width / 2, listTop + 10, MUTED);
         drawScrollbar(graphics, (filtered.size() + columns - 1) / columns, visibleRows, ROW_HEIGHT, listBottom);
+        graphics.fill(left + 14, listBottom + 5, left + panelWidth - 14, listBottom + 6, 0xFFE8E2EC);
         graphics.drawString(font, text("count", selected.size(), filtered.size()),
-                left + 14, top + panelHeight - 72, MUTED, false);
-        graphics.drawString(font, text("disclaimer_1"), left + 14, top + panelHeight - 57, 0xFFE4C477, false);
-        graphics.drawString(font, text("disclaimer_2"), left + 14, top + panelHeight - 45, 0xFFE4C477, false);
+                left + 14, top + panelHeight - 54, MUTED, false);
+        graphics.drawString(font, fit(text("disclaimer_1"), panelWidth - 28),
+                left + 14, top + panelHeight - 40, MUTED, false);
     }
 
     private void renderInjection(GuiGraphics graphics, float partialTick) {
-        graphics.fill(0, 0, width, height, 0xD0081019);
+        graphics.fill(0, 0, width, height, 0xF2F5F1FA);
         float centerX = width / 2.0f;
         float centerY = height / 2.0f - 8.0f;
 
         if (animation == Animation.INJECTION) {
-            float progress = Math.max(0.0f, Math.min(1.0f, (animationTicks + partialTick) / INJECTION_TICKS));
+            float progress = injectionProgress(partialTick);
             int visualCount = Math.min(64, confirmed.size());
             float total = Math.max(1, visualCount);
             for (int index = 0; index < visualCount; index++) {
@@ -409,16 +437,17 @@ public final class MagicEggScreen extends Screen {
                 graphics.pose().popPose();
             }
             graphics.drawCenteredString(font, text("injecting", confirmed.size()),
-                    width / 2, height / 2 + 78, RARITY_COLOR);
-            float eggScale = 1.0f + progress * 0.45f;
+                    width / 2, height / 2 + 76, MUTED);
+            float eggScale = 1.0f + progress * 0.18f;
+            fillRoundedRect(graphics, (int) centerX - 30, (int) centerY - 30, 60, 60, 24, 0xFFE8DEF8);
             renderEgg(graphics, centerX, centerY, eggScale, 0.0f);
             return;
         }
 
-        float progress = (animationTicks + partialTick) / BURST_TICKS;
+        float progress = injectionProgress(partialTick);
         float flash = Math.max(0.0f, 1.0f - progress);
         graphics.fill(0, 0, width, height, ((int) (flash * 180.0f) << 24) | 0x00FFFFFF);
-        renderEgg(graphics, centerX, centerY, 1.55f + progress * 0.35f,
+        renderEgg(graphics, centerX, centerY, 1.18f + progress * 0.20f,
                 (float) Math.sin((animationTicks + partialTick) * 2.4f) * 2.0f);
         int particles = 18;
         for (int index = 0; index < particles; index++) {
@@ -427,10 +456,10 @@ public final class MagicEggScreen extends Screen {
             int x = (int) (centerX + Math.cos(angle) * distance);
             int y = (int) (centerY + Math.sin(angle) * distance);
             int alpha = (int) (flash * 255.0f);
-            graphics.fill(x - 2, y - 2, x + 3, y + 3, (alpha << 24) | 0x00FFAAFF);
+            fillRoundedRect(graphics, x - 2, y - 2, 5, 5, 2, (alpha << 24) | 0x006750A4);
         }
         graphics.drawCenteredString(font, text("burst"), width / 2, height / 2 + 78,
-                (int) (flash * 255.0f) << 24 | 0x00FFFFFF);
+                ((int) (flash * 255.0f) << 24) | 0x006750A4);
     }
 
     private void renderEgg(GuiGraphics graphics, float centerX, float centerY, float scale, float shake) {
@@ -453,8 +482,23 @@ public final class MagicEggScreen extends Screen {
         int thumbHeight = Math.max(8, trackHeight * rows / totalRows);
         int y = listTop + (trackHeight - thumbHeight) * scrollRow / (totalRows - rows);
         int x = left + panelWidth - 10;
-        graphics.fill(x, listTop, x + 3, listTop + trackHeight, 0xFF29364A);
-        graphics.fill(x, y, x + 3, y + thumbHeight, 0xFF91AAC8);
+        fillRoundedRect(graphics, x, listTop, 4, trackHeight, 2, 0xFFE8E2EC);
+        fillRoundedRect(graphics, x, y, 4, thumbHeight, 2, 0xFF9487AD);
+    }
+
+    private void fillRoundedRect(GuiGraphics graphics, int x, int y, int width, int height, int radius, int color) {
+        if (width <= 0 || height <= 0) return;
+        int corner = Math.max(0, Math.min(radius, Math.min(width, height) / 2));
+        if (corner == 0) {
+            graphics.fill(x, y, x + width, y + height, color);
+            return;
+        }
+        for (int row = 0; row < corner; row++) {
+            int inset = corner - (int) Math.sqrt(corner * corner - (corner - row) * (corner - row));
+            graphics.fill(x + inset, y + row, x + width - inset, y + row + 1, color);
+            graphics.fill(x + inset, y + height - row - 1, x + width - inset, y + height - row, color);
+        }
+        graphics.fill(x, y + corner, x + width, y + height - corner, color);
     }
 
     private static int blend(int start, int end, float amount) {
@@ -468,8 +512,10 @@ public final class MagicEggScreen extends Screen {
     @Override
     public void tick() {
         super.tick();
+        if (disposed) return;
         if (minecraft.player == null || !minecraft.player.isAlive()) {
-            onClose();
+            // 死亡/断线必须能终止动画，不能经过禁止手动跳过动画的 onClose 守卫。
+            super.onClose();
             return;
         }
 
@@ -488,17 +534,16 @@ public final class MagicEggScreen extends Screen {
             case EXPANDING -> {
                 if (++animationTicks >= PAGE_TRANSITION_TICKS) animation = Animation.NONE;
             }
-            case INJECTION -> {
-                if (++animationTicks >= INJECTION_TICKS) {
-                    animation = Animation.BURST;
-                    animationTicks = 0;
-                }
-            }
-            case BURST -> {
-                if (++animationTicks >= BURST_TICKS) {
+            case INJECTION, BURST -> {
+                if (injection.tick()) {
                     released = true;
                     MagicEggNetwork.release(token);
-                    onClose();
+                    // 完成是系统关闭，不是用户尝试跳过；直接关闭，且下一 tick 不再释放。
+                    super.onClose();
+                } else {
+                    animation = injection.stage() == InjectionSequence.Stage.BURST
+                            ? Animation.BURST : Animation.INJECTION;
+                    animationTicks = injection.ticks();
                 }
             }
             default -> {}
@@ -513,7 +558,11 @@ public final class MagicEggScreen extends Screen {
 
     @Override
     public void removed() {
-        if (!released) MagicEggNetwork.cancel(token);
+        if (disposed) return;
+        disposed = true;
+        injection.cancel();
+        if (!released && minecraft.getConnection() != null) MagicEggNetwork.cancel(token);
+        super.removed();
     }
 
     @Override
@@ -582,12 +631,23 @@ public final class MagicEggScreen extends Screen {
         @Override
         protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
             hover += ((isHoveredOrFocused() ? 1.0f : 0.0f) - hover) * 0.32f;
-            graphics.fill(getX(), getY(), getX() + getWidth(), getY() + getHeight(),
-                    blend(fill, 0xFF7188A8, hover * 0.28f));
-            if (isHoveredOrFocused()) graphics.renderOutline(getX(), getY(), getWidth(), getHeight(), 0xFF91AAC8);
+            int buttonFill = active ? fill : 0xFFE8E5EB;
+            fillRoundedRect(graphics, getX(), getY(), getWidth(), getHeight(), Math.min(9, getHeight() / 2),
+                    blend(buttonFill, 0xFFD6CDE3, hover * 0.34f));
+            if (isHoveredOrFocused()) {
+                graphics.renderOutline(getX(), getY(), getWidth(), getHeight(), 0xFFB6A9CF);
+            }
             graphics.drawCenteredString(font, fit(getMessage(), getWidth() - 6),
-                    getX() + getWidth() / 2, getY() + (getHeight() - 8) / 2, TEXT);
+                    getX() + getWidth() / 2, getY() + (getHeight() - 8) / 2,
+                    active ? labelColor(fill) : MUTED);
         }
+    }
+
+    private static int labelColor(int background) {
+        int red = background >> 16 & 255;
+        int green = background >> 8 & 255;
+        int blue = background & 255;
+        return red * 299 + green * 587 + blue * 114 > 155_000 ? TEXT : 0xFFFFFFFF;
     }
 
     private final class EffectButton extends Button {
@@ -609,14 +669,17 @@ public final class MagicEggScreen extends Screen {
         protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
             Integer level = selected.get(entry.id());
             hover += ((isHoveredOrFocused() ? 1.0f : 0.0f) - hover) * 0.32f;
-            int base = level == null ? 0xFF233044 : 0xFF234638;
-            graphics.fill(getX(), getY(), getX() + getWidth(), getY() + getHeight(),
-                    blend(base, 0xFF7188A8, hover * 0.28f));
-            if (isHoveredOrFocused()) graphics.renderOutline(getX(), getY(), getWidth(), getHeight(), 0xFF91AAC8);
-            graphics.fill(getX() + 7, getY() + 8, getX() + 19, getY() + 20,
-                    level == null ? 0xFF34445B : 0xFF75D9AC);
+            int base = level == null ? SURFACE_CONTAINER : 0xFFE8DEF8;
+            fillRoundedRect(graphics, getX(), getY(), getWidth(), getHeight(), 8,
+                    blend(base, 0xFFE2DCE8, hover * 0.45f));
+            if (isHoveredOrFocused() || level != null) {
+                graphics.renderOutline(getX(), getY(), getWidth(), getHeight(),
+                        level == null ? OUTLINE : 0xFFB6A9CF);
+            }
+            fillRoundedRect(graphics, getX() + 7, getY() + 8, 12, 12, 4,
+                    level == null ? 0xFFD9D3DE : RARITY_COLOR);
             if (level != null) {
-                graphics.drawString(font, "✓", getX() + 9, getY() + 9, 0xFF10251C, false);
+                graphics.drawString(font, "✓", getX() + 9, getY() + 9, 0xFFFFFFFF, false);
             }
             graphics.drawString(font, fit(entry.name(), getWidth() - 32),
                     getX() + 25, getY() + 4, entry.color(), false);
