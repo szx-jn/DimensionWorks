@@ -1,0 +1,174 @@
+{
+  "blocks": {
+    "grass_block": "minecraft:block/grass_block",
+    "dirt_path": "minecraft:block/dirt_path",
+    "dirt": "minecraft:block/dirt",
+    "stone": "minecraft:block/stone",
+    "oak_log": "minecraft:block/oak_log",
+    "oak_leaves": "minecraft:block/oak_leaves",
+    "short_grass": "minecraft:block/short_grass",
+    "poppy": "minecraft:block/poppy",
+    "dandelion": "minecraft:block/dandelion",
+    "obsidian": "minecraft:block/obsidian",
+    "crying_obsidian": "minecraft:block/crying_obsidian",
+    "amethyst_block": "minecraft:block/amethyst_block",
+    "snow_block": "minecraft:block/snow_block"
+  },
+  "source": "client-1.21.1-20240808.144430-extra.jar",
+  "minecraftVersion": "1.21.1",
+  "rights": "Minecraft resources © Mojang Studios. Local preview only; not MIT.",
+  "resources": [
+    {
+      "resource": "assets/minecraft/models/block/grass_block.json",
+      "sha256": "fdea6afda5fa7d47241f181b56879e6807efc2b18a119133e3a871c411bf661a"
+    },
+    {
+      "resource": "assets/minecraft/models/block/block.json",
+      "sha256": "3ef6c442f1ab55d2a57fa58e28bb831268159052659f12b453b637b31ded1da8"
+    },
+    {
+      "resource": "assets/minecraft/models/block/dirt_path.json",
+      "sha256": "850cb7da84e510dc55358844c2f956dcc7f03cb78627996510a7c49ee6f1417b"
+    },
+    {
+      "resource": "assets/minecraft/models/block/dirt.json",
+      "sha256": "c7a496ef02d69788d589fac7d2d2465e36eeb8a187cb8b23612310f3945c4868"
+    },
+    {
+      "resource": "assets/minecraft/models/block/cube_all.json",
+      "sha256": "be3205d629ffb9e03834c3d1d083f8a2c62e9f9ae80820755129408634e9144a"
+    },
+    {
+      "resource": "assets/minecraft/models/block/cube.json",
+      "sha256": "3e4aacd02e816aeba38f83076596e18ded4cf49c01e17c62d1fce79850ffb84e"
+    },
+    {
+      "resource": "assets/minecraft/models/block/stone.json",
+      "sha256": "c0734082e7f1e2f44809737b2fbe1136fc7304bde7232e45fbe921884a4a327e"
+    },
+    {
+      "resource": "assets/minecraft/models/block/oak_log.json",
+      "sha256": "e029dda3262e41fab2ffa265c36ab4db51ab79e726e6d31bd2518d74c0ef9d7e"
+    },
+    {
+      "resource": "assets/minecraft/models/block/cube_column.json",
+      "sha256": "4cc89841e64bfb9be33aef096675291b585d05bae81cbbd14bf977f89aa81a6b"
+    },
+    {
+      "resource": "assets/minecraft/models/block/oak_leaves.json",
+      "sha256": "204bc27cdfedd3922394c3ed42d7e9ec8cb3091aaa72f9f141920b98f35e9e42"
+    },
+    {
+      "resource": "assets/minecraft/models/block/leaves.json",
+      "sha256": "fc181ca88dee45f7f3c606f2cc5158466538fe26f3a9fe40554b3c83093d1d42"
+    },
+    {
+      "resource": "assets/minecraft/models/block/short_grass.json",
+      "sha256": "5ef3f5aea70d45c58f76dee483e1f40ca93be8aa362c2f5fdf8566366ca3fe8c"
+    },
+    {
+      "resource": "assets/minecraft/models/block/tinted_cross.json",
+      "sha256": "f3b9e4830f62d4bc38f473700aa6878fb390a8118e0cdbf1e61016630433c1f9"
+    },
+    {
+      "resource": "assets/minecraft/models/block/poppy.json",
+      "sha256": "ae39ac1b736eeb4662408400355e6bb3740f4f7cc79ee5331db5759b86f4c54f"
+    },
+    {
+      "resource": "assets/minecraft/models/block/cross.json",
+      "sha256": "34c9fa7f9ff7562553ee0cb74c4f9a5d9d520189d1293d1ef6177afdf5af1640"
+    },
+    {
+      "resource": "assets/minecraft/models/block/dandelion.json",
+      "sha256": "b1a3623bcf716de85804d0d48e871e1ea3404b4595b64a4ed11207ce13fcec73"
+    },
+    {
+      "resource": "assets/minecraft/models/block/obsidian.json",
+      "sha256": "947016d370d816f30eeb55b71ee3acec67d0ccbbd735e32f95b7680d9a5c60d7"
+    },
+    {
+      "resource": "assets/minecraft/models/block/crying_obsidian.json",
+      "sha256": "e429fb6105289e0a86944be70d6f36ab44dcd640cdba8aa7a0e3c6b523549cbf"
+    },
+    {
+      "resource": "assets/minecraft/models/block/amethyst_block.json",
+      "sha256": "94bf90dbc58b06a074fa4a922dcbc7391c8e13a2063fc3c7c29e31afd400ffb2"
+    },
+    {
+      "resource": "assets/minecraft/models/block/snow_block.json",
+      "sha256": "2693a597b23f10470fcd0046523af081ca3c5e20a55295d232421c192fe2f36b"
+    },
+    {
+      "resource": "assets/minecraft/textures/block/amethyst_block.png",
+      "sha256": "03c7a9fbacf1cb89fe1265e2ef79cf39df6089c416a626b144bca448b2cd276e"
+    },
+    {
+      "resource": "assets/minecraft/textures/block/crying_obsidian.png",
+      "sha256": "11946c37514ae6b6d9c7a8a49220ff8fbd3a378caa9a23f627a3c7aa67c3c98c"
+    },
+    {
+      "resource": "assets/minecraft/textures/block/dandelion.png",
+      "sha256": "b8e2897e3dfecc1c863a861dd6b92b66987f33770054c2179c15b5c2abbc0e51"
+    },
+    {
+      "resource": "assets/minecraft/textures/block/dirt.png",
+      "sha256": "1f0f0e619e7dfe683ea45b9254859f14b0ed5f1debdb242ea878828575be5bf0"
+    },
+    {
+      "resource": "assets/minecraft/textures/block/dirt_path_side.png",
+      "sha256": "beaa93a455aeb1fa679a63aed59736914c17bc0fe4cda6b14d0308dba0f391f1"
+    },
+    {
+      "resource": "assets/minecraft/textures/block/dirt_path_top.png",
+      "sha256": "c4f922a0e28e1f2e4d97de81f1b97dc9386260ee4e9ca1ee9abd23e9119731fa"
+    },
+    {
+      "resource": "assets/minecraft/textures/block/grass_block_side.png",
+      "sha256": "ab572ac7ebd373abdeb961de1f3cba0afcd91e1acb700745ece4f719790bae3d"
+    },
+    {
+      "resource": "assets/minecraft/textures/block/grass_block_side_overlay.png",
+      "sha256": "43d98318407d9d122b83468cf183d18722e548c2144f9c2ffe2021b5c3e770e0"
+    },
+    {
+      "resource": "assets/minecraft/textures/block/grass_block_top.png",
+      "sha256": "52f44b64ce884a13dfe35e4b4da2e35898b790dd4d7a5ea536f1b0c0d56d29b4"
+    },
+    {
+      "resource": "assets/minecraft/textures/block/oak_leaves.png",
+      "sha256": "69c9c7048695e014aee6b8a2c4cb080607bd7a2a5291c06218b8134cbfcdc04f"
+    },
+    {
+      "resource": "assets/minecraft/textures/block/oak_log.png",
+      "sha256": "060c93128fb65aa350a84e4b6576e616c47d40211bbe537cfe923a81d072e30c"
+    },
+    {
+      "resource": "assets/minecraft/textures/block/oak_log_top.png",
+      "sha256": "62f38b25ae28b6c4842ee5a83f790394b1ec4d6c6f20dd52044394855346a2a7"
+    },
+    {
+      "resource": "assets/minecraft/textures/block/obsidian.png",
+      "sha256": "d9c7dc812d8e8b995e22caff2b10c1fc663b5e127a94c20a7476cfd88af2cd82"
+    },
+    {
+      "resource": "assets/minecraft/textures/block/poppy.png",
+      "sha256": "419b360fb68a795a61100da382884aed41973ee9ba3c236d5a95e47d36462a62"
+    },
+    {
+      "resource": "assets/minecraft/textures/block/short_grass.png",
+      "sha256": "ca8502acca569a1e1ac5e69ac296d4ad2e4faa4d179beeb4ece67125cc998ace"
+    },
+    {
+      "resource": "assets/minecraft/textures/block/snow.png",
+      "sha256": "05201107fc2c60db4dc59f778a9ca7cb6101b2a332da696b33ce4b0cd2a02019"
+    },
+    {
+      "resource": "assets/minecraft/textures/block/stone.png",
+      "sha256": "33ac70ba8cb701087642a12c5fd29c1ba3006dc4730e9b014ed3a19ce7cdda7b"
+    },
+    {
+      "resource": "assets/minecraft/textures/entity/player/wide/steve.png",
+      "sha256": "d876e0c88f4b3de71040966ed94a614f315b888592b520b993399fd2738418d0"
+    }
+  ]
+}

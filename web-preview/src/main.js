@@ -1,384 +1,231 @@
 import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { loadBlockAssets } from './block-assets.js';
+import { createSteve } from './steve.js';
 import './style.css';
 
-const DURATION = 15;
-const canvas = document.querySelector('#scene');
-const stage = document.querySelector('.stage');
-const timeline = document.querySelector('#timeline');
-const fill = document.querySelector('#timeline-fill');
-const readout = document.querySelector('#time-readout');
-const caption = document.querySelector('#scene-caption');
-const playButton = document.querySelector('#play-button');
-const playIcon = document.querySelector('#play-icon');
-const pauseIcon = document.querySelector('#pause-icon');
-const fadeCurtain = document.querySelector('.fade-curtain');
-const panicBubble = document.querySelector('#panic-bubble');
-
-let randomState = 0x4d575031;
-function seededRandom() {
-  randomState = (randomState * 1664525 + 1013904223) >>> 0;
-  return randomState / 4294967296;
-}
-
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.08;
+const $ = (selector) => document.querySelector(selector);
+const stage = $('.stage'), canvas = $('#scene'), timeline = $('#timeline');
+const duration = 15;
+const smooth = (a, b, t) => THREE.MathUtils.smoothstep(t, a, b);
+let seed = 42071;
+const random = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(51, 16 / 9, .15, 240);
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.6));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-
-const scene = new THREE.Scene();
-scene.background = new THREE.Color('#9bc7cc');
-scene.fog = new THREE.Fog('#a7cdd0', 20, 92);
-
-const camera = new THREE.PerspectiveCamera(39, 16 / 9, 0.1, 180);
-camera.position.set(13.5, 11, 19.5);
-camera.lookAt(0, 1.2, -8);
-
-const ambient = new THREE.HemisphereLight('#e7f5ed', '#6a7650', 2.0);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(1000, 600), .65, .65, 1.1);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
+const ambient = new THREE.HemisphereLight('#dbe9ff', '#718653', 2.5);
 scene.add(ambient);
-const sun = new THREE.DirectionalLight('#fff0c8', 3.2);
-sun.position.set(-12, 22, 10);
+const sun = new THREE.DirectionalLight('#fff0c4', 3.2);
+sun.position.set(-18, 30, 18);
 sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048);
-sun.shadow.camera.left = -35;
-sun.shadow.camera.right = 35;
-sun.shadow.camera.top = 38;
-sun.shadow.camera.bottom = -38;
-sun.shadow.bias = -0.00025;
+Object.assign(sun.shadow.camera, { left: -45, right: 45, top: 45, bottom: -45, far: 130 });
+sun.shadow.normalBias = .045;
 scene.add(sun);
+scene.fog = new THREE.FogExp2('#b1c8b3', .009);
 
-const mats = {};
-for (const [key, color, roughness = 1] of [
-  ['grass', '#679247'], ['grassLight', '#7ba650'], ['dirt', '#75583d'], ['dirtSide', '#644a34'],
-  ['path', '#ab956d'], ['pathLight', '#c0a87b'], ['pathDark', '#8e7957'], ['bark', '#634832'],
-  ['leaf', '#4c7845'], ['leafLight', '#6d914d'], ['cloud', '#f4f0dc'], ['cloudStorm', '#414a54'],
-  ['skin', '#c99568'], ['shirt', '#147f91'], ['shirtDark', '#0e6678'], ['pants', '#3c5280'],
-  ['pantsDark', '#2f426c'], ['boot', '#433c39'], ['crack', '#090612'], ['crackGlow', '#a96aff'],
-  ['rift', '#4c13a6'], ['riftCore', '#c465ff'], ['rim', '#30104f'],
-  ['stone', '#847d6a'], ['flowerA', '#f5df9a'], ['flowerB', '#d9a3aa'],
-]) mats[key] = new THREE.MeshStandardMaterial({ color, roughness });
+const skyUniforms = { storm: {value:0}, time: {value:0} };
+const sky = new THREE.Mesh(new THREE.SphereGeometry(160, 40, 24), new THREE.ShaderMaterial({
+  side: THREE.BackSide, depthWrite: false, uniforms: skyUniforms,
+  vertexShader: 'varying vec3 dir; void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader: `varying vec3 dir; uniform float storm; uniform float time;
+  float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+  float noise(vec2 p){vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
+  float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*noise(p);p=p*2.03+13.;a*=.5;}return v;}
+  void main(){vec3 d=normalize(dir);float h=max(d.y,0.);vec3 clear=mix(vec3(.77,.85,.77),vec3(.20,.48,.69),pow(h,.6));
+  vec3 dark=mix(vec3(.39,.43,.50),vec3(.24,.29,.39),h);vec3 col=mix(clear,dark,storm);
+  // Wind-driven cloud banks enter from the distant horizon and remain textured, not a flat dark overlay.
+  vec2 p=d.xz/(abs(d.y)+.16)*1.65+vec2(time*.055,time*.012);float n=fbm(p);float c=smoothstep(.57-storm*.22,.77-storm*.20,n)*smoothstep(-.04,.24,d.y);
+  vec3 cloud=mix(vec3(.96,.96,.85),mix(vec3(.25,.29,.36),vec3(.49,.52,.57),n),storm);
+  col=mix(col,cloud,c);gl_FragColor=vec4(col,1.);}`,
+}));
+scene.add(sky);
 
-function box(parent, material, x, y, z, sx, sy, sz, cast = true) {
-  const mesh = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), material);
-  mesh.position.set(x, y, z);
-  mesh.castShadow = cast;
-  mesh.receiveShadow = true;
-  parent.add(mesh);
-  return mesh;
+let assets;
+try { assets = await loadBlockAssets(); }
+catch (error) {
+  $('#scene-caption').textContent = `资源加载失败：${error.message}。请运行 npm run assets。`;
+  throw error;
 }
-
-// Voxel terrain banks and the winding country track.
-box(scene, mats.grass, 0, -0.55, -20, 100, 1, 100, false);
-for (let i = 0; i < 19; i++) {
-  const z = 17 - i * 4.2;
-  const bend = Math.sin(i * 0.19) * 1.8;
-  const width = 4.4 - Math.min(i * 0.035, 1.15);
-  box(scene, i % 3 === 0 ? mats.pathLight : mats.path, bend, -0.015, z, width, 0.13, 4.35, false);
-  for (let j = 0; j < 5; j++) {
-    const side = j % 2 ? 1 : -1;
-    const x = bend + side * (seededRandom() * (width * 0.44));
-    const pebble = box(scene, [mats.pathDark, mats.stone, mats.pathLight][j % 3], x, 0.07, z + (seededRandom() - .5) * 3.1, .12 + seededRandom() * .22, .045, .12 + seededRandom() * .2, false);
-    pebble.rotation.y = seededRandom() * 1.4;
+const nearBank = new THREE.Group(), farBank = new THREE.Group();
+scene.add(nearBank, farBank);
+const seam = (x) => -11 + Math.sin(x * .36) * 1.7 + Math.sin(x * .87) * .65;
+// One world unit is one Minecraft block. Every visible block comes from extracted model JSON.
+const batches = new Map();
+function block(name, x, y, z, parent = nearBank, ry = 0) {
+  const key = `${parent.uuid}:${name}`;
+  if (!batches.has(key)) batches.set(key, { name, parent, transforms: [] });
+  const matrix = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0), ry), new THREE.Vector3(1,1,1));
+  batches.get(key).transforms.push(matrix);
+}
+const heightAt = (x, z) => {
+  const mountain = 34 * Math.exp(-((x + 28) ** 2 / 245 + (z + 34) ** 2 / 390));
+  const shoulder = 11 * Math.exp(-((x + 42) ** 2 / 260 + (z + 12) ** 2 / 290));
+  const rightHill = 6 * Math.exp(-((x - 37) ** 2 / 240 + (z + 45) ** 2 / 320));
+  return Math.floor(mountain + shoulder + rightHill);
+};
+for (let x = -46; x <= 46; x++) for (let z = -62; z <= 22; z++) {
+  const h = heightAt(x,z), edge = Math.floor(seam(x));
+  const parent = z > edge ? nearBank : farBank;
+  const road = Math.abs(x - Math.sin(z * .10) * 1.4) < 1.6 && h < 2;
+  const steep = Math.abs(h-heightAt(x+1,z)) > 1 || Math.abs(h-heightAt(x,z+1)) > 1;
+  const name = road ? 'dirt_path' : h > 21 ? 'snow_block' : (h > 9 && steep) ? 'stone' : 'grass_block';
+  block(name,x,h-1,z,parent);
+  const bottom = Math.min(heightAt(x-1,z),heightAt(x+1,z),heightAt(x,z-1),heightAt(x,z+1))-1;
+  for(let y=h-2; y>=bottom; y--) block(y>h-4?'dirt':'stone',x,y,z,parent);
+  // The seam has actual exposed cliff faces, not a surface decal.
+  if (z === edge || z === edge+1) for(let y=h-2; y>=-10; y--) {
+    const vein = y < -3 && ((x*7+y*13)%17===0);
+    block(vein?'crying_obsidian':y<-5?'obsidian':y<-2?'stone':'dirt',x,y,z,parent);
+  }
+  if (!road && h<7 && Math.abs(z-edge)>2 && random()<.13) block(random()<.12?'poppy':random()<.18?'dandelion':'short_grass',x,h,z,parent,Math.floor(random()*4)*Math.PI/2);
+}
+// Irregular, open tree spacing keeps the hero, chasm and mountain readable.
+for (const [x,z] of [[-8,8],[11,9],[-13,-2],[14,-4],[-17,-18],[19,-21],[-22,-38],[9,-37],[25,-48],[-4,-48],[-37,12],[32,15],[-42,-3],[38,-11]]) {
+  const h=heightAt(x,z), parent=z>seam(x)?nearBank:farBank;
+  const trunk=4+Math.floor(random()*2);
+  for(let y=0;y<trunk;y++)block('oak_log',x,h+y,z,parent);
+  for(let dy=-2;dy<=1;dy++)for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++){
+    const radius=dy===1?1:2;
+    if(Math.abs(dx)>radius||Math.abs(dz)>radius|| (Math.abs(dx)===radius&&Math.abs(dz)===radius&&random()<.65))continue;
+    if(dx===0&&dz===0&&dy<0)continue;
+    block('oak_leaves',x+dx,h+trunk+dy,z+dz,parent);
   }
 }
-
-// A towering stepped mountain anchors the left side of the valley.
-const mountain = new THREE.Group();
-mountain.position.set(-31, 0, -20);
-scene.add(mountain);
-for (const [x, y, z, sx, sy, sz, color] of [
-  [0, 4, 0, 26, 8, 30, mats.grass], [-3, 10, -3, 20, 9, 23, mats.grassLight],
-  [-1, 16, -5, 14, 8, 17, mats.stone], [-2, 21, -6, 8, 5, 10, mats.cloudStorm],
-  [7, 8, 6, 14, 7, 18, mats.grass],
-]) box(mountain, color, x, y, z, sx, sy, sz, false);
-
-// Distant stepped hills give the road a clear vanishing point.
-for (let i = 0; i < 14; i++) {
-  const side = i % 2 ? 1 : -1;
-  const row = Math.floor(i / 2);
-  const z = -25 - row * 6.8;
-  const x = side * (16 + row * 2.6);
-  const hill = box(scene, row % 2 ? mats.grass : mats.grassLight, x, 1.1 + (i % 3) * .4, z, 23, 3.2 + (i % 3) * .8, 15, false);
-  hill.rotation.y = side * -0.08;
+for(const {name,parent,transforms} of batches.values()) {
+  const source=assets.models.get(name);
+  if(!source)throw new Error(`Missing block model: ${name}`);
+  source.updateMatrixWorld(true);
+  source.traverse(part=>{
+    if(!part.isMesh)return;
+    const instanced=new THREE.InstancedMesh(part.geometry,part.material,transforms.length);
+    const m=new THREE.Matrix4();
+    transforms.forEach((transform,i)=>{m.multiplyMatrices(transform,part.matrixWorld);instanced.setMatrixAt(i,m);});
+    instanced.castShadow=name==='oak_log'||name==='oak_leaves';instanced.receiveShadow=true;
+    instanced.computeBoundingSphere();parent.add(instanced);
+  });
 }
 
-function makeTree(x, z, scale = 1, variant = 0) {
-  const group = new THREE.Group();
-  group.position.set(x, 0, z);
-  group.scale.setScalar(scale);
-  scene.add(group);
-  box(group, mats.bark, 0, 1.45, 0, .58, 2.9, .58);
-  box(group, variant ? mats.leafLight : mats.leaf, 0, 3.45, 0, 3.0, 1.9, 3.0);
-  box(group, mats.leaf, 0, 4.55, 0, 2.15, 1.45, 2.15);
-  box(group, variant ? mats.leaf : mats.leafLight, 0, 2.8, 0, 3.55, .8, 2.8);
-  return group;
+// Minecraft snow-block models form distinct incoming cloud banks above the valley.
+const cloudBanks=[];
+const cloudMaterial=(source)=>source.clone();
+const cloudSource=assets.models.get('snow_block');
+for(let bankIndex=0;bankIndex<9;bankIndex++){
+  const cloud=new THREE.Group();
+  const baseX=-42+bankIndex*10.5;
+  const baseZ=-54+(bankIndex%3)*6;
+  const baseY=29+(bankIndex%3)*1.2;
+  cloud.position.set(baseX,baseY,baseZ);
+  scene.add(cloud);
+  cloudSource.updateMatrixWorld(true);
+  const count=34+(bankIndex%3)*8;
+  const blockMatrices=Array.from({length:count},()=>new THREE.Matrix4().compose(
+    new THREE.Vector3((random()-.5)*27,Math.floor(random()*3)*.75+(random()-.5)*.28,(random()-.5)*9),
+    new THREE.Quaternion(),new THREE.Vector3(1,1,1)));
+  cloudSource.traverse(part=>{
+    if(!part.isMesh)return;
+    const material=cloudMaterial(part.material);
+    material.color.set('#ffffff');material.transparent=true;material.opacity=.94;material.depthWrite=false;
+    const instanced=new THREE.InstancedMesh(part.geometry,material,count);
+    const matrix=new THREE.Matrix4();
+    blockMatrices.forEach((blockMatrix,i)=>instanced.setMatrixAt(i,matrix.multiplyMatrices(blockMatrix,part.matrixWorld)));
+    instanced.computeBoundingSphere();cloud.add(instanced);
+  });
+  cloudBanks.push({cloud,baseX,baseY,baseZ,offset:bankIndex*1.7});
 }
 
-for (let i = 0; i < 34; i++) {
-  const z = 13 - (i % 17) * 4.8;
-  const side = i < 17 ? -1 : 1;
-  const x = side * (7.3 + Math.sin(i * 1.77) * 3.0 + (i % 3) * .72);
-  makeTree(x, z, .74 + ((i * 37) % 58) / 100, i % 2);
+const hero = createSteve(assets.skin);
+scene.add(hero.root);
+const rift = new THREE.Group();scene.add(rift);
+const riftUniforms = { time:{value:0}, opening:{value:0} };
+const riftMaterial = new THREE.ShaderMaterial({uniforms:riftUniforms,side:THREE.DoubleSide,
+vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+fragmentShader:`varying vec2 vUv;uniform float time;uniform float opening;
+void main(){vec2 p=vUv;float vein=pow(.5+.5*sin(p.x*45.+sin(p.y*18.-time*1.6)*2.8),18.);float veins=pow(.5+.5*sin(p.x*120.+p.y*12.+time),28.);float center=pow(max(0.,1.-abs(p.y-.5)*2.),3.);vec3 col=vec3(.08,.001,.21)+vec3(.7,.08,1.9)*(vein*.5+veins*.18+center*.4);gl_FragColor=vec4(col*opening,1.);}`});
+const floorVertices=[],floorUvs=[];
+for(let x=-46;x<46;x++){
+  const z0=seam(x),z1=seam(x+1);
+  floorVertices.push(x,-7,z0-5,x+1,-7,z1-5,x+1,-7,z1+5,x,-7,z0-5,x+1,-7,z1+5,x,-7,z0+5);
+  floorUvs.push((x+46)/92,0,(x+47)/92,0,(x+47)/92,1,(x+46)/92,0,(x+47)/92,1,(x+46)/92,1);
 }
-for (let i = 0; i < 54; i++) {
-  const x = (seededRandom() - .5) * 46;
-  const z = 13 - seededRandom() * 75;
-  if (Math.abs(x - Math.sin((17 - z) * .045) * 1.8) < 3.6) continue;
-  const color = i % 2 ? mats.flowerA : mats.flowerB;
-  box(scene, color, x, .13, z, .12, .22, .12, false);
-  box(scene, mats.grassLight, x, .07, z, .08, .14, .08, false);
+const floorGeo=new THREE.BufferGeometry();floorGeo.setAttribute('position',new THREE.Float32BufferAttribute(floorVertices,3));floorGeo.setAttribute('uv',new THREE.Float32BufferAttribute(floorUvs,2));floorGeo.computeVertexNormals();
+rift.add(new THREE.Mesh(floorGeo,riftMaterial));
+const riftLights=[];
+for(let x=-25;x<=25;x+=10){const l=new THREE.PointLight('#9d28ff',0,21,1.3);l.position.set(x,-2,seam(x));rift.add(l);riftLights.push(l);}
+// Broken terrain and energy sparks rise from the same world-space fracture.
+const debris=[];
+for(let i=0;i<42;i++){
+  const shard=assets.models.get(i%3?'stone':'crying_obsidian').clone();
+  const size=.16+random()*.36;shard.scale.setScalar(size);
+  shard.userData={x:(random()-.5)*38,phase:random()*6.28,size};scene.add(shard);debris.push(shard);
 }
-
-// Steve is a procedural block rig so no external model or skin is required.
-const steve = new THREE.Group();
-scene.add(steve);
-const torso = new THREE.Group();
-torso.position.y = 1.22;
-steve.add(torso);
-box(torso, mats.shirt, 0, .16, 0, .82, .92, .42);
-const head = new THREE.Group();
-head.position.set(0, .91, 0);
-torso.add(head);
-box(head, mats.skin, 0, .32, 0, .66, .66, .66);
-box(head, mats.bark, 0, .64, 0, .68, .12, .68);
-for (const side of [-1, 1]) {
-  box(head, mats.pantsDark, side * .14, .33, .337, .065, .055, .025, false);
-  box(head, mats.skin, side * .14, .22, .337, .085, .04, .024, false);
-}
-function makeLimb(material, x, y, width, length) {
-  const pivot = new THREE.Group();
-  pivot.position.set(x, y, 0);
-  torso.add(pivot);
-  box(pivot, material, 0, -length / 2, 0, width, length, .38);
-  return pivot;
-}
-const leftArm = makeLimb(mats.shirt, -.54, .53, .34, .83);
-const rightArm = makeLimb(mats.shirtDark, .54, .53, .34, .83);
-const leftLeg = makeLimb(mats.pants, -.22, -.25, .35, .76);
-const rightLeg = makeLimb(mats.pantsDark, .22, -.25, .35, .76);
-box(leftLeg, mats.boot, 0, -.38, .08, .36, .14, .48);
-box(rightLeg, mats.boot, 0, -.38, .08, .36, .14, .48);
-steve.position.set(0, 0, 9.5);
-
-// A broad, jagged violet chasm tears across the road and both banks.
-const crackGroup = new THREE.Group();
-crackGroup.position.set(-.12, .045, -5.4);
-scene.add(crackGroup);
-const riftBed = box(crackGroup, mats.crack, 0, -.5, 0, 20, 1.2, 4.1, false);
-const riftLight = new THREE.PointLight('#9d36ff', 0, 19, 2);
-riftLight.position.set(0, 1.6, 0);
-crackGroup.add(riftLight);
-const riftCore = box(crackGroup, new THREE.MeshBasicMaterial({ color: '#8f28ff', transparent: true, opacity: .96 }), 0, -.02, 0, 19.5, .07, 2.7, false);
-const riftLeftGlow = box(crackGroup, new THREE.MeshBasicMaterial({ color: '#d27aff', transparent: true, opacity: .88 }), 0, .02, -1.95, 19.4, .045, .12, false);
-const riftRightGlow = box(crackGroup, new THREE.MeshBasicMaterial({ color: '#7523d4', transparent: true, opacity: .9 }), 0, .02, 1.95, 19.4, .045, .12, false);
-const riftEdges = [];
-for (const side of [-1, 1]) {
-  for (let i = 0; i < 12; i++) {
-    const x = -9.1 + i * 1.65;
-    const shard = box(crackGroup, side < 0 ? mats.rim : mats.rift, x, .08, side * (2.05 + seededRandom() * .35), .75 + seededRandom() * .7, .26, .55 + seededRandom() * .65, false);
-    shard.rotation.y = (seededRandom() - .5) * .48;
-    riftEdges.push({ shard, x, side, phase: seededRandom() * Math.PI * 2 });
+const sparkPositions=new Float32Array(180*3);
+const sparks=new THREE.Points(new THREE.BufferGeometry(),new THREE.PointsMaterial({color:new THREE.Color(2,.25,5),size:.10,transparent:true,opacity:.8,depthWrite:false,blending:THREE.AdditiveBlending}));
+sparks.geometry.setAttribute('position',new THREE.BufferAttribute(sparkPositions,3));scene.add(sparks);
+const bubblePoint=new THREE.Vector3();
+let currentTime=0,playing=true,lastStamp=performance.now();
+const startCamera=new THREE.Vector3(6.5,4.7,12.5),endCamera=new THREE.Vector3(27,15,17),target=new THREE.Vector3();
+const clearFog=new THREE.Color('#b1c8b3'),stormFog=new THREE.Color('#697487');
+function renderAt(t){
+  currentTime=THREE.MathUtils.clamp(t,0,duration);
+  const opening=smooth(6.6,8.5,t),storm=smooth(6.9,11.4,t),orbit=smooth(8.7,12.5,t);
+  nearBank.position.z=opening*3.4;farBank.position.z=-opening*3.4;
+  skyUniforms.storm.value=storm;skyUniforms.time.value=t;
+  scene.fog.color.copy(clearFog).lerp(stormFog,storm);scene.fog.density=.0075+storm*.0008;
+  // Keep readable daylight under the incoming clouds; the sky and cloud shadows carry the drama.
+  sun.intensity=3.2-storm*1.75;ambient.intensity=2.5-storm*.25;
+  ambient.color.setRGB(1-storm*.17,1-storm*.20,1-storm*.10);
+  for(const {cloud,baseX,baseY,baseZ,offset} of cloudBanks){
+    const arrival=smooth(6.4+offset*.09,11.6+offset*.09,t);
+    cloud.visible=arrival>.001;
+    cloud.position.set(baseX+arrival*7,baseY-arrival*8,baseZ+arrival*26);
+    cloud.rotation.y=arrival*.12;
+    cloud.traverse(part=>{if(part.isInstancedMesh){part.material.color.setRGB(1-storm*.42,1-storm*.40,1-storm*.33);part.material.opacity=.94;}});
   }
+  rift.visible=opening>0;riftUniforms.time.value=t;riftUniforms.opening.value=opening;
+  riftLights.forEach(l=>{l.intensity=opening*15;});
+  const walk=smooth(.8,6.6,t),jump=smooth(7.05,7.43,t)*(1-smooth(8.55,9.08,t));
+  const recoil=smooth(7.05,8.05,t),pose=smooth(7,7.4,t)*(1-smooth(9.05,9.65,t));
+  hero.root.position.set(Math.sin((8-walk*11)*.10)*1.4, jump*2.9,5.2-walk*8.5+opening*3.4+recoil*2.7);
+  hero.root.rotation.set(0,Math.PI-pose*.35,0);
+  hero.pose(t,(1-smooth(6.2,6.7,t))*smooth(.8,1.4,t),pose);
+  camera.position.lerpVectors(startCamera,endCamera,orbit);
+  target.set(-orbit*7,1.6+orbit*1.3,-7-orbit*6);camera.lookAt(target);
+  camera.updateMatrixWorld();
+  for(const shard of debris){const {x,phase}=shard.userData;shard.visible=opening>.1;shard.position.set(x+Math.sin(phase+t)*opening*.3,-.6+opening*(1.3+Math.sin(phase+t)*.6),seam(x)+Math.cos(phase)*opening*3);shard.rotation.set(opening*(phase+t*.2),phase,opening*.4);}
+  for(let i=0;i<180;i++){const x=Math.sin(i*37.4)*37;const rise=((t-6.6)*.52+i*.137)%1; sparkPositions.set([x,-5+rise*12,seam(x)+Math.sin(i*13.7)*opening*2.7],i*3);}
+  sparks.visible=opening>0;sparks.material.opacity=opening*.8;sparks.geometry.attributes.position.needsUpdate=true;
+  hero.root.updateMatrixWorld(true);hero.root.localToWorld(bubblePoint.set(0,3.8,0));bubblePoint.project(camera);
+  const rect=stage.getBoundingClientRect();const bubble=smooth(7.12,7.38,t)*(1-smooth(8.7,9.15,t));
+  $('#panic-bubble').style.left=`${(bubblePoint.x*.5+.5)*100}%`;
+  $('#panic-bubble').style.top=`${(-bubblePoint.y*.5+.5)*100}%`;
+  $('#panic-bubble').style.opacity=String(bubble);
+  $('#panic-bubble').style.transform=`translate(-50%,-100%) scale(${.4+bubble*.8}) rotate(-8deg)`;
+  $('.fade-curtain').style.opacity=String(1-smooth(0,1.1,t));
+  $('.scene-copy').style.opacity=String(1-smooth(4.5,6.5,t));
+  $('#scene-caption').textContent=t<6.6?'风吹过草地，远处的小路通向山谷。':'山谷正在撕裂。';
+  $('#time-readout').innerHTML=`00:${String(Math.floor(t)).padStart(2,'0')} <span>/ 00:15</span>`;
+  timeline.value=String(Math.round(t*1000));$('#timeline-fill').style.width=`${t/duration*100}%`;
+  composer.render();
 }
-
-const plates = [];
-for (const side of [-1, 1]) {
-  for (let i = 0; i < 7; i++) {
-    const x = side * (1.15 + (i % 3) * .72);
-    const z = -5.6 + Math.floor(i / 3) * 1.25 + (i % 2) * .4;
-    const plate = box(scene, i % 2 ? mats.grassLight : mats.grass, x, -.035, z, .82, .16, .82, false);
-    plate.userData.baseX = x;
-    plate.userData.baseZ = z;
-    plate.userData.baseY = -.035;
-    plate.userData.baseRot = (Math.random() - .5) * .045;
-    plates.push(plate);
-  }
-}
-
-// Low voxel storm clouds rush across the valley without obscuring the subjects.
-const cloudGroups = [];
-for (let i = 0; i < 11; i++) {
-  const group = new THREE.Group();
-  group.position.set(-27 + i * 5.6, 15 + (i % 3) * 1.2, -25 - (i % 4) * 8);
-  group.userData.baseX = group.position.x;
-  group.userData.speed = .25 + (i % 4) * .12;
-  scene.add(group);
-  const material = i % 3 ? mats.cloudStorm : mats.cloudStorm;
-  box(group, material, 0, 0, 0, 8 + (i % 3) * 1.5, 1.8, 5.4, false);
-  box(group, material, -2.2, .75, -.25, 4.8, 1.4, 4.1, false);
-  box(group, material, 2.4, .45, .1, 5.5, 1.3, 4.4, false);
-  cloudGroups.push(group);
-}
-
-// Small deterministic dust motes, each repositioned from the current timeline.
-const dust = [];
-for (let i = 0; i < 32; i++) {
-  const mesh = new THREE.Mesh(new THREE.BoxGeometry(.09, .09, .09), new THREE.MeshBasicMaterial({ color: i % 2 ? '#b5a47b' : '#d6c59b', transparent: true, opacity: 0 }));
-  mesh.userData.seed = i;
-  mesh.visible = false;
-  scene.add(mesh);
-  dust.push(mesh);
-}
-
-const stormColor = new THREE.Color('#5c6c75');
-const clearColor = new THREE.Color('#9bc7cc');
-const stormFog = new THREE.Color('#65747b');
-const clearFog = new THREE.Color('#a7cdd0');
-const clearSun = new THREE.Color('#fff0c8');
-const stormSun = new THREE.Color('#758291');
-let currentTime = 0;
-let playing = true;
-let lastStamp = performance.now();
-
-function smooth(a, b, x) {
-  const t = THREE.MathUtils.clamp((x - a) / (b - a), 0, 1);
-  return t * t * (3 - 2 * t);
-}
-function formatTime(seconds) {
-  const total = Math.floor(seconds);
-  return `00:${String(total).padStart(2, '0')}`;
-}
-function updateCaption(t) {
-  if (t < 6.6) caption.textContent = '风吹过草地，远处的小路通向山谷。';
-  else if (t < 8.4) caption.textContent = '脚下的土地忽然震动，路面在前方裂开。';
-  else if (t < 11.3) caption.textContent = '日光骤暗，乌云与狂风一同压向山谷。';
-  else caption.textContent = '史蒂夫惊退半步。裂缝深处，仍看不见答案。';
-}
-function renderAt(t) {
-  currentTime = THREE.MathUtils.clamp(t, 0, DURATION);
-  const reveal = smooth(0, 1.25, currentTime);
-  const walk = smooth(1.15, 7.15, currentTime);
-  const crack = smooth(6.65, 8.05, currentTime);
-  const storm = smooth(7.05, 11.1, currentTime);
-  const jump = smooth(7.38, 7.62, currentTime) * (1 - smooth(8.48, 9.05, currentTime));
-  const startle = smooth(7.35, 7.72, currentTime) * (1 - smooth(9.0, 9.8, currentTime));
-  const hold = smooth(8.2, 9.3, currentTime);
-  const fadeOut = 1 - reveal;
-
-  scene.background.copy(clearColor).lerp(stormColor, storm);
-  scene.fog.color.copy(clearFog).lerp(stormFog, storm);
-  ambient.intensity = 2.0 - storm * 1.1;
-  ambient.color.set('#e7f5ed').lerp(new THREE.Color('#9aa8ba'), storm);
-  sun.color.copy(clearSun).lerp(stormSun, storm);
-  sun.intensity = 3.2 - storm * 2.4;
-  sun.position.x = -12 + storm * 10;
-
-  const distance = walk * 9.2;
-  const isNearCrack = smooth(4.4, 6.8, currentTime);
-  const retreat = smooth(7.45, 7.85, currentTime) * (1 - smooth(8.05, 8.6, currentTime));
-  steve.position.z = 9.5 - distance + retreat * 1.0;
-  steve.position.y = Math.abs(Math.sin(currentTime * 7.1)) * .035 * (1 - isNearCrack) + jump * Math.sin(smooth(7.38, 8.48, currentTime) * Math.PI) * 2.15;
-  steve.rotation.y = startle * -.42;
-  torso.rotation.x = startle * -.14;
-  const gait = (currentTime * 7.1) % (Math.PI * 2);
-  leftLeg.rotation.x = Math.sin(gait) * .55 * (1 - isNearCrack) + startle * -.13;
-  rightLeg.rotation.x = -Math.sin(gait) * .55 * (1 - isNearCrack) + startle * .17;
-  leftArm.rotation.x = -Math.sin(gait) * .36 * (1 - isNearCrack) - startle * .68;
-  rightArm.rotation.x = Math.sin(gait) * .36 * (1 - isNearCrack) - startle * .68;
-  leftArm.rotation.z = -startle * .18;
-  rightArm.rotation.z = startle * .18;
-  head.rotation.x = startle * .09;
-
-  crackGroup.scale.set(0.12 + crack * .88, 1, 0.18 + crack * .82);
-  crackGroup.position.y = .045 + crack * .005;
-  crackGlow.material.opacity = .78 * crack * (1 - storm * .45);
-  for (let i = 0; i < plates.length; i++) {
-    const plate = plates[i];
-    const offset = Math.max(0, crack - (i % 4) * .055);
-    const side = Math.sign(plate.userData.baseX);
-    plate.position.y = plate.userData.baseY + offset * (.08 + (i % 3) * .035);
-    plate.position.x = plate.userData.baseX + side * offset * .18;
-    plate.position.z = plate.userData.baseZ;
-    plate.rotation.z = plate.userData.baseRot + side * offset * .035;
-  }
-  for (const cloud of cloudGroups) {
-    const drift = Math.max(0, currentTime - 6.1) * cloud.userData.speed;
-    cloud.position.x = cloud.userData.baseX + Math.sin(drift * .42 + cloud.userData.baseX) * drift * 1.1;
-    cloud.position.z = -28 + ((cloud.userData.baseX * 2.3 + drift * 1.8 + 190) % 52);
-    cloud.position.y = 15 - storm * 3.4 + Math.sin(drift + cloud.userData.baseX) * .45;
-    cloud.visible = storm > .01;
-  }
-  const orbit = smooth(8.0, 11.3, currentTime);
-  camera.position.lerpVectors(new THREE.Vector3(13.5, 11, 19.5), new THREE.Vector3(18.5, 13.5, 11), orbit);
-  camera.lookAt(-3 - orbit * 3, 1.1, -6);
-  const bubbleProgress = smooth(7.42, 7.66, currentTime) * (1 - smooth(8.75, 9.15, currentTime));
-  panicBubble.style.opacity = String(bubbleProgress);
-  panicBubble.style.transform = `translate(-50%, ${18 - bubbleProgress * 22}px) scale(${.35 + bubbleProgress * .78}) rotate(${-12 + bubbleProgress * 8}deg)`;
-
-  const dustStart = smooth(6.7, 6.95, currentTime);
-  const dustEnd = 1 - smooth(8.0, 9.0, currentTime);
-  for (const particle of dust) {
-    const seed = particle.userData.seed;
-    const age = Math.max(0, currentTime - 6.75);
-    const angle = seed * 2.399963;
-    const radius = .3 + (seed % 7) * .17 + age * (.4 + (seed % 3) * .09);
-    particle.position.set(Math.cos(angle) * radius, .12 + ((seed * 13) % 9) * .1 + age * (.3 + seed % 4 * .1), -4.7 + Math.sin(angle) * radius * .65);
-    particle.material.opacity = dustStart * dustEnd * (.7 - Math.min(age * .2, .45));
-    particle.visible = particle.material.opacity > .01;
-  }
-
-  renderer.setClearColor(scene.background);
-  fadeCurtain.style.opacity = String(fadeOut);
-  document.querySelector('.vignette').style.opacity = String(.82 + storm * .18);
-  caption.style.opacity = String(reveal);
-  readout.innerHTML = `${formatTime(currentTime)} <span>/ 00:15</span>`;
-  timeline.value = String(Math.round(currentTime * 1000));
-  fill.style.width = `${(currentTime / DURATION) * 100}%`;
-  updateCaption(currentTime);
-
-  renderer.render(scene, camera);
-}
-
-function resize() {
-  const { width, height } = stage.getBoundingClientRect();
-  if (!width || !height) return;
-  renderer.setSize(width, height, false);
-  camera.aspect = width / height;
-  camera.fov = width / height < 1.2 ? 48 : 39;
-  camera.updateProjectionMatrix();
-  renderAt(currentTime);
-}
+function syncButtons(){ $('#play-icon').style.display=playing?'none':'block';$('#pause-icon').style.display=playing?'block':'none';$('#play-button').setAttribute('aria-label',playing?'暂停播放':'继续播放'); }
+function resize(){const {width,height}=stage.getBoundingClientRect();renderer.setSize(width,height,false);composer.setSize(width,height);camera.aspect=width/height;camera.updateProjectionMatrix();renderAt(currentTime);}
 new ResizeObserver(resize).observe(stage);
-
-timeline.addEventListener('input', () => {
-  playing = false;
-  renderAt(Number(timeline.value) / 1000);
-  syncPlayButton();
-});
-function syncPlayButton() {
-  playIcon.style.display = playing ? 'none' : 'block';
-  pauseIcon.style.display = playing ? 'block' : 'none';
-  playButton.setAttribute('aria-label', playing ? '暂停播放' : '继续播放');
-}
-playButton.addEventListener('click', () => {
-  if (!playing && currentTime >= DURATION) renderAt(0);
-  playing = !playing;
-  lastStamp = performance.now();
-  syncPlayButton();
-});
-document.querySelector('#restart-button').addEventListener('click', () => {
-  renderAt(0);
-  playing = true;
-  lastStamp = performance.now();
-  syncPlayButton();
-});
-
-function animate(stamp) {
-  requestAnimationFrame(animate);
-  const delta = Math.min((stamp - lastStamp) / 1000, .05);
-  lastStamp = stamp;
-  if (playing) {
-    currentTime += delta;
-    if (currentTime >= DURATION) {
-      currentTime = DURATION;
-      playing = false;
-      syncPlayButton();
-    }
-  }
-  renderAt(currentTime);
-}
-resize();
-syncPlayButton();
-requestAnimationFrame(animate);
+timeline.addEventListener('input',()=>{playing=false;renderAt(Number(timeline.value)/1000);syncButtons();});
+$('#play-button').addEventListener('click',()=>{if(currentTime>=duration)currentTime=0;playing=!playing;lastStamp=performance.now();syncButtons();});
+$('#restart-button').addEventListener('click',()=>{currentTime=0;playing=true;lastStamp=performance.now();syncButtons();});
+function animate(stamp){const dt=Math.min((stamp-lastStamp)/1000,.1);lastStamp=stamp;if(playing){currentTime=Math.min(duration,currentTime+dt);if(currentTime>=duration){playing=false;syncButtons();}}renderAt(currentTime);requestAnimationFrame(animate);}
+resize();syncButtons();requestAnimationFrame(animate);
