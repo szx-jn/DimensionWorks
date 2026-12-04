@@ -1,0 +1,16 @@
+{
+  "description": "Local rendering inputs extracted from installed game and mod archives.",
+  "archives": {
+    "minecraft": "/Users/szx/Desktop/project/DimensionWorks/mods/dimensionworks-cave-factory/build/moddev/artifacts/neoforge-21.1.267-client-extra-aka-minecraft-resources.jar",
+    "create": "/Users/szx/Desktop/project/mcmods/local-maven-repo/com/simibubi/create/create-1.21.1/6.0.10-280/create-1.21.1-6.0.10-280.jar",
+    "mekanism": "/Users/szx/.gradle/caches/modules-2/files-2.1/maven.modrinth/mekanism/5KzzycBT/b78945c40cfe7640408f3fd1e44da385a8c8b805/mekanism-5KzzycBT.jar",
+    "ae2": "/Users/szx/.gradle/caches/modules-2/files-2.1/maven.modrinth/ae2/7Ac6mXbf/6ea9ea3e1c036a1f036173f3f38d4f7badaf1d28/ae2-7Ac6mXbf.jar"
+  },
+  "copied": {
+    "minecraft": 34,
+    "create": 961,
+    "mekanism": 496,
+    "ae2": 207,
+    "dimensionworks": 79
+  }
+}
