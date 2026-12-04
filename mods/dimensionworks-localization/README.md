@@ -56,7 +56,7 @@ python3 scripts/check_localization.py
 - 是否缺页或覆盖了第三方后来已经补齐的条目。
 - 是否存在没有对应英文页面或已被第三方补齐的手册覆盖。
 
-可选模组命名空间必须显式列入 `optional-namespaces.json`，避免拼写错误被当作有效覆盖；如果对应模组已安装，仍会完整检查源键、重复键和占位符。
+可选模组命名空间必须显式列入 `optional-namespaces.json`，避免拼写错误被当作有效覆盖。已安装的可选模组会检查状态效果名称与描述的源键、重复键和占位符；其他可选内容仍不纳入当前整包必需覆盖统计。
 
 1.21.1 NeoForge 迁移按用户决定舍弃 Caves Delight、原 MekanismDelight、Sauce 与凋零风暴，已移除前三个有专属汉化文件的命名空间（caves_delight、mekanismdelight、witherstormmod）及 Sauce 可选声明，不继续分发对应语言覆盖。
 
@@ -69,6 +69,10 @@ python3 scripts/check_localization.py
 ## FTB Chunks 2001.3.8
 
 补齐该版本新增的队伍属性默认值中文键，避免发布预检遗漏语言键。此修订对应汉化 Mod 版本 0.1.1。
+
+## 魔法皮蛋状态效果
+
+魔法皮蛋选择页读取 NeoForge 的全部已注册状态效果，因此不只显示整合包必需模组提供的效果。补齐当前实例中可选的 RunicLib（24 项）、Cultural Delights（2 项）和 Farmer's Respite（2 项）效果名称；同时翻译 RunicLib 与 Cultural Delights 已提供的英文效果说明。语言校验器即使将这些模组列为可选项，只要它们安装在目标实例中，也会校验其状态效果名称、说明和占位符。
 
 ## Create 包裹飞机与暮色森林（0.1.4）
 
