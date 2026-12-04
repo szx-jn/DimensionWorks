@@ -25,6 +25,9 @@ button, input { font: inherit; }
 .eyebrow { color: rgba(246, 244, 222, .76); font-size: clamp(9px, .9vw, 11px); font-weight: 500; }
 h1 { margin: 16px 0 8px; font-size: clamp(26px, 4.3vw, 50px); line-height: 1.06; letter-spacing: -.055em; font-weight: 600; }
 .scene-copy p { margin: 0; color: rgba(249, 247, 230, .78); font-size: clamp(12px, 1.45vw, 15px); line-height: 1.7; letter-spacing: .025em; }
+.panic-bubble { position: absolute; z-index: 4; left: 50%; top: 26%; width: clamp(58px, 8vw, 104px); aspect-ratio: 1; display: grid; place-items: center; color: #ef263d; opacity: 0; transform: translate(-50%, 18px) scale(.35) rotate(-12deg); filter: drop-shadow(0 4px 0 #17191c) drop-shadow(0 8px 12px rgba(0,0,0,.35)); pointer-events: none; }
+.panic-bubble::before { content: ""; position: absolute; inset: 0; background: #fff8e8; border: 4px solid #17191c; clip-path: polygon(50% 0%, 59% 12%, 73% 4%, 76% 19%, 94% 18%, 88% 34%, 100% 45%, 86% 54%, 96% 68%, 78% 71%, 78% 91%, 61% 83%, 49% 100%, 39% 84%, 22% 94%, 22% 75%, 4% 70%, 15% 55%, 0% 44%, 15% 34%, 7% 18%, 26% 20%, 31% 4%, 43% 14%); }
+.panic-bubble span { position: relative; z-index: 1; margin-top: -6px; font-family: Impact, Haettenschweiler, "Arial Black", sans-serif; font-size: clamp(40px, 6.5vw, 78px); font-weight: 900; line-height: 1; -webkit-text-stroke: 1px #a8001b; text-shadow: 0 2px 0 #8f0018; }
 .shot-label { position: absolute; z-index: 3; top: 24px; right: 26px; display: flex; align-items: center; gap: 9px; padding: 9px 12px; color: rgba(247, 246, 227, .82); font-size: 9px; letter-spacing: .07em; background: rgba(22, 29, 24, .24); border: 1px solid rgba(255,255,255,.16); border-radius: 999px; backdrop-filter: blur(12px); }
 .shot-label > span:last-child { margin-left: 3px; color: rgba(247, 246, 227, .48); }
 .live-dot { width: 6px; height: 6px; border-radius: 50%; background: #d8e38e; box-shadow: 0 0 10px #d8e38e; }

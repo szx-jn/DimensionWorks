@@ -12,6 +12,7 @@ const playButton = document.querySelector('#play-button');
 const playIcon = document.querySelector('#play-icon');
 const pauseIcon = document.querySelector('#pause-icon');
 const fadeCurtain = document.querySelector('.fade-curtain');
+const panicBubble = document.querySelector('#panic-bubble');
 
 let randomState = 0x4d575031;
 function seededRandom() {
@@ -54,7 +55,8 @@ for (const [key, color, roughness = 1] of [
   ['path', '#ab956d'], ['pathLight', '#c0a87b'], ['pathDark', '#8e7957'], ['bark', '#634832'],
   ['leaf', '#4c7845'], ['leafLight', '#6d914d'], ['cloud', '#f4f0dc'], ['cloudStorm', '#414a54'],
   ['skin', '#c99568'], ['shirt', '#147f91'], ['shirtDark', '#0e6678'], ['pants', '#3c5280'],
-  ['pantsDark', '#2f426c'], ['boot', '#433c39'], ['crack', '#151819'], ['crackGlow', '#c6d7bb'],
+  ['pantsDark', '#2f426c'], ['boot', '#433c39'], ['crack', '#090612'], ['crackGlow', '#a96aff'],
+  ['rift', '#4c13a6'], ['riftCore', '#c465ff'], ['rim', '#30104f'],
   ['stone', '#847d6a'], ['flowerA', '#f5df9a'], ['flowerB', '#d9a3aa'],
 ]) mats[key] = new THREE.MeshStandardMaterial({ color, roughness });
 
@@ -81,6 +83,16 @@ for (let i = 0; i < 19; i++) {
     pebble.rotation.y = seededRandom() * 1.4;
   }
 }
+
+// A towering stepped mountain anchors the left side of the valley.
+const mountain = new THREE.Group();
+mountain.position.set(-31, 0, -20);
+scene.add(mountain);
+for (const [x, y, z, sx, sy, sz, color] of [
+  [0, 4, 0, 26, 8, 30, mats.grass], [-3, 10, -3, 20, 9, 23, mats.grassLight],
+  [-1, 16, -5, 14, 8, 17, mats.stone], [-2, 21, -6, 8, 5, 10, mats.cloudStorm],
+  [7, 8, 6, 14, 7, 18, mats.grass],
+]) box(mountain, color, x, y, z, sx, sy, sz, false);
 
 // Distant stepped hills give the road a clear vanishing point.
 for (let i = 0; i < 14; i++) {
@@ -150,24 +162,26 @@ box(leftLeg, mats.boot, 0, -.38, .08, .36, .14, .48);
 box(rightLeg, mats.boot, 0, -.38, .08, .36, .14, .48);
 steve.position.set(0, 0, 9.5);
 
-// The crack is a dark stepped seam; separate plates visibly lift as it opens.
+// A broad, jagged violet chasm tears across the road and both banks.
 const crackGroup = new THREE.Group();
-crackGroup.position.set(-.12, .045, -4.7);
+crackGroup.position.set(-.12, .045, -5.4);
 scene.add(crackGroup);
-const crackLine = [
-  [-1.65, 0, 0], [-1.2, 0, -.3], [-.8, 0, .12], [-.38, 0, -.25], [.02, 0, .06], [.48, 0, -.26], [.9, 0, .1], [1.38, 0, -.16], [1.72, 0, -.03],
-];
-for (let i = 0; i < crackLine.length - 1; i++) {
-  const [x1, y1, z1] = crackLine[i]; const [x2, y2, z2] = crackLine[i + 1];
-  const dx = x2 - x1; const dz = z2 - z1;
-  const length = Math.hypot(dx, dz);
-  const segment = box(crackGroup, mats.crack, (x1 + x2) / 2, 0, (z1 + z2) / 2, length, .06, .17, false);
-  segment.rotation.y = Math.atan2(dz, dx);
+const riftBed = box(crackGroup, mats.crack, 0, -.5, 0, 20, 1.2, 4.1, false);
+const riftLight = new THREE.PointLight('#9d36ff', 0, 19, 2);
+riftLight.position.set(0, 1.6, 0);
+crackGroup.add(riftLight);
+const riftCore = box(crackGroup, new THREE.MeshBasicMaterial({ color: '#8f28ff', transparent: true, opacity: .96 }), 0, -.02, 0, 19.5, .07, 2.7, false);
+const riftLeftGlow = box(crackGroup, new THREE.MeshBasicMaterial({ color: '#d27aff', transparent: true, opacity: .88 }), 0, .02, -1.95, 19.4, .045, .12, false);
+const riftRightGlow = box(crackGroup, new THREE.MeshBasicMaterial({ color: '#7523d4', transparent: true, opacity: .9 }), 0, .02, 1.95, 19.4, .045, .12, false);
+const riftEdges = [];
+for (const side of [-1, 1]) {
+  for (let i = 0; i < 12; i++) {
+    const x = -9.1 + i * 1.65;
+    const shard = box(crackGroup, side < 0 ? mats.rim : mats.rift, x, .08, side * (2.05 + seededRandom() * .35), .75 + seededRandom() * .7, .26, .55 + seededRandom() * .65, false);
+    shard.rotation.y = (seededRandom() - .5) * .48;
+    riftEdges.push({ shard, x, side, phase: seededRandom() * Math.PI * 2 });
+  }
 }
-const crackGlow = new THREE.Mesh(new THREE.PlaneGeometry(3.4, .18), new THREE.MeshBasicMaterial({ color: '#cedbc5', transparent: true, opacity: .78, side: THREE.DoubleSide }));
-crackGlow.rotation.x = -Math.PI / 2;
-crackGlow.position.y = .035;
-crackGroup.add(crackGlow);
 
 const plates = [];
 for (const side of [-1, 1]) {
@@ -236,9 +250,10 @@ function renderAt(t) {
   currentTime = THREE.MathUtils.clamp(t, 0, DURATION);
   const reveal = smooth(0, 1.25, currentTime);
   const walk = smooth(1.15, 7.15, currentTime);
-  const crack = smooth(6.65, 8.15, currentTime);
+  const crack = smooth(6.65, 8.05, currentTime);
   const storm = smooth(7.05, 11.1, currentTime);
-  const startle = smooth(7.35, 8.0, currentTime) * (1 - smooth(8.65, 9.7, currentTime));
+  const jump = smooth(7.38, 7.62, currentTime) * (1 - smooth(8.48, 9.05, currentTime));
+  const startle = smooth(7.35, 7.72, currentTime) * (1 - smooth(9.0, 9.8, currentTime));
   const hold = smooth(8.2, 9.3, currentTime);
   const fadeOut = 1 - reveal;
 
@@ -254,7 +269,7 @@ function renderAt(t) {
   const isNearCrack = smooth(4.4, 6.8, currentTime);
   const retreat = smooth(7.45, 7.85, currentTime) * (1 - smooth(8.05, 8.6, currentTime));
   steve.position.z = 9.5 - distance + retreat * 1.0;
-  steve.position.y = Math.abs(Math.sin(currentTime * 7.1)) * .035 * (1 - isNearCrack) + startle * Math.sin(smooth(7.38, 7.62, currentTime) * Math.PI) * .24;
+  steve.position.y = Math.abs(Math.sin(currentTime * 7.1)) * .035 * (1 - isNearCrack) + jump * Math.sin(smooth(7.38, 8.48, currentTime) * Math.PI) * 2.15;
   steve.rotation.y = startle * -.42;
   torso.rotation.x = startle * -.14;
   const gait = (currentTime * 7.1) % (Math.PI * 2);
@@ -272,7 +287,7 @@ function renderAt(t) {
   for (let i = 0; i < plates.length; i++) {
     const plate = plates[i];
     const offset = Math.max(0, crack - (i % 4) * .055);
-    const side = Math.sign(plate.position.x);
+    const side = Math.sign(plate.userData.baseX);
     plate.position.y = plate.userData.baseY + offset * (.08 + (i % 3) * .035);
     plate.position.x = plate.userData.baseX + side * offset * .18;
     plate.position.z = plate.userData.baseZ;
@@ -285,6 +300,13 @@ function renderAt(t) {
     cloud.position.y = 15 - storm * 3.4 + Math.sin(drift + cloud.userData.baseX) * .45;
     cloud.visible = storm > .01;
   }
+  const orbit = smooth(8.0, 11.3, currentTime);
+  camera.position.lerpVectors(new THREE.Vector3(13.5, 11, 19.5), new THREE.Vector3(18.5, 13.5, 11), orbit);
+  camera.lookAt(-3 - orbit * 3, 1.1, -6);
+  const bubbleProgress = smooth(7.42, 7.66, currentTime) * (1 - smooth(8.75, 9.15, currentTime));
+  panicBubble.style.opacity = String(bubbleProgress);
+  panicBubble.style.transform = `translate(-50%, ${18 - bubbleProgress * 22}px) scale(${.35 + bubbleProgress * .78}) rotate(${-12 + bubbleProgress * 8}deg)`;
+
   const dustStart = smooth(6.7, 6.95, currentTime);
   const dustEnd = 1 - smooth(8.0, 9.0, currentTime);
   for (const particle of dust) {
