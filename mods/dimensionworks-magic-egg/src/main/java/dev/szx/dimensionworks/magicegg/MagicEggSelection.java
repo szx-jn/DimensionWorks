@@ -19,7 +19,7 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 
 @EventBusSubscriber(modid = DimensionWorksMagicEgg.MOD_ID)
 public final class MagicEggSelection {
-    public static final int DURATION_TICKS = 20 * 60 * 10;
+    public static final int DURATION_TICKS = 20 * 60 * 30;
     private static final String PENDING = "dw_magic_century_egg_pending";
     private static final String DEADLINE = "dw_magic_century_egg_deadline";
     private static final Map<UUID, SelectionSession> SESSIONS = new HashMap<>();
@@ -52,7 +52,7 @@ public final class MagicEggSelection {
         if (accepted != null) MagicEggNetwork.prepared(player, token, accepted);
     }
 
-    /** 客户端完成注入及爆裂动画后调用，效果与十分钟死亡倒计时在此刻一起生效。 */
+    /** 客户端完成注入及爆裂动画后调用，效果与三十分钟死亡倒计时在此刻一起生效。 */
     public static void complete(ServerPlayer player, UUID token) {
         SelectionSession session = SESSIONS.get(player.getUUID());
         if (session == null || !player.isAlive() || session.countdownData().getBoolean(PENDING)) return;

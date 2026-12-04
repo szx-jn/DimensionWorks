@@ -43,14 +43,15 @@ public final class MagicEggGameTests {
             helper.assertTrue(!player.hasEffect(MobEffects.MOVEMENT_SPEED), "注入动画前不能提前给予效果");
 
             MagicEggSelection.complete(player, session.token());
+            helper.assertTrue(MagicEggSelection.DURATION_TICKS == 36000, "效果与死亡倒计时应为30分钟");
             var speed = player.getEffect(MobEffects.MOVEMENT_SPEED);
             var poison = player.getEffect(MobEffects.POISON);
-            helper.assertTrue(speed != null && speed.getAmplifier() == 254 && speed.getDuration() == 12000,
-                    "255级应映射为 amplifier 254，持续10分钟");
-            helper.assertTrue(poison != null && poison.getAmplifier() == 0 && poison.getDuration() == 12000,
-                    "1级应映射为 amplifier 0，持续10分钟");
+            helper.assertTrue(speed != null && speed.getAmplifier() == 254 && speed.getDuration() == MagicEggSelection.DURATION_TICKS,
+                    "255级应映射为 amplifier 254，持续30分钟");
+            helper.assertTrue(poison != null && poison.getAmplifier() == 0 && poison.getDuration() == MagicEggSelection.DURATION_TICKS,
+                    "1级应映射为 amplifier 0，持续30分钟");
             helper.assertTrue(countdown.getBoolean("dw_magic_century_egg_pending"), "释放动画后必须启动死亡倒计时");
-            helper.assertTrue(countdown.getLong("dw_magic_century_egg_deadline") == player.tickCount + 12000,
+            helper.assertTrue(countdown.getLong("dw_magic_century_egg_deadline") == player.tickCount + MagicEggSelection.DURATION_TICKS,
                     "倒计时必须沿用玩家 tickCount");
             helper.assertTrue(SelectionHistory.readChoices(player.getPersistentData()).equals(choices),
                     "必须保存每个效果的实际等级");
