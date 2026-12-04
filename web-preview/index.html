@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#111713" />
+    <title>维度工序 · 开场预演</title>
+  </head>
+  <body>
+    <main class="preview-shell">
+      <section class="stage" aria-label="乡间异变开场三维预演">
+        <canvas id="scene" aria-label="实时三维场景"></canvas>
+        <div class="fade-curtain"></div>
+        <div class="vignette"></div>
+        <div class="scene-copy">
+          <span class="eyebrow">DIMENSIONWORKS · OPENING PREVIS</span>
+          <h1>寻常的一天</h1>
+          <p id="scene-caption">风吹过草地，远处的小路通向山谷。</p>
+        </div>
+        <div class="shot-label"><span class="live-dot"></span>实时场景预演 <span>01 / ？</span></div>
+        <div class="time-readout" id="time-readout">00:00 <span>/ 00:15</span></div>
+      </section>
+
+      <section class="transport" aria-label="播放控制">
+        <div class="control-row">
+          <div class="buttons">
+            <button id="play-button" class="play-button" type="button" aria-label="暂停播放">
+              <svg id="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
+              <svg id="pause-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zm7 0h4v14h-4z" /></svg>
+            </button>
+            <button id="restart-button" class="icon-button" type="button" aria-label="从头播放">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v6h6M5.5 15a7 7 0 1 0 .6-7.1L4 11" /></svg>
+            </button>
+          </div>
+          <div class="timeline-wrap">
+            <div class="timeline-labels"><span>序幕</span><span>异变发生</span><span>风暴降临</span><span>惊退</span></div>
+            <div class="timeline-track">
+              <div class="timeline-fill" id="timeline-fill"></div>
+              <input id="timeline" type="range" min="0" max="15000" step="10" value="0" aria-label="拖动时间轴查看场景" />
+              <div class="chapter-markers" aria-hidden="true"><i style="left: 12%"></i><i style="left: 47%"></i><i style="left: 70%"></i><i style="left: 82%"></i></div>
+            </div>
+          </div>
+          <span class="duration">00:15</span>
+        </div>
+        <div class="footer-row"><span>拖动时间轴可逐帧检查镜头变化</span><span class="render-label"><i></i> BROWSER WEBGL</span></div>
+      </section>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
