@@ -40,7 +40,17 @@ const retiredMekanismStorageItems = [
   'mekanism:ultimate_induction_provider'
 ]
 
+const retiredNeoEcoStressStorageItems = [
+  'neoecoae:eco_stress_cell_housing',
+  'neoecoae:eco_stress_cell_16m',
+  'neoecoae:eco_stress_cell_64m',
+  'neoecoae:eco_stress_cell_256m',
+  'neoecoae:mega_stress_cell_housing',
+  'neoecoae:eco_mega_stress_cell_4g'
+]
+
 RecipeViewerEvents.removeEntries('item', event => {
   retiredAppliedCreateItems.forEach(id => event.remove(id))
+  retiredNeoEcoStressStorageItems.forEach(id => event.remove(id))
   retiredMekanismStorageItems.forEach(id => event.remove(id))
 })

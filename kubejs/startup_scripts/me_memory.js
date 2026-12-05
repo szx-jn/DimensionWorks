@@ -24,6 +24,15 @@ const dwRetiredStressStorageItems = [
   'appliedcreate:creative_stress_cell'
 ]
 
+const dwRetiredNeoEcoStressStorageItems = [
+  'neoecoae:eco_stress_cell_housing',
+  'neoecoae:eco_stress_cell_16m',
+  'neoecoae:eco_stress_cell_64m',
+  'neoecoae:eco_stress_cell_256m',
+  'neoecoae:mega_stress_cell_housing',
+  'neoecoae:eco_mega_stress_cell_4g'
+]
+
 const dwRetiredMekanismStorageItems = [
   'mekanism:basic_energy_cube',
   'mekanism:advanced_energy_cube',
@@ -65,6 +74,10 @@ for (let tier = 1; tier <= 5; tier++) {
 
 StartupEvents.modifyCreativeTab('appliedcreate:main', event => {
   dwRetiredStressStorageItems.forEach(id => event.remove(id))
+})
+
+StartupEvents.modifyCreativeTab('neoecoae:main', event => {
+  dwRetiredNeoEcoStressStorageItems.forEach(id => event.remove(id))
 })
 
 StartupEvents.modifyCreativeTab('mekanism:mekanism', event => {

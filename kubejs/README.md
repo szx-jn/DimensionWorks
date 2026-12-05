@@ -26,6 +26,8 @@
 
 `server_scripts/me_memory.js` 提供 20 种正常卡配方、16 种四卡逐级升级配方和五代驱动器配方。DDR1 使用工程处理器与强化合金；后续驱动器用一台前代驱动器、四个对应电路和四个合金升级。升级使用具名 `ServerEvents.modifyRecipeResult` 回调，复制原驱动器的完整 `minecraft:block_entity_data` 组件，保留内存卡及设置；保留的前代卡须另行升级至同代才生效。普通 DDR5 卡不再使用反物质。
 
+`startup_scripts/me_memory.js`、`client_scripts/me_memory.js` 与 `server_scripts/me_memory.js` 仅针对 Applied Create 和 Neo ECO AE 注册的应力存储物品隐藏创造栏/JEI 条目并移除产出配方。Neo ECO AE 的应力元件、ECO 与 MEGA 外壳及 ECO-MEGA 应力元件不纳入整合包动力存储路线；DimensionWorks 自研内存驱动器和内存卡保持可用。该过滤不限制相关物品的拾取、使用或背包存量。
+
 `data/dimensionworks/recipe/advanced_speed_controller.json` 保留 5×5 动力合成图案，将原四个粉碎轮和四个电子管分别换为四个工程处理器、四个强化合金，使两条路线共用中后期工业材料。实时 SU/RPM 规则见 [`../docs/design/me-live-stress-network.md`](../docs/design/me-live-stress-network.md)。
 
 ## 能量板工业制造
