@@ -1,5 +1,5 @@
 const $DWMagicEggRarity = Java.loadClass('net.minecraft.world.item.Rarity')
-  .valueOf('DIMENSIONWORKS_TRANSFER_ADVANCED')
+  .valueOf('DIMENSIONWORKS_TRANSFER_TRANSCENDENT')
 
 StartupEvents.registry('item', event => {
   event.create('century_egg_mixture')

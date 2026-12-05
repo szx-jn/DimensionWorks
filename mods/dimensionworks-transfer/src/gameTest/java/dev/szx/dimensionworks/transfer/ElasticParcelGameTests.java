@@ -77,7 +77,9 @@ public final class ElasticParcelGameTests {
         var purpleColor = PackagerItems.ADVANCED_PACKAGER.get().getDefaultInstance().getRarity().getStyleModifier()
             .apply(net.minecraft.network.chat.Style.EMPTY).getColor().getValue();
         h.assertTrue(blueColor == ChatFormatting.BLUE.getColor(), "Blue tool rarity must actually be blue");
-        h.assertTrue(purpleColor == ChatFormatting.GOLD.getColor(), "Advanced tool rarity name must actually be gold");
+        h.assertTrue(purple.getRarity().name().equals("DIMENSIONWORKS_TRANSFER_TRANSCENDENT"),
+            "Advanced tool must use the new transcendent rarity");
+        h.assertTrue(purpleColor == ChatFormatting.GOLD.getColor(), "Server style must not load client-only color APIs");
         h.succeed();
     }
 

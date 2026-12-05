@@ -7,6 +7,9 @@ apply from: rootProject.file('gradle/neoforge-create.gradle')
 
 repositories { maven { url = 'https://www.cursemaven.com'; content { includeGroup 'curse.maven' } } }
 dependencies {
+    implementation 'maven.modrinth:item-borders:WjErgKWV'
+    runtimeOnly 'maven.modrinth:prism-lib:kMcz2lDj'
+    implementation 'maven.modrinth:iceberg:IMssx9du'
     implementation 'maven.modrinth:curios:KJsZIQrT'
     implementation 'curse.maven:the-twilight-forest-227639:7797302'
     implementation 'maven.modrinth:mekanism:5KzzycBT'

@@ -10,6 +10,24 @@ RECIPE_DIR = ROOT / "kubejs" / "data" / "dimensionworks" / "recipe" / "magic_cen
 
 
 class MagicCenturyEggContractTest(unittest.TestCase):
+    def test_transcendent_rarity_is_shared_without_replacing_existing_rarities(self) -> None:
+        module = ROOT / "mods/dimensionworks-transfer/src/main"
+        extensions = json.loads((module / "resources/META-INF/enumextensions.json").read_text(encoding="utf-8"))
+        self.assertEqual([entry["name"] for entry in extensions["entries"]], [
+            "DIMENSIONWORKS_TRANSFER_ELASTIC",
+            "DIMENSIONWORKS_TRANSFER_BLOCK",
+            "DIMENSIONWORKS_TRANSFER_ADVANCED",
+            "DIMENSIONWORKS_TRANSFER_TRANSCENDENT",
+        ])
+        items = (module / "java/dev/szx/dimensionworks/transfer/elastic/PackagerItems.java").read_text(encoding="utf-8")
+        self.assertIn('Rarity.valueOf("DIMENSIONWORKS_TRANSFER_TRANSCENDENT")', items)
+        self.assertIn(".rarity(TRANSCENDENT), PackagerProfiles.PURPLE", items)
+        translations = module / "resources/assets/dimensionworks_transfer/lang"
+        self.assertEqual(json.loads((translations / "zh_cn.json").read_text(encoding="utf-8"))[
+            "rarity.dimensionworks_transfer.transcendent"], "超越级")
+        self.assertEqual(json.loads((translations / "en_us.json").read_text(encoding="utf-8"))[
+            "rarity.dimensionworks_transfer.transcendent"], "Transcendent")
+
     def test_sequenced_assembly_is_split_into_short_loops(self) -> None:
         recipes = [
             json.loads(path.read_text(encoding="utf-8"))
@@ -122,7 +140,7 @@ class MagicCenturyEggContractTest(unittest.TestCase):
         self.assertNotIn(".name(", startup)
         self.assertNotIn(".hunger(99999)", startup)
         self.assertIn(".rarity($DWMagicEggRarity)", startup)
-        self.assertIn("DIMENSIONWORKS_TRANSFER_ADVANCED", startup)
+        self.assertIn("DIMENSIONWORKS_TRANSFER_TRANSCENDENT", startup)
         self.assertIn(".nutrition(20)", startup)
         self.assertNotIn(".effect(", startup)
         self.assertNotIn(".eaten(", startup)

@@ -51,5 +51,6 @@
   "tooltip.dimensionworks_transfer.twilight_dispatch_upgrade": "旧存档遗留物品；发运终端现已开放全部已注册维度。",
   "message.dimensionworks_transfer.upgrade_deprecated": "此升级卡已停用；发运终端现在可以前往全部已注册维度。",
   "item.dimensionworks_transfer.block_packager": "方块打包工具",
-  "item.dimensionworks_transfer.advanced_packager": "全能打包工具"
+  "item.dimensionworks_transfer.advanced_packager": "全能打包工具",
+  "rarity.dimensionworks_transfer.transcendent": "超越级"
 }
