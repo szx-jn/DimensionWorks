@@ -32,6 +32,6 @@ public final class LoadingProgressAnimation {
         long duration = Math.max(MINIMUM_SEGMENT_MILLIS,
             Math.round(FULL_RANGE_MILLIS * (target - segmentStart)));
         double fraction = Math.clamp((nowMillis - segmentStartedAt) / (double) duration, 0, 1);
-        return segmentStart + (target - segmentStart) * FlightMotion.smooth(fraction);
+        return segmentStart + (target - segmentStart) * fraction;
     }
 }

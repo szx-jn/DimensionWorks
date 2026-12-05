@@ -2,6 +2,7 @@ package dev.szx.dimensionworks.transfer.client;
 
 import dev.szx.dimensionworks.transfer.flight.FlightMotion;
 import java.util.function.BooleanSupplier;
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
@@ -10,13 +11,18 @@ import net.minecraft.resources.ResourceLocation;
 /** Dispatch journey overlay that retains vanilla's terrain-ready predicate and screen lifecycle. */
 public final class TransitFlightScreen extends net.minecraft.client.gui.screens.ReceivingLevelScreen {
     private final BooleanSupplier levelReady;
-    private final long openedAt = System.currentTimeMillis();
+    private final long openedAt = Util.getMillis();
     private static final long JOURNEY_INTRO_MILLIS = 1_200;
+    private static final long LOADING_REVEAL_MILLIS = 180;
     private final dev.szx.dimensionworks.transfer.flight.LoadingProgressAnimation loadingAnimation =
         new dev.szx.dimensionworks.transfer.flight.LoadingProgressAnimation();
     private boolean descentStarted;
     private boolean targetReadyShown;
     private int targetReadyTicks;
+
+    private static long loadingStartsAt() {
+        return JOURNEY_INTRO_MILLIS + LOADING_REVEAL_MILLIS;
+    }
 
     TransitFlightScreen(BooleanSupplier levelReady, net.minecraft.client.gui.screens.ReceivingLevelScreen.Reason reason) {
         super(levelReady, reason);
@@ -25,7 +31,7 @@ public final class TransitFlightScreen extends net.minecraft.client.gui.screens.
 
     @Override
     public void tick() {
-        long now = System.currentTimeMillis();
+        long now = Util.getMillis();
         boolean destinationReady = levelReady.getAsBoolean() || TransitSequence.loadingProgress() >= 1;
         if (destinationReady) {
             if (!targetReadyShown) {
@@ -35,9 +41,7 @@ public final class TransitFlightScreen extends net.minecraft.client.gui.screens.
                 targetReadyTicks++;
             }
         }
-        if (now - openedAt >= JOURNEY_INTRO_MILLIS) {
-            loadingAnimation.observe(TransitSequence.loadingProgress(), now);
-        }
+        observeLoading(now);
         if (destinationReady && !descentStarted && targetReadyTicks >= 10
             && loadingAnimation.complete(now)) {
             descentStarted = true;
@@ -53,7 +57,7 @@ public final class TransitFlightScreen extends net.minecraft.client.gui.screens.
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         if (!descentStarted) {
             graphics.fill(0, 0, width, height, 0xFF000000);
-            renderJourney(graphics, partialTick);
+            renderJourney(graphics);
             return;
         }
         int fade = (int) (255 * (1 - dev.szx.dimensionworks.transfer.flight.FlightMotion.smooth(
@@ -63,16 +67,15 @@ public final class TransitFlightScreen extends net.minecraft.client.gui.screens.
         TransitSequence.renderBeam(graphics, 0);
     }
 
-    private void renderJourney(GuiGraphics graphics, float partialTick) {
-        long now = System.currentTimeMillis();
+    private void observeLoading(long now) {
+        if (now - openedAt >= loadingStartsAt()) {
+            loadingAnimation.observe(TransitSequence.loadingProgress(), now);
+        }
+    }
+
+    private void renderJourney(GuiGraphics graphics) {
+        long now = Util.getMillis();
         double intro = Math.clamp((now - openedAt) / (double) JOURNEY_INTRO_MILLIS, 0, 1);
-        double introProgress = smooth(intro);
-        double displayedProgress = intro < 1 ? 0 : loadingAnimation.progress(now);
-
-        graphics.fill(0, 0, width, height, 0xFF050912);
-        drawBrassFrame(graphics);
-        drawStarfield(graphics);
-
         int centerY = height / 2;
         int imageSize = Math.min(88, Math.max(48, width / 10));
         int imageHeight = imageSize * 82 / 108;
@@ -80,6 +83,24 @@ public final class TransitFlightScreen extends net.minecraft.client.gui.screens.
         int right = Math.min(width - imageSize / 2 - 26, width * 4 / 5);
         int imageTop = centerY - imageHeight / 2;
         int orbColor = TransitSequence.orbColor();
+        int barLeft = left + imageSize / 2 + 5;
+        int barRight = Math.max(barLeft, right - imageSize / 2 - 5);
+        int barY = centerY;
+        if (intro < 1) {
+            double[] point = introPoint(width / 2, centerY,
+                width / 2 - Math.min(90, width / 10), centerY + Math.min(46, height / 9),
+                barLeft + Math.min(40, width / 18), barY + Math.min(24, height / 18),
+                barLeft, barY, FlightMotion.smooth(intro));
+            drawOrb(graphics, point[0], point[1], now);
+            return;
+        }
+
+        // The fixed-time orb entrance is not loading progress, even if all chunks arrived early.
+        observeLoading(now);
+        double displayedProgress = loadingAnimation.progress(now);
+        graphics.fill(0, 0, width, height, 0xFF050912);
+        drawBrassFrame(graphics);
+        drawStarfield(graphics, now);
         drawDimension(graphics, TransitSequence.sourceDimension(), left - imageSize / 2,
             imageTop, imageSize, imageHeight, 0x9BA6AE, displayedProgress, false);
         drawDimension(graphics, TransitSequence.targetDimension(), right - imageSize / 2,
@@ -99,36 +120,12 @@ public final class TransitFlightScreen extends net.minecraft.client.gui.screens.
         graphics.fill(width / 2 - 94, titleY + 12, width / 2 + 94, titleY + 13, 0xFF9E7139);
         graphics.fill(width / 2 - 60, titleY + 14, width / 2 + 60, titleY + 15, 0xFF5D492D);
 
-        int barLeft = left + imageSize / 2 + 5;
-        int barRight = right - imageSize / 2 - 5;
-        if (barRight < barLeft) barRight = barLeft;
-        int barY = centerY;
         drawRouteTrack(graphics, barLeft, barRight, barY);
 
-        int orbX;
-        int orbY;
-        if (intro < 1) {
-            int startX = width / 2;
-            int startY = centerY;
-            int firstControlX = startX - Math.min(90, width / 10);
-            int firstControlY = centerY + Math.min(46, height / 9);
-            int secondControlX = barLeft + Math.min(40, width / 18);
-            int secondControlY = barY + Math.min(24, height / 18);
-            drawIntroArc(graphics, startX, startY, firstControlX, firstControlY,
-                secondControlX, secondControlY, barLeft, barY, introProgress, orbColor);
-            int[] point = introPoint(startX, startY, firstControlX, firstControlY,
-                secondControlX, secondControlY, barLeft, barY, introProgress);
-            orbX = point[0];
-            orbY = point[1];
-        } else {
-            orbX = barLeft + (int) Math.round((barRight - barLeft) * displayedProgress);
-            orbY = barY;
-        }
         int progressX = barLeft + (int) Math.round((barRight - barLeft) * displayedProgress);
         drawRouteProgress(graphics, barLeft, progressX, barY, orbColor);
         drawProgressTrail(graphics, barLeft, barRight, barY, displayedProgress, orbColor);
-        drawOrb(graphics, orbX, orbY, partialTick);
-        int percent = (int) Math.round(displayedProgress * 100);
+        int percent = (int) Math.floor(displayedProgress * 100);
         graphics.pose().pushPose();
         graphics.pose().translate(width / 2f, barY + imageHeight / 2f + 30, 0);
         graphics.pose().scale(1.65f, 1.65f, 1.0f);
@@ -137,10 +134,14 @@ public final class TransitFlightScreen extends net.minecraft.client.gui.screens.
             0, 0, 0xFFFFE9B6);
         graphics.pose().popPose();
         drawChunkReadout(graphics, width / 2, barY + imageHeight / 2 + 48);
+        double reveal = FlightMotion.smooth(FlightMotion.progress(
+            now - openedAt - JOURNEY_INTRO_MILLIS, LOADING_REVEAL_MILLIS));
+        int black = (int) (255 * (1 - reveal));
+        graphics.fill(0, 0, width, height, black << 24);
+        drawOrb(graphics, barLeft + (barRight - barLeft) * displayedProgress, barY, now);
     }
 
-    private void drawStarfield(GuiGraphics graphics) {
-        long time = System.currentTimeMillis();
+    private void drawStarfield(GuiGraphics graphics, long time) {
         for (int i = 0; i < 72; i++) {
             int seed = i * 0x45D9F3B;
             int span = Math.max(1, width - 48);
@@ -196,48 +197,23 @@ public final class TransitFlightScreen extends net.minecraft.client.gui.screens.
         graphics.fill(left, y - 2, orbX, y + 3, 0xA0000000 | color);
     }
 
-    private void drawIntroArc(GuiGraphics graphics, int startX, int startY,
-                              int firstControlX, int firstControlY, int secondControlX, int secondControlY,
-                              int endX, int endY, double progress, int color) {
-        int samples = 28;
-        int[] previous = introPoint(startX, startY, firstControlX, firstControlY,
-            secondControlX, secondControlY, endX, endY, 0);
-        for (int i = 1; i <= samples; i++) {
-            double t = i / (double) samples;
-            int[] point = introPoint(startX, startY, firstControlX, firstControlY,
-                secondControlX, secondControlY, endX, endY, t);
-            graphics.fill(Math.min(previous[0], point[0]), Math.min(previous[1], point[1]),
-                Math.max(previous[0], point[0]) + 1, Math.max(previous[1], point[1]) + 1,
-                0x428A9EAD);
-            if (t <= progress) {
-                double recentStart = Math.max(0, progress - 0.28);
-                if (t >= recentStart) {
-                    int alpha = 0x34 + (int) (0xA8 * (t - recentStart) / Math.max(0.001, progress - recentStart));
-                    graphics.fill(Math.min(previous[0], point[0]) - 1, Math.min(previous[1], point[1]) - 1,
-                        Math.max(previous[0], point[0]) + 2, Math.max(previous[1], point[1]) + 2,
-                        alpha << 24 | color);
-                }
-            }
-            previous = point;
-        }
-    }
-
-    private int[] introPoint(int startX, int startY,
+    private double[] introPoint(int startX, int startY,
                              int firstControlX, int firstControlY,
                              int secondControlX, int secondControlY,
                              int endX, int endY, double t) {
         double inverse = 1 - t;
-        int x = (int) Math.round(inverse * inverse * inverse * startX
+        double x = inverse * inverse * inverse * startX
             + 3 * inverse * inverse * t * firstControlX
-            + 3 * inverse * t * t * secondControlX + t * t * t * endX);
-        int y = (int) Math.round(inverse * inverse * inverse * startY
+            + 3 * inverse * t * t * secondControlX + t * t * t * endX;
+        double y = inverse * inverse * inverse * startY
             + 3 * inverse * inverse * t * firstControlY
-            + 3 * inverse * t * t * secondControlY + t * t * t * endY);
-        return new int[] {x, y};
+            + 3 * inverse * t * t * secondControlY + t * t * t * endY;
+        return new double[] {x, y};
     }
 
     private void drawProgressTrail(GuiGraphics graphics, int left, int right, int y,
                                    double progress, int orbColor) {
+        if (progress <= 0) return;
         int orbX = left + (int) ((right - left) * progress);
         int trailLeft = Math.max(left, orbX - Math.max(3, (right - left) * 9 / 100));
         for (int i = 0; i < 8; i++) {
@@ -254,10 +230,6 @@ public final class TransitFlightScreen extends net.minecraft.client.gui.screens.
             : Component.translatable("dispatch.dimensionworks_transfer.transition_chunks",
                 TransitSequence.loadedChunks(), 9);
         graphics.drawCenteredString(font, readout, centerX, y, 0xFFB8C8D2);
-    }
-
-    private double smooth(double value) {
-        return value * value * (3 - 2 * value);
     }
 
     private void drawDimension(GuiGraphics graphics, ResourceLocation dimension,
@@ -310,8 +282,8 @@ public final class TransitFlightScreen extends net.minecraft.client.gui.screens.
         return Component.literal(text.equals(value.getString()) ? text : text + "…");
     }
 
-    private void drawOrb(GuiGraphics graphics, int x, int y, float partialTick) {
-        float angle = (System.currentTimeMillis() - openedAt) / 50f * 0.45f + partialTick;
+    private void drawOrb(GuiGraphics graphics, double x, double y, long now) {
+        float angle = (now - openedAt) * 0.0025f;
         graphics.pose().pushPose();
         graphics.pose().translate(x, y, 0);
         for (int layer = 0; layer < 3; layer++) {

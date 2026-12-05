@@ -63,8 +63,12 @@ public final class DispatchClientCheck {
             ticks = 0;
         } else if (stage == 3 && ticks >= 20) {
             capture(mc, "dispatch-transit-flight.png");
+            stage = 4;
+            ticks = 0;
+        } else if (stage == 4 && ticks >= 40) {
+            capture(mc, "dispatch-transit-loading-zero.png");
             TransitSequence.cancel();
-            WDTransfer.LOGGER.info("ALEX_DISPATCH_GUI_PASS: five destination categories, six Alex destinations, back navigation and route overlay; GUI={}x{}",
+            WDTransfer.LOGGER.info("ALEX_DISPATCH_GUI_PASS: five destination categories, six Alex destinations, back navigation and route overlay at entrance and loading zero; GUI={}x{}",
                 mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight());
             stage = 8;
             mc.setScreen(null);
