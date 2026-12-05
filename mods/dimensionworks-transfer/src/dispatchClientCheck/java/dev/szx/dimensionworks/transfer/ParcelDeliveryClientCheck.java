@@ -109,8 +109,14 @@ public final class ParcelDeliveryClientCheck {
         } else if (stage == 4 && ++ticks >= 8) {
             if (mc.player.getY() >= anchor.y - .1) throw new AssertionError("Natural gravity did not resume after END");
             WDTransfer.LOGGER.info("PARCEL_DELIVERY_CLIENT_CHECK_PASS: real server release, {} survival airborne ticks without gravity drift, cargo delivery, exact return, camera restore and normal movement/gravity resumed", heldTicks);
-            stage = 5;
-            mc.stop();
+            if (Boolean.getBoolean("dimensionworks.parcelDeliveryDemoLoop")) {
+                stage = 0;
+                ticks = 0;
+                heldTicks = 0;
+            } else {
+                stage = 5;
+                mc.stop();
+            }
         }
     }
 

@@ -80,6 +80,9 @@ if (project.hasProperty('transferClientCheck')) {
             sourceSet = sourceSets.clientCheck
             gameDirectory = project.file('run-client-' + mode)
             systemProperty checks[mode][0], 'true'
+            if (mode == 'parcel' && project.hasProperty('parcelDemoLoop')) {
+                systemProperty 'dimensionworks.parcelDeliveryDemoLoop', 'true'
+            }
             jvmArguments.addAll('-Xmx2G', '-XX:ActiveProcessorCount=2')
             programArguments.addAll('--width', '1024', '--height', '600')
         }
