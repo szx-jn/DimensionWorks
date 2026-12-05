@@ -78,12 +78,26 @@ public final class ParcelThrowClient {
         double age = age();
         Vec3 origin = visual.anchor();
         Vec3 direction = visual.direction().normalize();
-        Vec3 parcel = origin.add(0, 2.05, 0).add(direction.scale(ParcelThrowRules.distance(age)));
-        double windup = Math.clamp(age / ParcelThrowRules.WINDUP, 0, 1);
-        Vec3 side = new Vec3(-direction.z, 0, direction.x);
-        Vec3 camera = origin.add(0, 2.3, 0).add(direction.scale(ParcelThrowRules.cameraDistance(age)))
-            .add(side.scale(4 * (1 - windup)));
-        Vec3 focus = age < ParcelThrowRules.WINDUP + 4 ? origin.add(direction.scale(.5)).add(0, .9, 0) : parcel;
+        Vec3 right = new Vec3(-direction.z, 0, direction.x);
+        Vec3 parcel = parcelPosition();
+        Vec3 camera;
+        Vec3 focus;
+        if (age < ParcelThrowRules.WINDUP) {
+            double t = smooth(age / ParcelThrowRules.WINDUP);
+            double orbit = Math.toRadians(56 + 30 * t);
+            Vec3 radial = direction.scale(Math.cos(orbit)).add(right.scale(Math.sin(orbit)));
+            camera = origin.add(radial.scale(3.9 - .5 * t))
+                .add(0, .18 + .38 * Math.sin(t * Math.PI), 0);
+            Vec3 hand = origin.add(direction.scale(1.35)).add(right.scale(-.38)).add(0, 1.65, 0);
+            focus = hand.lerp(origin.add(right.scale(.35)).add(direction.scale(-.3)).add(0, 1.4, 0), t * .3);
+        } else {
+            double progress = Math.clamp((age - ParcelThrowRules.WINDUP) / ParcelThrowRules.FLIGHT, 0, 1);
+            double cameraEase = smoother(progress);
+            camera = origin.add(direction.scale(.24 + 30 * cameraEase))
+                .add(right.scale(3.39 * (1 - cameraEase)))
+                .add(0, .56 + 1.1 * cameraEase, 0);
+            focus = parcel;
+        }
         Vec3 look = focus.subtract(camera).normalize();
         float yaw = (float) Math.toDegrees(Math.atan2(-look.x, look.z));
         float pitch = (float) -Math.toDegrees(Math.asin(Mth.clamp(look.y, -1, 1)));
@@ -93,8 +107,14 @@ public final class ParcelThrowClient {
     public static Vec3 parcelPosition() {
         if (visual == null) return null;
         if (visual.phase() == ParcelDeliveryNetwork.START) {
-            return visual.anchor().add(0, 2.05, 0)
-                .add(visual.direction().normalize().scale(ParcelThrowRules.distance(age())));
+            Vec3 direction = visual.direction().normalize();
+            Vec3 right = new Vec3(-direction.z, 0, direction.x);
+            if (age() < ParcelThrowRules.WINDUP) {
+                return visual.anchor().add(0, 1.46, 0).add(direction.scale(-.4)).add(right.scale(.55));
+            }
+            return visual.anchor().add(0, 1.45, 0)
+                .add(direction.scale(ParcelThrowRules.distance(age())))
+                .add(right.scale(.55));
         }
         return visual.phase() == ParcelDeliveryNetwork.HOVER
             ? visual.anchor().add(0, .15, 0) : null;
@@ -218,13 +238,31 @@ public final class ParcelThrowClient {
     public static void applyParcelPose(net.minecraft.client.model.PlayerModel<?> model) {
         if (visual == null || visual.phase() != ParcelDeliveryNetwork.START
             || renderingPlayer == null || !renderingPlayer.equals(visual.sender())) return;
-        double progress = Math.clamp(age() / ParcelThrowRules.WINDUP, 0, 1);
-        float pull = (float) (0.5 + 0.35 * progress);
-        model.body.yRot = visual.leftArm() ? -.28f : .28f;
-        var arm = visual.leftArm() ? model.leftArm : model.rightArm;
-        arm.xRot = -2.55f * pull;
-        arm.yRot = visual.leftArm() ? -.52f : .52f;
-        arm.zRot = visual.leftArm() ? -.42f : .42f;
+        double time = age();
+        double windup = smooth(time / ParcelThrowRules.WINDUP);
+        double throwFollowThrough = smooth((time - ParcelThrowRules.WINDUP) / 5.0);
+        model.body.yRot = (float) (-.1 * windup + .2 * throwFollowThrough);
+        model.head.xRot = (float) (-.08 * windup - .08 * throwFollowThrough);
+        model.head.yRot = (float) (-.08 * windup + .1 * throwFollowThrough);
+        model.leftArm.xRot = (float) (-1.48 * (1 - throwFollowThrough));
+        model.leftArm.yRot = -.08f;
+        model.leftArm.zRot = -.04f;
+        model.rightArm.xRot = (float) (1.05 + .35 * windup - 3.1 * throwFollowThrough);
+        model.rightArm.yRot = (float) (.24 * windup - .12 * throwFollowThrough);
+        model.rightArm.zRot = (float) (.08 * windup - .05 * throwFollowThrough);
+        model.leftSleeve.copyFrom(model.leftArm);
+        model.rightSleeve.copyFrom(model.rightArm);
+        model.jacket.copyFrom(model.body);
+    }
+
+    private static double smooth(double value) {
+        double t = Math.clamp(value, 0, 1);
+        return t * t * (3 - 2 * t);
+    }
+
+    private static double smoother(double value) {
+        double t = Math.clamp(value, 0, 1);
+        return t * t * t * (t * (t * 6 - 15) + 10);
     }
 
     private static void clear() {

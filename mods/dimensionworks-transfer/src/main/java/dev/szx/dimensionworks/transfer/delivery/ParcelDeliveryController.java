@@ -109,7 +109,9 @@ public final class ParcelDeliveryController {
                     SoundSource.PLAYERS, 1, .6f);
             }
             if (age < ParcelThrowRules.WINDUP && age % 2 == 0) {
-                Vec3 flame = session.anchor().add(session.direction().scale(.35)).add(0, 1.2, 0);
+                Vec3 right = new Vec3(-session.direction().z, 0, session.direction().x);
+                Vec3 flame = session.anchor().add(session.direction().scale(-.45))
+                    .add(right.scale(.55)).add(0, 1.46, 0);
                 sender.serverLevel().sendParticles(ParticleTypes.FLAME, flame.x, flame.y, flame.z,
                     3, .12, .18, .12, .01);
                 sender.serverLevel().sendParticles(ParticleTypes.SMOKE, flame.x, flame.y, flame.z,
