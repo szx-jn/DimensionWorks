@@ -56,6 +56,11 @@ public final class ParcelThrowClient {
 
     private static double age() { return (System.nanoTime() - phaseStartNanos) / 50_000_000.0; }
 
+    public static boolean holdsMovement(Player player) {
+        return visual != null && player.getUUID().equals(visual.sender())
+            && player == Minecraft.getInstance().player;
+    }
+
     public static TransitSequence.CameraFrame cameraFrame() {
         Minecraft mc = Minecraft.getInstance();
         if (visual == null || mc.player == null || !mc.player.getUUID().equals(visual.sender())
@@ -98,6 +103,10 @@ public final class ParcelThrowClient {
     @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) { clear(); return; }
+        if (holdsMovement(mc.player)) {
+            mc.player.setDeltaMovement(Vec3.ZERO);
+            mc.player.fallDistance = 0;
+        }
         if (mc.player.isUsingItem() && !mc.player.getUseItem().isEmpty()
             && com.simibubi.create.content.logistics.box.PackageItem.isPackage(mc.player.getUseItem())
             && dev.szx.dimensionworks.transfer.delivery.ParcelThrowRules.addressed(
@@ -219,9 +228,13 @@ public final class ParcelThrowClient {
     }
 
     private static void clear() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player != null && holdsMovement(mc.player)) {
+            mc.player.setDeltaMovement(Vec3.ZERO);
+            mc.player.fallDistance = 0;
+        }
         visual = null;
         renderingPlayer = null;
-        Minecraft mc = Minecraft.getInstance();
         if (previousCamera != null) {
             mc.options.setCameraType(previousCamera);
             previousCamera = null;

@@ -137,17 +137,22 @@ public class ParcelDeliveryGameTests {
         helper.getLevel().players().add(sender);
         helper.getLevel().players().add(recipient);
         var origin = sender.position();
+        var originalMotionFlags = MotionFlags.capture(sender);
         sender.setItemInHand(InteractionHand.MAIN_HAND, packageOf(new ItemStack(Items.DIAMOND, 5)));
         ItemStack held = sender.getItemInHand(InteractionHand.MAIN_HAND);
         held.getItem().releaseUsing(held, sender.level(), sender, held.getUseDuration(sender) - ParcelThrowRules.OVERCHARGE);
         helper.assertTrue(sender.getItemInHand(InteractionHand.MAIN_HAND).isEmpty(),
             "The thrown package must be consumed immediately");
+        assertFrozen(helper, sender, originalMotionFlags);
+        helper.runAfterDelay(ParcelThrowRules.WINDUP + 5, () -> assertFrozen(helper, sender, originalMotionFlags));
+        helper.runAfterDelay(ParcelThrowRules.ARRIVAL + 5, () -> assertFrozen(helper, sender, originalMotionFlags));
         helper.runAfterDelay(ParcelThrowRules.COMPLETE + 5, () -> {
             try {
                 helper.assertTrue(recipient.getInventory().countItem(Items.DIAMOND) == 5,
                     "The online exact-name recipient must receive the full contents");
                 helper.assertTrue(sender.position().distanceTo(origin) < 1.0e-6,
                     "The thrower must return to the exact saved position");
+                assertMovementRestored(helper, sender, originalMotionFlags);
                 helper.succeed();
             } finally {
                 players.remove(sender.getUUID());
@@ -205,10 +210,13 @@ public class ParcelDeliveryGameTests {
         helper.getLevel().players().add(sender);
         helper.getLevel().players().add(target);
         var origin = sender.position();
+        var originalMotionFlags = MotionFlags.capture(sender);
         sender.setItemInHand(InteractionHand.MAIN_HAND, packageOf(new ItemStack(Items.DIAMOND, 5)));
         ItemStack held = sender.getItemInHand(InteractionHand.MAIN_HAND);
         held.getItem().releaseUsing(held, sender.level(), sender,
             held.getUseDuration(sender) - ParcelThrowRules.OVERCHARGE);
+        assertFrozen(helper, sender, originalMotionFlags);
+        helper.runAfterDelay(2, () -> assertFrozen(helper, sender, originalMotionFlags));
 
         helper.runAfterDelay(5, () -> {
             players.remove(target.getUUID());
@@ -224,6 +232,7 @@ public class ParcelDeliveryGameTests {
                     "Cargo must not be partially delivered after the recipient disconnects");
                 helper.assertTrue(sender.position().distanceTo(origin) < 1.0e-6,
                     "The thrower must return after a failed flight");
+                assertMovementRestored(helper, sender, originalMotionFlags);
                 helper.succeed();
             } finally {
                 players.remove(sender.getUUID());
@@ -232,5 +241,41 @@ public class ParcelDeliveryGameTests {
                 sender.serverLevel().removePlayerImmediately(sender, net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
             }
         });
+    }
+
+    private static void assertFrozen(GameTestHelper helper, ServerPlayer sender, MotionFlags originalFlags) {
+        helper.assertTrue(ParcelDeliveryController.active(sender), "The movement check must run during delivery");
+        var anchor = sender.position();
+        sender.setDeltaMovement(1, -2, .5);
+        sender.fallDistance = 12;
+        sender.move(net.minecraft.world.entity.MoverType.SELF, sender.getDeltaMovement());
+        helper.assertTrue(sender.position().distanceTo(anchor) < 1.0e-6,
+            "Gravity and self movement must not displace the suspended thrower");
+        helper.assertTrue(sender.getDeltaMovement().lengthSqr() == 0 && sender.fallDistance == 0,
+            "Suspension must clear injected velocity and accumulated fall distance");
+        sender.move(net.minecraft.world.entity.MoverType.PISTON, new net.minecraft.world.phys.Vec3(.3, -.4, 0));
+        helper.assertTrue(sender.position().distanceTo(anchor) < 1.0e-6,
+            "External movement must not displace the suspended thrower");
+        helper.assertTrue(MotionFlags.capture(sender).equals(originalFlags),
+            "Suspension must not modify gravity, physics, or player abilities");
+    }
+
+    private static void assertMovementRestored(GameTestHelper helper, ServerPlayer sender, MotionFlags originalFlags) {
+        helper.assertTrue(!ParcelDeliveryController.active(sender), "Delivery must release its movement lock");
+        helper.assertTrue(MotionFlags.capture(sender).equals(originalFlags),
+            "Delivery cleanup must preserve the original gravity, physics, and abilities");
+        var returned = sender.position();
+        sender.move(net.minecraft.world.entity.MoverType.SELF, new net.minecraft.world.phys.Vec3(0, .25, 0));
+        helper.assertTrue(Math.abs(sender.getY() - returned.y - .25) < 1.0e-6,
+            "Normal player movement must resume after delivery cleanup");
+    }
+
+    private record MotionFlags(boolean noGravity, boolean noPhysics, boolean mayFly, boolean flying,
+                               boolean invulnerable, boolean instabuild, float flyingSpeed, float walkingSpeed) {
+        static MotionFlags capture(ServerPlayer player) {
+            var abilities = player.getAbilities();
+            return new MotionFlags(player.isNoGravity(), player.noPhysics, abilities.mayfly, abilities.flying,
+                abilities.invulnerable, abilities.instabuild, abilities.getFlyingSpeed(), abilities.getWalkingSpeed());
+        }
     }
 }
