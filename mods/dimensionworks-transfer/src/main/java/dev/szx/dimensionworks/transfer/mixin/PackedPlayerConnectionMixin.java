@@ -31,7 +31,8 @@ public abstract class PackedPlayerConnectionMixin {
         target = "Lnet/minecraft/network/protocol/PacketUtils;ensureRunningOnSameThread(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/PacketListener;Lnet/minecraft/server/level/ServerLevel;)V",
         shift = At.Shift.AFTER), cancellable = true)
     private void dimensionworks$holdInTransit(ServerboundMovePlayerPacket packet, CallbackInfo ci) {
-        if (ParcelFlight.active(player) || DispatchController.docked(player)) {
+        if (ParcelFlight.active(player) || DispatchController.docked(player)
+            || dev.szx.dimensionworks.transfer.delivery.ParcelDeliveryController.active(player)) {
             clientIsFloating = false;
             ci.cancel();
         }

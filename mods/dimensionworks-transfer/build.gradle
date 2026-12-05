@@ -25,7 +25,7 @@ sourceSets.test {
     compileClasspath += sourceSets.main.compileClasspath
     runtimeClasspath += sourceSets.main.runtimeClasspath
 }
-ext.gameTestCount = project.hasProperty('alexDispatchCheck') ? 53 : project.hasProperty('elasticRecipeCheck') ? 45 : 42
+ext.gameTestCount = project.hasProperty('alexDispatchCheck') ? 59 : project.hasProperty('elasticRecipeCheck') ? 51 : 48
 def gameTestNamespaces = ['dimensionworks_transfer', 'dimensionworks_elastic', 'dimensionworks_cardboard']
 if (project.hasProperty('cardboardStorageCheck')) {
     dependencies {
@@ -51,9 +51,10 @@ if (project.hasProperty('transferClientCheck')) {
     def checks = [elastic: ['dimensionworks.elasticClientCheck', 'ELASTIC_CLIENT_CHECK_PASS:'],
                   vertical: ['dimensionworks.elasticVerticalBeltClientCheck', 'ELASTIC_VERTICAL_BELT_CLIENT_CHECK_PASS:'],
                   dispatch: ['dimensionworks.dispatchClientCheck', 'ALEX_DISPATCH_GUI_PASS:'],
+                  parcel: ['dimensionworks.parcelDeliveryClientCheck', 'PARCEL_DELIVERY_CLIENT_CHECK_PASS:'],
                   transfer: ['dimensionworks.transferTravelClientCheck', 'TRANSFER TRAVEL CLIENT CHECK PASSED:'],
                   gui: ['dimensionworks.guiClientCheck', 'CUSTOM_GUI_CLIENT_CHECK_PASS:']]
-    if (!checks.containsKey(mode)) throw new GradleException('transferClientCheck must be elastic, vertical, dispatch, transfer or gui')
+    if (!checks.containsKey(mode)) throw new GradleException('transferClientCheck must be elastic, vertical, dispatch, parcel, transfer or gui')
     if (mode == 'gui') {
         dependencies {
             implementation project(':dimensionworks-rpm-limit')

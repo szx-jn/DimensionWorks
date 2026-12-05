@@ -32,7 +32,8 @@ public abstract class TutorialConnectionMixin {
 
     @Unique
     private boolean dimensionworks$inputLocked() {
-        return TutorialManager.locked(player) || ParcelFlight.active(player) || DispatchController.docked(player);
+        return TutorialManager.locked(player) || ParcelFlight.active(player) || DispatchController.docked(player)
+            || dev.szx.dimensionworks.transfer.delivery.ParcelDeliveryController.active(player);
     }
 
     @Inject(method = "handleMovePlayer", at = @At("HEAD"), cancellable = true)

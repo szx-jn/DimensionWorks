@@ -51,6 +51,7 @@ public final class WDTransfer {
             event.enqueueWork(dev.szx.dimensionworks.transfer.territory.TransferBlockPolicy::initialize));
         modEventBus.addListener(TransferNetwork::register);
         modEventBus.addListener(dev.szx.dimensionworks.transfer.elastic.ElasticNetwork::register);
+        modEventBus.addListener(dev.szx.dimensionworks.transfer.delivery.ParcelDeliveryNetwork::register);
         dev.szx.dimensionworks.transfer.elastic.PackagerItems.ITEMS.register(modEventBus);
         dev.szx.dimensionworks.transfer.dispatch.DispatchItems.ITEMS.register(modEventBus);
         DispatchBlocks.BLOCKS.register(modEventBus);
