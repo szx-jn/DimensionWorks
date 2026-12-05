@@ -71,6 +71,11 @@ public final class DispatchScreen extends Screen {
                 Component.translatable("dispatch.dimensionworks_transfer.category.alex_hint"),
                 ALEX, null, 0x38BDF8, null));
         }
+        result.add(new Card("final_destination",
+            Component.translatable("dispatch.dimensionworks_transfer.final_destination"),
+            Component.translatable("dispatch.dimensionworks_transfer.final_destination_subtitle"),
+            Component.translatable("dispatch.dimensionworks_transfer.final_destination_hint"),
+            texture("final_destination_0"), null, 0xB38BFF, null));
         return List.copyOf(result);
     }
 
@@ -319,11 +324,12 @@ public final class DispatchScreen extends Screen {
             graphics.fill(x + 2, y + 2, x + w - 2, y + 3, 0x1AFFFFFF);
 
             if (h < 48) {
+                ResourceLocation image = cardImage(card);
                 int imageWidth = Math.min(Math.max(1, w / 3), Math.max(1, (h - 4) * 108 / 82));
                 int imageHeight = imageWidth * 82 / 108;
                 int imageX = x + 4;
                 int imageY = y + (h - imageHeight) / 2;
-                graphics.blit(card.image, imageX, imageY, imageWidth, imageHeight,
+                graphics.blit(image, imageX, imageY, imageWidth, imageHeight,
                     0, 0, 108, 82, 108, 82);
                 int textX = imageX + imageWidth + 5;
                 int textWidth = Math.max(1, x + w - textX - 5);
@@ -349,9 +355,10 @@ public final class DispatchScreen extends Screen {
             int imageHeight = imageWidth * 82 / 108;
             int imageX = x + (w - imageWidth) / 2;
             int imageY = y + 5;
+            ResourceLocation image = cardImage(card);
             graphics.fill(imageX - 2, imageY - 2, imageX + imageWidth + 2, imageY + imageHeight + 2,
                 0xFF0A0E14);
-            graphics.blit(card.image, imageX, imageY, imageWidth, imageHeight,
+            graphics.blit(image, imageX, imageY, imageWidth, imageHeight,
                 0, 0, 108, 82, 108, 82);
             for (int strip = 0; strip < 5; strip++) {
                 int stripY = imageY + imageHeight - 5 + strip;
@@ -381,6 +388,12 @@ public final class DispatchScreen extends Screen {
                     0xFF000000 | card.accent);
             }
         }
+    }
+
+    private ResourceLocation cardImage(Card card) {
+        if (!"final_destination".equals(card.key)) return card.image;
+        long frame = net.minecraft.Util.getMillis() / 180 % 6;
+        return texture("final_destination_" + frame);
     }
 
     private Card hoveredCard(int mouseX, int mouseY) {
@@ -469,6 +482,7 @@ public final class DispatchScreen extends Screen {
                 continue;
             }
             Card card = cards.get(index);
+            if ("final_destination".equals(card.key)) return true;
             if (card.route != null) {
                 TransferNetwork.sendChoice(terminal, card.route.toString());
             } else {
