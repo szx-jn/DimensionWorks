@@ -7,6 +7,9 @@
   "dispatch.dimensionworks_transfer.category.alex_hint": "浏览洞穴目的地",
   "dispatch.dimensionworks_transfer.alex_count": "%d 个洞穴维度",
   "dispatch.dimensionworks_transfer.category.single": "点击立即发运",
+  "dispatch.dimensionworks_transfer.final_destination": "the end",
+  "dispatch.dimensionworks_transfer.final_destination_subtitle": "漫漫长路的终点",
+  "dispatch.dimensionworks_transfer.final_destination_hint": "终局信号尚未锁定，无法发运",
   "dispatch.dimensionworks_transfer.select_hint": "选择目的地以启动发运",
   "dispatch.dimensionworks_transfer.transition_title": "%s  →  %s",
   "dispatch.dimensionworks_transfer.transition_percent": "%d%%",
@@ -43,6 +46,7 @@
   "message.dimensionworks_transfer.dispatch_conditions_invalid": "当前不满足发运条件，请确认处于打包状态、位于本人终端旁且引导已完成。",
   "message.dimensionworks_transfer.dispatch_session_expired": "发运界面已失效，请离开终端方块后重新进入，再选择目的地。",
   "message.dimensionworks_transfer.unpack_failed": "拆包失败，已将你送回中转领地。",
+  "message.dimensionworks_transfer.parcel_lost": "因为投掷时使用了过大的力度，所以包裹不知道飞哪去了......",
   "message.dimensionworks_transfer.tutorial_title": "右键使用维度钥匙进入中转维度以解锁操作",
   "message.dimensionworks_transfer.tutorial_action": "完成引导后操作将恢复",
   "message.dimensionworks_transfer.no_safe_landing": "领地内找不到安全落点：需要安全地面和连续两格空余空间。",
@@ -51,5 +55,6 @@
   "tooltip.dimensionworks_transfer.twilight_dispatch_upgrade": "旧存档遗留物品；发运终端现已开放全部已注册维度。",
   "message.dimensionworks_transfer.upgrade_deprecated": "此升级卡已停用；发运终端现在可以前往全部已注册维度。",
   "item.dimensionworks_transfer.block_packager": "方块打包工具",
-  "item.dimensionworks_transfer.advanced_packager": "全能打包工具"
+  "item.dimensionworks_transfer.advanced_packager": "全能打包工具",
+  "rarity.dimensionworks_transfer.transcendent": "超越级"
 }

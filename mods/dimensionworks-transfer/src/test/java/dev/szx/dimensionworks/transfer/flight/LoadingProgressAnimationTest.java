@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
 
 class LoadingProgressAnimationTest {
     @Test
-    void completedLoadWaitsForOrbDockAndThenAnimatesForAtLeastTwoHundredMilliseconds() {
+    void preloadedDestinationStillAnimatesTheFullRangeForFiveHundredMilliseconds() {
         LoadingProgressAnimation animation = new LoadingProgressAnimation();
 
         animation.observe(1, 0);
@@ -21,6 +21,18 @@ class LoadingProgressAnimationTest {
 
         assertEquals(1, animation.progress(500));
         assertTrue(animation.complete(500));
+    }
+
+    @Test
+    void newChunkSamplesDoNotRestartProgressFromZeroVelocity() {
+        LoadingProgressAnimation animation = new LoadingProgressAnimation();
+        animation.observe(0.25, 0);
+        animation.observe(0.5, 120);
+        double atUpdate = animation.progress(120);
+        assertTrue(animation.progress(121) - atUpdate > 0.001,
+            "A new sample must continue moving immediately instead of easing in from rest");
+        assertEquals(atUpdate, animation.progress(120));
+        assertTrue(animation.progress(121) <= 0.5);
     }
 
     @Test

@@ -7,6 +7,9 @@
   "dispatch.dimensionworks_transfer.category.alex_hint": "Browse cave destinations",
   "dispatch.dimensionworks_transfer.alex_count": "%d cave dimensions",
   "dispatch.dimensionworks_transfer.category.single": "Select to dispatch",
+  "dispatch.dimensionworks_transfer.final_destination": "the end",
+  "dispatch.dimensionworks_transfer.final_destination_subtitle": "The end of a long journey",
+  "dispatch.dimensionworks_transfer.final_destination_hint": "Endgame signal not locked; dispatch unavailable",
   "dispatch.dimensionworks_transfer.select_hint": "Select a destination to begin dispatch",
   "dispatch.dimensionworks_transfer.transition_title": "%s  →  %s",
   "dispatch.dimensionworks_transfer.transition_percent": "%d%%",
@@ -52,5 +55,6 @@
   "tooltip.dimensionworks_transfer.twilight_dispatch_upgrade": "Legacy item; dispatch terminals now allow travel to every registered dimension.",
   "message.dimensionworks_transfer.upgrade_deprecated": "This upgrade is retired; dispatch terminals now allow travel to every registered dimension.",
   "item.dimensionworks_transfer.block_packager": "Block Packager",
-  "item.dimensionworks_transfer.advanced_packager": "Advanced Packager"
+  "item.dimensionworks_transfer.advanced_packager": "Advanced Packager",
+  "rarity.dimensionworks_transfer.transcendent": "Transcendent"
 }

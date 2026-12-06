@@ -3,7 +3,7 @@ loaderVersion="[4,)"
 license="MIT"
 [[mods]]
 modId="dimensionworks_transfer"
-version="0.3.14"
+version="0.3.16"
 displayName="DimensionWorks Transfer"
 authors="szx-jn"
 enumExtensions="META-INF/enumextensions.json"
@@ -48,6 +48,20 @@ side="BOTH"
 
 [[mixins]]
 config="dimensionworks_transfer.mixins.json"
+
+[[dependencies.dimensionworks_transfer]]
+modId="itemborders"
+type="required"
+versionRange="[1.2.5]"
+ordering="AFTER"
+side="CLIENT"
+
+[[dependencies.dimensionworks_transfer]]
+modId="prism"
+type="required"
+versionRange="[1.0.11]"
+ordering="AFTER"
+side="CLIENT"
 
 [[dependencies.dimensionworks_transfer]]
 modId="mekanism"

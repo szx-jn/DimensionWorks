@@ -26,6 +26,8 @@
 
 `server_scripts/me_memory.js` 提供 20 种正常卡配方、16 种四卡逐级升级配方和五代驱动器配方。DDR1 使用工程处理器与强化合金；后续驱动器用一台前代驱动器、四个对应电路和四个合金升级。升级使用具名 `ServerEvents.modifyRecipeResult` 回调，复制原驱动器的完整 `minecraft:block_entity_data` 组件，保留内存卡及设置；保留的前代卡须另行升级至同代才生效。普通 DDR5 卡不再使用反物质。
 
+`startup_scripts/me_memory.js`、`client_scripts/me_memory.js` 与 `server_scripts/me_memory.js` 仅针对 Applied Create 和 Neo ECO AE 注册的应力存储物品隐藏创造栏/JEI 条目并移除产出配方。Neo ECO AE 的应力元件、ECO 与 MEGA 外壳及 ECO-MEGA 应力元件不纳入整合包动力存储路线；DimensionWorks 自研内存驱动器和内存卡保持可用。该过滤不限制相关物品的拾取、使用或背包存量。
+
 `data/dimensionworks/recipe/advanced_speed_controller.json` 保留 5×5 动力合成图案，将原四个粉碎轮和四个电子管分别换为四个工程处理器、四个强化合金，使两条路线共用中后期工业材料。实时 SU/RPM 规则见 [`../docs/design/me-live-stress-network.md`](../docs/design/me-live-stress-network.md)。
 
 ## 能量板工业制造
@@ -176,6 +178,8 @@ server_scripts/basic_mineral_propagation.js 为基础矿物目标配置 Create �
 清单加入 KubeJS Kaleidoscope 1.1.0，提供上游森罗配方联动接口；本次保留附属原生配方，未新增自定义配方脚本。附属清单、依赖与兼容性边界见 [食物附属扩展](../docs/design/food-addon-expansion.md)。
 
 ## 魔法皮蛋
+
+成品与全能打包工具共用 `DIMENSIONWORKS_TRANSFER_TRANSCENDENT`“超越级”品质。名称、品质文字与物品槽边框使用 Item Borders / Prism 统一动态颜色，脚本不自行绘制边框；未完成工件不使用该品质。
 
 `server_scripts/magic_century_egg.js` 移除原皮蛋及其后续皮蛋粥配方，并从创造栏、JEI 和玩家物品栏清除原皮蛋。新链先在工作盆中用 1 个鸡蛋、100 mB 水、100 mB 熔融铁和 100 mB `mekanism:spent_nuclear_waste` 搅拌；用尽的核废料通过工作盆进气缓冲纯消耗。产物随后熔炼、洗涤，再进入七段 Create 序列组装：第一段 8 轮、每轮冲压 7 次，形成紧压皮蛋芯；第二段装配普通金苹果、末影珍珠和钻石；第三段装配 AE2 工程处理器、256K 存储元件，以及 Mekanism 钋球、终极控制电路、原子合金和 Create 精密构件；第四段装配 1K ME 元件、1K 全能元件、1K 复杂全能元件、1K 量子元件，以及福鲁伊克斯、充能赛特斯石英和赛特斯石英水晶；第五段装配盈能水晶、盈能福鲁伊克斯水晶、水晶锭、水晶矩阵、超导锭、超导处理器和 16M ECO 存储组件；第六段装配 64M/256M ECO 存储组件、L4/L6/L9 ECO 计算晶体阵列及计算并行/线程核心；最后一段 8 轮、每轮冲压 3 次、切割 1 次、注入 1 B 熔融下界合金，并装配暮色森林任意原木与量子全能元件。原版材料均有持续自动化来源：金苹果可由金锭/金粒合成，末影珍珠来自末影人农场，钻石来自自动采矿与矿物处理。
 

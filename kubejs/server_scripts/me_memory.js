@@ -48,6 +48,15 @@ const retiredMekanismStorageItems = [
   'mekanism:ultimate_induction_provider'
 ]
 
+const retiredNeoEcoStressStorageItems = [
+  'neoecoae:eco_stress_cell_housing',
+  'neoecoae:eco_stress_cell_16m',
+  'neoecoae:eco_stress_cell_64m',
+  'neoecoae:eco_stress_cell_256m',
+  'neoecoae:mega_stress_cell_housing',
+  'neoecoae:eco_mega_stress_cell_4g'
+]
+
 const retiredMekanismStorageItemSet = new Set(retiredMekanismStorageItems)
 const memoryDriveUpgradeTiers = [2, 3, 4, 5]
 
@@ -126,6 +135,7 @@ ServerEvents.recipes(event => {
   }
 
   retiredAppliedCreateItems.forEach(id => event.remove({ output: id }))
+  retiredNeoEcoStressStorageItems.forEach(id => event.remove({ output: id }))
   retiredMekanismStorageItems.forEach(id => event.remove({ output: id }))
   event.remove({ id: 'mekanism:energy_tablet' })
   event.remove({ id: 'appliedcreate:creative_motor_from_stress_cell' })

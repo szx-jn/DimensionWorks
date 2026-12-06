@@ -21,6 +21,13 @@ public abstract class TransitCameraMixin {
                                                   net.minecraft.world.entity.Entity entity,
                                                   boolean detached, boolean mirrored, float partialTick,
                                                   CallbackInfo callback) {
+        var parcelFrame = dev.szx.dimensionworks.transfer.client.ParcelThrowClient.cameraFrame();
+        if (parcelFrame != null) {
+            Vec3 pos = parcelFrame.absolutePosition();
+            setPosition(pos.x, pos.y, pos.z);
+            setRotation(parcelFrame.yaw(), parcelFrame.pitch());
+            return;
+        }
         TransitSequence.CameraFrame frame = TransitSequence.cameraFrame(partialTick);
         if (frame == null) return;
         if (frame.absolute()) {

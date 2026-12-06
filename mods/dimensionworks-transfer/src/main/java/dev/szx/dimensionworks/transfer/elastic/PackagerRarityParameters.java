@@ -4,7 +4,7 @@ import java.util.function.UnaryOperator;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Style;
 
-/** Enum-extension constructor arguments for the three ordered custom rarities. */
+/** Enum-extension constructor arguments; existing names and numeric IDs remain stable. */
 public final class PackagerRarityParameters {
     private PackagerRarityParameters() {}
 
@@ -18,6 +18,10 @@ public final class PackagerRarityParameters {
 
     public static Object purple(int index, Class<?> expectedType) {
         return parameter(index, expectedType, 6, "dimensionworks_transfer:advanced", ChatFormatting.LIGHT_PURPLE);
+    }
+
+    public static Object transcendent(int index, Class<?> expectedType) {
+        return parameter(index, expectedType, 7, "dimensionworks_transfer:transcendent", ChatFormatting.GOLD);
     }
 
     private static Object parameter(int index, Class<?> expectedType, int id, String name, ChatFormatting color) {
