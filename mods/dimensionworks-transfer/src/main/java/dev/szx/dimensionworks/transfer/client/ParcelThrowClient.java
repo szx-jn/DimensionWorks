@@ -23,8 +23,10 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
+import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.event.RenderPlayerEvent;
+import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 
 @EventBusSubscriber(modid = WDTransfer.MOD_ID, value = Dist.CLIENT)
 public final class ParcelThrowClient {
@@ -128,12 +130,19 @@ public final class ParcelThrowClient {
             ? ParcelThrowRules.WINDUP + ParcelThrowRules.FLIGHT + 30 : ParcelThrowRules.HOVER)) clear();
     }
 
+    @SubscribeEvent public static void selectedItemName(RenderGuiLayerEvent.Pre event) {
+        if (!event.getName().equals(VanillaGuiLayers.SELECTED_ITEM_NAME)) return;
+        var player = Minecraft.getInstance().player;
+        if (player != null && chargeTicks(player) >= 0) event.setCanceled(true);
+    }
+
     @SubscribeEvent public static void hud(RenderGuiEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.options.hideGui) return;
         int ticks = chargeTicks(mc.player);
         if (ticks >= 0) {
-            ParcelChargeHud.render(event.getGuiGraphics(), ticks + event.getPartialTick().getGameTimeDeltaPartialTick(false));
+            ParcelChargeHud.render(event.getGuiGraphics(), ticks + event.getPartialTick().getGameTimeDeltaPartialTick(false),
+                Math.max(mc.gui.leftHeight, mc.gui.rightHeight));
         }
     }
 

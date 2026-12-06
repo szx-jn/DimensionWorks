@@ -11,15 +11,20 @@ import org.joml.Matrix4f;
 final class ParcelChargeHud {
     private static final int POWER_CELLS = 6;
     private static final int SURGE_CELLS = 3;
+    private static final int HOTBAR_HEIGHT = 22;
+    private static final int HOTBAR_GAP = 20;
+    private static final int GAUGE_HALF_HEIGHT = 11;
     private static final int RIBBON_STEPS = 8;
     private static final float TAU = 2 * Mth.PI;
 
     private ParcelChargeHud() {}
 
-    static void render(GuiGraphics graphics, float age) {
+    static void render(GuiGraphics graphics, float age, int statusStackHeight) {
         int width = graphics.guiWidth();
         int height = graphics.guiHeight();
-        if (width < 120 || height < 52) return;
+        // The status cursor is one 10px row past the topmost icon; leave 3px above it.
+        int bottomOffset = Math.max(HOTBAR_HEIGHT + HOTBAR_GAP, statusStackHeight - 10 + 3);
+        if (width < 120 || height < bottomOffset + 2 * GAUGE_HALF_HEIGHT) return;
         float power = Mth.clamp(age / ParcelThrowRules.FULL, 0, 1);
         float surge = Mth.clamp((age - ParcelThrowRules.FULL)
             / (ParcelThrowRules.OVERCHARGE - ParcelThrowRules.FULL), 0, 1);
@@ -27,14 +32,13 @@ final class ParcelChargeHud {
         RenderType layer = RenderType.guiOverlay();
         VertexConsumer vertices = buffers.getBuffer(layer);
         if (surge > 0) drawOverflow(graphics, vertices, width, height, smooth(surge), age);
-        drawGauge(new Mesh(vertices, graphics.pose().last().pose()), width, height, power, surge, age);
+        drawGauge(new Mesh(vertices, graphics.pose().last().pose()), width, height - bottomOffset - GAUGE_HALF_HEIGHT,
+            power, surge, age);
         buffers.endBatch(layer);
     }
 
-    private static void drawGauge(Mesh mesh, int width, int height, float power, float surge, float age) {
+    private static void drawGauge(Mesh mesh, int width, float y, float power, float surge, float age) {
         float center = width * .5f;
-        float y = Math.min(height * .5f + 27, height - 48);
-        if (y < height * .5f + 12) y = height * .5f - 19;
         float half = Math.min(68, width * .23f);
         float left = center - half;
         float right = center + half;
@@ -46,7 +50,7 @@ final class ParcelChargeHud {
         mesh.bevel(left - 2, right + 2, y, 9, 8, 0xB0150D13, 0x8010070B);
         if (surge > 0) {
             int glow = tint(0xFF5934, surge * (.37f + .08f * Mth.sin(age * .24f)));
-            mesh.bevel(left - 5, right + 5, y, 11, 11, glow, 0x0DFF361F);
+            mesh.bevel(left - 5, right + 5, y, GAUGE_HALF_HEIGHT, 11, glow, 0x0DFF361F);
         }
         mesh.bevel(left, right, y, 7, 6, overcharged ? 0xFFFFB38D : 0xFFA78164, 0xFF4A3542);
         mesh.bevel(left + 1, right - 1, y, 6, 5, 0xF42D252D, 0xFA13131C);
