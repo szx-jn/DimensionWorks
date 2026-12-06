@@ -169,12 +169,7 @@ public class ParcelDeliveryGameTests {
     @GameTest(template = "empty", timeoutTicks = 70)
     public static void overloadedParcelCollapsesAtLaunchWithoutDeliveringOrRefunding(GameTestHelper helper) {
         List<String> messages = new ArrayList<>();
-        var sender = player(helper, "ParcelOverload", new FixtureConnection() {
-            @Override protected void record(Packet<?> packet) {
-                if (packet instanceof ClientboundSystemChatPacket chat
-                    && chat.content().getContents() instanceof TranslatableContents message) messages.add(message.getKey());
-            }
-        });
+        var sender = player(helper, "ParcelOverload", parcelChatRecorder(messages::add));
         var players = online(helper);
         var livePlayers = playerList(helper);
         players.put(sender.getUUID(), sender);
@@ -361,13 +356,13 @@ public class ParcelDeliveryGameTests {
                         correctEntry[0] = entry.x < 0 && entry.z > 0 && Math.abs(entry.x + entry.z) < .0001
                             && Math.abs(entry.length() - 10) < .0001 && Math.abs(entry.y) < .0001;
                     } else {
-                        helper.assertTrue(Math.abs(last[0].distanceTo(position) - .5) < .0001,
-                            "The parcel must move half a block on every missed tick");
+                        helper.assertTrue(Math.abs(last[0].distanceTo(position) - 1) < .0001,
+                            "The parcel must move one block on every missed tick");
                     }
                     last[0] = position;
                     passedThroughBlock[0] |= obstruction.equals(BlockPos.containing(position));
                 }
-                if (frame >= ParcelThrowRules.ARRIVAL + 10) target.setPos(target.position().add(.6, 0, -.6));
+                if (frame >= ParcelThrowRules.ARRIVAL + 6) target.setPos(target.position().add(.85, 0, -.85));
             });
         }
         helper.runAfterDelay(STATIONARY_DELIVERY_DEADLINE + 1, () -> {
@@ -392,6 +387,75 @@ public class ParcelDeliveryGameTests {
                 }
             }
         });
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 280)
+    public static void parcelVanishesAfterTenSecondsAndOnlyNotifiesTheSender(GameTestHelper helper) {
+        List<String> senderMessages = new ArrayList<>();
+        List<String> recipientMessages = new ArrayList<>();
+        var level = helper.getLevel();
+        var server = level.getServer();
+        int[] notifiedAt = {-1};
+        var sender = player(helper, "TimeoutSender", parcelChatRecorder(message -> {
+            senderMessages.add(message);
+            notifiedAt[0] = server.getTickCount();
+        }));
+        var target = player(helper, "TimeoutTarget", parcelChatRecorder(recipientMessages::add));
+        target.setPos(target.position().add(0, 4, 0));
+        target.setYRot(0);
+        var players = online(helper);
+        var livePlayers = playerList(helper);
+        for (var player : List.of(sender, target)) {
+            players.put(player.getUUID(), player);
+            livePlayers.add(player);
+            level.players().add(player);
+        }
+        var origin = sender.position();
+        var box = packageOf(new ItemStack(Items.DIAMOND));
+        PackageItem.addAddress(box, "@TimeoutTarget");
+        sender.setItemInHand(InteractionHand.MAIN_HAND, box);
+        int started = server.getTickCount();
+        box.getItem().releaseUsing(box, sender.level(), sender, box.getUseDuration(sender) - ParcelThrowRules.FULL);
+        int deadline = ParcelThrowRules.ARRIVAL + 200;
+        for (int tick = ParcelThrowRules.ARRIVAL + 1; tick <= deadline; tick++) {
+            helper.runAfterDelay(tick, () -> target.setPos(target.position().add(.73, 0, -.73)));
+        }
+        helper.runAfterDelay(deadline - 2, () -> {
+            helper.assertTrue(ParcelDeliveryController.active(sender) && senderMessages.isEmpty(),
+                "The sender must still be waiting just before the deadline, got " + senderMessages);
+        });
+        helper.runAfterDelay(deadline + 1, () -> {
+            try {
+                helper.assertTrue(!ParcelDeliveryController.active(sender) && sender.position().distanceTo(origin) < 1.0e-6,
+                    "A missed parcel must vanish after 200 pursuit ticks and release its sender");
+                helper.assertTrue(senderMessages.equals(List.of("message.dimensionworks_transfer.parcel_timeout"))
+                    && recipientMessages.isEmpty(), "Only the sender should receive one timeout message");
+                helper.assertTrue(notifiedAt[0] == started + deadline,
+                    "The timeout message must be sent on the 200th pursuit tick, got tick " + (notifiedAt[0] - started));
+                helper.assertTrue(sender.getInventory().isEmpty() && target.getInventory().isEmpty(),
+                    "The timed-out payload must neither unpack nor return");
+                helper.succeed();
+            } finally {
+                for (var player : List.of(sender, target)) {
+                    players.remove(player.getUUID());
+                    livePlayers.remove(player);
+                    level.players().remove(player);
+                    player.serverLevel().removePlayerImmediately(player, net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
+                }
+            }
+        });
+    }
+
+    private static FixtureConnection parcelChatRecorder(Consumer<String> record) {
+        return new FixtureConnection() {
+            @Override protected void record(Packet<?> packet) {
+                if (packet instanceof ClientboundSystemChatPacket chat
+                    && chat.content().getContents() instanceof TranslatableContents message
+                    && message.getKey().startsWith("message.dimensionworks_transfer.parcel_")) {
+                    record.accept(message.getKey());
+                }
+            }
+        };
     }
 
     @GameTest(template = "empty", timeoutTicks = 100)

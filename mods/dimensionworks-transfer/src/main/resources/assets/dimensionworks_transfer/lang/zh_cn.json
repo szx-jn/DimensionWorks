@@ -47,6 +47,7 @@
   "message.dimensionworks_transfer.dispatch_session_expired": "发运界面已失效，请离开终端方块后重新进入，再选择目的地。",
   "message.dimensionworks_transfer.unpack_failed": "拆包失败，已将你送回中转领地。",
   "message.dimensionworks_transfer.parcel_lost": "包裹不知道被扔到哪里去了……",
+  "message.dimensionworks_transfer.parcel_timeout": "您的包裹没能追上收件人，自闭的消失了...",
   "message.dimensionworks_transfer.parcel_returned": "未能送达的物品已装回包裹退还。",
   "message.dimensionworks_transfer.parcel_overloaded": "包裹不堪重负，自己崩溃了",
   "message.dimensionworks_transfer.tutorial_title": "右键使用维度钥匙进入中转维度以解锁操作",

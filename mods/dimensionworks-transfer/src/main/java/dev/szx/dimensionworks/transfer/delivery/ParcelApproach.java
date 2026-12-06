@@ -6,7 +6,7 @@ import net.minecraft.world.phys.Vec3;
 /** Receiver-relative entry and server-side swept contact, independent of terrain. */
 final class ParcelApproach {
     private static final double ENTRY_DISTANCE = 10;
-    private static final double BLOCKS_PER_TICK = 0.5;
+    private static final double BLOCKS_PER_TICK = 1;
 
     private ParcelApproach() {}
 

@@ -126,12 +126,12 @@ public final class ParcelDeliveryController {
                 sender.serverLevel().sendParticles(ParticleTypes.CLOUD, sonicWall.x, sonicWall.y,
                     sonicWall.z, 10, .18, .18, .18, .04);
             }
-            if (age >= ParcelThrowRules.ARRIVAL) approach(state, sender, target, session);
+            if (age >= ParcelThrowRules.ARRIVAL) approach(state, sender, target, session, age - ParcelThrowRules.ARRIVAL);
         }
     }
 
     private static void approach(ParcelDeliveryState state, ServerPlayer sender, ServerPlayer target,
-                                 ParcelDeliveryState.Session session) {
+                                 ParcelDeliveryState.Session session, int pursuitTicks) {
         var dimension = target.level().dimension().location();
         var targetBox = target.getBoundingBox();
         var previous = session.approach();
@@ -154,6 +154,12 @@ public final class ParcelDeliveryController {
         if (step.hit()) {
             ItemStack remainder = ParcelContentsDelivery.deliver(target, session.box());
             finish(sender, remainder.isEmpty(), remainder);
+        } else if (pursuitTicks >= ParcelThrowRules.PURSUIT_TIMEOUT) {
+            Vec3 end = step.position();
+            target.serverLevel().sendParticles(ParticleTypes.POOF, end.x, end.y, end.z, 14, .23, .23, .23, .03);
+            target.serverLevel().playSound(null, end.x, end.y, end.z, SoundEvents.FIRE_EXTINGUISH,
+                SoundSource.PLAYERS, .45f, 1.25f);
+            finish(sender, false, ItemStack.EMPTY, "message.dimensionworks_transfer.parcel_timeout");
         }
     }
 

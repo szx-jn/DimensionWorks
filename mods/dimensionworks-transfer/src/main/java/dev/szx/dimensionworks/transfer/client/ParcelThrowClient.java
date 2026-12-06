@@ -15,6 +15,7 @@ import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -35,12 +36,16 @@ import net.neoforged.neoforge.client.event.RenderGuiEvent;
 import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import org.joml.Vector3f;
 
 @EventBusSubscriber(modid = WDTransfer.MOD_ID, value = Dist.CLIENT)
 public final class ParcelThrowClient {
     private static final ResourceLocation OVERCHARGE_SOUND =
         ResourceLocation.fromNamespaceAndPath(WDTransfer.MOD_ID, "parcel_overcharge");
+    private static final DustParticleOptions PURSUIT_SPARK =
+        new DustParticleOptions(new Vector3f(.2f, .95f, 1), .85f);
     private static final long TICK_NANOS = 50_000_000;
+    private static final double ROLL_TICKS = 12;
     private static ParcelDeliveryNetwork.Visual visual;
     private static long phaseStartNanos;
     private static long frameNanos;
@@ -74,6 +79,7 @@ public final class ParcelThrowClient {
         if (next.phase() == ParcelDeliveryNetwork.APPROACH && (newPhase || !next.anchor().equals(visual.anchor()))) {
             approachFrom = newPhase ? next.anchor() : visual.anchor();
             approachSampleNanos = now;
+            if (!newPhase && visibleIn(mc)) pursuitTrail(mc, approachFrom, next.anchor(), age(now));
         }
         visual = next;
         approachEndNanos = 0;
@@ -140,6 +146,22 @@ public final class ParcelThrowClient {
 
     private static Vec3 approachPosition() {
         return approachFrom.lerp(visual.anchor(), Math.clamp((frameNanos - approachSampleNanos) / (double) TICK_NANOS, 0, 1));
+    }
+
+    private static void pursuitTrail(Minecraft mc, Vec3 from, Vec3 to, double age) {
+        Vec3 forward = to.subtract(from).normalize();
+        Vec3 up = Math.abs(forward.y) < .95 ? new Vec3(0, 1, 0) : new Vec3(1, 0, 0);
+        Vec3 right = forward.cross(up).normalize();
+        Vec3 lift = right.cross(forward);
+        for (int i = 0; i < 2; i++) {
+            double angle = (age - i * .5) * (2 * Math.PI / ROLL_TICKS) + i * Math.PI;
+            Vec3 radial = right.scale(Math.cos(angle)).add(lift.scale(Math.sin(angle)));
+            Vec3 point = from.add(forward.scale(-.24 - i * .35)).add(radial.scale(.34));
+            mc.level.addParticle(PURSUIT_SPARK, point.x, point.y, point.z, radial.x * .06, radial.y * .06, radial.z * .06);
+        }
+        Vec3 smoke = from.add(forward.scale(-.48));
+        mc.level.addParticle(ParticleTypes.SMOKE, smoke.x, smoke.y, smoke.z, -.06 * forward.x,
+            .015 - .06 * forward.y, -.06 * forward.z);
     }
 
     @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
@@ -212,9 +234,16 @@ public final class ParcelThrowClient {
         pose.pushPose();
         try {
             pose.translate(position.x - camera.x, position.y - camera.y, position.z - camera.z);
-            pose.mulPose(Axis.YP.rotationDegrees(ParcelThrowMotion.modelYaw(visual.direction())));
             if (throwing) {
+                pose.mulPose(Axis.YP.rotationDegrees(ParcelThrowMotion.modelYaw(visual.direction())));
                 pose.mulPose(Axis.XP.rotationDegrees(ParcelThrowMotion.parcelPitch(age)));
+            } else {
+                Vec3 direction = visual.anchor().subtract(approachFrom);
+                if (direction.horizontalDistanceSqr() < 1.0e-6) direction = visual.direction();
+                pose.mulPose(Axis.YP.rotationDegrees(ParcelThrowMotion.modelYaw(direction)));
+                float turn = (float) (age % ROLL_TICKS * (360 / ROLL_TICKS));
+                pose.mulPose(Axis.ZP.rotationDegrees(18 * Mth.sin(turn * Mth.DEG_TO_RAD)));
+                pose.mulPose(Axis.XP.rotationDegrees(turn));
             }
             float scale = throwing ? 8.4f / item.style.width() * ParcelThrowMotion.PLAYER_MODEL_SCALE * playerScale
                 : ParcelThrowRules.ARRIVAL_MODEL_SCALE;
