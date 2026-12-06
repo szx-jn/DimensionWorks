@@ -8,10 +8,11 @@ import org.junit.jupiter.api.Test;
 
 class ParcelThrowRulesTest {
     @Test
-    void tapDoesNotThrowButReleaseBeforeOverchargeDoes() {
-        assertFalse(ParcelThrowRules.canThrow(ParcelThrowRules.MIN_CHARGE - 1));
-        assertTrue(ParcelThrowRules.canThrow(ParcelThrowRules.MIN_CHARGE));
-        assertTrue(ParcelThrowRules.canThrow(ParcelThrowRules.FULL));
+    void onlyFullChargeOrOverchargeUsesTheCinematic() {
+        assertFalse(ParcelThrowRules.usesCinematic(0));
+        assertFalse(ParcelThrowRules.usesCinematic(ParcelThrowRules.FULL - 1));
+        assertTrue(ParcelThrowRules.usesCinematic(ParcelThrowRules.FULL));
+        assertTrue(ParcelThrowRules.usesCinematic(ParcelThrowRules.OVERCHARGE));
     }
 
     @Test
@@ -27,8 +28,8 @@ class ParcelThrowRulesTest {
     @Test
     void packageTravelIsCappedAtSixtyBlocks() {
         assertEquals(0, ParcelThrowRules.distance(ParcelThrowRules.WINDUP));
+        assertTrue(ParcelThrowRules.distance(ParcelThrowRules.WINDUP + 1) > .8);
         assertEquals(ParcelThrowRules.DISTANCE, ParcelThrowRules.distance(ParcelThrowRules.WINDUP + ParcelThrowRules.FLIGHT));
         assertEquals(ParcelThrowRules.DISTANCE, ParcelThrowRules.distance(100));
-        assertTrue(ParcelThrowRules.cameraDistance(35) < ParcelThrowRules.distance(35));
     }
 }

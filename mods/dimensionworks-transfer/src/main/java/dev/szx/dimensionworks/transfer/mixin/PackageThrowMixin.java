@@ -19,9 +19,8 @@ public abstract class PackageThrowMixin {
     private void dimensionworks$deliver(ItemStack stack, Level level, LivingEntity entity, int remaining, CallbackInfo ci) {
         if (!(entity instanceof Player)) return;
         int ticks = stack.getUseDuration(entity) - remaining;
-        if (entity instanceof ServerPlayer player && ParcelThrowRules.canThrow(ticks)) {
-            ParcelDeliveryController.release(player, stack);
-        }
+        if (!ParcelThrowRules.usesCinematic(ticks)) return;
+        if (entity instanceof ServerPlayer player) ParcelDeliveryController.release(player, stack);
         ci.cancel();
     }
 }

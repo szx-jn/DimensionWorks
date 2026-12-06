@@ -33,6 +33,8 @@
     "PackedPlayerChainRidingMixin",
     "TransitCameraMixin",
     "ParcelThrowMovementMixin",
+    "ParcelThrowHeldItemMixin",
+    "ParcelThrowPlayerRendererMixin",
     "ParcelThrowPoseMixin"
   ],
   "injectors": {

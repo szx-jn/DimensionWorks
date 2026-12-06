@@ -1,6 +1,7 @@
 package dev.szx.dimensionworks.transfer.delivery;
 
 import com.mojang.authlib.GameProfile;
+import com.simibubi.create.content.logistics.box.PackageEntity;
 import com.simibubi.create.content.logistics.box.PackageItem;
 import de.theidler.create_mobile_packages.index.CMPItems;
 import dev.szx.dimensionworks.transfer.FixtureConnection;
@@ -25,7 +26,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.common.NeoForge;
@@ -200,11 +200,26 @@ public class ParcelDeliveryGameTests {
         helper.getLevel().players().add(sender);
         helper.getLevel().players().add(recipient);
         var origin = sender.position();
+        var undercharged = packageOf(new ItemStack(Items.DIAMOND, 3));
+        var originalBox = undercharged.copy();
+        sender.setItemInHand(InteractionHand.MAIN_HAND, undercharged);
+        sender.setXRot(15);
+        undercharged.getItem().releaseUsing(undercharged, sender.level(), sender,
+            undercharged.getUseDuration(sender) - (ParcelThrowRules.FULL - 1));
+        var nativeThrows = helper.getLevel().getEntitiesOfClass(PackageEntity.class, sender.getBoundingBox().inflate(4),
+            entity -> ItemStack.matches(entity.getBox(), originalBox));
+        helper.assertTrue(undercharged.isEmpty() && nativeThrows.size() == 1
+                && nativeThrows.getFirst().getDeltaMovement().dot(sender.getLookAngle()) > 0
+                && !ParcelDeliveryController.active(sender) && sender.position().equals(origin),
+            "A valid @address released one tick below full must throw the original box along the player's aim");
+        nativeThrows.getFirst().discard();
+        sender.setXRot(0);
+
         sender.setItemInHand(InteractionHand.MAIN_HAND, packageOf(new ItemStack(Items.DIAMOND, 5)));
         ItemStack held = sender.getItemInHand(InteractionHand.MAIN_HAND);
         sender.setDeltaMovement(0, -1.4, 0);
         sender.fallDistance = 26;
-        held.getItem().releaseUsing(held, sender.level(), sender, held.getUseDuration(sender) - ParcelThrowRules.MIN_CHARGE);
+        held.getItem().releaseUsing(held, sender.level(), sender, held.getUseDuration(sender) - ParcelThrowRules.FULL);
         helper.assertTrue(sender.getItemInHand(InteractionHand.MAIN_HAND).isEmpty(),
             "The thrown package must be consumed immediately");
         var anchor = sender.position();
@@ -250,13 +265,13 @@ public class ParcelDeliveryGameTests {
             PackageItem.addAddress(box, names.get(i));
             sender.setItemInHand(InteractionHand.MAIN_HAND, box);
             int duration = box.getUseDuration(sender);
-            box.getItem().releaseUsing(box, sender.level(), sender, duration - ParcelThrowRules.MIN_CHARGE + 1);
+            box.getItem().releaseUsing(box, sender.level(), sender, duration - 2);
             helper.assertTrue(!box.isEmpty() && !ParcelDeliveryController.active(sender),
                 "A brief tap must not consume cargo or launch");
-            box.getItem().releaseUsing(box, sender.level(), sender, duration - ParcelThrowRules.MIN_CHARGE);
+            box.getItem().releaseUsing(box, sender.level(), sender, duration - ParcelThrowRules.FULL);
             var session = ParcelDeliveryState.get(sender.server).sessions.get(sender.getUUID());
             helper.assertTrue(box.isEmpty() && session != null && session.target() == null,
-                "Every actual throw must start the cinematic, but only a matching @name may deliver");
+                "Every full-charge throw must start the cinematic, but only a matching @name may deliver");
         }
         helper.runAfterDelay(ParcelThrowRules.ARRIVAL + 2, () -> {
             try {

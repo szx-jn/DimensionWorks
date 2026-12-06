@@ -102,7 +102,10 @@ public final class ParcelDeliveryClientCheck {
                 mc.player.move(MoverType.SELF, mc.player.getDeltaMovement());
                 require(mc.player.position().distanceToSqr(anchor) < 1.0e-6 && mc.player.getDeltaMovement().equals(Vec3.ZERO),
                     "Client-side downward movement must be canceled");
-                if (++ticks == 5) saveScreenshot(mc, "parcel-delivery-camera.png");
+                ++ticks;
+                if (ticks == ParcelThrowRules.WINDUP - 4) saveScreenshot(mc, "parcel-throw-windup.png");
+                if (ticks == ParcelThrowRules.WINDUP + 5) saveScreenshot(mc, "parcel-throw-flight.png");
+                if (ticks == ParcelThrowRules.ARRIVAL - 5) saveScreenshot(mc, "parcel-throw-exit.png");
                 return;
             }
             require(ticks >= ParcelThrowRules.WINDUP, "The unaddressed package must travel before it is lost");
