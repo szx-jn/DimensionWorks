@@ -15,7 +15,7 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 public final class ParcelDeliveryNetwork {
     public static final int START = 0;
-    public static final int HOVER = 1;
+    public static final int APPROACH = 1;
     public static final int END = 2;
 
     private ParcelDeliveryNetwork() {}
@@ -41,7 +41,7 @@ public final class ParcelDeliveryNetwork {
         visual.remove(AllDataComponents.PACKAGE_ORDER_DATA);
         visual.remove(AllDataComponents.PACKAGE_ORDER_CONTEXT);
         Vec3 anchor = phase == START ? session.anchor()
-            : phase == HOVER ? subject.position().add(0, subject.getBbHeight() + .75, 0) : subject.position();
+            : phase == APPROACH ? session.approach().position() : subject.position();
         return new Visual(session.id(), sender,
             subject.getUUID(), subject.level().dimension().location(), phase,
             anchor, session.direction(), visual, session.leftArm());

@@ -2,8 +2,12 @@ package dev.szx.dimensionworks.transfer.delivery;
 
 import com.simibubi.create.AllDataComponents;
 import com.simibubi.create.content.logistics.box.PackageItem;
+import de.theidler.create_mobile_packages.items.mobile_packager.PackedMobSpawnEgg;
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SpawnEggItem;
@@ -13,7 +17,40 @@ import net.neoforged.neoforge.items.ItemStackHandler;
 
 /** Plans against copies and returns only the package contents that were not delivered. */
 public final class ParcelContentsDelivery {
+    private static final int MAX_SHIPS = 3;
+    private static final int MAX_MOBS = 64;
+
     private ParcelContentsDelivery() {}
+
+    static boolean overloaded(ItemStack box) {
+        var contents = PackageItem.getContents(box);
+        int ships = 0;
+        int mobs = 0;
+        for (int slot = 0; slot < contents.getSlots(); slot++) {
+            ItemStack stack = contents.getStackInSlot(slot);
+            if (stack.isEmpty()) continue;
+            if (stack.getItem() instanceof SpawnEggItem) {
+                var snapshot = stack.get(DataComponents.ENTITY_DATA);
+                int perEgg = stack.getItem() instanceof PackedMobSpawnEgg && snapshot != null
+                    ? countMobs(snapshot.copyTag(), MAX_MOBS - mobs) : 1;
+                if (stack.getCount() > (MAX_MOBS - mobs) / perEgg) return true;
+                mobs += perEgg * stack.getCount();
+            } else if (ParcelCargoPlacement.isShipBottle(stack)) {
+                if (stack.getCount() > MAX_SHIPS - ships) return true;
+                ships += stack.getCount();
+            }
+        }
+        return false;
+    }
+
+    private static int countMobs(CompoundTag snapshot, int limit) {
+        int count = 1;
+        var passengers = snapshot.getList("Passengers", Tag.TAG_COMPOUND);
+        for (int i = 0; i < passengers.size() && count <= limit; i++) {
+            count += countMobs(passengers.getCompound(i), limit - count);
+        }
+        return count;
+    }
 
     public static ItemStack deliver(ServerPlayer target, ItemStack box) {
         var contents = PackageItem.getContents(box);

@@ -6,10 +6,9 @@ public final class ParcelThrowRules {
     public static final int OVERCHARGE = 60;
     public static final int WINDUP = 20;
     public static final int FLIGHT = 30;
-    public static final int HOVER = 20;
     public static final int ARRIVAL = WINDUP + FLIGHT;
-    public static final int COMPLETE = ARRIVAL + HOVER;
     public static final double DISTANCE = 60;
+    public static final float ARRIVAL_MODEL_SCALE = .8f;
 
     private ParcelThrowRules() {}
 

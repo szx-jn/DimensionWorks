@@ -37,8 +37,13 @@ final class ParcelThrowMotion {
     }
 
     static float parcelPitch(double age) {
-        return (float) ((age < RELEASE ? pose(age) : RELEASE_POSE).handAngle()
-            + 180 + Math.max(0, age - RELEASE) * 17);
+        return age < RELEASE ? (float) (pose(age).handAngle() + 180)
+            : (float) lerp(RELEASE_POSE.handAngle() + 180, 0, smooth((age - RELEASE) / 8));
+    }
+
+    static float modelYaw(Vec3 forward) {
+        // Both models face north in model space.
+        return 180 - (float) Math.toDegrees(Math.atan2(-forward.x, forward.z));
     }
 
     static Shot shot(double age, Vec3 origin, Vec3 forward) {

@@ -40,9 +40,13 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 public final class ParcelThrowClient {
     private static final ResourceLocation OVERCHARGE_SOUND =
         ResourceLocation.fromNamespaceAndPath(WDTransfer.MOD_ID, "parcel_overcharge");
+    private static final long TICK_NANOS = 50_000_000;
     private static ParcelDeliveryNetwork.Visual visual;
     private static long phaseStartNanos;
     private static long frameNanos;
+    private static Vec3 approachFrom;
+    private static long approachSampleNanos;
+    private static long approachEndNanos;
     private static boolean overchargeChimed;
     private static CameraType previousCamera;
 
@@ -51,31 +55,43 @@ public final class ParcelThrowClient {
     public static void receive(ParcelDeliveryNetwork.Visual next) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;
+        long now = System.nanoTime();
         if (next.phase() == ParcelDeliveryNetwork.END) {
-            if (visual != null && visual.session().equals(next.session())) clear();
+            if (visual != null && visual.session().equals(next.session())) {
+                if (visual.phase() == ParcelDeliveryNetwork.APPROACH && approachEndNanos == 0) {
+                    // Give the last position sample one frame interval to reach the impact point.
+                    approachEndNanos = now + TICK_NANOS;
+                    restoreCamera(mc);
+                } else if (approachEndNanos == 0) {
+                    clear();
+                }
+            }
             return;
         }
         if (holdsLocalPlayer(mc.player) && !next.session().equals(visual.session())) return;
-        boolean newPhase = visual == null || !visual.session().equals(next.session()) || visual.phase() != next.phase();
+        boolean newPhase = visual == null || !visual.session().equals(next.session()) || visual.phase() != next.phase()
+            || !visual.dimension().equals(next.dimension());
+        if (next.phase() == ParcelDeliveryNetwork.APPROACH && (newPhase || !next.anchor().equals(visual.anchor()))) {
+            approachFrom = newPhase ? next.anchor() : visual.anchor();
+            approachSampleNanos = now;
+        }
         visual = next;
-        if (newPhase) frameNanos = phaseStartNanos = System.nanoTime();
+        approachEndNanos = 0;
+        if (newPhase) frameNanos = phaseStartNanos = now;
         if (mc.player.getUUID().equals(next.sender()) && previousCamera == null) {
             previousCamera = mc.options.getCameraType();
             mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
         }
-        if (next.phase() == ParcelDeliveryNetwork.HOVER && newPhase) {
-            mc.player.playSound(SoundEvents.GENERIC_EXPLODE.value(), .22f, 1.7f);
-        }
     }
 
-    private static double age(long now) { return (now - phaseStartNanos) / 50_000_000.0; }
+    private static double age(long now) { return (now - phaseStartNanos) / (double) TICK_NANOS; }
 
     @SubscribeEvent public static void frame(RenderFrameEvent.Pre event) {
         if (visual != null) frameNanos = System.nanoTime();
     }
 
     public static boolean holdsLocalPlayer(Player player) {
-        return visual != null && visual.sender().equals(player.getUUID());
+        return visual != null && approachEndNanos == 0 && visual.sender().equals(player.getUUID());
     }
 
     public static TransitSequence.CameraFrame cameraFrame() {
@@ -84,9 +100,12 @@ public final class ParcelThrowClient {
         Vec3 direction = visual.direction();
         Vec3 camera;
         Vec3 focus;
-        if (visual.phase() == ParcelDeliveryNetwork.HOVER) {
-            focus = visual.anchor();
-            camera = focus.subtract(direction.scale(5)).add(0, 2.2, 0);
+        if (visual.phase() == ParcelDeliveryNetwork.APPROACH) {
+            Vec3 parcel = approachPosition();
+            Player target = mc.level.getPlayerByUUID(visual.subject());
+            Vec3 recipient = target == null ? parcel : target.getBoundingBox().getCenter();
+            focus = parcel.lerp(recipient, .5);
+            camera = recipient.subtract(direction.scale(7)).add(0, 2.5, 0);
         } else {
             var shot = ParcelThrowMotion.shot(age(frameNanos), visual.anchor(), direction);
             camera = shot.eye();
@@ -116,7 +135,11 @@ public final class ParcelThrowClient {
     private static Vec3 parcelPosition(double age, float scale) {
         return visual.phase() == ParcelDeliveryNetwork.START
             ? ParcelThrowMotion.parcel(age, visual.anchor(), visual.direction(), scale)
-            : visual.anchor().add(0, .15, 0);
+            : approachPosition();
+    }
+
+    private static Vec3 approachPosition() {
+        return approachFrom.lerp(visual.anchor(), Math.clamp((frameNanos - approachSampleNanos) / (double) TICK_NANOS, 0, 1));
     }
 
     @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
@@ -129,7 +152,8 @@ public final class ParcelThrowClient {
             mc.getSoundManager().play(new SimpleSoundInstance(OVERCHARGE_SOUND, SoundSource.PLAYERS, 1, 1,
                 mc.player.getRandom(), false, 0, SoundInstance.Attenuation.NONE, 0, 0, 0, true));
         }
-        double age = age(System.nanoTime());
+        long now = System.nanoTime();
+        double age = age(now);
         if (visibleIn(mc) && visual.phase() == ParcelDeliveryNetwork.START
             && age >= ParcelThrowRules.WINDUP && age < ParcelThrowRules.ARRIVAL
             && (mc.level.getGameTime() & 1) == 0) {
@@ -142,8 +166,11 @@ public final class ParcelThrowClient {
                     Math.cos(angle) * -.15, 0, Math.sin(angle) * -.15);
             }
         }
-        if (visual != null && !holdsLocalPlayer(mc.player) && age > (visual.phase() == ParcelDeliveryNetwork.START
-            ? ParcelThrowRules.ARRIVAL + 30 : ParcelThrowRules.HOVER)) clear();
+        if (visual != null && !holdsLocalPlayer(mc.player)) {
+            if (approachEndNanos != 0 && now >= approachEndNanos
+                || visual.phase() == ParcelDeliveryNetwork.APPROACH && now - approachSampleNanos > 20 * TICK_NANOS
+                || visual.phase() == ParcelDeliveryNetwork.START && age > ParcelThrowRules.ARRIVAL + 30) clear();
+        }
     }
 
     @SubscribeEvent public static void selectedItemName(RenderGuiLayerEvent.Pre event) {
@@ -185,16 +212,14 @@ public final class ParcelThrowClient {
         pose.pushPose();
         try {
             pose.translate(position.x - camera.x, position.y - camera.y, position.z - camera.z);
+            pose.mulPose(Axis.YP.rotationDegrees(ParcelThrowMotion.modelYaw(visual.direction())));
             if (throwing) {
-                pose.mulPose(Axis.YP.rotationDegrees(-throwYaw()));
                 pose.mulPose(Axis.XP.rotationDegrees(ParcelThrowMotion.parcelPitch(age)));
-            } else {
-                pose.mulPose(mc.getEntityRenderDispatcher().cameraOrientation());
-                pose.mulPose(Axis.YP.rotationDegrees((float) -(mc.level.getGameTime() * 3 + 90)));
             }
-            float scale = throwing ? 8.4f / item.style.width() * ParcelThrowMotion.PLAYER_MODEL_SCALE * playerScale : .8f;
+            float scale = throwing ? 8.4f / item.style.width() * ParcelThrowMotion.PLAYER_MODEL_SCALE * playerScale
+                : ParcelThrowRules.ARRIVAL_MODEL_SCALE;
             pose.scale(scale, scale, scale);
-            pose.translate(-.5, throwing ? -item.style.height() / 32.0 : 0, -.5);
+            pose.translate(-.5, -item.style.height() / 32.0, -.5);
             CachedBuffers.partial(model, Blocks.AIR.defaultBlockState()).light(LightTexture.FULL_BRIGHT)
                 .renderInto(pose, buffers.getBuffer(RenderType.solid()));
             buffers.endBatch(RenderType.solid());
@@ -210,12 +235,8 @@ public final class ParcelThrowClient {
 
     public static boolean orientThrower(Player player, PoseStack pose) {
         if (!isThrowing(player)) return false;
-        pose.mulPose(Axis.YP.rotationDegrees(180 - throwYaw()));
+        pose.mulPose(Axis.YP.rotationDegrees(ParcelThrowMotion.modelYaw(visual.direction())));
         return true;
-    }
-
-    private static float throwYaw() {
-        return (float) Math.toDegrees(Math.atan2(-visual.direction().x, visual.direction().z));
     }
 
     public static void applyParcelPose(LivingEntity entity, PlayerModel<?> model) {
@@ -224,8 +245,14 @@ public final class ParcelThrowClient {
 
     private static void clear() {
         visual = null;
+        approachEndNanos = 0;
+        approachFrom = null;
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) overchargeChimed = false;
+        restoreCamera(mc);
+    }
+
+    private static void restoreCamera(Minecraft mc) {
         if (previousCamera != null) {
             mc.options.setCameraType(previousCamera);
             previousCamera = null;

@@ -68,7 +68,7 @@ public final class ParcelDeliveryController {
             == (sender.getMainArm() == HumanoidArm.LEFT);
         var session = new ParcelDeliveryState.Session(UUID.randomUUID(), target == null ? null : target.getUUID(),
             origin, anchor, Vec3.directionFromRotation(0, sender.getYRot()), cargo, leftArm,
-            sender.server.getTickCount(), null);
+            sender.server.getTickCount(), null, null);
         state.returns.put(sender.getUUID(), origin);
         state.sessions.put(sender.getUUID(), session);
         state.setDirty();
@@ -105,6 +105,10 @@ public final class ParcelDeliveryController {
             if (age == ParcelThrowRules.WINDUP) {
                 sender.serverLevel().playSound(null, sender.blockPosition(), SoundEvents.TRIDENT_THROW.value(),
                     SoundSource.PLAYERS, 1, .6f);
+                if (ParcelContentsDelivery.overloaded(session.box())) {
+                    finish(sender, false, ItemStack.EMPTY, "message.dimensionworks_transfer.parcel_overloaded");
+                    continue;
+                }
             }
             if (age < ParcelThrowRules.WINDUP && age % 2 == 0) {
                 Vec3 flame = session.anchor().add(session.direction().scale(.35)).add(0, 1.2, 0);
@@ -122,17 +126,34 @@ public final class ParcelDeliveryController {
                 sender.serverLevel().sendParticles(ParticleTypes.CLOUD, sonicWall.x, sonicWall.y,
                     sonicWall.z, 10, .18, .18, .18, .04);
             }
-            if (age >= ParcelThrowRules.ARRIVAL && age < ParcelThrowRules.COMPLETE) {
-                ParcelDeliveryNetwork.send(target, uuid, session, ParcelDeliveryNetwork.HOVER);
-                if (session.recipientView() != null && sender != target
-                    && sender.level().dimension().equals(target.level().dimension())) {
-                    ParcelDeliveryNetwork.sendTo(sender, target, uuid, session, ParcelDeliveryNetwork.HOVER);
-                }
-            }
-            if (age >= ParcelThrowRules.COMPLETE) {
-                ItemStack remainder = ParcelContentsDelivery.deliver(target, session.box());
-                finish(sender, remainder.isEmpty(), remainder);
-            }
+            if (age >= ParcelThrowRules.ARRIVAL) approach(state, sender, target, session);
+        }
+    }
+
+    private static void approach(ParcelDeliveryState state, ServerPlayer sender, ServerPlayer target,
+                                 ParcelDeliveryState.Session session) {
+        var dimension = target.level().dimension().location();
+        var targetBox = target.getBoundingBox();
+        var previous = session.approach();
+        ParcelApproach.Step step;
+        if (previous == null || !previous.dimension().equals(dimension)) {
+            Vec3 forward = Vec3.directionFromRotation(0, target.getYRot());
+            step = new ParcelApproach.Step(ParcelApproach.entry(targetBox.getCenter(), forward), false);
+        } else {
+            var style = ((PackageItem) session.box().getItem()).style;
+            double halfWidth = style.width() * ParcelThrowRules.ARRIVAL_MODEL_SCALE / 32;
+            double halfHeight = style.height() * ParcelThrowRules.ARRIVAL_MODEL_SCALE / 32;
+            step = ParcelApproach.advance(previous.position(), targetBox.inflate(halfWidth, halfHeight, halfWidth));
+        }
+        session = session.advanceApproach(new ParcelDeliveryState.View(dimension, step.position()));
+        state.sessions.put(sender.getUUID(), session);
+        ParcelDeliveryNetwork.send(target, sender.getUUID(), session, ParcelDeliveryNetwork.APPROACH);
+        if (sender != target) {
+            ParcelDeliveryNetwork.sendTo(sender, target, sender.getUUID(), session, ParcelDeliveryNetwork.APPROACH);
+        }
+        if (step.hit()) {
+            ItemStack remainder = ParcelContentsDelivery.deliver(target, session.box());
+            finish(sender, remainder.isEmpty(), remainder);
         }
     }
 
@@ -185,6 +206,10 @@ public final class ParcelDeliveryController {
     }
 
     private static void finish(ServerPlayer sender, boolean success, ItemStack remainder) {
+        finish(sender, success, remainder, "message.dimensionworks_transfer.parcel_lost");
+    }
+
+    private static void finish(ServerPlayer sender, boolean success, ItemStack remainder, String failureMessage) {
         var state = ParcelDeliveryState.get(sender.server);
         var session = state.sessions.remove(sender.getUUID());
         if (session == null) return;
@@ -205,7 +230,7 @@ public final class ParcelDeliveryController {
             sender.inventoryMenu.broadcastChanges();
             sender.sendSystemMessage(Component.translatable("message.dimensionworks_transfer.parcel_returned"));
         } else if (!success) {
-            sender.sendSystemMessage(Component.translatable("message.dimensionworks_transfer.parcel_lost"));
+            sender.sendSystemMessage(Component.translatable(failureMessage));
         }
     }
 

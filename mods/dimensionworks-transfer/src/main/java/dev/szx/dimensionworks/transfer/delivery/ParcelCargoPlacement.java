@@ -28,12 +28,14 @@ import net.minecraft.world.phys.Vec3;
 /** Finds nearby loaded placements and tracks what was created during this delivery. */
 final class ParcelCargoPlacement {
     private static final int RADIUS = 5;
+    private static final int OVERHEAD_HEIGHT = 20;
     private static final ResourceLocation SHIP_BOTTLE =
         ResourceLocation.fromNamespaceAndPath("sableinbottle", "ship_in_a_bottle");
 
     private final ServerPlayer target;
     private final ServerLevel level;
     private final List<BlockPos> sites;
+    private final BlockPos overhead;
     private final List<Entity> eggs = new ArrayList<>();
     private final List<AABB> ships = new ArrayList<>();
 
@@ -41,6 +43,7 @@ final class ParcelCargoPlacement {
         this.target = target;
         level = target.serverLevel();
         sites = nearbySites();
+        overhead = BlockPos.containing(target.getX(), target.getBoundingBox().maxY + OVERHEAD_HEIGHT, target.getZ());
     }
 
     static boolean isShipBottle(ItemStack stack) {
@@ -69,23 +72,33 @@ final class ParcelCargoPlacement {
             if (!supports(site, aquatic)) continue;
             AABB bounds = type.getDimensions().makeBoundingBox(Vec3.atBottomCenterOf(site));
             if (!clear(null, bounds)) continue;
-            Entity spawned = packed ? PackedMobSpawnEgg.restoreSnapshot(level, stack, site) : createEgg(type, stack, site);
-            if (spawned == null) return false;
-            var group = spawned.getSelfAndPassengers().toList();
-            // A NeoForge join event may reject an entity even when addFreshEntityWithPassengers did not report an error.
-            if (group.stream().anyMatch(entity -> level.getEntity(entity.getUUID()) != entity)) {
-                group.forEach(Entity::discard);
-                return false;
+            switch (spawnAt(type, stack, packed, site, false)) {
+                case ADDED -> { return true; }
+                case REJECTED -> { return false; }
+                case BLOCKED -> {}
             }
-            if (!clear(spawned, spawned.getBoundingBox())) {
-                group.forEach(Entity::discard);
-                continue;
-            }
-            eggs.addAll(group);
-            return true;
         }
-        return false;
+        return spawnAt(type, stack, packed, overhead, true) == SpawnResult.ADDED;
     }
+
+    private SpawnResult spawnAt(EntityType<?> type, ItemStack stack, boolean packed, BlockPos site, boolean forced) {
+        Entity spawned = packed ? PackedMobSpawnEgg.restoreSnapshot(level, stack, site) : createEgg(type, stack, site);
+        if (spawned == null) return SpawnResult.REJECTED;
+        var group = spawned.getSelfAndPassengers().toList();
+        // Keep NeoForge spawn vetoes and snapshot identity checks even at the forced position.
+        if (group.stream().anyMatch(entity -> level.getEntity(entity.getUUID()) != entity)) {
+            group.forEach(Entity::discard);
+            return SpawnResult.REJECTED;
+        }
+        if (!forced && !clear(spawned, spawned.getBoundingBox())) {
+            group.forEach(Entity::discard);
+            return SpawnResult.BLOCKED;
+        }
+        eggs.addAll(group);
+        return SpawnResult.ADDED;
+    }
+
+    private enum SpawnResult { ADDED, BLOCKED, REJECTED }
 
     private <T extends Entity> Entity createEgg(EntityType<T> type, ItemStack stack, BlockPos site) {
         T entity = type.create(level, EntityType.createDefaultStackConfig(level, stack, target),
@@ -106,12 +119,16 @@ final class ParcelCargoPlacement {
             if (!supports(site, false) && !supports(site, true)) continue;
             AABB hull = relativeHull.move(Vec3.atBottomCenterOf(site));
             if (!clear(null, hull)) continue;
-            var hit = new BlockHitResult(Vec3.atBottomCenterOf(site), Direction.UP, site.below(), false);
-            if (!PackagedSableShip.release(level, target, InteractionHand.MAIN_HAND, singleBottleBox, hit)) return false;
+            if (!releaseAt(singleBottleBox, site)) return false;
             ships.add(hull);
             return true;
         }
-        return false;
+        return releaseAt(singleBottleBox, overhead);
+    }
+
+    private boolean releaseAt(ItemStack box, BlockPos site) {
+        var hit = new BlockHitResult(Vec3.atBottomCenterOf(site), Direction.UP, site.below(), false);
+        return PackagedSableShip.release(level, target, InteractionHand.MAIN_HAND, box, hit);
     }
 
     private static AABB readHull(CompoundTag ship) {

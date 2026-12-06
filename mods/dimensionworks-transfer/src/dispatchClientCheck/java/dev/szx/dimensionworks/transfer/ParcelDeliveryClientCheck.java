@@ -50,6 +50,9 @@ public final class ParcelDeliveryClientCheck {
     private static Vec3 anchor;
     private static boolean chargeScreenshot;
     private static int overchargeChimes;
+    private static int initialDiamonds;
+    private static double firstIncomingDistance = -1;
+    private static boolean approachScreenshot;
 
     private static final SoundEventListener OVERCHARGE_LISTENER = (sound, event, range) -> {
         if (OVERCHARGE_SOUND.equals(sound.getLocation())) {
@@ -73,14 +76,16 @@ public final class ParcelDeliveryClientCheck {
             var uuid = mc.player.getUUID();
             server.execute(() -> {
                 var player = server.getPlayerList().getPlayer(uuid);
-                player.setItemInHand(InteractionHand.MAIN_HAND,
-                    PackageItem.containing(List.of(new ItemStack(Items.DIAMOND))));
+                var parcel = PackageItem.containing(List.of(new ItemStack(Items.DIAMOND)));
+                PackageItem.addAddress(parcel, "@" + player.getGameProfile().getName());
+                player.setItemInHand(InteractionHand.MAIN_HAND, parcel);
                 player.inventoryMenu.broadcastChanges();
             });
             stage = 1;
         } else if (stage == 1 && PackageItem.isPackage(mc.player.getMainHandItem())) {
-            require(PackageItem.getAddress(mc.player.getMainHandItem()).isEmpty(),
-                "The fixture must use a real unaddressed parcel");
+            require(PackageItem.getAddress(mc.player.getMainHandItem()).equals("@" + mc.player.getGameProfile().getName()),
+                "The fixture must use a real self-addressed parcel");
+            initialDiamonds = mc.player.getInventory().countItem(Items.DIAMOND);
             camera = mc.options.getCameraType();
             originalPosition = mc.player.position();
             mc.getSoundManager().addListener(OVERCHARGE_LISTENER);
@@ -113,8 +118,22 @@ public final class ParcelDeliveryClientCheck {
             stage = 4;
         } else if (stage == 4) {
             if (ParcelThrowClient.holdsLocalPlayer(mc.player)) {
+                Vec3 parcel = ParcelThrowClient.parcelPosition();
+                if (mc.player.position().distanceToSqr(originalPosition) < 4) {
+                    if (parcel == null || parcel.distanceToSqr(originalPosition) > 144) return;
+                    double distance = parcel.distanceTo(mc.player.getBoundingBox().getCenter());
+                    if (firstIncomingDistance < 0) firstIncomingDistance = distance;
+                    if (!approachScreenshot && firstIncomingDistance - distance > 3) {
+                        require(mc.player.getInventory().countItem(Items.DIAMOND) == initialDiamonds
+                                && ParcelThrowClient.cameraFrame() != null,
+                            "The client must display the incoming parcel before impact and inventory delivery");
+                        saveScreenshot(mc, "parcel-throw-approach.png");
+                        approachScreenshot = true;
+                    }
+                    return;
+                }
                 require(mc.player.position().distanceToSqr(anchor) < 1.0e-6
-                    && ParcelThrowClient.cameraFrame() != null && ParcelThrowClient.parcelPosition() != null,
+                    && ParcelThrowClient.cameraFrame() != null && parcel != null,
                     "The real client must stay at the airborne anchor throughout the throw");
                 mc.player.setDeltaMovement(0, -1.4, 0);
                 mc.player.move(MoverType.SELF, mc.player.getDeltaMovement());
@@ -129,13 +148,16 @@ public final class ParcelDeliveryClientCheck {
                 if (ticks == ParcelThrowRules.ARRIVAL - 5) saveScreenshot(mc, "parcel-throw-exit.png");
                 return;
             }
-            require(ticks >= ParcelThrowRules.WINDUP, "The unaddressed package must travel before it is lost");
-            if (mc.player.position().distanceToSqr(originalPosition) >= 4) return;
-            require(mc.options.getCameraType() == camera && mc.player.getMainHandItem().isEmpty(),
-                "The real END must restore the camera and consume the lost parcel exactly once");
+            require(ticks >= ParcelThrowRules.WINDUP && approachScreenshot,
+                "The addressed package must fly back and visibly approach before impact");
+            if (mc.player.position().distanceToSqr(originalPosition) >= 4
+                || mc.player.getInventory().countItem(Items.DIAMOND) == initialDiamonds) return;
+            require(mc.options.getCameraType() == camera && !PackageItem.isPackage(mc.player.getMainHandItem())
+                    && mc.player.getInventory().countItem(Items.DIAMOND) == initialDiamonds + 1,
+                "The real END must restore the camera and deliver the parcel once on impact");
             require(overchargeChimes == 1, "Expected one overcharge cue while holding and throwing, got " + overchargeChimes);
             mc.getSoundManager().removeListener(OVERCHARGE_LISTENER);
-            WDTransfer.LOGGER.info("PARCEL_DELIVERY_CLIENT_CHECK_PASS: unaddressed charge HUD and one overcharge cue, animated cape, {} held ticks against downward movement, consumed parcel and camera restored",
+            WDTransfer.LOGGER.info("PARCEL_DELIVERY_CLIENT_CHECK_PASS: charge HUD and one cue, animated cape, {} held ticks, rendered approach and cargo delivered on impact, camera restored",
                 ticks);
             stage = 5;
             mc.stop();

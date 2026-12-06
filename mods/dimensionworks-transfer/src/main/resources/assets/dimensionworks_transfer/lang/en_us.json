@@ -49,6 +49,7 @@
   "message.dimensionworks_transfer.unpack_failed": "Could not unpack you, so you were returned to your transfer plot.",
   "message.dimensionworks_transfer.parcel_lost": "The parcel flew off to who knows where...",
   "message.dimensionworks_transfer.parcel_returned": "The undelivered contents have been returned to you in a parcel.",
+  "message.dimensionworks_transfer.parcel_overloaded": "The parcel collapsed under its own weight.",
   "message.dimensionworks_transfer.tutorial_title": "Use the Dimension Key to enter the transfer dimension and unlock controls",
   "message.dimensionworks_transfer.tutorial_action": "Controls unlock when you arrive",
   "message.dimensionworks_transfer.no_safe_landing": "No safe landing in your plot: a safe floor and two clear vertical blocks are required.",

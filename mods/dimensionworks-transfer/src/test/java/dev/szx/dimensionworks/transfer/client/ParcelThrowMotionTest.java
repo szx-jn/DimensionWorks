@@ -35,6 +35,20 @@ class ParcelThrowMotionTest {
     }
 
     @Test
+    void parcelFrontTracksTheThrowerRatherThanTheCameraOrFlightPitch() {
+        Vec3 modelNorth = new Vec3(0, 0, -1);
+        for (float yaw : new float[] {0, 90, 180, 270, 42}) {
+            Vec3 forward = Vec3.directionFromRotation(0, yaw);
+            float modelYaw = (float) Math.toRadians(ParcelThrowMotion.modelYaw(forward));
+            for (int tick = 0; tick <= ParcelThrowRules.ARRIVAL; tick++) {
+                float pitch = (float) Math.toRadians(ParcelThrowMotion.parcelPitch(tick));
+                Vec3 front = modelNorth.xRot(pitch).yRot(modelYaw);
+                assertTrue(front.multiply(1, 0, 1).normalize().dot(forward) > .9999);
+            }
+        }
+    }
+
+    @Test
     void cameraPullsOutLeftForwardAndTurnsWithoutShowingTheFlightEndpoint() {
         var windup = ParcelThrowMotion.shot(RELEASE, Vec3.ZERO, FORWARD);
         var earlyFlight = ParcelThrowMotion.shot(RELEASE + 6, Vec3.ZERO, FORWARD);

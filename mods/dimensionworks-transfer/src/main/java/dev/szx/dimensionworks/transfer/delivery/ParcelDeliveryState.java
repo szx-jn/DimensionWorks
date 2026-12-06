@@ -54,9 +54,13 @@ public final class ParcelDeliveryState extends SavedData {
     }
 
     record Session(UUID id, @Nullable UUID target, ReturnPoint origin, Vec3 anchor, Vec3 direction,
-                   ItemStack box, boolean leftArm, int started, @Nullable View recipientView) {
+                   ItemStack box, boolean leftArm, int started, @Nullable View recipientView, @Nullable View approach) {
         Session atRecipient(View view) {
-            return new Session(id, target, origin, anchor, direction, box, leftArm, started, view);
+            return new Session(id, target, origin, anchor, direction, box, leftArm, started, view, approach);
+        }
+
+        Session advanceApproach(View next) {
+            return new Session(id, target, origin, anchor, direction, box, leftArm, started, recipientView, next);
         }
 
         ResourceLocation heldDimension() {

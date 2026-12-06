@@ -6,6 +6,7 @@ import com.simibubi.create.content.logistics.box.PackageItem;
 import de.theidler.create_mobile_packages.index.CMPItems;
 import dev.szx.dimensionworks.transfer.FixtureConnection;
 import dev.szx.dimensionworks.transfer.WDTransfer;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -15,6 +16,9 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientboundSystemChatPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
@@ -36,12 +40,18 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder(WDTransfer.MOD_ID)
 @PrefixGameTestTemplate(false)
 public class ParcelDeliveryGameTests {
+    private static final int STATIONARY_DELIVERY_DEADLINE = ParcelThrowRules.ARRIVAL + 25;
+
     private static ServerPlayer player(GameTestHelper helper, String name) {
+        return player(helper, name, new FixtureConnection());
+    }
+
+    private static ServerPlayer player(GameTestHelper helper, String name, FixtureConnection connection) {
         var server = helper.getLevel().getServer();
         var player = new ServerPlayer(server, helper.getLevel(),
             new GameProfile(UUID.randomUUID(), name),
             net.minecraft.server.level.ClientInformation.createDefault());
-        player.connection = new ServerGamePacketListenerImpl(server, new FixtureConnection(), player,
+        player.connection = new ServerGamePacketListenerImpl(server, connection, player,
             CommonListenerCookie.createInitial(player.getGameProfile(), false));
         player.setPos(helper.absolutePos(new BlockPos(2, 2, 2)).getCenter());
         return player;
@@ -132,6 +142,70 @@ public class ParcelDeliveryGameTests {
     }
 
     @GameTest(template = "empty")
+    public static void fullMobCargoFallsBackToOneOverheadPosition(GameTestHelper helper) {
+        var target = player(helper, "ParcelTarget");
+        target.setPos(target.position().add(0, 10, 0));
+        var overhead = BlockPos.containing(target.getX(), target.getBoundingBox().maxY + 20, target.getZ());
+        var spawn = Vec3.atBottomCenterOf(overhead);
+        var box = packageOf(pigEgg("Overhead parcel pig", 64));
+        helper.assertTrue(!ParcelContentsDelivery.overloaded(box), "Exactly 64 mobs must be allowed");
+        var level = helper.getLevel();
+        var previous = level.getBlockState(overhead);
+        level.setBlockAndUpdate(overhead, Blocks.STONE.defaultBlockState());
+        try {
+            helper.assertTrue(ParcelContentsDelivery.deliver(target, box).isEmpty(),
+                "The whole batch must deliver even when neither the ground nor the overhead site is clear");
+            var pigs = level.getEntities(EntityType.PIG, new net.minecraft.world.phys.AABB(overhead).inflate(1),
+                entity -> entity.getName().getString().equals("Overhead parcel pig"));
+            helper.assertTrue(pigs.size() == 64 && pigs.stream().allMatch(pig -> pig.position().equals(spawn)),
+                "All 64 pigs must be added in the same tick at the exact same overhead site");
+            pigs.forEach(net.minecraft.world.entity.Entity::discard);
+            helper.succeed();
+        } finally {
+            level.setBlockAndUpdate(overhead, previous);
+        }
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 70)
+    public static void overloadedParcelCollapsesAtLaunchWithoutDeliveringOrRefunding(GameTestHelper helper) {
+        List<String> messages = new ArrayList<>();
+        var sender = player(helper, "ParcelOverload", new FixtureConnection() {
+            @Override protected void record(Packet<?> packet) {
+                if (packet instanceof ClientboundSystemChatPacket chat
+                    && chat.content().getContents() instanceof TranslatableContents message) messages.add(message.getKey());
+            }
+        });
+        var players = online(helper);
+        var livePlayers = playerList(helper);
+        players.put(sender.getUUID(), sender);
+        livePlayers.add(sender);
+        helper.getLevel().players().add(sender);
+        var origin = sender.position();
+        var box = packageOf(pigEgg("Overweight cargo", 64), new ItemStack(Items.COW_SPAWN_EGG),
+            new ItemStack(Items.DIAMOND));
+        PackageItem.addAddress(box, "@ParcelOverload");
+        sender.setItemInHand(InteractionHand.MAIN_HAND, box);
+        box.getItem().releaseUsing(box, sender.level(), sender, box.getUseDuration(sender) - ParcelThrowRules.FULL);
+        helper.assertTrue(box.isEmpty() && ParcelDeliveryController.active(sender) && messages.isEmpty(),
+            "An overloaded throw must consume the parcel and wind up before reporting the collapse");
+        helper.runAfterDelay(ParcelThrowRules.WINDUP + 1, () -> {
+            try {
+                helper.assertTrue(!ParcelDeliveryController.active(sender) && sender.position().distanceTo(origin) < 1.0e-6,
+                    "Collapse at launch must stop the cinematic and return the sender");
+                helper.assertTrue(messages.equals(List.of("message.dimensionworks_transfer.parcel_overloaded")),
+                    "Only the overweight message must be sent");
+                helper.assertTrue(sender.getInventory().isEmpty(), "None of the cargo may be delivered or returned");
+                helper.succeed();
+            } finally {
+                players.remove(sender.getUUID());
+                livePlayers.remove(sender);
+                helper.getLevel().players().remove(sender);
+                sender.serverLevel().removePlayerImmediately(sender, net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
+            }
+        });
+    }
+
+    @GameTest(template = "empty")
     public static void packedMobEggRestoresTheCapturedEntitySnapshot(GameTestHelper helper) {
         var target = player(helper, "ParcelTarget");
         prepareLandingPads(helper, target);
@@ -189,8 +263,9 @@ public class ParcelDeliveryGameTests {
         sender.setPos(helper.absolutePos(new BlockPos(1, 2, 1)).getX() + .173,
             helper.absolutePos(new BlockPos(1, 2, 1)).getY(),
             helper.absolutePos(new BlockPos(1, 2, 1)).getZ() + .427);
-        var recipient = player(helper, "ParcelTarget");
-        recipient.teleportTo(server.getLevel(net.minecraft.world.level.Level.NETHER), .5, 80, .5, 0, 0);
+        var recipient = player(helper, "CrossParcelTarget");
+        recipient.teleportTo(server.getLevel(net.minecraft.world.level.Level.NETHER), .5, 150, .5, 0, 0);
+        recipient.setNoGravity(true);
         var players = online(helper);
         var livePlayers = playerList(helper);
         players.put(sender.getUUID(), sender);
@@ -198,9 +273,9 @@ public class ParcelDeliveryGameTests {
         livePlayers.add(sender);
         livePlayers.add(recipient);
         helper.getLevel().players().add(sender);
-        helper.getLevel().players().add(recipient);
         var origin = sender.position();
         var undercharged = packageOf(new ItemStack(Items.DIAMOND, 3));
+        PackageItem.addAddress(undercharged, "@CrossParcelTarget");
         var originalBox = undercharged.copy();
         sender.setItemInHand(InteractionHand.MAIN_HAND, undercharged);
         sender.setXRot(15);
@@ -217,6 +292,7 @@ public class ParcelDeliveryGameTests {
 
         sender.setItemInHand(InteractionHand.MAIN_HAND, packageOf(new ItemStack(Items.DIAMOND, 5)));
         ItemStack held = sender.getItemInHand(InteractionHand.MAIN_HAND);
+        PackageItem.addAddress(held, "@CrossParcelTarget");
         sender.setDeltaMovement(0, -1.4, 0);
         sender.fallDistance = 26;
         held.getItem().releaseUsing(held, sender.level(), sender, held.getUseDuration(sender) - ParcelThrowRules.FULL);
@@ -228,7 +304,7 @@ public class ParcelDeliveryGameTests {
         helper.assertTrue(anchor.y > origin.y && sender.position().equals(anchor)
             && sender.getDeltaMovement().equals(Vec3.ZERO) && sender.fallDistance == 0,
             "A downward velocity and a movement tick must not drag the sender down from the cinematic");
-        helper.runAfterDelay(ParcelThrowRules.COMPLETE + 5, () -> {
+        helper.runAfterDelay(STATIONARY_DELIVERY_DEADLINE, () -> {
             try {
                 helper.assertTrue(recipient.getInventory().countItem(Items.DIAMOND) == 5,
                     "The online exact-name recipient must receive the full contents");
@@ -241,9 +317,79 @@ public class ParcelDeliveryGameTests {
                 livePlayers.remove(sender);
                 livePlayers.remove(recipient);
                 helper.getLevel().players().remove(sender);
-                helper.getLevel().players().remove(recipient);
                 sender.serverLevel().removePlayerImmediately(sender, net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
                 recipient.serverLevel().removePlayerImmediately(recipient, net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
+            }
+        });
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 160)
+    public static void parcelChasesAMovingRecipientThroughBlocksUntilContact(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var sender = player(helper, "ChaseSender");
+        var target = player(helper, "ChaseRecipient");
+        target.setPos(target.position().add(0, 4, 0));
+        target.setYRot(0);
+        var players = online(helper);
+        var livePlayers = playerList(helper);
+        for (var player : List.of(sender, target)) {
+            players.put(player.getUUID(), player);
+            livePlayers.add(player);
+            level.players().add(player);
+        }
+        var origin = sender.position();
+        var center = target.getBoundingBox().getCenter();
+        BlockPos obstruction = BlockPos.containing(center.add(-5, 0, 5));
+        var oldBlock = level.getBlockState(obstruction);
+        level.setBlockAndUpdate(obstruction, Blocks.STONE.defaultBlockState());
+        var box = packageOf(new ItemStack(Items.DIAMOND, 2));
+        PackageItem.addAddress(box, "@ChaseRecipient");
+        sender.setItemInHand(InteractionHand.MAIN_HAND, box);
+        box.getItem().releaseUsing(box, sender.level(), sender, box.getUseDuration(sender) - ParcelThrowRules.FULL);
+        var state = ParcelDeliveryState.get(sender.server);
+        boolean[] correctEntry = {false};
+        boolean[] passedThroughBlock = {false};
+        Vec3[] last = {null};
+        for (int tick = ParcelThrowRules.ARRIVAL; tick <= ParcelThrowRules.ARRIVAL + 40; tick++) {
+            int frame = tick;
+            helper.runAfterDelay(tick, () -> {
+                var session = state.sessions.get(sender.getUUID());
+                if (session != null && session.approach() != null) {
+                    var position = session.approach().position();
+                    if (last[0] == null) {
+                        var entry = position.subtract(center);
+                        correctEntry[0] = entry.x < 0 && entry.z > 0 && Math.abs(entry.x + entry.z) < .0001
+                            && Math.abs(entry.length() - 10) < .0001 && Math.abs(entry.y) < .0001;
+                    } else {
+                        helper.assertTrue(Math.abs(last[0].distanceTo(position) - .5) < .0001,
+                            "The parcel must move half a block on every missed tick");
+                    }
+                    last[0] = position;
+                    passedThroughBlock[0] |= obstruction.equals(BlockPos.containing(position));
+                }
+                if (frame >= ParcelThrowRules.ARRIVAL + 10) target.setPos(target.position().add(.6, 0, -.6));
+            });
+        }
+        helper.runAfterDelay(STATIONARY_DELIVERY_DEADLINE + 1, () -> {
+            helper.assertTrue(correctEntry[0] && passedThroughBlock[0],
+                "The parcel must come from 45 degrees to the right-front and pass through solid blocks");
+            helper.assertTrue(ParcelDeliveryController.active(sender) && target.getInventory().isEmpty(),
+                "A missed parcel must keep moving and may not deliver when the old timer would have ended");
+        });
+        helper.runAfterDelay(ParcelThrowRules.ARRIVAL + 97, () -> {
+            try {
+                helper.assertTrue(target.getInventory().countItem(Items.DIAMOND) == 2
+                        && !ParcelDeliveryController.active(sender) && sender.position().distanceTo(origin) < 1.0e-6,
+                    "A parcel must eventually contact the stopped recipient, unpack once, and return its sender");
+                helper.succeed();
+            } finally {
+                level.setBlockAndUpdate(obstruction, oldBlock);
+                for (var player : List.of(sender, target)) {
+                    players.remove(player.getUUID());
+                    livePlayers.remove(player);
+                    level.players().remove(player);
+                    player.serverLevel().removePlayerImmediately(player, net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
+                }
             }
         });
     }
@@ -313,7 +459,7 @@ public class ParcelDeliveryGameTests {
         PackageItem.addAddress(box, "@ParcelFull");
         sender.setItemInHand(InteractionHand.MAIN_HAND, box);
         box.getItem().releaseUsing(box, sender.level(), sender, box.getUseDuration(sender) - ParcelThrowRules.FULL);
-        helper.runAfterDelay(ParcelThrowRules.COMPLETE + 2, () -> {
+        helper.runAfterDelay(STATIONARY_DELIVERY_DEADLINE, () -> {
             try {
                 ItemStack returned = sender.getItemInHand(InteractionHand.MAIN_HAND);
                 helper.assertTrue(!ParcelDeliveryController.active(sender)
@@ -363,7 +509,7 @@ public class ParcelDeliveryGameTests {
             helper.getLevel().players().remove(target);
             target.serverLevel().removePlayerImmediately(target, net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
         });
-        helper.runAfterDelay(ParcelThrowRules.COMPLETE + 5, () -> {
+        helper.runAfterDelay(10, () -> {
             try {
                 helper.assertTrue(sender.getItemInHand(InteractionHand.MAIN_HAND).isEmpty(),
                     "A recipient disconnect must not restore the consumed package");

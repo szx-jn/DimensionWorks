@@ -40,6 +40,15 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 public class ParcelShipGameTests {
     @GameTest(template = "empty")
     public static void realBottledShipIsRestoredAndOnlyFailedCargoReturns(GameTestHelper helper) {
+        assertShipDelivery(helper, false);
+    }
+
+    @GameTest(template = "empty")
+    public static void realBottledShipCanBeReleasedOverheadWithoutALandingSite(GameTestHelper helper) {
+        assertShipDelivery(helper, true);
+    }
+
+    private static void assertShipDelivery(GameTestHelper helper, boolean overhead) {
         var level = helper.getLevel();
         var container = SubLevelContainer.getContainer(level);
         helper.assertTrue(container != null, "Sable must be loaded in the server fixture");
@@ -85,6 +94,9 @@ public class ParcelShipGameTests {
             ItemStack bottle = PackageItem.getContents(packed).getStackInSlot(0);
             helper.assertTrue(PackagedSableShip.isPackagerBottle(bottle), "Use the actual CMP-produced bottled ship");
             var snapshot = bottle.get(DataComponents.CUSTOM_DATA).copyTag().getCompound("ship");
+            helper.assertTrue(!ParcelContentsDelivery.overloaded(PackageItem.containing(List.of(bottle, bottle, bottle)))
+                    && ParcelContentsDelivery.overloaded(PackageItem.containing(List.of(bottle, bottle, bottle, bottle))),
+                "Three filled ship bottles must be allowed, and four must overload the parcel");
 
             ItemStack malformed = new ItemStack(bottle.getItem());
             CompoundTag incomplete = new CompoundTag();
@@ -94,6 +106,7 @@ public class ParcelShipGameTests {
             PackageItem.addAddress(box, "@ShipParcelTarget");
             box.set(DataComponents.CUSTOM_NAME, Component.literal("Ship parcel"));
 
+            if (overhead) target.setPos(target.position().add(0, 10, 0));
             ItemStack remainder = ParcelContentsDelivery.deliver(target, box);
             var restored = container.getSubLevel(shipId);
             helper.assertTrue(restored != null && !restored.isRemoved() && restored != original,
@@ -104,8 +117,14 @@ public class ParcelShipGameTests {
                 "Ship blocks must survive capture and delivery");
             var location = restored.logicalPose().position();
             var offset = new Vec3(location.x, location.y, location.z).subtract(target.position());
-            helper.assertTrue(offset.horizontalDistanceSqr() <= 25 && Math.abs(offset.y) <= 1,
-                "The ship must return close to the recipient's feet, not to its original location or into the sky");
+            if (overhead) {
+                double expectedY = BlockPos.containing(target.getX(), target.getBoundingBox().maxY + 20, target.getZ()).getY();
+                helper.assertTrue(offset.horizontalDistanceSqr() < .001 && Math.abs(restored.boundingBox().minY() - expectedY) < .01,
+                    "Without a landing site the ship hull must be restored directly 20 blocks above the recipient's head");
+            } else {
+                helper.assertTrue(offset.horizontalDistanceSqr() <= 25 && Math.abs(offset.y) <= 1,
+                    "The ship must prefer an available site at the recipient's feet");
+            }
             helper.assertTrue(target.getInventory().countItem(Items.DIAMOND) == 2
                     && target.getInventory().countItem(bottle.getItem()) == 0,
                 "Successful and ordinary cargo must commit without inventory copies of bottles");
