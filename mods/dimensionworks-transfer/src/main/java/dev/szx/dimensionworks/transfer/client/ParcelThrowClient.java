@@ -12,8 +12,12 @@ import dev.szx.dimensionworks.transfer.delivery.ParcelDeliveryNetwork;
 import dev.szx.dimensionworks.transfer.delivery.ParcelThrowRules;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -30,6 +34,8 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 
 @EventBusSubscriber(modid = WDTransfer.MOD_ID, value = Dist.CLIENT)
 public final class ParcelThrowClient {
+    private static final ResourceLocation OVERCHARGE_SOUND =
+        ResourceLocation.fromNamespaceAndPath(WDTransfer.MOD_ID, "parcel_overcharge");
     private static ParcelDeliveryNetwork.Visual visual;
     private static long phaseStartNanos;
     private static boolean overchargeChimed;
@@ -111,7 +117,8 @@ public final class ParcelThrowClient {
             overchargeChimed = false;
         } else if (!overchargeChimed) {
             overchargeChimed = true;
-            mc.player.playSound(SoundEvents.NOTE_BLOCK_CHIME.value(), .9f, 1.45f);
+            mc.getSoundManager().play(new SimpleSoundInstance(OVERCHARGE_SOUND, SoundSource.PLAYERS, 1, 1,
+                mc.player.getRandom(), false, 0, SoundInstance.Attenuation.NONE, 0, 0, 0, true));
         }
         if (visual != null && visual.phase() == ParcelDeliveryNetwork.START
             && mc.level != null && mc.level.dimension().location().equals(visual.dimension())

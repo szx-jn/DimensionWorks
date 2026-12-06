@@ -7,6 +7,8 @@ import java.util.List;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
+import net.minecraft.client.sounds.SoundEventListener;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.item.ItemStack;
@@ -20,6 +22,8 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 /** A real client use/release round trip in the isolated integrated-server world. */
 @EventBusSubscriber(modid = WDTransfer.MOD_ID, value = Dist.CLIENT)
 public final class ParcelDeliveryClientCheck {
+    private static final ResourceLocation OVERCHARGE_SOUND =
+        ResourceLocation.fromNamespaceAndPath(WDTransfer.MOD_ID, "parcel_overcharge");
     private static int stage;
     private static int ticks;
     private static long started;
@@ -27,6 +31,14 @@ public final class ParcelDeliveryClientCheck {
     private static Vec3 originalPosition;
     private static Vec3 anchor;
     private static boolean chargeScreenshot;
+    private static int overchargeChimes;
+
+    private static final SoundEventListener OVERCHARGE_LISTENER = (sound, event, range) -> {
+        if (OVERCHARGE_SOUND.equals(sound.getLocation())) {
+            require(!sound.isLooping(), "The overcharge cue must be a one-shot sound");
+            overchargeChimes++;
+        }
+    };
 
     private ParcelDeliveryClientCheck() {}
 
@@ -53,16 +65,18 @@ public final class ParcelDeliveryClientCheck {
                 "The fixture must use a real unaddressed parcel");
             camera = mc.options.getCameraType();
             originalPosition = mc.player.position();
+            mc.getSoundManager().addListener(OVERCHARGE_LISTENER);
             mc.options.keyUse.setDown(true);
             mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND);
             stage = 2;
         } else if (stage == 2 && mc.player.isUsingItem()) {
             int used = mc.player.getUseItem().getUseDuration(mc.player) - mc.player.getUseItemRemainingTicks();
             if (!chargeScreenshot && used >= 25) {
+                require(overchargeChimes == 0, "The cue must stay silent before overcharge");
                 saveScreenshot(mc, "parcel-charge.png");
                 chargeScreenshot = true;
             }
-            if (used < ParcelThrowRules.OVERCHARGE + 4) return;
+            if (used < ParcelThrowRules.OVERCHARGE + 36) return;
             saveScreenshot(mc, "parcel-overcharge.png");
             var uuid = mc.player.getUUID();
             server.execute(() -> {
@@ -95,7 +109,9 @@ public final class ParcelDeliveryClientCheck {
             if (mc.player.position().distanceToSqr(originalPosition) >= 4) return;
             require(mc.options.getCameraType() == camera && mc.player.getMainHandItem().isEmpty(),
                 "The real END must restore the camera and consume the lost parcel exactly once");
-            WDTransfer.LOGGER.info("PARCEL_DELIVERY_CLIENT_CHECK_PASS: unaddressed charge HUD, {} held ticks against downward movement, consumed parcel and camera restored",
+            require(overchargeChimes == 1, "Expected one overcharge cue while holding and throwing, got " + overchargeChimes);
+            mc.getSoundManager().removeListener(OVERCHARGE_LISTENER);
+            WDTransfer.LOGGER.info("PARCEL_DELIVERY_CLIENT_CHECK_PASS: unaddressed charge HUD and one overcharge cue, {} held ticks against downward movement, consumed parcel and camera restored",
                 ticks);
             stage = 5;
             mc.stop();

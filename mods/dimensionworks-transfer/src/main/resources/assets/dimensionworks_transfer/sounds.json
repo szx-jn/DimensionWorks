@@ -1,0 +1,11 @@
+{
+  "parcel_overcharge": {
+    "subtitle": "subtitles.dimensionworks_transfer.parcel_overcharge",
+    "sounds": [
+      {
+        "name": "dimensionworks_transfer:parcel_overcharge",
+        "preload": true
+      }
+    ]
+  }
+}
