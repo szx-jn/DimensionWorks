@@ -447,12 +447,12 @@
       "environment": "both",
       "source": "github-source",
       "repository": "szx-jn/Create-Mobile-Packages",
-      "commit": "6bf31d3b877ef9906c098850c0fbb4079de79582",
-      "source_sha256": "4b3105a2749fffe8e9160ea93d40077a994c26bfd12532f1e02031c44c3b1d25",
-      "sha256": "90263646e417f0c18350718c76a3eeacfb476cf8d2ff8bdd034de2ce682a6e11",
-      "file_name": "create_mobile_packages-1.21.1-0.7.8-dimensionworks.4.jar",
-      "version": "0.7.8-dimensionworks.4",
-      "url": "https://github.com/szx-jn/Create-Mobile-Packages/tree/6bf31d3b877ef9906c098850c0fbb4079de79582"
+      "commit": "27937d2aeb8498621f88179dbd0006baa293e628",
+      "source_sha256": "44c6357545195675b7b1d57bda3360b51134f263aa198f7830b455eac72cd71f",
+      "sha256": "50c9a115a5c3f08b1a5d73343a1d5229145a40a919b5ce961db5cfb2545f5aba",
+      "file_name": "create_mobile_packages-1.21.1-0.7.8-dimensionworks.5.jar",
+      "version": "0.7.8-dimensionworks.5",
+      "url": "https://github.com/szx-jn/Create-Mobile-Packages/tree/27937d2aeb8498621f88179dbd0006baa293e628"
     },
     {
       "id": "create-ultimine",
@@ -636,7 +636,7 @@
       "name": "DimensionWorks Transfer",
       "source": "in-repo",
       "project_path": "mods/dimensionworks-transfer",
-      "version": "0.3.18",
+      "version": "0.3.19",
       "required": true,
       "environment": "both",
       "url": "https://github.com/szx-jn/DimensionWorks/tree/1.21.1-neoforge/mods/dimensionworks-transfer"

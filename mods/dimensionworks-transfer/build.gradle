@@ -1,6 +1,6 @@
 plugins { id 'java-library' }
 
-version = '0.3.18'
+version = '0.3.19'
 base.archivesName = 'dimensionworks_transfer'
 apply from: rootProject.file('gradle/neoforge-module.gradle')
 apply from: rootProject.file('gradle/neoforge-create.gradle')
@@ -75,12 +75,13 @@ if (project.hasProperty('transferSnapshot')) {
 if (project.hasProperty('transferClientCheck')) {
     def mode = project.property('transferClientCheck').toString()
     def checks = [elastic: ['dimensionworks.elasticClientCheck', 'ELASTIC_CLIENT_CHECK_PASS:'],
+                  packager: ['dimensionworks.packagerClientCheck', 'PACKAGER_CLIENT_CHECK_PASS:'],
                   vertical: ['dimensionworks.elasticVerticalBeltClientCheck', 'ELASTIC_VERTICAL_BELT_CLIENT_CHECK_PASS:'],
                   dispatch: ['dimensionworks.dispatchClientCheck', 'ALEX_DISPATCH_GUI_PASS:'],
                   parcel: ['dimensionworks.parcelDeliveryClientCheck', 'PARCEL_DELIVERY_CLIENT_CHECK_PASS:'],
                   transfer: ['dimensionworks.transferTravelClientCheck', 'TRANSFER TRAVEL CLIENT CHECK PASSED:'],
                   gui: ['dimensionworks.guiClientCheck', 'CUSTOM_GUI_CLIENT_CHECK_PASS:']]
-    if (!checks.containsKey(mode)) throw new GradleException('transferClientCheck must be elastic, vertical, dispatch, parcel, transfer or gui')
+    if (!checks.containsKey(mode)) throw new GradleException('Unknown transferClientCheck: ' + mode)
     if (mode == 'gui') {
         dependencies {
             implementation project(':dimensionworks-rpm-limit')
@@ -106,7 +107,7 @@ if (project.hasProperty('transferClientCheck')) {
             sourceSet = sourceSets.clientCheck
             gameDirectory = project.file('run-client-' + mode)
             systemProperty checks[mode][0], 'true'
-            jvmArguments.addAll('-Xmx2G', '-XX:ActiveProcessorCount=2')
+            jvmArguments.addAll("-Xmx${project.findProperty('transferClientHeap') ?: '2G'}".toString(), '-XX:ActiveProcessorCount=2')
             programArguments.addAll('--width', '1024', '--height', '600')
         }
     }

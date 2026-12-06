@@ -33,6 +33,7 @@
     "PackedPlayerChainRidingMixin",
     "TransitCameraMixin",
     "ParcelThrowMovementMixin",
+    "ParcelThrowCapeMixin",
     "ParcelThrowHeldItemMixin",
     "ParcelThrowPlayerRendererMixin",
     "ParcelThrowPoseMixin"
