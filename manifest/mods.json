@@ -626,7 +626,7 @@
       "name": "DimensionWorks Shortcut Panel",
       "source": "in-repo",
       "project_path": "mods/dimensionworks-shortcut-panel",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "required": true,
       "environment": "client",
       "url": "https://github.com/szx-jn/DimensionWorks/tree/main/mods/dimensionworks-shortcut-panel"
