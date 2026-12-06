@@ -8,19 +8,17 @@ import org.junit.jupiter.api.Test;
 
 class ParcelThrowRulesTest {
     @Test
-    void chargeHasNormalAndExtraStages() {
-        assertEquals(0, ParcelThrowRules.strength(0));
-        assertTrue(ParcelThrowRules.strength(20) > 0 && ParcelThrowRules.strength(20) < 1);
-        assertEquals(1, ParcelThrowRules.strength(ParcelThrowRules.FULL));
-        assertEquals(1, ParcelThrowRules.strength(ParcelThrowRules.OVERCHARGE));
-        assertEquals(1, ParcelThrowRules.strength(ParcelThrowRules.OVERCHARGE + 20));
+    void tapDoesNotThrowButReleaseBeforeOverchargeDoes() {
+        assertFalse(ParcelThrowRules.canThrow(ParcelThrowRules.MIN_CHARGE - 1));
+        assertTrue(ParcelThrowRules.canThrow(ParcelThrowRules.MIN_CHARGE));
+        assertTrue(ParcelThrowRules.canThrow(ParcelThrowRules.FULL));
     }
 
     @Test
     void addressedDeliveryRequiresExactUnmodifiedName() {
-        assertTrue(ParcelThrowRules.addressed("@Alex"));
-        assertFalse(ParcelThrowRules.addressed("Alex"));
         assertTrue(ParcelThrowRules.matches("@Alex", "Alex"));
+        assertFalse(ParcelThrowRules.matches("Alex", "Alex"));
+        assertFalse(ParcelThrowRules.matches("", "Alex"));
         assertFalse(ParcelThrowRules.matches("@alex", "Alex"));
         assertFalse(ParcelThrowRules.matches("@Alex ", "Alex"));
         assertFalse(ParcelThrowRules.matches("@", "Alex"));

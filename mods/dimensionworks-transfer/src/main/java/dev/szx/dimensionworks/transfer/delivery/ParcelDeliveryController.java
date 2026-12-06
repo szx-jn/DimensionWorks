@@ -1,16 +1,21 @@
 package dev.szx.dimensionworks.transfer.delivery;
 
 import com.simibubi.create.content.logistics.box.PackageItem;
+import dev.szx.dimensionworks.transfer.WDKeys;
 import dev.szx.dimensionworks.transfer.WDTransfer;
 import dev.szx.dimensionworks.transfer.api.TransferServices;
+import dev.szx.dimensionworks.transfer.dispatch.AlexCavesDestination;
 import dev.szx.dimensionworks.transfer.dispatch.DispatchController;
+import dev.szx.dimensionworks.transfer.dispatch.TwilightDestination;
 import dev.szx.dimensionworks.transfer.flight.ParcelFlight;
 import dev.szx.dimensionworks.transfer.returnpoint.ReturnPoint;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -18,6 +23,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
@@ -37,41 +43,38 @@ public final class ParcelDeliveryController {
         return player.server.isSameThread() && ParcelDeliveryState.get(player.server).sessions.containsKey(player.getUUID());
     }
 
-    public static boolean addressed(ItemStack box) {
-        return PackageItem.isPackage(box) && ParcelThrowRules.addressed(PackageItem.getAddress(box));
-    }
-
     /** Called only by the native item release path; the client cannot supply cargo or charge duration. */
     public static void release(ServerPlayer sender, ItemStack held) {
-        if (held.isEmpty() || !addressed(held) || active(sender) || !sender.isAlive() || sender.isSpectator()
+        if (held.isEmpty() || !PackageItem.isPackage(held) || active(sender) || !valid(sender)
             || ParcelFlight.active(sender) || DispatchController.docked(sender) || TransferServices.isTutorialLocked(sender)) return;
         String address = PackageItem.getAddress(held);
         var target = sender.server.getPlayerList().getPlayers().stream()
-            .filter(player -> ParcelThrowRules.matches(address, player.getGameProfile().getName())).findFirst().orElse(null);
+            .filter(player -> valid(player) && ParcelThrowRules.matches(address, player.getGameProfile().getName()))
+            .findFirst().orElse(null);
         ItemStack cargo = held.copyWithCount(1);
         held.shrink(1);
         sender.inventoryMenu.broadcastChanges();
-        if (target == null || !target.isAlive() || target.isSpectator()) { lost(sender); return; }
         var origin = new ReturnPoint(sender.level().dimension().location(), sender.getX(), sender.getY(),
             sender.getZ(), sender.getYRot(), sender.getXRot());
-        double y = Math.min(sender.getY() + 250, sender.level().getMaxBuildHeight() - 4);
+        double y = Math.max(sender.getY(), Math.min(sender.getY() + 250, sender.level().getMaxBuildHeight() - 4));
         Vec3 anchor = new Vec3(sender.getX(), y, sender.getZ());
         if (!sender.level().noCollision(sender, sender.getBoundingBox().move(anchor.subtract(sender.position())))) {
-            lost(sender);
-            return;
+            anchor = sender.position();
         }
         sender.closeContainer();
         sender.stopRiding();
         var state = ParcelDeliveryState.get(sender.server);
-        boolean leftArm = (sender.getUsedItemHand() == net.minecraft.world.InteractionHand.MAIN_HAND)
+        boolean leftArm = (sender.getUsedItemHand() == InteractionHand.MAIN_HAND)
             == (sender.getMainArm() == HumanoidArm.LEFT);
-        var session = new ParcelDeliveryState.Session(UUID.randomUUID(), target.getUUID(), origin, anchor,
-            Vec3.directionFromRotation(0, sender.getYRot()), cargo, leftArm, sender.server.getTickCount());
+        var session = new ParcelDeliveryState.Session(UUID.randomUUID(), target == null ? null : target.getUUID(),
+            origin, anchor, Vec3.directionFromRotation(0, sender.getYRot()), cargo, leftArm,
+            sender.server.getTickCount(), null);
         state.returns.put(sender.getUUID(), origin);
         state.sessions.put(sender.getUUID(), session);
         state.setDirty();
         sender.teleportTo(sender.serverLevel(), anchor.x, anchor.y, anchor.z, sender.getYRot(), 0);
         hold(sender, session);
+        sender.connection.send(new ClientboundSetEntityMotionPacket(sender));
         ParcelDeliveryNetwork.send(sender, sender.getUUID(), session, ParcelDeliveryNetwork.START);
     }
 
@@ -82,26 +85,21 @@ public final class ParcelDeliveryController {
         for (UUID uuid : List.copyOf(state.sessions.keySet())) {
             var session = state.sessions.get(uuid);
             var sender = server.getPlayerList().getPlayer(uuid);
-            var target = server.getPlayerList().getPlayer(session.target());
+            var target = target(server, session);
             if (sender == null) { state.sessions.remove(uuid); continue; }
             int age = server.getTickCount() - session.started();
-            if (!sender.isAlive() || target == null || !target.isAlive() || target.isSpectator()) {
+            if (!valid(sender) || !sender.level().dimension().location().equals(session.heldDimension())
+                || (session.target() != null && !valid(target))
+                || (age >= ParcelThrowRules.ARRIVAL && target == null)) {
                 finish(sender, false);
                 continue;
             }
-            if (age >= ParcelThrowRules.ARRIVAL
-                && !sender.level().dimension().equals(target.level().dimension())) {
-                if (age != ParcelThrowRules.ARRIVAL
-                    || !moveToRecipientView(sender, target, session.direction())) {
-                    finish(sender, false);
-                    continue;
+            if (age == ParcelThrowRules.ARRIVAL) {
+                var view = moveToRecipientView(sender, target, session);
+                if (view != null) {
+                    session = session.atRecipient(view);
+                    state.sessions.put(uuid, session);
                 }
-            }
-            var expectedDimension = age < ParcelThrowRules.ARRIVAL
-                ? session.origin().dimension() : target.level().dimension().location();
-            if (!sender.level().dimension().location().equals(expectedDimension)) {
-                finish(sender, false);
-                continue;
             }
             hold(sender, session);
             if (age == ParcelThrowRules.WINDUP) {
@@ -126,44 +124,74 @@ public final class ParcelDeliveryController {
             }
             if (age >= ParcelThrowRules.ARRIVAL && age < ParcelThrowRules.COMPLETE) {
                 ParcelDeliveryNetwork.send(target, uuid, session, ParcelDeliveryNetwork.HOVER);
-                ParcelDeliveryNetwork.sendTo(sender, target, uuid, session, ParcelDeliveryNetwork.HOVER);
+                if (session.recipientView() != null && sender != target
+                    && sender.level().dimension().equals(target.level().dimension())) {
+                    ParcelDeliveryNetwork.sendTo(sender, target, uuid, session, ParcelDeliveryNetwork.HOVER);
+                }
             }
             if (age >= ParcelThrowRules.COMPLETE) {
-                finish(sender, ParcelContentsDelivery.deliver(target, session.box()));
+                ItemStack remainder = ParcelContentsDelivery.deliver(target, session.box());
+                finish(sender, remainder.isEmpty(), remainder);
             }
         }
     }
 
     private static void hold(ServerPlayer player, ParcelDeliveryState.Session session) {
-        if (player.level().dimension().location().equals(session.origin().dimension())) {
-            player.setPos(session.anchor());
-        }
+        player.setPos(session.heldPosition());
         player.setDeltaMovement(Vec3.ZERO);
         player.setYRot(session.origin().yaw());
         player.setYBodyRot(session.origin().yaw());
         player.setXRot(0);
-        player.fallDistance = 0;
+        player.resetFallDistance();
     }
 
-    private static boolean moveToRecipientView(ServerPlayer sender, ServerPlayer target, Vec3 direction) {
+    private static ParcelDeliveryState.View moveToRecipientView(ServerPlayer sender, ServerPlayer target,
+                                                                ParcelDeliveryState.Session session) {
         ServerLevel level = target.serverLevel();
-        Vec3 offset = direction.normalize().scale(-4).add(0, .2, 0);
-        Vec3 destination = target.position().add(offset);
-        var movedBox = sender.getBoundingBox().move(destination.subtract(sender.position()));
-        if (!level.noCollision(sender, movedBox)) return false;
-        sender.teleportTo(level, destination.x, destination.y, destination.z,
-            target.getYRot(), target.getXRot());
-        return true;
+        var source = sender.serverLevel().dimension();
+        // A viewing shot must not leave an isolated plot or carry the sender out of an entry-gated dimension.
+        if (sender.serverLevel() != level && (source.equals(WDKeys.TRANSFER_LEVEL) || level.dimension().equals(WDKeys.TRANSFER_LEVEL)
+            || AlexCavesDestination.fromKey(source) != null || source.equals(TwilightDestination.KEY))) return null;
+        if (sender == target) {
+            var origin = session.origin();
+            sender.teleportTo(level, origin.x(), origin.y(), origin.z(), origin.yaw(), 0);
+            return new ParcelDeliveryState.View(level.dimension().location(), sender.position());
+        }
+        Vec3 destination = target.position().add(session.direction().scale(-4)).add(0, .2, 0);
+        if (!clearView(sender, level, destination)) {
+            destination = target.position().add(0, 8, 0);
+            if (!clearView(sender, level, destination)) return null;
+        }
+        sender.teleportTo(level, destination.x, destination.y, destination.z, target.getYRot(), target.getXRot());
+        return sender.serverLevel() == level
+            ? new ParcelDeliveryState.View(level.dimension().location(), sender.position()) : null;
+    }
+
+    private static boolean clearView(ServerPlayer sender, ServerLevel level, Vec3 destination) {
+        return level.hasChunkAt(BlockPos.containing(destination))
+            && level.noCollision(sender, sender.getBoundingBox().move(destination.subtract(sender.position())));
+    }
+
+    private static boolean valid(ServerPlayer player) {
+        return player != null && player.isAlive() && !player.isSpectator();
+    }
+
+    private static ServerPlayer target(MinecraftServer server, ParcelDeliveryState.Session session) {
+        return session.target() == null ? null : server.getPlayerList().getPlayer(session.target());
     }
 
     public static void finish(ServerPlayer sender, boolean success) {
+        finish(sender, success, ItemStack.EMPTY);
+    }
+
+    private static void finish(ServerPlayer sender, boolean success, ItemStack remainder) {
         var state = ParcelDeliveryState.get(sender.server);
         var session = state.sessions.remove(sender.getUUID());
         if (session == null) return;
         ParcelDeliveryNetwork.send(sender, sender.getUUID(), session, ParcelDeliveryNetwork.END);
-        ServerPlayer target = sender.server.getPlayerList().getPlayer(session.target());
+        ServerPlayer target = target(sender.server, session);
         if (target != null) {
-            ParcelDeliveryNetwork.send(target, sender.getUUID(), session, ParcelDeliveryNetwork.END);
+            if (target != sender) ParcelDeliveryNetwork.send(target, sender.getUUID(), session, ParcelDeliveryNetwork.END);
             if (success) {
                 Vec3 head = target.position().add(0, target.getBbHeight() + .75, 0);
                 target.serverLevel().sendParticles(ParticleTypes.POOF, head.x, head.y, head.z, 24, .45, .35, .45, .05);
@@ -171,25 +199,32 @@ public final class ParcelDeliveryController {
                     SoundSource.PLAYERS, 1, 1);
             }
         }
-        if (!success) lost(sender);
         if (sender.isAlive()) recover(sender);
+        if (!remainder.isEmpty()) {
+            sender.getInventory().placeItemBackInInventory(remainder);
+            sender.inventoryMenu.broadcastChanges();
+            sender.sendSystemMessage(Component.translatable("message.dimensionworks_transfer.parcel_returned"));
+        } else if (!success) {
+            sender.sendSystemMessage(Component.translatable("message.dimensionworks_transfer.parcel_lost"));
+        }
     }
 
     public static void recover(ServerPlayer player) {
         var state = ParcelDeliveryState.get(player.server);
         ReturnPoint point = state.returns.get(player.getUUID());
         if (point == null) return;
-        ServerLevel level = player.server.getLevel(ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION, point.dimension()));
+        ServerLevel level = player.server.getLevel(ResourceKey.create(Registries.DIMENSION, point.dimension()));
         if (level == null) throw new IllegalStateException("Parcel return dimension missing: " + point.dimension());
         player.teleportTo(level, point.x(), point.y(), point.z(), point.yaw(), point.pitch());
+        if (player.serverLevel() != level) {
+            WDTransfer.LOGGER.warn("Parcel return to {} was refused for {}; keeping the return point",
+                point.dimension(), player.getGameProfile().getName());
+            return;
+        }
         player.setDeltaMovement(Vec3.ZERO);
-        player.fallDistance = 0;
+        player.resetFallDistance();
         state.returns.remove(player.getUUID());
         state.setDirty();
-    }
-
-    private static void lost(ServerPlayer sender) {
-        sender.sendSystemMessage(Component.translatable("message.dimensionworks_transfer.parcel_lost"));
     }
 
     @SubscribeEvent public static void damage(LivingIncomingDamageEvent event) {

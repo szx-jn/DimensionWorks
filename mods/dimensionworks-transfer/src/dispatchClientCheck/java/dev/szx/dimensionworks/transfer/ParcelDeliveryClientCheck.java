@@ -2,11 +2,13 @@ package dev.szx.dimensionworks.transfer;
 
 import com.simibubi.create.content.logistics.box.PackageItem;
 import dev.szx.dimensionworks.transfer.client.ParcelThrowClient;
-import dev.szx.dimensionworks.transfer.delivery.ParcelDeliveryNetwork;
+import dev.szx.dimensionworks.transfer.delivery.ParcelThrowRules;
 import java.util.List;
-import java.util.UUID;
+import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
@@ -15,56 +17,93 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 
-/** Client startup smoke check for the addressed-package charge HUD and cutscene state. */
+/** A real client use/release round trip in the isolated integrated-server world. */
 @EventBusSubscriber(modid = WDTransfer.MOD_ID, value = Dist.CLIENT)
 public final class ParcelDeliveryClientCheck {
     private static int stage;
     private static int ticks;
     private static long started;
-    private static UUID session;
-    private static CameraTypeSnapshot camera;
+    private static CameraType camera;
     private static Vec3 originalPosition;
+    private static Vec3 anchor;
+    private static boolean chargeScreenshot;
 
     private ParcelDeliveryClientCheck() {}
 
     @SubscribeEvent
     public static void tick(ClientTickEvent.Post event) {
-        if (!Boolean.getBoolean("dimensionworks.parcelDeliveryClientCheck")) return;
+        if (!Boolean.getBoolean("dimensionworks.parcelDeliveryClientCheck") || stage == 5) return;
         Minecraft mc = Minecraft.getInstance();
         if (started == 0) started = System.currentTimeMillis();
-        if (System.currentTimeMillis() - started > 120_000) throw new AssertionError("Parcel client check timed out");
-        if (mc.getOverlay() != null || mc.player == null || mc.level == null) return;
+        require(System.currentTimeMillis() - started <= 120_000, "Parcel client check timed out at stage " + stage);
+        var server = mc.getSingleplayerServer();
+        if (mc.getOverlay() != null || mc.player == null || mc.level == null || server == null) return;
         if (stage == 0) {
             if (++ticks < 40) return;
-            ItemStack box = PackageItem.containing(List.of(new ItemStack(Items.DIAMOND)));
-            PackageItem.addAddress(box, "@ParcelTarget");
-            session = UUID.randomUUID();
-            camera = new CameraTypeSnapshot(mc.options.getCameraType().isFirstPerson());
-            originalPosition = mc.player.position();
-            Vec3 anchor = originalPosition.add(0, 250, 0);
-            mc.player.setPos(anchor);
-            ParcelThrowClient.receive(new ParcelDeliveryNetwork.Visual(session, mc.player.getUUID(), mc.player.getUUID(),
-                mc.level.dimension().location(), ParcelDeliveryNetwork.START, anchor,
-                mc.player.getLookAngle(), box, mc.player.getMainArm() == net.minecraft.world.entity.HumanoidArm.LEFT));
+            var uuid = mc.player.getUUID();
+            server.execute(() -> {
+                var player = server.getPlayerList().getPlayer(uuid);
+                player.setItemInHand(InteractionHand.MAIN_HAND,
+                    PackageItem.containing(List.of(new ItemStack(Items.DIAMOND))));
+                player.inventoryMenu.broadcastChanges();
+            });
             stage = 1;
-            ticks = 0;
-        } else if (stage == 1 && ++ticks >= 5) {
-            if (ParcelThrowClient.cameraFrame() == null || ParcelThrowClient.parcelPosition() == null) {
-                throw new AssertionError("Parcel cinematic did not expose its camera and package frame");
-            }
-            saveScreenshot(mc, "parcel-delivery-camera.png");
-            ParcelThrowClient.receive(new ParcelDeliveryNetwork.Visual(session, mc.player.getUUID(), mc.player.getUUID(),
-                mc.level.dimension().location(), ParcelDeliveryNetwork.END, mc.player.position(), Vec3.ZERO,
-                ItemStack.EMPTY, false));
-            mc.player.setPos(originalPosition);
-            mc.player.stopUsingItem();
-            if (mc.options.getCameraType().isFirstPerson() != camera.firstPerson()) {
-                throw new AssertionError("Parcel cinematic did not restore the previous camera mode");
-            }
-            WDTransfer.LOGGER.info("PARCEL_DELIVERY_CLIENT_CHECK_PASS: package renderer, cinematic camera frame and camera restore");
+        } else if (stage == 1 && PackageItem.isPackage(mc.player.getMainHandItem())) {
+            require(PackageItem.getAddress(mc.player.getMainHandItem()).isEmpty(),
+                "The fixture must use a real unaddressed parcel");
+            camera = mc.options.getCameraType();
+            originalPosition = mc.player.position();
+            mc.options.keyUse.setDown(true);
+            mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND);
             stage = 2;
+        } else if (stage == 2 && mc.player.isUsingItem()) {
+            int used = mc.player.getUseItem().getUseDuration(mc.player) - mc.player.getUseItemRemainingTicks();
+            if (!chargeScreenshot && used >= 25) {
+                saveScreenshot(mc, "parcel-charge.png");
+                chargeScreenshot = true;
+            }
+            if (used < ParcelThrowRules.OVERCHARGE + 4) return;
+            saveScreenshot(mc, "parcel-overcharge.png");
+            var uuid = mc.player.getUUID();
+            server.execute(() -> {
+                var player = server.getPlayerList().getPlayer(uuid);
+                player.setDeltaMovement(0, -1.4, 0);
+                player.fallDistance = 26;
+            });
+            mc.player.setDeltaMovement(0, -1.4, 0);
+            mc.options.keyUse.setDown(false);
+            mc.gameMode.releaseUsingItem(mc.player);
+            stage = 3;
+        } else if (stage == 3 && ParcelThrowClient.holdsLocalPlayer(mc.player)) {
+            anchor = mc.player.position();
+            require(anchor.y > originalPosition.y + 100, "The local thrower must receive the airborne anchor");
+            ticks = 0;
+            stage = 4;
+        } else if (stage == 4) {
+            if (ParcelThrowClient.holdsLocalPlayer(mc.player)) {
+                require(mc.player.position().distanceToSqr(anchor) < 1.0e-6
+                    && ParcelThrowClient.cameraFrame() != null && ParcelThrowClient.parcelPosition() != null,
+                    "The real client must stay at the airborne anchor throughout the throw");
+                mc.player.setDeltaMovement(0, -1.4, 0);
+                mc.player.move(MoverType.SELF, mc.player.getDeltaMovement());
+                require(mc.player.position().distanceToSqr(anchor) < 1.0e-6 && mc.player.getDeltaMovement().equals(Vec3.ZERO),
+                    "Client-side downward movement must be canceled");
+                if (++ticks == 5) saveScreenshot(mc, "parcel-delivery-camera.png");
+                return;
+            }
+            require(ticks >= ParcelThrowRules.WINDUP, "The unaddressed package must travel before it is lost");
+            if (mc.player.position().distanceToSqr(originalPosition) >= 4) return;
+            require(mc.options.getCameraType() == camera && mc.player.getMainHandItem().isEmpty(),
+                "The real END must restore the camera and consume the lost parcel exactly once");
+            WDTransfer.LOGGER.info("PARCEL_DELIVERY_CLIENT_CHECK_PASS: unaddressed charge HUD, {} held ticks against downward movement, consumed parcel and camera restored",
+                ticks);
+            stage = 5;
             mc.stop();
         }
+    }
+
+    private static void require(boolean condition, String message) {
+        if (!condition) throw new AssertionError(message);
     }
 
     private static void saveScreenshot(Minecraft mc, String name) {
@@ -78,6 +117,4 @@ public final class ParcelDeliveryClientCheck {
             throw new AssertionError(exception);
         }
     }
-
-    private record CameraTypeSnapshot(boolean firstPerson) {}
 }

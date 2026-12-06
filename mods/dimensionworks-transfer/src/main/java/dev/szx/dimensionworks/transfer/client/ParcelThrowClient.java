@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.AllEntityTypes;
 import com.simibubi.create.AllPartialModels;
 import com.simibubi.create.content.logistics.box.PackageEntity;
+import com.simibubi.create.content.logistics.box.PackageItem;
 import com.simibubi.create.content.logistics.box.PackageRenderer;
 import net.minecraft.client.renderer.RenderType;
 import dev.szx.dimensionworks.transfer.WDTransfer;
@@ -29,7 +30,7 @@ import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 public final class ParcelThrowClient {
     private static ParcelDeliveryNetwork.Visual visual;
     private static long phaseStartNanos;
-    private static long warningPlayedFor;
+    private static boolean overchargeChimed;
     private static CameraType previousCamera;
     private static java.util.UUID renderingPlayer;
 
@@ -42,6 +43,7 @@ public final class ParcelThrowClient {
             if (visual != null && visual.session().equals(next.session())) clear();
             return;
         }
+        if (holdsLocalPlayer(mc.player) && !next.session().equals(visual.session())) return;
         boolean newPhase = visual == null || !visual.session().equals(next.session()) || visual.phase() != next.phase();
         visual = next;
         if (newPhase) phaseStartNanos = System.nanoTime();
@@ -56,9 +58,14 @@ public final class ParcelThrowClient {
 
     private static double age() { return (System.nanoTime() - phaseStartNanos) / 50_000_000.0; }
 
+    public static boolean holdsLocalPlayer(Player player) {
+        return visual != null && visual.sender().equals(player.getUUID());
+    }
+
     public static TransitSequence.CameraFrame cameraFrame() {
         Minecraft mc = Minecraft.getInstance();
-        if (visual == null || mc.player == null || !mc.player.getUUID().equals(visual.sender())
+        if (mc.player == null || mc.level == null || !holdsLocalPlayer(mc.player)
+            || !mc.level.dimension().location().equals(visual.dimension())
             || (visual.phase() != ParcelDeliveryNetwork.START
                 && visual.phase() != ParcelDeliveryNetwork.HOVER)) return null;
         if (visual.phase() == ParcelDeliveryNetwork.HOVER) {
@@ -97,20 +104,12 @@ public final class ParcelThrowClient {
 
     @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null) { clear(); return; }
-        if (mc.player.isUsingItem() && !mc.player.getUseItem().isEmpty()
-            && com.simibubi.create.content.logistics.box.PackageItem.isPackage(mc.player.getUseItem())
-            && dev.szx.dimensionworks.transfer.delivery.ParcelThrowRules.addressed(
-                com.simibubi.create.content.logistics.box.PackageItem.getAddress(mc.player.getUseItem()))) {
-            int used = mc.player.getUseItem().getUseDuration(mc.player) - mc.player.getUseItemRemainingTicks();
-            int charge = Math.min(used, ParcelThrowRules.OVERCHARGE);
-            if (charge == ParcelThrowRules.OVERCHARGE && warningPlayedFor != mc.level.getGameTime()) {
-                warningPlayedFor = mc.level.getGameTime();
-                mc.player.playSound(SoundEvents.NOTE_BLOCK_CHIME.value(), .9f, 1.45f);
-            }
-            if (charge < ParcelThrowRules.OVERCHARGE) warningPlayedFor = -1;
-        } else {
-            warningPlayedFor = -1;
+        if (mc.player == null || !mc.player.isAlive()) { clear(); return; }
+        if (chargeTicks(mc.player) < ParcelThrowRules.OVERCHARGE) {
+            overchargeChimed = false;
+        } else if (!overchargeChimed) {
+            overchargeChimed = true;
+            mc.player.playSound(SoundEvents.NOTE_BLOCK_CHIME.value(), .9f, 1.45f);
         }
         if (visual != null && visual.phase() == ParcelDeliveryNetwork.START
             && mc.level != null && mc.level.dimension().location().equals(visual.dimension())
@@ -125,51 +124,23 @@ public final class ParcelThrowClient {
                     Math.cos(angle) * -.15, 0, Math.sin(angle) * -.15);
             }
         }
-        if (visual != null && age() > (visual.phase() == ParcelDeliveryNetwork.START
+        if (visual != null && !holdsLocalPlayer(mc.player) && age() > (visual.phase() == ParcelDeliveryNetwork.START
             ? ParcelThrowRules.WINDUP + ParcelThrowRules.FLIGHT + 30 : ParcelThrowRules.HOVER)) clear();
     }
 
     @SubscribeEvent public static void hud(RenderGuiEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || !mc.player.isUsingItem() || mc.player.getUseItem().isEmpty()) return;
-        ItemStack stack = mc.player.getUseItem();
-        if (!com.simibubi.create.content.logistics.box.PackageItem.isPackage(stack)
-            || !dev.szx.dimensionworks.transfer.delivery.ParcelThrowRules.addressed(
-                com.simibubi.create.content.logistics.box.PackageItem.getAddress(stack))) return;
-        int ticks = Math.min(stack.getUseDuration(mc.player) - mc.player.getUseItemRemainingTicks(),
-            ParcelThrowRules.OVERCHARGE);
-        var g = event.getGuiGraphics();
-        int width = g.guiWidth();
-        int height = g.guiHeight();
-        int left = width / 2 - 72;
-        int top = height / 2 + 30;
-        g.fill(left - 1, top - 1, left + 145, top + 9, 0xC0101118);
-        g.fill(left, top, left + 144, top + 8, 0xC0312933);
-        int filled = ticks * 144 / ParcelThrowRules.OVERCHARGE;
-        int color = ticks < ParcelThrowRules.FULL ? 0xFFEFA33F
-            : ticks < ParcelThrowRules.OVERCHARGE ? 0xFFFFD45B : 0xFFFF2938;
-        if (filled > 0) g.fill(left, top, left + filled, top + 8, color);
-        int fullMarker = left + ParcelThrowRules.FULL * 144 / ParcelThrowRules.OVERCHARGE;
-        g.fill(fullMarker - 1, top - 2, fullMarker + 1, top + 10, 0xFFFFF1B8);
-        if (ticks >= ParcelThrowRules.OVERCHARGE) drawSpikes(g, width, height, mc.level.getGameTime());
+        if (mc.player == null || mc.options.hideGui) return;
+        int ticks = chargeTicks(mc.player);
+        if (ticks >= 0) {
+            ParcelChargeHud.render(event.getGuiGraphics(), ticks + event.getPartialTick().getGameTimeDeltaPartialTick(false));
+        }
     }
 
-    private static void drawSpikes(net.minecraft.client.gui.GuiGraphics g, int width, int height, long tick) {
-        float pulse = (float) (0.46 + 0.42 * Math.sin(tick * .85));
-        int alpha = (int) (pulse * 255) << 24;
-        int red = alpha | 0x00FF2030;
-        for (int i = 0; i < 11; i++) {
-            int x = i * width / 10;
-            int y = i * height / 10;
-            int len = 10 + (i % 3) * 4;
-            for (int step = 0; step < len; step++) {
-                int half = Math.max(0, 4 * (len - step) / len);
-                g.fill(x - half, step, x + half + 1, step + 1, red);
-                g.fill(x - half, height - 1 - step, x + half + 1, height - step, red);
-                g.fill(step, y - half, step + 1, y + half + 1, red);
-                g.fill(width - 1 - step, y - half, width - step, y + half + 1, red);
-            }
-        }
+    private static int chargeTicks(Player player) {
+        ItemStack stack = player.getUseItem();
+        return player.isUsingItem() && PackageItem.isPackage(stack)
+            ? stack.getUseDuration(player) - player.getUseItemRemainingTicks() : -1;
     }
 
     @SubscribeEvent public static void renderParcel(RenderLevelStageEvent event) {
@@ -222,6 +193,7 @@ public final class ParcelThrowClient {
         visual = null;
         renderingPlayer = null;
         Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null) overchargeChimed = false;
         if (previousCamera != null) {
             mc.options.setCameraType(previousCamera);
             previousCamera = null;

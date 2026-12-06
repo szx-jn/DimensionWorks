@@ -4,10 +4,12 @@ import dev.szx.dimensionworks.transfer.returnpoint.ReturnPoint;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import javax.annotation.Nullable;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.saveddata.SavedData;
@@ -51,6 +53,20 @@ public final class ParcelDeliveryState extends SavedData {
         return tag;
     }
 
-    record Session(UUID id, UUID target, ReturnPoint origin, Vec3 anchor, Vec3 direction,
-                   ItemStack box, boolean leftArm, int started) {}
+    record Session(UUID id, @Nullable UUID target, ReturnPoint origin, Vec3 anchor, Vec3 direction,
+                   ItemStack box, boolean leftArm, int started, @Nullable View recipientView) {
+        Session atRecipient(View view) {
+            return new Session(id, target, origin, anchor, direction, box, leftArm, started, view);
+        }
+
+        ResourceLocation heldDimension() {
+            return recipientView == null ? origin.dimension() : recipientView.dimension();
+        }
+
+        Vec3 heldPosition() {
+            return recipientView == null ? anchor : recipientView.position();
+        }
+    }
+
+    record View(ResourceLocation dimension, Vec3 position) {}
 }

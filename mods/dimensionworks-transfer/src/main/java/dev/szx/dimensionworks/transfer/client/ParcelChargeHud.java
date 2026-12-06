@@ -1,0 +1,201 @@
+package dev.szx.dimensionworks.transfer.client;
+
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
+import dev.szx.dimensionworks.transfer.delivery.ParcelThrowRules;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.util.Mth;
+import org.joml.Matrix4f;
+
+final class ParcelChargeHud {
+    private static final int POWER_CELLS = 6;
+    private static final int SURGE_CELLS = 3;
+    private static final int RIBBON_STEPS = 8;
+    private static final float TAU = 2 * Mth.PI;
+
+    private ParcelChargeHud() {}
+
+    static void render(GuiGraphics graphics, float age) {
+        int width = graphics.guiWidth();
+        int height = graphics.guiHeight();
+        if (width < 120 || height < 52) return;
+        float power = Mth.clamp(age / ParcelThrowRules.FULL, 0, 1);
+        float surge = Mth.clamp((age - ParcelThrowRules.FULL)
+            / (ParcelThrowRules.OVERCHARGE - ParcelThrowRules.FULL), 0, 1);
+        var buffers = graphics.bufferSource();
+        RenderType layer = RenderType.guiOverlay();
+        VertexConsumer vertices = buffers.getBuffer(layer);
+        if (surge > 0) drawOverflow(graphics, vertices, width, height, smooth(surge), age);
+        drawGauge(new Mesh(vertices, graphics.pose().last().pose()), width, height, power, surge, age);
+        buffers.endBatch(layer);
+    }
+
+    private static void drawGauge(Mesh mesh, int width, int height, float power, float surge, float age) {
+        float center = width * .5f;
+        float y = Math.min(height * .5f + 27, height - 48);
+        if (y < height * .5f + 12) y = height * .5f - 19;
+        float half = Math.min(68, width * .23f);
+        float left = center - half;
+        float right = center + half;
+        float first = left + 18;
+        float stride = (right - first - 12) / (POWER_CELLS + SURGE_CELLS);
+        float joint = first + POWER_CELLS * stride;
+        boolean overcharged = surge >= 1;
+
+        mesh.bevel(left - 2, right + 2, y, 9, 8, 0xB0150D13, 0x8010070B);
+        if (surge > 0) {
+            int glow = tint(0xFF5934, surge * (.37f + .08f * Mth.sin(age * .24f)));
+            mesh.bevel(left - 5, right + 5, y, 11, 11, glow, 0x0DFF361F);
+        }
+        mesh.bevel(left, right, y, 7, 6, overcharged ? 0xFFFFB38D : 0xFFA78164, 0xFF4A3542);
+        mesh.bevel(left + 1, right - 1, y, 6, 5, 0xF42D252D, 0xFA13131C);
+
+        for (int i = 0; i < POWER_CELLS + SURGE_CELLS; i++) {
+            boolean hot = i >= POWER_CELLS;
+            float filled = Mth.clamp(hot ? surge * SURGE_CELLS - (i - POWER_CELLS) : power * POWER_CELLS - i, 0, 1);
+            float x = first + i * stride;
+            float length = stride - 2;
+            float cellHeight = hot ? 3.5f : 3;
+            int emptyTop = hot ? 0xFF5B3036 : 0xFF4D4140;
+            mesh.cell(x, y, length, cellHeight, emptyTop, 0xFF29212B);
+            if (filled > 0) {
+                int top = hot ? overcharged ? 0xFFFFE0AB : 0xFFFF9C79 : 0xFFFFE4A6;
+                int bottom = hot ? 0xFFFF5137 : 0xFFC88B4C;
+                mesh.cell(x, y, length * filled, cellHeight, top, bottom);
+            }
+        }
+
+        // The two latches close at distinct thresholds, so progress is legible by silhouette too.
+        drawLatch(mesh, joint - 1, y, power >= 1, 0xFFFFDF98);
+        drawLatch(mesh, right - 6, y, overcharged, 0xFFFFAE84);
+        mesh.diamond(left + 9, y, 5, 4.5f, 0xFFF0BB82, 0xFF694444);
+        mesh.diamond(left + 9, y, 3.5f, 3, 0xFF2D242D, 0xFF17131A);
+        if (power > 0) mesh.diamond(left + 9, y, 2.8f * power, 2.4f * power,
+            overcharged ? 0xFFFFF2CC : 0xFFFFD89C, surge > 0 ? 0xFFFF6544 : 0xFFE0A262);
+    }
+
+    private static void drawLatch(Mesh mesh, float x, float y, boolean closed, int color) {
+        int tip = closed ? color : 0xFFA58370;
+        float inner = closed ? 3.7f : 7f;
+        mesh.quad(x - 3, y - 9, x, y - inner, x + 3, y - 9, x, y - 10.5f, tip, tip);
+        mesh.quad(x + 3, y + 9, x, y + inner, x - 3, y + 9, x, y + 10.5f, tip, tip);
+    }
+
+    private static void drawOverflow(GuiGraphics graphics, VertexConsumer vertices, int width, int height,
+                                     float surge, float age) {
+        float depth = Mth.clamp(Math.min(width, height) * .098f, 12, 32);
+        float sinceFull = Math.max(0, age - ParcelThrowRules.OVERCHARGE);
+        float wave = .84f + .10f * Mth.sin(age * .23f)
+            + .14f * Mth.sin(Mth.PI * Mth.clamp(sinceFull / 15, 0, 1));
+        var poses = graphics.pose();
+        // All four edges share local coordinates: along the edge, then inward into the world view.
+        for (int edge = 0; edge < 4; edge++) {
+            float span = (edge & 1) == 0 ? width : height;
+            poses.pushPose();
+            poses.translate(edge == 1 || edge == 2 ? width : 0, edge >= 2 ? height : 0, 0);
+            if (edge != 0) poses.mulPose(Axis.ZP.rotationDegrees(edge * 90));
+            var mesh = new Mesh(vertices, poses.last().pose());
+            if (edge == 2) {
+                // Leave the quickbar, hearts, and food region untouched.
+                float open = span * .5f - 112;
+                if (open >= 8) {
+                    drawEdge(mesh, 0, open, depth, surge * wave, age, 4.6f);
+                    drawEdge(mesh, span - open, span, depth, surge * wave, age, 6.5f);
+                }
+            } else {
+                drawEdge(mesh, 0, span, depth, surge * wave, age, edge * 2.3f);
+            }
+            poses.popPose();
+        }
+    }
+
+    private static void drawEdge(Mesh mesh, float start, float finish, float depth, float strength,
+                                 float age, float seed) {
+        mesh.quad(start, 0, start, depth, finish, depth, finish, 0,
+            tint(0xB62532, .53f * strength), 0x00E73D32);
+        int count = Mth.clamp(Math.round((finish - start) / 40), 2, 12);
+        float spacing = (finish - start) / count;
+        for (int i = 0; i < count; i++) {
+            float phase = seed + i * 2.4f + age * (.18f + i % 3 * .025f);
+            float flow = Mth.sin(phase);
+            float origin = start + (i + .47f + flow * .21f) * spacing;
+            float length = depth * (.48f + .28f * strength) * (1.02f + .34f * flow);
+            float drift = spacing * (.28f + .14f * Mth.sin(phase * .67f));
+            float girth = spacing * (.16f + .045f * flow);
+            if ((i & 1) == 0) drift = -drift;
+            drawRibbon(mesh, origin, length, drift, girth, strength, phase);
+
+            float travel = phase / TAU - Mth.floor(phase / TAU);
+            float glint = Mth.sin(travel * Mth.PI) * strength;
+            float sparkX = origin + drift * travel * 1.1f;
+            float sparkY = length * (.22f + travel * .96f);
+            mesh.diamond(sparkX, sparkY, .8f + .65f * glint, 1.6f + 1.3f * glint,
+                tint(0xFFDC9D, glint * .8f), tint(0xFA4B44, glint * .2f));
+        }
+    }
+
+    private static void drawRibbon(Mesh mesh, float origin, float length, float drift, float girth,
+                                   float strength, float phase) {
+        float previousX = origin;
+        float previousWidth = girth;
+        int previousCore = tint(0xF45043, strength * .58f);
+        float previousY = 0;
+        int rim = 0x00FF503D;
+        for (int step = 1; step <= RIBBON_STEPS; step++) {
+            float t = step / (float) RIBBON_STEPS;
+            float y = length * t;
+            float x = origin + drift * smooth(t) + Mth.sin(phase - t * 4) * girth * 2 * t * (1 - t);
+            float width = .12f + girth * (1 - t) * (1 - .7f * t);
+            float opacity = strength * (1 - t) * (.58f + .31f * Mth.sin(t * Mth.PI));
+            int core = tint(t > .28f ? 0xFFA575 : 0xFF614B, opacity);
+            mesh.quad(previousX - previousWidth, previousY, x - width, y, x, y, previousX, previousY,
+                rim, rim, core, previousCore);
+            mesh.quad(previousX, previousY, x, y, x + width, y, previousX + previousWidth, previousY,
+                previousCore, core, rim, rim);
+            previousX = x;
+            previousY = y;
+            previousWidth = width;
+            previousCore = core;
+        }
+    }
+
+    private static float smooth(float t) { return t * t * (3 - 2 * t); }
+
+    private static int tint(int color, float opacity) {
+        return Math.round(Mth.clamp(opacity, 0, 1) * 255) << 24 | color;
+    }
+
+    private record Mesh(VertexConsumer vertices, Matrix4f pose) {
+        private void vertex(float x, float y, int color) {
+            vertices.addVertex(pose, x, y, 0).setColor(color);
+        }
+
+        private void quad(float ax, float ay, float bx, float by, float cx, float cy, float dx, float dy,
+                          int a, int b, int c, int d) {
+            vertex(ax, ay, a);
+            vertex(bx, by, b);
+            vertex(cx, cy, c);
+            vertex(dx, dy, d);
+        }
+
+        private void quad(float ax, float ay, float bx, float by, float cx, float cy, float dx, float dy,
+                          int top, int bottom) {
+            quad(ax, ay, bx, by, cx, cy, dx, dy, top, bottom, bottom, top);
+        }
+
+        private void diamond(float x, float y, float w, float h, int top, int bottom) {
+            quad(x, y - h, x - w, y, x, y + h, x + w, y, top, top, bottom, top);
+        }
+
+        private void cell(float x, float y, float length, float h, int top, int bottom) {
+            quad(x + 2, y - h, x, y + h, x + length, y + h, x + length + 2, y - h, top, bottom);
+        }
+
+        private void bevel(float left, float right, float y, float h, float edge, int top, int bottom) {
+            quad(left + edge, y - h, left + edge, y + h, right - edge, y + h, right - edge, y - h, top, bottom);
+            quad(left + edge, y - h, left, y, left + edge, y + h, left + edge, y - h, top, top, bottom, top);
+            quad(right - edge, y - h, right - edge, y + h, right, y, right - edge, y - h, top, bottom, top, top);
+        }
+    }
+}

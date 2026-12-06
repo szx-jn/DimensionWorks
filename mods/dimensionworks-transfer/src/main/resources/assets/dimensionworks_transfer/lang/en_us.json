@@ -47,6 +47,8 @@
   "message.dimensionworks_transfer.dispatch_conditions_invalid": "Dispatch conditions changed. Check that you are packed, beside your own terminal, and not in the tutorial.",
   "message.dimensionworks_transfer.dispatch_session_expired": "This dispatch screen expired. Leave the terminal block and enter it again to reopen the picker.",
   "message.dimensionworks_transfer.unpack_failed": "Could not unpack you, so you were returned to your transfer plot.",
+  "message.dimensionworks_transfer.parcel_lost": "The parcel flew off to who knows where...",
+  "message.dimensionworks_transfer.parcel_returned": "The undelivered contents have been returned to you in a parcel.",
   "message.dimensionworks_transfer.tutorial_title": "Use the Dimension Key to enter the transfer dimension and unlock controls",
   "message.dimensionworks_transfer.tutorial_action": "Controls unlock when you arrive",
   "message.dimensionworks_transfer.no_safe_landing": "No safe landing in your plot: a safe floor and two clear vertical blocks are required.",
@@ -56,5 +58,7 @@
   "message.dimensionworks_transfer.upgrade_deprecated": "This upgrade is retired; dispatch terminals now allow travel to every registered dimension.",
   "item.dimensionworks_transfer.block_packager": "Block Packager",
   "item.dimensionworks_transfer.advanced_packager": "Advanced Packager",
+  "tooltip.dimensionworks_transfer.advanced_packager.1": "A packager with every ability unlocked",
+  "tooltip.dimensionworks_transfer.advanced_packager.2": "Using it takes unparalleled imagination!",
   "rarity.dimensionworks_transfer.transcendent": "Transcendent"
 }

@@ -1,6 +1,8 @@
 package dev.szx.dimensionworks.transfer.mixin;
 
 import dev.szx.dimensionworks.transfer.compat.PackedPlayerTransport;
+import dev.szx.dimensionworks.transfer.delivery.ParcelDeliveryController;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.player.Player;
@@ -22,6 +24,12 @@ public abstract class PackedPlayerMovementMixin {
     @Inject(method = "move", at = @At("HEAD"), cancellable = true)
     private void dimensionworks$moveAsChainParcel(MoverType type, Vec3 movement, CallbackInfo ci) {
         Entity entity = (Entity) (Object) this;
+        if (entity instanceof ServerPlayer player && ParcelDeliveryController.active(player)) {
+            player.setDeltaMovement(Vec3.ZERO);
+            player.resetFallDistance();
+            ci.cancel();
+            return;
+        }
         if (entity instanceof Player player && PackedPlayerTransport.ignoresBlocks(player)) {
             // Match Entity's noPhysics movement branch without leaving a mutable noPhysics flag behind.
             entity.setPos(entity.getX() + movement.x, entity.getY() + movement.y, entity.getZ() + movement.z);

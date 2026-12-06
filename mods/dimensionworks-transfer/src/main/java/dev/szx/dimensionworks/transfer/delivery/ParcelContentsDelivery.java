@@ -1,69 +1,81 @@
 package dev.szx.dimensionworks.transfer.delivery;
 
+import com.simibubi.create.AllDataComponents;
 import com.simibubi.create.content.logistics.box.PackageItem;
-import de.theidler.create_mobile_packages.items.mobile_packager.PackedMobSpawnEgg;
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SpawnEggItem;
+import net.minecraft.world.item.component.ItemContainerContents;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
 import net.neoforged.neoforge.items.ItemStackHandler;
 
-/** Plans against copies, stages summons, then commits the recipient's main inventory once. */
+/** Plans against copies and returns only the package contents that were not delivered. */
 public final class ParcelContentsDelivery {
     private ParcelContentsDelivery() {}
 
-    public static boolean deliver(ServerPlayer target, ItemStack box) {
+    public static ItemStack deliver(ServerPlayer target, ItemStack box) {
         var contents = PackageItem.getContents(box);
         var inventory = new ItemStackHandler(target.getInventory().items.size());
         for (int slot = 0; slot < inventory.getSlots(); slot++) {
             inventory.setStackInSlot(slot, target.getInventory().items.get(slot).copy());
         }
         List<ItemStack> eggs = new ArrayList<>();
-        List<ItemStack> packedEggs = new ArrayList<>();
+        List<ItemStack> bottles = new ArrayList<>();
         for (int slot = 0; slot < contents.getSlots(); slot++) {
             ItemStack stack = contents.getStackInSlot(slot);
             if (stack.isEmpty()) continue;
-            if (stack.getItem() instanceof PackedMobSpawnEgg) packedEggs.add(stack.copy());
-            else if (stack.getItem() instanceof SpawnEggItem) eggs.add(stack.copy());
-            else if (!ItemHandlerHelper.insertItemStacked(inventory, stack.copy(), false).isEmpty()) return false;
+            if (stack.getItem() instanceof SpawnEggItem) eggs.add(stack);
+            else if (ParcelCargoPlacement.isShipBottle(stack)) bottles.add(stack);
+            else if (!ItemHandlerHelper.insertItemStacked(inventory, stack.copy(), false).isEmpty()) return box;
         }
 
-        var level = target.serverLevel();
-        BlockPos head = BlockPos.containing(target.getX(), target.getBoundingBox().maxY + .75, target.getZ());
-        List<Entity> added = new ArrayList<>();
-        for (ItemStack egg : packedEggs) {
-            for (int count = 0; count < egg.getCount(); count++) {
-                Entity restored = PackedMobSpawnEgg.restoreSnapshot(level, egg, head);
-                if (restored == null) {
-                    added.forEach(Entity::discard);
-                    return false;
-                }
-                added.addAll(restored.getSelfAndPassengers().toList());
-            }
+        if (eggs.isEmpty() && bottles.isEmpty()) {
+            commitInventory(target, inventory);
+            return ItemStack.EMPTY;
         }
+        var placement = new ParcelCargoPlacement(target);
         for (ItemStack egg : eggs) {
-            SpawnEggItem spawnEgg = (SpawnEggItem) egg.getItem();
             for (int count = 0; count < egg.getCount(); count++) {
-                Entity spawned = spawnEgg.getType(egg).spawn(level, egg, target, head,
-                    MobSpawnType.SPAWN_EGG, false, false);
-                if (spawned == null) {
-                    added.forEach(Entity::discard);
-                    return false;
+                if (!placement.spawnEgg(egg)) {
+                    placement.rollbackEggs();
+                    return box;
                 }
-                added.addAll(spawned.getSelfAndPassengers().toList());
             }
         }
+
+        List<ItemStack> unreleased = new ArrayList<>();
+        boolean releasedShip = false;
+        for (ItemStack bottle : bottles) {
+            int failed = 0;
+            for (int count = 0; count < bottle.getCount(); count++) {
+                if (placement.releaseBottle(withContents(box, List.of(bottle.copyWithCount(1))), bottle)) releasedShip = true;
+                else failed++;
+            }
+            if (failed > 0) unreleased.add(bottle.copyWithCount(failed));
+        }
+        // A released sub-level cannot be rolled back through the bottle API. Never return it as cargo again.
+        if (!unreleased.isEmpty() && !releasedShip) {
+            placement.rollbackEggs();
+            return box;
+        }
+        commitInventory(target, inventory);
+        return unreleased.isEmpty() ? ItemStack.EMPTY : withContents(box, unreleased);
+    }
+
+    private static ItemStack withContents(ItemStack box, List<ItemStack> contents) {
+        ItemStack copy = box.copyWithCount(1);
+        copy.set(AllDataComponents.PACKAGE_CONTENTS, ItemContainerContents.fromItems(contents));
+        return copy;
+    }
+
+    private static void commitInventory(ServerPlayer target, ItemStackHandler inventory) {
         for (int slot = 0; slot < inventory.getSlots(); slot++) {
             target.getInventory().items.set(slot, inventory.getStackInSlot(slot));
         }
         target.getInventory().setChanged();
         target.containerMenu.broadcastChanges();
         target.inventoryMenu.broadcastChanges();
-        return true;
     }
 }

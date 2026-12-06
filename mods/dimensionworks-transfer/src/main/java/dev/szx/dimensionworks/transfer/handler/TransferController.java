@@ -2,6 +2,7 @@ package dev.szx.dimensionworks.transfer.handler;
 
 import dev.szx.dimensionworks.transfer.WDKeys;
 import dev.szx.dimensionworks.transfer.access.TransferAccess;
+import dev.szx.dimensionworks.transfer.delivery.ParcelDeliveryController;
 import dev.szx.dimensionworks.transfer.flight.ParcelFlight;
 import dev.szx.dimensionworks.transfer.dispatch.DispatchController;
 import dev.szx.dimensionworks.transfer.flight.FlightMotion;
@@ -35,7 +36,7 @@ public final class TransferController {
                     Component.translatable("message.dimensionworks_transfer.locked"), true);
             return false;
         }
-        if (ParcelFlight.active(player) || DispatchController.docked(player)) return false;
+        if (ParcelFlight.active(player) || DispatchController.docked(player) || ParcelDeliveryController.active(player)) return false;
         if (!player.level().dimension().equals(WDKeys.TRANSFER_LEVEL)) {
             return startEntryFlight(player);
         }

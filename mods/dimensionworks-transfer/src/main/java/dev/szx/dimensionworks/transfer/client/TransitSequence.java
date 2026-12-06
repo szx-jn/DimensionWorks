@@ -1,7 +1,9 @@
 package dev.szx.dimensionworks.transfer.client;
 
 import dev.szx.dimensionworks.transfer.flight.FlightMotion;
+import dev.szx.dimensionworks.transfer.flight.JourneyIntro;
 import dev.szx.dimensionworks.transfer.network.TransferNetwork;
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import dev.szx.dimensionworks.transfer.dispatch.DispatchScreen;
@@ -25,6 +27,7 @@ import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 @EventBusSubscriber(modid = "dimensionworks_transfer", value = Dist.CLIENT)
 public final class TransitSequence {
     private enum Phase { IDLE, CABIN, SELECTING, CABIN_EXIT, FLIGHT, LANDING }
+    private static final JourneyIntro JOURNEY_INTRO = new JourneyIntro();
     private static Phase phase = Phase.IDLE;
     private static int ticks;
     private static int color = 0x59C9FF;
@@ -71,6 +74,7 @@ public final class TransitSequence {
         rememberAndSetThirdPerson();
         phase = Phase.FLIGHT;
         ticks = 0;
+        JOURNEY_INTRO.reset();
         color = rgb & 0xFFFFFF;
         emitter = origin;
         arrival = null;
@@ -176,7 +180,12 @@ public final class TransitSequence {
     }
 
     public static float blackout(float partialTick) {
-        return (float) FlightMotion.fadeToBlack(ticks + partialTick);
+        int fadeEnd = phase == Phase.LANDING ? FlightMotion.DEPARTURE : FlightMotion.ASCENT_END;
+        return (float) FlightMotion.fadeToBlack(ticks + partialTick, fadeEnd);
+    }
+
+    static long journeyElapsed(long now) {
+        return JOURNEY_INTRO.startOrElapsed(now);
     }
 
     public static CameraFrame cameraFrame(float partialTick) {
@@ -216,6 +225,7 @@ public final class TransitSequence {
             restoreCameraType();
         } else if (phase == Phase.FLIGHT) {
             ticks = Math.min(ticks + 1, FlightMotion.DEPARTURE + 1);
+            if (ticks == FlightMotion.ASCENT_END) journeyElapsed(Util.getMillis());
             if (++loadingSampleTicks >= 3) {
                 loadingSampleTicks = 0;
                 sampleLoadingProgress();
@@ -232,12 +242,12 @@ public final class TransitSequence {
     @SubscribeEvent
     public static void render(RenderGuiEvent.Post event) {
         Minecraft client = Minecraft.getInstance();
-        boolean destinationReached = targetDimension != null && client.level != null
-            && client.level.dimension().location().equals(targetDimension);
-        if (phase == Phase.FLIGHT && !destinationReached
-            && !(client.screen instanceof TransitFlightScreen)) {
-            int black = (int) (255 * blackout(0));
-            renderBeam(event.getGuiGraphics(), black);
+        if (phase != Phase.FLIGHT || client.screen instanceof TransitFlightScreen) return;
+        if (ticks >= FlightMotion.ASCENT_END) {
+            TransitFlightScreen.renderJourneyIntro(event.getGuiGraphics(), journeyElapsed(Util.getMillis()));
+        } else {
+            float partialTick = event.getPartialTick().getGameTimeDeltaPartialTick(false);
+            renderBeam(event.getGuiGraphics(), (int) (255 * blackout(partialTick)), partialTick);
         }
     }
 
@@ -249,17 +259,18 @@ public final class TransitSequence {
         }
     }
 
-    public static void renderBeam(GuiGraphics graphics, int overlayAlpha) {
+    static void renderBeam(GuiGraphics graphics, int overlayAlpha, float partialTick) {
         if (phase != Phase.FLIGHT && phase != Phase.LANDING) return;
         int width = graphics.guiWidth();
         int height = graphics.guiHeight();
         int x = width / 2;
+        double time = ticks + partialTick;
         double progress = phase == Phase.FLIGHT
-            ? FlightMotion.progress(ticks - FlightMotion.CHARGE, FlightMotion.ASCENT)
-            : FlightMotion.progress(ticks, FlightMotion.DESCENT);
+            ? FlightMotion.progress(time - FlightMotion.CHARGE, FlightMotion.ASCENT)
+            : FlightMotion.progress(time, FlightMotion.DESCENT);
         double fade = phase == Phase.FLIGHT
-            ? 1 - FlightMotion.progress(ticks - FlightMotion.DEPARTURE + 8, 8)
-            : 1 - FlightMotion.progress(ticks - FlightMotion.DESCENT, FlightMotion.SETTLE);
+            ? 1 - FlightMotion.progress(time - FlightMotion.ASCENT_END + 8, 8)
+            : 1 - FlightMotion.progress(time - FlightMotion.DESCENT, FlightMotion.SETTLE);
         int orbY = height / 2;
         if (overlayAlpha > 0) {
             graphics.fill(0, 0, width, height, overlayAlpha << 24);
@@ -273,9 +284,8 @@ public final class TransitSequence {
             int alpha = (int) (175 * (1 - portion) * fade);
             graphics.fill(x - 2, Math.min(y1, y2), x + 3, Math.max(y1, y2) + 1, alpha << 24 | color);
         }
-        if (overlayAlpha > 220 || phase == Phase.LANDING) {
-            int silhouetteColor = overlayAlpha > 220 ? 0xFFBFCBD0 : color;
-            drawOrb(graphics, x, orbY, ticks * 0.24f, silhouetteColor);
+        if (phase == Phase.LANDING) {
+            drawOrb(graphics, x, orbY, (float) (time * 0.24), color);
         }
     }
 
@@ -286,6 +296,7 @@ public final class TransitSequence {
         }
         phase = Phase.IDLE;
         ticks = 0;
+        JOURNEY_INTRO.reset();
         arrival = null;
         emitter = Vec3.ZERO;
         cameraOffset = new Vec3(0, 0, -4);
@@ -303,6 +314,7 @@ public final class TransitSequence {
     public static void cancel() {
         phase = Phase.IDLE;
         ticks = 0;
+        JOURNEY_INTRO.reset();
         arrival = null;
         emitter = Vec3.ZERO;
         cameraOffset = new Vec3(0, 0, -4);

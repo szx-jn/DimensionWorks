@@ -5,21 +5,31 @@ import com.simibubi.create.content.logistics.box.PackageItem;
 import de.theidler.create_mobile_packages.index.CMPItems;
 import dev.szx.dimensionworks.transfer.FixtureConnection;
 import dev.szx.dimensionworks.transfer.WDTransfer;
-import java.util.UUID;
-import java.util.Map;
 import java.util.List;
-import net.minecraft.world.InteractionHand;
+import java.util.Map;
+import java.util.UUID;
+import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.server.players.PlayerList;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
-import net.minecraft.world.phys.AABB;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -69,37 +79,63 @@ public class ParcelDeliveryGameTests {
     public static void contentsCommitOnlyWhenAllOrdinaryItemsFit(GameTestHelper helper) {
         var target = player(helper, "ParcelTarget");
         var box = packageOf(new ItemStack(Items.DIAMOND, 3));
-        helper.assertTrue(ParcelContentsDelivery.deliver(target, box), "An empty inventory must accept the package");
+        helper.assertTrue(ParcelContentsDelivery.deliver(target, box).isEmpty(), "An empty inventory must accept the package");
         helper.assertTrue(target.getInventory().countItem(Items.DIAMOND) == 3, "All ordinary items must be delivered");
 
         for (int i = 0; i < target.getInventory().items.size(); i++) {
             target.getInventory().items.set(i, new ItemStack(Items.DIRT, 64));
         }
         var fullBox = packageOf(new ItemStack(Items.EMERALD, 2));
-        helper.assertTrue(!ParcelContentsDelivery.deliver(target, fullBox), "A full inventory must reject the whole package");
+        helper.assertTrue(ItemStack.matches(ParcelContentsDelivery.deliver(target, fullBox), fullBox),
+            "A full inventory must return the complete package");
         helper.assertTrue(target.getInventory().countItem(Items.EMERALD) == 0
             && target.getInventory().countItem(Items.DIRT) == 36 * 64,
             "Failed delivery must not partially modify inventory");
         helper.succeed();
     }
 
+    private static void prepareLandingPads(GameTestHelper helper, ServerPlayer target) {
+        target.setPos(Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(2, 2, 2))));
+        helper.setBlock(new BlockPos(2, 1, 2), Blocks.STONE);
+        helper.setBlock(new BlockPos(1, 1, 2), Blocks.STONE);
+        helper.setBlock(new BlockPos(4, 1, 2), Blocks.STONE);
+        helper.setBlock(new BlockPos(2, 1, 3), Blocks.STONE);
+        helper.setBlock(new BlockPos(2, 2, 3), Blocks.STONE);
+    }
+
+    private static ItemStack pigEgg(String name, int count) {
+        ItemStack egg = new ItemStack(Items.PIG_SPAWN_EGG, count);
+        egg.set(DataComponents.CUSTOM_NAME, Component.literal(name));
+        return egg;
+    }
+
     @GameTest(template = "empty")
     public static void spawnEggsUseServerEntitySpawning(GameTestHelper helper) {
         var target = player(helper, "ParcelTarget");
-        var box = packageOf(new ItemStack(Items.PIG_SPAWN_EGG, 1));
-        helper.assertTrue(ParcelContentsDelivery.deliver(target, box), "A valid spawn egg must complete delivery");
+        prepareLandingPads(helper, target);
+        var box = packageOf(pigEgg("Parcel pig", 2));
+        helper.assertTrue(ParcelContentsDelivery.deliver(target, box).isEmpty(), "The valid spawn eggs must complete delivery");
         var center = target.position();
-        int pigs = helper.getLevel().getEntities(net.minecraft.world.entity.EntityType.PIG,
-            new AABB(center.x - 4, center.y - 1, center.z - 4, center.x + 4, center.y + 6, center.z + 4),
-            entity -> true).size();
-        helper.assertTrue(pigs == 1, "Spawn eggs must summon entities server-side rather than enter inventory");
+        var pigs = helper.getLevel().getEntities(EntityType.PIG, target.getBoundingBox().inflate(5, 3, 5),
+            entity -> entity.getName().getString().equals("Parcel pig"));
+        helper.assertTrue(pigs.size() == 2 && target.getInventory().countItem(Items.PIG_SPAWN_EGG) == 0,
+            "Every egg must summon a named entity rather than enter inventory");
+        for (var pig : pigs) {
+            Vec3 offset = pig.position().subtract(center);
+            helper.assertTrue(offset.y == 0 && offset.horizontalDistanceSqr() <= 25
+                    && !pig.getBoundingBox().intersects(target.getBoundingBox()),
+                "Each pig must be at foot level within five horizontal blocks, without intersecting the player");
+        }
+        helper.assertTrue(!pigs.get(0).getBoundingBox().intersects(pigs.get(1).getBoundingBox()),
+            "A batch of eggs must not spawn the entities inside each other");
         helper.succeed();
     }
 
     @GameTest(template = "empty")
     public static void packedMobEggRestoresTheCapturedEntitySnapshot(GameTestHelper helper) {
         var target = player(helper, "ParcelTarget");
-        var original = net.minecraft.world.entity.EntityType.PIG.create(helper.getLevel());
+        prepareLandingPads(helper, target);
+        var original = EntityType.PIG.create(helper.getLevel());
         helper.assertTrue(original != null, "Pig fixture must be constructible");
         original.getPersistentData().putInt("parcel_snapshot", 42);
         var snapshot = new net.minecraft.nbt.CompoundTag();
@@ -109,13 +145,40 @@ public class ParcelDeliveryGameTests {
         packedEgg.set(net.minecraft.core.component.DataComponents.ENTITY_DATA, CustomData.of(snapshot));
         original.discard();
 
-        helper.assertTrue(ParcelContentsDelivery.deliver(target, packageOf(packedEgg)),
+        helper.assertTrue(ParcelContentsDelivery.deliver(target, packageOf(packedEgg)).isEmpty(),
             "A CMP snapshot egg must restore successfully");
         var center = target.position();
-        var pigs = helper.getLevel().getEntities(net.minecraft.world.entity.EntityType.PIG,
-            new AABB(center.x - 4, center.y - 1, center.z - 4, center.x + 4, center.y + 6, center.z + 4),
+        var pigs = helper.getLevel().getEntities(EntityType.PIG, target.getBoundingBox().inflate(5, 3, 5),
             entity -> entity.getPersistentData().getInt("parcel_snapshot") == 42);
-        helper.assertTrue(pigs.size() == 1, "CMP snapshot data must survive targeted delivery");
+        helper.assertTrue(pigs.size() == 1 && pigs.getFirst().getUUID().equals(original.getUUID()),
+            "CMP snapshot identity and data must survive targeted delivery");
+        Vec3 offset = pigs.getFirst().position().subtract(center);
+        helper.assertTrue(offset.y == 0 && offset.horizontalDistanceSqr() <= 25,
+            "The captured entity must use a nearby foot-level placement");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void rejectedEntityJoinReturnsPackageWithoutPartialDelivery(GameTestHelper helper) {
+        var target = player(helper, "ParcelTarget");
+        prepareLandingPads(helper, target);
+        var box = packageOf(pigEgg("Staged parcel pig", 1), pigEgg("Rejected parcel pig", 1),
+            new ItemStack(Items.DIAMOND, 3));
+        Consumer<EntityJoinLevelEvent> reject = event -> {
+            if (event.getLevel() == helper.getLevel()
+                && event.getEntity().getName().getString().equals("Rejected parcel pig")) event.setCanceled(true);
+        };
+        NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, EntityJoinLevelEvent.class, reject);
+        try {
+            helper.assertTrue(ItemStack.matches(ParcelContentsDelivery.deliver(target, box), box),
+                "If NeoForge refuses to add the mob, keep the complete original package");
+        } finally {
+            NeoForge.EVENT_BUS.unregister(reject);
+        }
+        helper.assertTrue(target.getInventory().countItem(Items.DIAMOND) == 0
+                && helper.getLevel().getEntities(EntityType.PIG, target.getBoundingBox().inflate(5, 3, 5),
+                    entity -> entity.getName().getString().endsWith("parcel pig")).isEmpty(),
+            "A rejected spawn must roll back earlier entities and not commit ordinary cargo");
         helper.succeed();
     }
 
@@ -139,9 +202,17 @@ public class ParcelDeliveryGameTests {
         var origin = sender.position();
         sender.setItemInHand(InteractionHand.MAIN_HAND, packageOf(new ItemStack(Items.DIAMOND, 5)));
         ItemStack held = sender.getItemInHand(InteractionHand.MAIN_HAND);
-        held.getItem().releaseUsing(held, sender.level(), sender, held.getUseDuration(sender) - ParcelThrowRules.OVERCHARGE);
+        sender.setDeltaMovement(0, -1.4, 0);
+        sender.fallDistance = 26;
+        held.getItem().releaseUsing(held, sender.level(), sender, held.getUseDuration(sender) - ParcelThrowRules.MIN_CHARGE);
         helper.assertTrue(sender.getItemInHand(InteractionHand.MAIN_HAND).isEmpty(),
             "The thrown package must be consumed immediately");
+        var anchor = sender.position();
+        sender.setDeltaMovement(0, -1.4, 0);
+        sender.move(MoverType.SELF, sender.getDeltaMovement());
+        helper.assertTrue(anchor.y > origin.y && sender.position().equals(anchor)
+            && sender.getDeltaMovement().equals(Vec3.ZERO) && sender.fallDistance == 0,
+            "A downward velocity and a movement tick must not drag the sender down from the cinematic");
         helper.runAfterDelay(ParcelThrowRules.COMPLETE + 5, () -> {
             try {
                 helper.assertTrue(recipient.getInventory().countItem(Items.DIAMOND) == 5,
@@ -162,30 +233,91 @@ public class ParcelDeliveryGameTests {
         });
     }
 
-    @GameTest(template = "empty")
-    public static void unmatchedAddressConsumesPackageWithoutCreatingFlight(GameTestHelper helper) {
-        var sender = player(helper, "ParcelSender");
+    @GameTest(template = "empty", timeoutTicks = 100)
+    public static void missingOrUnmatchedAddressesPlayThrowWithoutDelivery(GameTestHelper helper) {
         var players = online(helper);
         var livePlayers = playerList(helper);
-        players.put(sender.getUUID(), sender);
-        livePlayers.add(sender);
-        helper.getLevel().players().add(sender);
-        var box = PackageItem.containing(List.of(new ItemStack(Items.DIAMOND, 5)));
-        PackageItem.addAddress(box, "@ParcelMissing");
+        var senders = List.of(player(helper, "ParcelNoAddress"), player(helper, "ParcelPlain"),
+            player(helper, "ParcelBadAddress"));
+        var names = List.of("", "ParcelPlain", "@ParcelMissing");
+        var origins = senders.stream().map(ServerPlayer::position).toList();
+        for (int i = 0; i < senders.size(); i++) {
+            var sender = senders.get(i);
+            players.put(sender.getUUID(), sender);
+            livePlayers.add(sender);
+            helper.getLevel().players().add(sender);
+            var box = PackageItem.containing(List.of(new ItemStack(Items.DIAMOND, 5)));
+            PackageItem.addAddress(box, names.get(i));
+            sender.setItemInHand(InteractionHand.MAIN_HAND, box);
+            int duration = box.getUseDuration(sender);
+            box.getItem().releaseUsing(box, sender.level(), sender, duration - ParcelThrowRules.MIN_CHARGE + 1);
+            helper.assertTrue(!box.isEmpty() && !ParcelDeliveryController.active(sender),
+                "A brief tap must not consume cargo or launch");
+            box.getItem().releaseUsing(box, sender.level(), sender, duration - ParcelThrowRules.MIN_CHARGE);
+            var session = ParcelDeliveryState.get(sender.server).sessions.get(sender.getUUID());
+            helper.assertTrue(box.isEmpty() && session != null && session.target() == null,
+                "Every actual throw must start the cinematic, but only a matching @name may deliver");
+        }
+        helper.runAfterDelay(ParcelThrowRules.ARRIVAL + 2, () -> {
+            try {
+                for (int i = 0; i < senders.size(); i++) {
+                    var sender = senders.get(i);
+                    helper.assertTrue(!ParcelDeliveryController.active(sender)
+                        && sender.getInventory().countItem(Items.DIAMOND) == 0
+                        && sender.position().distanceTo(origins.get(i)) < 1.0e-6,
+                        "A lost throw must return its sender without delivering the parcel");
+                }
+                helper.succeed();
+            } finally {
+                for (var sender : senders) {
+                    players.remove(sender.getUUID());
+                    livePlayers.remove(sender);
+                    helper.getLevel().players().remove(sender);
+                    sender.serverLevel().removePlayerImmediately(sender, net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
+                }
+            }
+        });
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 100)
+    public static void unsuccessfulDeliveryReturnsCargoAfterReturningSender(GameTestHelper helper) {
+        var sender = player(helper, "ParcelRefund");
+        var target = player(helper, "ParcelFull");
+        var players = online(helper);
+        var livePlayers = playerList(helper);
+        for (var player : List.of(sender, target)) {
+            players.put(player.getUUID(), player);
+            livePlayers.add(player);
+            helper.getLevel().players().add(player);
+        }
+        for (int i = 0; i < target.getInventory().items.size(); ++i) {
+            target.getInventory().items.set(i, new ItemStack(Items.DIRT, 64));
+        }
+        var origin = sender.position();
+        var box = packageOf(new ItemStack(Items.EMERALD, 3));
+        PackageItem.addAddress(box, "@ParcelFull");
         sender.setItemInHand(InteractionHand.MAIN_HAND, box);
-        ItemStack held = sender.getItemInHand(InteractionHand.MAIN_HAND);
-
-        held.getItem().releaseUsing(held, sender.level(), sender,
-            held.getUseDuration(sender) - ParcelThrowRules.OVERCHARGE);
-
-        helper.assertTrue(held.isEmpty(), "An unmatched addressed package must still be consumed");
-        helper.assertTrue(!ParcelDeliveryState.get(sender.server).sessions.containsKey(sender.getUUID()),
-            "An unmatched address must not start an animation session");
-        players.remove(sender.getUUID());
-        livePlayers.remove(sender);
-        helper.getLevel().players().remove(sender);
-        sender.serverLevel().removePlayerImmediately(sender, net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
-        helper.succeed();
+        box.getItem().releaseUsing(box, sender.level(), sender, box.getUseDuration(sender) - ParcelThrowRules.FULL);
+        helper.runAfterDelay(ParcelThrowRules.COMPLETE + 2, () -> {
+            try {
+                ItemStack returned = sender.getItemInHand(InteractionHand.MAIN_HAND);
+                helper.assertTrue(!ParcelDeliveryController.active(sender)
+                    && sender.position().distanceTo(origin) < 1.0e-6, "The sender must be returned before the refund");
+                helper.assertTrue(PackageItem.isPackage(returned) && PackageItem.getAddress(returned).equals("@ParcelFull")
+                    && PackageItem.getContents(returned).getStackInSlot(0).getCount() == 3,
+                    "A blocked delivery must return the original parcel with all uncommitted cargo");
+                helper.assertTrue(target.getInventory().countItem(Items.EMERALD) == 0,
+                    "A failed delivery must not duplicate cargo");
+                helper.succeed();
+            } finally {
+                for (var player : List.of(sender, target)) {
+                    players.remove(player.getUUID());
+                    livePlayers.remove(player);
+                    helper.getLevel().players().remove(player);
+                    player.serverLevel().removePlayerImmediately(player, net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
+                }
+            }
+        });
     }
 
     @GameTest(template = "empty", timeoutTicks = 120)

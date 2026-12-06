@@ -6,7 +6,8 @@ public final class FlightMotion {
     public static final int EJECT = 10;
     public static final int CHARGE = 20;
     public static final int ASCENT = 42;
-    public static final int DEPARTURE = CHARGE + ASCENT + 4;
+    public static final int ASCENT_END = CHARGE + ASCENT;
+    public static final int DEPARTURE = ASCENT_END + 4;
     public static final int DESCENT = 42;
     public static final int SETTLE = 16;
     public static final double HEIGHT = 192;
@@ -25,7 +26,7 @@ public final class FlightMotion {
         return fraction * fraction * fraction;
     }
 
-    public static double fadeToBlack(double tick) {
-        return smooth(progress(tick - (DEPARTURE - 14), 14));
+    public static double fadeToBlack(double tick, int end) {
+        return smooth(progress(tick - (end - 14), 14));
     }
 }

@@ -4,7 +4,7 @@
   "package": "dev.szx.dimensionworks.transfer.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "AddressedPackageThrowMixin",
+    "PackageThrowMixin",
     "ElasticPlayerPackingMixin",
     "ElasticToolInteractionMixin",
     "ElasticLandingMixin",
@@ -32,6 +32,7 @@
     "PackedPlayerSyncMixin",
     "PackedPlayerChainRidingMixin",
     "TransitCameraMixin",
+    "ParcelThrowMovementMixin",
     "ParcelThrowPoseMixin"
   ],
   "injectors": {

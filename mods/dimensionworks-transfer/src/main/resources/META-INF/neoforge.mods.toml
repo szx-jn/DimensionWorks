@@ -3,7 +3,7 @@ loaderVersion="[4,)"
 license="MIT"
 [[mods]]
 modId="dimensionworks_transfer"
-version="0.3.16"
+version="0.3.17"
 displayName="DimensionWorks Transfer"
 authors="szx-jn"
 enumExtensions="META-INF/enumextensions.json"
