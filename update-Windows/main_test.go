@@ -881,6 +881,52 @@ func TestSelectChangesPreservesUnchangedUserModifiedClientConfig(t *testing.T) {
 	}
 }
 
+func TestSelectChangesRestoresAndBacksUpPackUILayout(t *testing.T) {
+	root := t.TempDir()
+	updateRoot := filepath.Join(root, ".dimensionworks-update")
+	if err := os.Mkdir(updateRoot, 0700); err != nil {
+		t.Fatal(err)
+	}
+	const title = "config/fancymenu/customization/title_screen_layout.txt"
+	const loading = "config/drippyloadingscreen/options.txt"
+	const settings = "config/fancymenu/options.txt"
+	const variables = "config/fancymenu/user_variables.db"
+	local := map[string]string{
+		title: "edited title", loading: "edited loading", settings: "official", variables: "player variables",
+	}
+	for rel, content := range local {
+		path := filepath.Join(root, filepath.FromSlash(rel))
+		if err := os.MkdirAll(filepath.Dir(path), 0755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, []byte(content), 0644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	official := func(rel string) Entry {
+		return Entry{Action: "archive", Path: rel, Algorithm: "sha256", Value: sha256Text("official"), Source: "overrides/" + rel}
+	}
+	current := &Manifest{Kind: "client", Entries: []Entry{official(title), official(settings), official(variables)}}
+	target := &Manifest{Kind: "client", Entries: []Entry{official(title), official(loading), official(settings), official(variables)}}
+	selected, deleted, err := selectChanges(root, "client", current, target)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(selected) != 2 || selected[0].Path != loading || selected[1].Path != title || len(deleted) != 0 {
+		t.Fatalf("expected only the two divergent layout files, selected=%v deleted=%v", selected, deleted)
+	}
+	backupDir, err := backupModifiedFiles(root, updateRoot, current, selected, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, rel := range []string{title, loading} {
+		backup, err := os.ReadFile(filepath.Join(backupDir, filepath.FromSlash(rel)))
+		if err != nil || string(backup) != local[rel] {
+			t.Fatalf("original %s was not backed up: %q, %v", rel, backup, err)
+		}
+	}
+}
+
 func TestSelectChangesRestoresDeletedManagedFile(t *testing.T) {
 	root := t.TempDir()
 	entry := Entry{Action: "archive", Path: "mods/managed.jar", Algorithm: "sha256", Value: sha256Text("pack"), Source: "mods/managed.jar"}

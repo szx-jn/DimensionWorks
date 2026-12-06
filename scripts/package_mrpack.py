@@ -44,6 +44,14 @@ GITHUB_TOKEN = (
 OVERRIDE_DIRS = ("defaultconfigs", "kubejs", "resourcepacks")
 VERBOSE = False
 REPO_CONFIG_OVERRIDE_DIRS = ("config",)
+REPO_UI_OVERRIDES = (
+    Path("config/fancymenu"),
+    Path("config/drippyloadingscreen"),
+    Path("config/ModernUI/client.toml"),
+    Path("config/cumulus_menus-client.toml"),
+    Path("config/jade/jade.json"),
+    Path("config/minemenu-common.toml"),
+)
 IGNORED_OVERRIDE_FILES = {".DS_Store", "README", "README.md"}
 INSTANCE_CONFIG_TREES = (
     (Path("config"), Path("config"), True),
@@ -330,6 +338,7 @@ def copy_override_tree(
     *,
     destination_root: Path | None = None,
     ignored_files: frozenset[str] = IGNORED_OVERRIDE_FILES,
+    excluded_paths: tuple[Path, ...] = (),
     required: bool = False,
 ) -> int:
     copied = 0
@@ -341,8 +350,10 @@ def copy_override_tree(
     for source in source_root.rglob("*"):
         if not source.is_file() or source.name in ignored_files:
             continue
-        relative = source.relative_to(source_root)
-        destination = overrides_root / tree_destination / relative
+        relative = tree_destination / source.relative_to(source_root)
+        if any(relative.is_relative_to(excluded) for excluded in excluded_paths):
+            continue
+        destination = overrides_root / relative
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(source, destination)
         copied += 1
@@ -467,6 +478,7 @@ def build_pack(
             overrides,
             destination_root=destination_relative,
             ignored_files=frozenset(),
+            excluded_paths=REPO_UI_OVERRIDES,
             required=required,
         )
     for relative in INSTANCE_CONFIG_FILES:

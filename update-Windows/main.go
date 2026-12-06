@@ -2888,7 +2888,9 @@ func backupModifiedFiles(root, updateRoot string, current *Manifest, selected []
 	backupDir := ""
 	for _, entry := range selected {
 		previous, managedBefore := managed[strings.ToLower(entry.Path)]
-		if !managedBefore && !force { continue }
+		if !managedBefore && !force && !isPackUILayout(current.Kind, entry.Path) {
+			continue
+		}
 		source, exists, err := securePath(root, entry.Path)
 		if err != nil { return backupDir, err }
 		if !exists { continue }
@@ -2919,6 +2921,21 @@ func backupModifiedFiles(root, updateRoot string, current *Manifest, selected []
 	return backupDir, nil
 }
 
+func isPackUILayout(kind, rel string) bool {
+	if kind != "client" {
+		return false
+	}
+	rel = strings.ToLower(rel)
+	switch rel {
+	case "config/fancymenu/options.txt", "config/fancymenu/customizablemenus.txt",
+		"config/fancymenu/custom_gui_screens.txt", "config/fancymenu/normalized_scroll_screens.json",
+		"config/drippyloadingscreen/options.txt":
+		return true
+	}
+	return strings.HasPrefix(rel, "config/fancymenu/customization/") ||
+		strings.HasPrefix(rel, "config/fancymenu/assets/")
+}
+
 func selectChanges(root, kind string, current, target *Manifest) ([]Entry, []string, error) {
 	currentEntries := map[string]Entry{}
 	targetEntries := map[string]Entry{}
@@ -2945,7 +2962,7 @@ func selectChanges(root, kind string, current, target *Manifest) ([]Entry, []str
 			if digest == entry.Value {
 				continue
 			}
-			if entry.Action == "archive" {
+			if entry.Action == "archive" && !isPackUILayout(kind, entry.Path) {
 				if previous, ok := currentEntries[strings.ToLower(entry.Path)]; ok && previous.Value == entry.Value {
 					// The package has not changed this file; preserve local edits.
 					continue

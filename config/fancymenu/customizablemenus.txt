@@ -21,9 +21,9 @@ net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen {
 net.minecraft.client.gui.screens.TitleScreen {
 }
 
-net.minecraft.client.gui.screens.OptionsScreen {
+guideme.internal.screen.GuideScreen {
 }
 
-guideme.internal.screen.GuideScreen {
+net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen {
 }
 

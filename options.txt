@@ -394,7 +394,7 @@ key_create.keyinfo.rotate_menu:key.keyboard.unknown
 key_create.keyinfo.shift_modifier:key.keyboard.left.shift
 key_create.keyinfo.ctrl_modifier:key.keyboard.left.control
 key_create.keyinfo.alt_modifier:key.keyboard.left.alt
-key_key.dimensionworks_mek_stress.cloud_disk:key.keyboard.f10
+key_key.dimensionworks_mek_stress.cloud_disk:key.keyboard.unknown
 key_key.createcraftedbeginning.drill_single_block:key.keyboard.tab
 key_key.dimensionworks_transfer.toggle:key.keyboard.p
 key_key.laowu.held_item_transform:key.keyboard.k

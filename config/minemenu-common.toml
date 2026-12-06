@@ -1,30 +1,50 @@
-
 [general]
+	#Press the menu key once to open the menu and again to close it, instead of holding it down
 	toggle = false
+	#Right-click a button to edit
 	rightClickToEdit = false
+	#Selects the button under the mouse when the menu key is released
 	releaseToSelect = false
+	#Animate the menu when it opens
 	menuAnimation = true
+	#Item ID shown as the icon for empty buttons, e.g. minecraft:stone
 	menuButtonIcon = "minecraft:stone"
+	#Shift + left-click a button to edit
+	shiftClickToEdit = true
+	#Hide the hotbar, health, hunger, armor, air and experience bar while the menu is open
+	hideHud = false
+	#GLOBAL: one menu shared by all worlds and servers (old method)
+	#PER_WORLD: singleplayer worlds and servers has its own menu. Starting as a copy of the global menu.json, if present.
+	#Takes effect the next time you join a world or server.
+	#Allowed Values: GLOBAL, PER_WORLD
+	menuScope = "PER_WORLD"
 
-[visual]
-
+	#Menu background color
 	[visual.menu]
-		#Range: 0 ~ 255
+		# Default: 153
+		# Range: 0 ~ 255
 		alpha = 153
-		#Range: 0 ~ 255
+		# Default: 0
+		# Range: 0 ~ 255
 		red = 0
-		#Range: 0 ~ 255
+		# Default: 0
+		# Range: 0 ~ 255
 		green = 0
-		#Range: 0 ~ 255
+		# Default: 0
+		# Range: 0 ~ 255
 		blue = 0
 
+	#Selected button color
 	[visual.select]
-		#Range: 0 ~ 255
+		# Default: 153
+		# Range: 0 ~ 255
 		alpha = 153
-		#Range: 0 ~ 255
+		# Default: 255
+		# Range: 0 ~ 255
 		red = 255
-		#Range: 0 ~ 255
+		# Default: 0
+		# Range: 0 ~ 255
 		green = 0
-		#Range: 0 ~ 255
+		# Default: 0
+		# Range: 0 ~ 255
 		blue = 0
-
