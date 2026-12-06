@@ -22,6 +22,17 @@ public final class ParcelContentsDelivery {
 
     private ParcelContentsDelivery() {}
 
+    static boolean containsLiveCargo(ItemStack box) {
+        var contents = PackageItem.getContents(box);
+        for (int slot = 0; slot < contents.getSlots(); slot++) {
+            ItemStack stack = contents.getStackInSlot(slot);
+            if (!stack.isEmpty() && (stack.getItem() instanceof SpawnEggItem || ParcelCargoPlacement.isShipBottle(stack))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     static boolean overloaded(ItemStack box) {
         var contents = PackageItem.getContents(box);
         int ships = 0;

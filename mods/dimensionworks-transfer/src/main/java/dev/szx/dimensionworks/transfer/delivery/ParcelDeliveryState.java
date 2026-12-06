@@ -19,6 +19,7 @@ import net.minecraft.world.phys.Vec3;
 public final class ParcelDeliveryState extends SavedData {
     final Map<UUID, Session> sessions = new HashMap<>();
     final Map<UUID, ReturnPoint> returns = new HashMap<>();
+    final ParcelSlapController.State slaps = new ParcelSlapController.State();
 
     public static ParcelDeliveryState get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(

@@ -43,9 +43,15 @@ public final class ParcelDeliveryController {
         return player.server.isSameThread() && ParcelDeliveryState.get(player.server).sessions.containsKey(player.getUUID());
     }
 
+    public static boolean locksMovement(ServerPlayer player) {
+        if (!player.server.isSameThread()) return false;
+        var state = ParcelDeliveryState.get(player.server);
+        return state.sessions.containsKey(player.getUUID()) || state.slaps.locked(player.getUUID());
+    }
+
     /** Called only by the native item release path; the client cannot supply cargo or charge duration. */
     public static void release(ServerPlayer sender, ItemStack held) {
-        if (held.isEmpty() || !PackageItem.isPackage(held) || active(sender) || !valid(sender)
+        if (held.isEmpty() || !PackageItem.isPackage(held) || locksMovement(sender) || !valid(sender)
             || ParcelFlight.active(sender) || DispatchController.docked(sender) || TransferServices.isTutorialLocked(sender)) return;
         String address = PackageItem.getAddress(held);
         var target = sender.server.getPlayerList().getPlayers().stream()
@@ -128,6 +134,7 @@ public final class ParcelDeliveryController {
             }
             if (age >= ParcelThrowRules.ARRIVAL) approach(state, sender, target, session, age - ParcelThrowRules.ARRIVAL);
         }
+        ParcelSlapController.tick(server, state);
     }
 
     private static void approach(ParcelDeliveryState state, ServerPlayer sender, ServerPlayer target,
@@ -152,8 +159,11 @@ public final class ParcelDeliveryController {
             ParcelDeliveryNetwork.sendTo(sender, target, sender.getUUID(), session, ParcelDeliveryNetwork.APPROACH);
         }
         if (step.hit()) {
+            boolean liveCargo = ParcelContentsDelivery.containsLiveCargo(session.box());
+            if (liveCargo) ParcelSlapController.protect(target);
             ItemStack remainder = ParcelContentsDelivery.deliver(target, session.box());
             finish(sender, remainder.isEmpty(), remainder);
+            if (liveCargo) ParcelSlapController.offer(state, target, sender);
         } else if (pursuitTicks >= ParcelThrowRules.PURSUIT_TIMEOUT) {
             Vec3 end = step.position();
             target.serverLevel().sendParticles(ParticleTypes.POOF, end.x, end.y, end.z, 14, .23, .23, .23, .03);
@@ -264,7 +274,10 @@ public final class ParcelDeliveryController {
     }
 
     @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player) finish(player, false);
+        if (event.getEntity() instanceof ServerPlayer player) {
+            finish(player, false);
+            ParcelSlapController.logout(player);
+        }
     }
 
     @SubscribeEvent public static void login(PlayerEvent.PlayerLoggedInEvent event) {
@@ -276,6 +289,7 @@ public final class ParcelDeliveryController {
     }
 
     @SubscribeEvent public static void stop(ServerStoppingEvent event) {
+        ParcelSlapController.stop(event.getServer());
         for (ServerPlayer player : List.copyOf(event.getServer().getPlayerList().getPlayers())) finish(player, false);
     }
 }

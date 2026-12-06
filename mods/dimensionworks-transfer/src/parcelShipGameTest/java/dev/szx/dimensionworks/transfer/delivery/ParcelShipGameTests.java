@@ -93,6 +93,9 @@ public class ParcelShipGameTests {
             var packed = target.getInventory().removeItemNoUpdate(packedSlot);
             ItemStack bottle = PackageItem.getContents(packed).getStackInSlot(0);
             helper.assertTrue(PackagedSableShip.isPackagerBottle(bottle), "Use the actual CMP-produced bottled ship");
+            helper.assertTrue(ParcelContentsDelivery.containsLiveCargo(packed)
+                && !ParcelContentsDelivery.containsLiveCargo(PackageItem.containing(List.of(new ItemStack(bottle.getItem())))),
+                "Only a filled ship bottle should trigger special delivery protection");
             var snapshot = bottle.get(DataComponents.CUSTOM_DATA).copyTag().getCompound("ship");
             helper.assertTrue(!ParcelContentsDelivery.overloaded(PackageItem.containing(List.of(bottle, bottle, bottle)))
                     && ParcelContentsDelivery.overloaded(PackageItem.containing(List.of(bottle, bottle, bottle, bottle))),

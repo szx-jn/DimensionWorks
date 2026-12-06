@@ -1,6 +1,7 @@
 package dev.szx.dimensionworks.transfer.mixin;
 
 import dev.szx.dimensionworks.transfer.client.ParcelThrowClient;
+import dev.szx.dimensionworks.transfer.client.ParcelSlapClient;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.world.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Mixin;
@@ -13,6 +14,8 @@ public abstract class ParcelThrowPoseMixin {
     @Inject(method = "setupAnim(Lnet/minecraft/world/entity/LivingEntity;FFFFF)V", at = @At("TAIL"))
     private void dimensionworks$poseParcel(LivingEntity entity, float limbSwing, float limbSwingAmount,
                                           float age, float headYaw, float headPitch, CallbackInfo callback) {
-        ParcelThrowClient.applyParcelPose(entity, (PlayerModel<?>) (Object) this);
+        PlayerModel<?> model = (PlayerModel<?>) (Object) this;
+        ParcelThrowClient.applyParcelPose(entity, model);
+        ParcelSlapClient.pose(entity, model);
     }
 }

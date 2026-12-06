@@ -32,7 +32,7 @@ public abstract class PackedPlayerConnectionMixin {
         shift = At.Shift.AFTER), cancellable = true)
     private void dimensionworks$holdInTransit(ServerboundMovePlayerPacket packet, CallbackInfo ci) {
         if (ParcelFlight.active(player) || DispatchController.docked(player)
-            || dev.szx.dimensionworks.transfer.delivery.ParcelDeliveryController.active(player)) {
+            || dev.szx.dimensionworks.transfer.delivery.ParcelDeliveryController.locksMovement(player)) {
             clientIsFloating = false;
             ci.cancel();
         }

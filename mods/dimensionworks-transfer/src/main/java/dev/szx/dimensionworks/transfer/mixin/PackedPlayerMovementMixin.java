@@ -24,7 +24,7 @@ public abstract class PackedPlayerMovementMixin {
     @Inject(method = "move", at = @At("HEAD"), cancellable = true)
     private void dimensionworks$moveAsChainParcel(MoverType type, Vec3 movement, CallbackInfo ci) {
         Entity entity = (Entity) (Object) this;
-        if (entity instanceof ServerPlayer player && ParcelDeliveryController.active(player)) {
+        if (entity instanceof ServerPlayer player && ParcelDeliveryController.locksMovement(player)) {
             player.setDeltaMovement(Vec3.ZERO);
             player.resetFallDistance();
             ci.cancel();

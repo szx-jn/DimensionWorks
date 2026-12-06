@@ -24,6 +24,7 @@ public final class ParcelDeliveryNetwork {
         event.registrar("1").playToClient(Visual.TYPE, Visual.CODEC,
             (packet, context) -> context.enqueueWork(() ->
                 dev.szx.dimensionworks.transfer.client.ParcelThrowClient.receive(packet)));
+        ParcelSlapNetwork.register(event);
     }
 
     static void send(ServerPlayer subject, UUID sender, ParcelDeliveryState.Session session, int phase) {

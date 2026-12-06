@@ -36,7 +36,7 @@ public final class TransferController {
                     Component.translatable("message.dimensionworks_transfer.locked"), true);
             return false;
         }
-        if (ParcelFlight.active(player) || DispatchController.docked(player) || ParcelDeliveryController.active(player)) return false;
+        if (ParcelFlight.active(player) || DispatchController.docked(player) || ParcelDeliveryController.locksMovement(player)) return false;
         if (!player.level().dimension().equals(WDKeys.TRANSFER_LEVEL)) {
             return startEntryFlight(player);
         }

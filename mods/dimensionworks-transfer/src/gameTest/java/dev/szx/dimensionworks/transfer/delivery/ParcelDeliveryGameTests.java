@@ -24,6 +24,8 @@ import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.server.players.PlayerList;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
@@ -139,6 +141,117 @@ public class ParcelDeliveryGameTests {
         helper.assertTrue(!pigs.get(0).getBoundingBox().intersects(pigs.get(1).getBoundingBox()),
             "A batch of eggs must not spawn the entities inside each other");
         helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 155)
+    public static void liveCargoHitProtectsRecipientAndSlapReturnsThem(GameTestHelper helper) {
+        var sender = player(helper, "SlapSender");
+        var recipient = player(helper, "SlapTarget");
+        sender.setPos(Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(1, 3, 1))));
+        sender.setYRot(0);
+        recipient.setPos(Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(4, 3, 1))));
+        recipient.setYRot(39);
+        recipient.setXRot(18);
+        var senderOrigin = sender.position();
+        var recipientOrigin = recipient.position();
+        trackPlayers(helper, sender, recipient);
+
+        var server = helper.getLevel().getServer();
+        var state = ParcelDeliveryState.get(server);
+        var box = packageOf(pigEgg("Special parcel pig", 1));
+        PackageItem.addAddress(box, "@SlapTarget");
+        sender.setItemInHand(InteractionHand.MAIN_HAND, box);
+        box.getItem().releaseUsing(box, sender.level(), sender, box.getUseDuration(sender) - ParcelThrowRules.FULL);
+        helper.assertTrue(recipient.getEffect(MobEffects.DAMAGE_RESISTANCE) == null,
+            "Protection must start at parcel contact, not launch");
+        helper.runAfterDelay(STATIONARY_DELIVERY_DEADLINE, () -> {
+            var effect = recipient.getEffect(MobEffects.DAMAGE_RESISTANCE);
+            helper.assertTrue(effect != null && effect.getAmplifier() == 254 && effect.getDuration() >= 575
+                && effect.getDuration() <= 600, "The recipient must receive 30 seconds of displayed Resistance 255");
+            var offer = state.slaps.offers.get(recipient.getUUID());
+            helper.assertTrue(offer != null && offer.sender().equals(sender.getUUID()) && sender.position().equals(senderOrigin),
+                "The offer must name the real sender after returning them");
+            ParcelSlapController.choose(sender, new ParcelSlapNetwork.Choice(offer.id(), true));
+            helper.assertTrue(state.slaps.offers.get(recipient.getUUID()) == offer, "Other players cannot use this offer");
+            sender.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 600, 254));
+            sender.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 600, 1));
+            sender.setAbsorptionAmount(6);
+            sender.getFoodData().setFoodLevel(14);
+            helper.assertTrue(sender.getAbsorptionAmount() == 6, "The sender must have a real absorption shield");
+            ParcelSlapController.choose(recipient, new ParcelSlapNetwork.Choice(offer.id(), true));
+            helper.assertTrue(ParcelDeliveryController.locksMovement(sender) && ParcelDeliveryController.locksMovement(recipient),
+                "The scene must lock movement while the players face one another");
+            helper.assertTrue(recipient.getZ() > sender.getZ() && recipient.getLookAngle().dot(sender.getLookAngle()) < -.99,
+                "The recipient must stand in front of the sender, facing them");
+            sender.move(MoverType.SELF, new Vec3(2, 0, 0));
+            helper.assertTrue(sender.position().equals(senderOrigin) && sender.getHealth() == 20,
+                "Before impact the sender cannot move and has not lost health");
+            ParcelSlapController.choose(recipient, new ParcelSlapNetwork.Choice(offer.id(), true));
+        });
+        helper.runAfterDelay(STATIONARY_DELIVERY_DEADLINE + ParcelSlapTiming.DURATION + 2, () -> {
+            try {
+                helper.assertTrue(sender.getHealth() == 18 && sender.getAbsorptionAmount() == 6,
+                    "Exactly one hit must bypass Resistance and absorption: health=" + sender.getHealth()
+                        + ", absorption=" + sender.getAbsorptionAmount());
+                helper.assertTrue(!ParcelDeliveryController.locksMovement(sender) && recipient.position().equals(recipientOrigin)
+                    && recipient.getYRot() == 39 && recipient.getXRot() == 18 && !state.returns.containsKey(recipient.getUUID()),
+                    "End of scene must restore the full return point and unlock the sender");
+                helper.succeed();
+            } finally {
+                untrackPlayers(helper, sender, recipient);
+            }
+        });
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 90)
+    public static void declinedOffersDoNothingAndSlapsCannotKill(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var state = ParcelDeliveryState.get(level.getServer());
+        var sender = player(helper, "LowHealthSender");
+        var recipient = player(helper, "DecliningTarget");
+        sender.setPos(Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(1, 3, 1))));
+        sender.setYRot(0);
+        recipient.setPos(Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(3, 3, 1))));
+        var origin = recipient.position();
+        trackPlayers(helper, sender, recipient);
+
+        sender.setHealth(1.75f);
+        ParcelSlapController.offer(state, recipient, sender);
+        var offer = state.slaps.offers.get(recipient.getUUID());
+        ParcelSlapController.choose(recipient, new ParcelSlapNetwork.Choice(offer.id(), false));
+        ParcelSlapController.choose(recipient, new ParcelSlapNetwork.Choice(offer.id(), true));
+        helper.assertTrue(!ParcelDeliveryController.locksMovement(sender) && recipient.position().equals(origin)
+            && sender.getHealth() == 1.75f && !state.returns.containsKey(recipient.getUUID()),
+            "Declining (including a replay of that offer) must not teleport, lock, or change health");
+        ParcelSlapController.offer(state, recipient, sender);
+        ParcelSlapController.choose(recipient, new ParcelSlapNetwork.Choice(state.slaps.offers.get(recipient.getUUID()).id(), true));
+        helper.runAfterDelay(ParcelSlapTiming.IMPACT + 2, () -> {
+            helper.assertTrue(sender.isAlive() && sender.getHealth() == 1, "Slaps must leave at least half a heart");
+            ParcelSlapController.logout(sender);
+            try {
+                helper.assertTrue(recipient.position().equals(origin) && !ParcelDeliveryController.locksMovement(sender)
+                    && !state.returns.containsKey(recipient.getUUID()), "A sender disconnect must immediately return the recipient");
+                helper.succeed();
+            } finally {
+                untrackPlayers(helper, sender, recipient);
+            }
+        });
+    }
+
+    private static void trackPlayers(GameTestHelper helper, ServerPlayer... players) {
+        for (var player : players) {
+            online(helper).put(player.getUUID(), player);
+            playerList(helper).add(player);
+            helper.getLevel().players().add(player);
+        }
+    }
+
+    private static void untrackPlayers(GameTestHelper helper, ServerPlayer... players) {
+        for (var player : players) {
+            online(helper).remove(player.getUUID());
+            playerList(helper).remove(player);
+            player.serverLevel().removePlayerImmediately(player, net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
+        }
     }
 
     @GameTest(template = "empty")
@@ -303,6 +416,9 @@ public class ParcelDeliveryGameTests {
             try {
                 helper.assertTrue(recipient.getInventory().countItem(Items.DIAMOND) == 5,
                     "The online exact-name recipient must receive the full contents");
+                helper.assertTrue(recipient.getEffect(MobEffects.DAMAGE_RESISTANCE) == null
+                    && !ParcelDeliveryState.get(server).slaps.offers.containsKey(recipient.getUUID()),
+                    "Ordinary cargo must not give Resistance or open a slap offer");
                 helper.assertTrue(sender.position().distanceTo(origin) < 1.0e-6,
                     "The thrower must return to the exact saved position");
                 helper.succeed();
