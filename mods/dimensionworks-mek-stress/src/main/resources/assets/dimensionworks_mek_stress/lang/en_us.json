@@ -132,5 +132,5 @@
   "gui.dimensionworks_mek_stress.cloud_page": "Page %s / %s",
   "gui.dimensionworks_mek_stress.cloud_contents": "Contains %s item types and %s fluid types",
   "message.dimensionworks_mek_stress.cloud_inventory_full": "Your inventory is full. Unclaimed items remain in your cloud disk.",
-  "message.dimensionworks_mek_stress.cloud_delivery": "One of your channels has been completely destroyed...... Its items have been packed into Matter Balls and sent to your cloud disk. Press F12 to open it and claim them."
+  "message.dimensionworks_mek_stress.cloud_delivery": "One of your channels was destroyed. Its items were packed into Matter Balls and sent to your Cloud Disk. Press F12 to open Unbound Shortcuts, then select Open Cloud Disk to claim them."
 }

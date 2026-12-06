@@ -596,7 +596,7 @@
       "name": "DimensionWorks ME Mechanical Power",
       "source": "in-repo",
       "project_path": "mods/dimensionworks-mek-stress",
-      "version": "0.3.30",
+      "version": "0.3.31",
       "required": true,
       "environment": "both",
       "url": "https://github.com/szx-jn/DimensionWorks/tree/1.21.1-neoforge/mods/dimensionworks-mek-stress"
@@ -626,7 +626,7 @@
       "name": "DimensionWorks Shortcut Panel",
       "source": "in-repo",
       "project_path": "mods/dimensionworks-shortcut-panel",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "required": true,
       "environment": "client",
       "url": "https://github.com/szx-jn/DimensionWorks/tree/main/mods/dimensionworks-shortcut-panel"

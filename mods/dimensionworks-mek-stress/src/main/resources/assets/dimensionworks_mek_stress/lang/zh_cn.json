@@ -132,5 +132,5 @@
   "gui.dimensionworks_mek_stress.cloud_page": "第 %s / %s 页",
   "gui.dimensionworks_mek_stress.cloud_contents": "包含 %s 种物品、%s 种流体",
   "message.dimensionworks_mek_stress.cloud_inventory_full": "背包空间不足，未领取的物品仍保留在云盘。",
-  "message.dimensionworks_mek_stress.cloud_delivery": "你有一个频道完全损坏了......，这个频道的物品已经打包成物质球发到你的云盘了，可以点击f12打开云盘界面获取物质球"
+  "message.dimensionworks_mek_stress.cloud_delivery": "你的一个频道已完全损坏，频道物品已打包为物质球并发到云盘。按 F12 打开无按键快捷键面板，选择「打开云盘」领取。"
 }

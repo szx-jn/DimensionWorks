@@ -4,7 +4,7 @@ sourceSets {
     gameTest
 }
 
-version = '0.3.30'
+version = '0.3.31'
 base.archivesName = 'dimensionworks_mek_stress'
 apply from: rootProject.file('gradle/neoforge-module.gradle')
 apply from: rootProject.file('gradle/neoforge-create.gradle')

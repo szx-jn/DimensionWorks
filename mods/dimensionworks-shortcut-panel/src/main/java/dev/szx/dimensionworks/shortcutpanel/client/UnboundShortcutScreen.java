@@ -35,7 +35,7 @@ public final class UnboundShortcutScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         this.renderTransparentBackground(graphics);
 
         int panelWidth = Math.min(PANEL_WIDTH, this.width - 24);
@@ -93,7 +93,6 @@ public final class UnboundShortcutScreen extends Screen {
 
         String footer = Component.translatable("screen.dimensionworks_shortcut_panel.footer").getString();
         graphics.drawCenteredString(this.font, footer, this.width / 2, bottom - 16, 0xFFB8C2D1);
-        super.render(graphics, mouseX, mouseY, partialTick);
     }
 
     @Override
