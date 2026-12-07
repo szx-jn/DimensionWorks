@@ -79,6 +79,28 @@ class KineticNetworkMixinContractTest {
         assertTrue(optimizer.contains("cache.publishedOverloadKnown = false;"));
     }
 
+
+    @Test
+    void networkSizePenaltyUsesCreateSizeIncludingUnloadedMembers() throws IOException {
+        String rpmLimit = Files.readString(Path.of(
+            "src/main/java/dev/szx/dimensionworks/rpmlimit/optimizer/NetworkRpmLimit.java"));
+        String capacity = Files.readString(Path.of(
+            "src/main/java/dev/szx/dimensionworks/rpmlimit/quota/CreateCapacityRegistry.java"));
+
+        assertTrue(rpmLimit.contains("NetworkSizePenalty.rpmLimit(ownerLimit, network.getSize())"));
+        assertTrue(capacity.contains("NetworkSizePenalty.capacityLimit(ownerLimitedCapacity, network.getSize())"));
+    }
+
+    @Test
+    void networkRpmLimitIsAddedThroughTheCreateGoggleInformationCallback() throws IOException {
+        String source = Files.readString(Path.of(
+            "src/main/java/dev/szx/dimensionworks/rpmlimit/mixin/KineticBlockEntityMixin.java"));
+
+        assertTrue(source.contains("@Inject(method = \"addToGoggleTooltip\""));
+        assertTrue(source.contains("NetworkRpmLimit.limit(self)"));
+        assertTrue(source.contains("gui.stressometer.network_rpm_limit"));
+    }
+
     private static int occurrences(String source, String needle) {
         int count = 0;
         int offset = 0;
