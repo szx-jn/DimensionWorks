@@ -87,7 +87,9 @@ class KineticNetworkMixinContractTest {
         String capacity = Files.readString(Path.of(
             "src/main/java/dev/szx/dimensionworks/rpmlimit/quota/CreateCapacityRegistry.java"));
 
-        assertTrue(rpmLimit.contains("NetworkSizePenalty.rpmLimit(ownerLimit, network.getSize())"));
+        assertTrue(rpmLimit.contains("int physicalSize = network.getSize();"));
+        assertTrue(rpmLimit.contains("physicalSize--"));
+        assertTrue(rpmLimit.contains("NetworkSizePenalty.rpmLimit(ownerLimit, cached.physicalSize())"));
         assertTrue(capacity.contains("NetworkSizePenalty.capacityLimit(ownerLimitedCapacity, network.getSize())"));
     }
 
