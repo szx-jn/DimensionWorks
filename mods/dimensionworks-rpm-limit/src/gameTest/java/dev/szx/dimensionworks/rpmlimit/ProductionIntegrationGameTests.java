@@ -70,7 +70,7 @@ public final class ProductionIntegrationGameTests {
                     .map(cpu -> (appeng.me.cluster.implementations.CraftingCPUCluster) cpu).toList();
                 h.assertTrue(cpus.size() == 2, "测试必须建立两个独立、供电正常的实际 CPU");
                 h.assertTrue(service.submitJob(new TestPlan(false), requester, cpus.get(0), false, source).successful(),
-                    "未修复的玩家应能提交第一项实际任务");
+                    "未受 Gear Heart 限额的玩家应能提交第一项实际任务");
                 h.assertTrue(cpus.get(0).isBusy() && !cpus.get(1).isBusy(), "首项提交必须只占用第一个 CPU");
                 h.assertTrue(service.submitJob(new TestPlan(false), requester, cpus.get(1), false, source).successful()
                     && cpus.get(1).isBusy(),
