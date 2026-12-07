@@ -20,7 +20,7 @@
   "item.kubejs.gear_heart_repair_fragment_6": "机器调度重构芯片",
   "item.kubejs.gear_heart_repair_fragment_6.tooltip": "完成第 6 次重构：提升活跃机器额度；攻击力倍率提升至 1.86×，最大生命值累计增加 9 颗心。",
   "item.kubejs.gear_heart_repair_fragment_7": "终产物重构芯片",
-  "item.kubejs.gear_heart_repair_fragment_7.tooltip": "完成第 7 次重构：解除最终产物瓶颈；攻击力达到 2×，最大生命值达到 20 颗心。",
+  "item.kubejs.gear_heart_repair_fragment_7.tooltip": "完成第 7 次重构：解除最终产物瓶颈；交互距离 +10 格、急迫 V；攻击力达到 2×，最大生命值达到 20 颗心。",
   "tooltip.kubejs.gear_heart.base": "饰品效果",
   "tooltip.kubejs.gear_heart.reach_dynamic": "交互距离 +%s 格",
   "tooltip.kubejs.gear_heart.haste_dynamic": "急迫 %s",
