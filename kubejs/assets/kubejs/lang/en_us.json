@@ -3,7 +3,7 @@
   "item.kubejs.incomplete_energy_plate.tooltip": "Continue the filling, material assembly, and pressing steps.",
   "item.kubejs.dimension_key": "Dimension Key",
   "item.kubejs.dimension_key.tooltip": "Right-click to enter the logistics dimension; your original main-hand item is returned on arrival.",
-  "item.kubejs.gear_heart": "Gear Heart",
+  "item.kubejs.gear_heart": "Heart",
   "item.kubejs.gear_heart.tooltip": "A mechanical heart fused with your life. Many of its internal structures remain unexplained.",
   "item.kubejs.gear_heart_enchanted": "Unchained Gear Heart",
   "item.kubejs.gear_heart_enchanted.tooltip": "All seven industrial bottlenecks are broken; rotation is raised to 10,240 RPM and the Gear Heart is fully released.",
