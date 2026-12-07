@@ -47,7 +47,8 @@ public final class NetworkSizePenalty {
         }
 
         if (networkSize <= HARD_DECAY_START) {
-            return (float) (currentCapacity * suRemainingFraction(networkSize));
+            double ceiling = currentCapacity * suRemainingFraction(networkSize);
+            return (float) Math.min(currentCapacity, Math.max(1.0D, ceiling));
         }
 
         double capacityAt1000 = currentCapacity * SU_REMAINING[SU_REMAINING.length - 1];
