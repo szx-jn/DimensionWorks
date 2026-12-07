@@ -27,7 +27,6 @@ public final class DimensionWorksRpmLimit {
         dev.szx.dimensionworks.rpmlimit.diagnostics.TopologyNetwork.register(modBus, dist);
         NeoForge.EVENT_BUS.register(dev.szx.dimensionworks.rpmlimit.diagnostics.TopologyNetwork.class);
         NeoForge.EVENT_BUS.register(GearHeartForgeEvents.class);
-        NeoForge.EVENT_BUS.register(GearHeartCommands.class);
         modBus.addListener((FMLCommonSetupEvent event) -> event.enqueueWork(GearHeartForgeEvents::registerCuriosItems));
 
         // The overspeed step table is parsed from a config string rather than read per machine, so a
