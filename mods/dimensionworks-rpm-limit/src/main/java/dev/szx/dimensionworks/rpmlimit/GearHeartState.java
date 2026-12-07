@@ -68,16 +68,18 @@ public final class GearHeartState {
         return isItem(stack, NORMAL_ID);
     }
 
+    /** Legacy compatibility hook: Gear Hearts no longer carry curses. */
     public static boolean isCursed(ItemStack stack) {
-        return isDamagedGearHeart(stack);
+        return false;
     }
 
     public static boolean isBlessed(ItemStack stack) {
         return isEnchantedGearHeart(stack);
     }
 
+    /** The normal Gear Heart is no longer a damaged-state item. */
     public static boolean isDamagedGearHeart(ItemStack stack) {
-        return isItem(stack, NORMAL_ID);
+        return false;
     }
 
     /** Creates the clean, normal-texture Gear Heart granted to every player. */
