@@ -33,8 +33,11 @@ public final class NetworkRpmLimit {
             cached = minimum == Integer.MAX_VALUE ? RpmLimitConfig.DEFAULT_RPM.get() : minimum;
             LIMITS.put(network, cached);
         }
-        return RpmLimitManager.directOwner(member) == null ? cached
+        int ownerLimit = RpmLimitManager.directOwner(member) == null ? cached
             : Math.min(RpmLimitManager.fallbackIndividualLimit(member), cached);
+        // getSize() includes Create's persisted unloaded-member balance, so chunk unloading
+        // cannot reduce the penalty or provide a way around the network ceiling.
+        return NetworkSizePenalty.rpmLimit(ownerLimit, network.getSize());
     }
     public static void invalidate(KineticNetwork network) { LIMITS.remove(network); }
 }
