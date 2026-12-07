@@ -72,21 +72,16 @@ public final class ProductionIntegrationGameTests {
                 h.assertTrue(service.submitJob(new TestPlan(false), requester, cpus.get(0), false, source).successful(),
                     "未修复的玩家应能提交第一项实际任务");
                 h.assertTrue(cpus.get(0).isBusy() && !cpus.get(1).isBusy(), "首项提交必须只占用第一个 CPU");
-                h.assertTrue(service.submitJob(new TestPlan(false), requester, cpus.get(1), false, source)
-                    == CraftingSubmitResult.NO_CPU_FOUND && !cpus.get(1).isBusy(),
-                    "第二个 CPU 虽空闲，未解除的单任务配额仍须拒绝提交");
-                for (int stage = 0; stage < 4; stage++) GearHeartEffects.repairEquippedCurse(player, 1 << stage);
-                h.assertTrue(service.submitJob(new TestPlan(false), requester, cpus.get(1), false, source).successful(),
-                    "修复第四阶段后必须立即允许向第二个 CPU 提交");
+                h.assertTrue(service.submitJob(new TestPlan(false), requester, cpus.get(1), false, source).successful()
+                    && cpus.get(1).isBusy(),
+                    "Gear Heart must not impose an autocrafting concurrency quota");
                 var key = AEItemKey.of(Items.IRON_INGOT);
                 var logic = cpus.get(0).craftingLogic;
                 h.assertTrue(logic.insert(key, 1, appeng.api.config.Actionable.SIMULATE) == 1,
                     "最终产物的容量模拟不能消耗生产配额");
-                h.assertTrue(logic.insert(key, 1, appeng.api.config.Actionable.MODULATE) == 0
-                    && logic.getWaitingFor(key) == 1 && requester.received == 0, "最终输出配额拒绝时必须保留等待量");
-                for (int stage = 4; stage < 7; stage++) GearHeartEffects.repairEquippedCurse(player, 1 << stage);
-                h.assertTrue(logic.insert(key, 1, appeng.api.config.Actionable.MODULATE) == 1 && requester.received == 1,
-                    "完全修复后必须允许实际最终输出");
+                h.assertTrue(logic.insert(key, 1, appeng.api.config.Actionable.MODULATE) == 1
+                    && requester.received == 1,
+                    "Gear Heart must not throttle final production output");
             } finally { GearHeartEffectGameTests.close(player); }
 
             h.succeed();
