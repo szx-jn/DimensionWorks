@@ -4,7 +4,7 @@ DimensionWorks 的规模惩罚按 Create 的单个 `KineticNetwork` 计算，不
 
 ## 统计口径
 
-使用 Create `KineticNetwork#getSize()`。该值是当前网络成员数与已保存未加载成员数之和；不能用当前已加载的 `members.size()` 代替，否则卸载区块会暂时绕过限制。拓扑变化由 RPM Limit 现有失效流程清理缓存。
+使用 Create `KineticNetwork#getSize()`，并扣除仅用于跨模组适配的合成运行时成员。结果是物理网络成员数与已保存未加载成员数之和；不能用当前已加载的 `members.size()` 代替，否则卸载区块会暂时绕过限制。拓扑变化由 RPM Limit 现有失效流程清理缓存。
 
 ## SU 上限
 
