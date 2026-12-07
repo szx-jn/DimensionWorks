@@ -43,7 +43,7 @@ public final class RpmPersistenceGameTests {
     }
     @GameTest(template = "empty")
     public static void offlineProfilesUseCurrentRepairStages(GameTestHelper helper) {
-        int[] expected = {32, 512, 1024, 2048, 4096, 5120, 8192, 10240};
+        int[] expected = {256, 1682, 3109, 4535, 5961, 7387, 8814, 10240};
         for (int stage = 0; stage < expected.length; stage++) {
             String item = stage == 7 ? "kubejs:gear_heart_enchanted" : "kubejs:gear_heart";
             CompoundTag player = offlinePlayerWithHeart(item, (1 << stage) - 1);

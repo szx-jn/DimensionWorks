@@ -145,18 +145,26 @@ public final class GearHeartState {
         return next == 0 ? REPAIR_STAGES : next - 1;
     }
 
+    /** Linear RPM progression from the configured initial ceiling to the final ceiling. */
     public static int rotationLimit(int repairedMask, int initialRpm, int releasedRpm) {
-        int stageRpm = switch (repairStage(repairedMask)) {
-            case 0 -> initialRpm;
-            case 1 -> 512;
-            case 2 -> 1024;
-            case 3 -> 2048;
-            case 4 -> 4096;
-            case 5 -> 5120;
-            case 6 -> 8192;
-            default -> releasedRpm;
-        };
-        return Math.max(initialRpm, Math.min(stageRpm, releasedRpm));
+        int stage = repairStage(repairedMask);
+        int start = Math.max(1, initialRpm);
+        int end = Math.max(start, releasedRpm);
+        return (int) Math.round(start + ((double) (end - start) * stage / REPAIR_STAGES));
+    }
+
+    /** Attack damage grows linearly from 1x to 2x across the seven reconstruction stages. */
+    public static double attackDamageMultiplier(int repairedMask) {
+        return 1.0D + (double) repairStage(repairedMask) / REPAIR_STAGES;
+    }
+
+    /**
+     * Max-health bonus in health points. The first six chips add 3 HP (1.5 hearts)
+     * each; the seventh adds 2 HP (one heart), reaching exactly 40 HP / 20 hearts.
+     */
+    public static double maxHealthBonus(int repairedMask) {
+        int stage = repairStage(repairedMask);
+        return stage == REPAIR_STAGES ? 20.0D : stage * 3.0D;
     }
 
     public static boolean isFullyReleasedMask(int repairedMask) {

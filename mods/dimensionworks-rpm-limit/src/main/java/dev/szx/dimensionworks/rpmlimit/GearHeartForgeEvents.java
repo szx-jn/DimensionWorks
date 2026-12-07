@@ -94,9 +94,12 @@ public final class GearHeartForgeEvents {
         event.getToolTip().add(Component.translatable(fullyReleased
             ? "tooltip.kubejs.gear_heart.blessed_haste" : "tooltip.kubejs.gear_heart.haste")
             .withStyle(ChatFormatting.GREEN));
-        event.getToolTip().add(Component.translatable(fullyReleased
-            ? "tooltip.kubejs.gear_heart.damage_bonus" : "tooltip.kubejs.gear_heart.damage_penalty")
-            .withStyle(fullyReleased ? ChatFormatting.GREEN : ChatFormatting.RED));
+        event.getToolTip().add(Component.translatable("tooltip.kubejs.gear_heart.attack_multiplier",
+            String.format(java.util.Locale.ROOT, "%.2f", GearHeartState.attackDamageMultiplier(repairedMask)))
+            .withStyle(ChatFormatting.GREEN));
+        event.getToolTip().add(Component.translatable("tooltip.kubejs.gear_heart.max_health",
+            String.format(java.util.Locale.ROOT, "%.1f", GearHeartState.maxHealthBonus(repairedMask) / 2.0D))
+            .withStyle(ChatFormatting.GREEN));
         event.getToolTip().add(Component.translatable("tooltip.kubejs.gear_heart.night_vision")
             .withStyle(ChatFormatting.GREEN));
         event.getToolTip().add(Component.translatable("tooltip.kubejs.gear_heart.rotation_stage",

@@ -42,6 +42,10 @@ public final class GearHeartEffects {
         ResourceLocation.fromNamespaceAndPath(DimensionWorksRpmLimit.MOD_ID, "gear_heart_block_reach");
     private static final ResourceLocation ENTITY_REACH_ID =
         ResourceLocation.fromNamespaceAndPath(DimensionWorksRpmLimit.MOD_ID, "gear_heart_entity_reach");
+    private static final ResourceLocation ATTACK_DAMAGE_ID =
+        ResourceLocation.fromNamespaceAndPath(DimensionWorksRpmLimit.MOD_ID, "gear_heart_attack_damage");
+    private static final ResourceLocation MAX_HEALTH_ID =
+        ResourceLocation.fromNamespaceAndPath(DimensionWorksRpmLimit.MOD_ID, "gear_heart_max_health");
 
     private GearHeartEffects() {}
 
@@ -57,6 +61,9 @@ public final class GearHeartEffects {
         GearHeartMilestones.record(player.getPersistentData(), heart);
         boolean fullyReleased = GearHeartState.isFullyReleased(heart);
         applyBaseBonuses(player, fullyReleased);
+        int reconstructionMask = fullyReleased
+            ? GearHeartState.ALL_CURSES : GearHeartState.getRepairedMask(heart);
+        applyReconstructionBonuses(player, GearHeartState.repairStage(reconstructionMask));
         syncQuotaState(player, heart);
         if (fullyReleased || !GearHeartState.isCursed(heart)) {
             clearCurses(player);
@@ -218,12 +225,9 @@ public final class GearHeartEffects {
         return equippedHeart(player).isPresent();
     }
 
+    /** Damage scaling is applied through the player's attack-damage attribute modifier. */
     public static float outgoingDamageMultiplier(ServerPlayer player) {
-        Optional<ItemStack> heart = equippedHeart(player);
-        if (heart.isEmpty()) {
-            return 1.0F;
-        }
-        return GearHeartState.isFullyReleased(heart.get()) ? 1.5F : 0.9F;
+        return 1.0F;
     }
 
     private static void syncQuotaState(ServerPlayer player, ItemStack heart) {
@@ -267,6 +271,25 @@ public final class GearHeartEffects {
         ensureHeartEffect(player, MobEffects.NIGHT_VISION, 0);
     }
 
+    private static void applyReconstructionBonuses(ServerPlayer player, int stage) {
+        double attackMultiplierBonus = (double) stage / GearHeartState.REPAIR_STAGES;
+        int stageMask = stage == GearHeartState.REPAIR_STAGES
+            ? GearHeartState.ALL_CURSES : (1 << stage) - 1;
+        double maxHealthBonus = GearHeartState.maxHealthBonus(stageMask);
+
+        if (attackMultiplierBonus <= 0.0D) {
+            removeModifier(player, Attributes.ATTACK_DAMAGE, ATTACK_DAMAGE_ID);
+        } else {
+            addModifier(player, Attributes.ATTACK_DAMAGE, ATTACK_DAMAGE_ID, attackMultiplierBonus,
+                AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        }
+        if (maxHealthBonus <= 0.0D) {
+            removeModifier(player, Attributes.MAX_HEALTH, MAX_HEALTH_ID);
+        } else {
+            addModifier(player, Attributes.MAX_HEALTH, MAX_HEALTH_ID, maxHealthBonus);
+        }
+    }
+
     private static void ensureHeartEffect(ServerPlayer player, Holder<net.minecraft.world.effect.MobEffect> effect, int amplifier) {
         MobEffectInstance current = player.getEffect(effect);
         // Stronger effects belong to another source; preserve their duration and display flags.
@@ -287,7 +310,8 @@ public final class GearHeartEffects {
                 new net.minecraft.network.protocol.game.ClientboundUpdateMobEffectPacket(player.getId(), instance, false));
         }
         var attributes = new java.util.ArrayList<AttributeInstance>();
-        for (var attribute : java.util.List.of(Attributes.BLOCK_INTERACTION_RANGE, Attributes.ENTITY_INTERACTION_RANGE)) {
+        for (var attribute : java.util.List.of(Attributes.BLOCK_INTERACTION_RANGE, Attributes.ENTITY_INTERACTION_RANGE,
+                Attributes.ATTACK_DAMAGE, Attributes.MAX_HEALTH)) {
             AttributeInstance instance = player.getAttribute(attribute);
             if (instance != null) attributes.add(instance);
         }
@@ -304,6 +328,8 @@ public final class GearHeartEffects {
         if (entityReach != null) {
             entityReach.removeModifier(ENTITY_REACH_ID);
         }
+        removeModifier(player, Attributes.ATTACK_DAMAGE, ATTACK_DAMAGE_ID);
+        removeModifier(player, Attributes.MAX_HEALTH, MAX_HEALTH_ID);
 
         if (player.getPersistentData().getBoolean(BONUS_STATE_KEY)) {
             removeHeartEffect(player, MobEffects.DIG_SPEED,
@@ -324,22 +350,37 @@ public final class GearHeartEffects {
         }
     }
 
-    private static void addModifier(ServerPlayer player, Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute,
+    private static void addModifier(ServerPlayer player,
+                                    Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute,
                                     ResourceLocation id, double amount) {
+        addModifier(player, attribute, id, amount, AttributeModifier.Operation.ADD_VALUE);
+    }
+
+    private static void addModifier(ServerPlayer player,
+                                    Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute,
+                                    ResourceLocation id, double amount,
+                                    AttributeModifier.Operation operation) {
         AttributeInstance instance = player.getAttribute(attribute);
         if (instance == null) {
             return;
         }
         AttributeModifier previous = instance.getModifier(id);
         if (previous != null) {
-            if (previous.amount() == amount && previous.operation() == AttributeModifier.Operation.ADD_VALUE) {
+            if (previous.amount() == amount && previous.operation() == operation) {
                 return;
             }
             instance.removeModifier(id);
         }
-        instance.addTransientModifier(new AttributeModifier(
-            id, amount, AttributeModifier.Operation.ADD_VALUE
-        ));
+        instance.addTransientModifier(new AttributeModifier(id, amount, operation));
+    }
+
+    private static void removeModifier(ServerPlayer player,
+                                        Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute,
+                                        ResourceLocation id) {
+        AttributeInstance instance = player.getAttribute(attribute);
+        if (instance != null) {
+            instance.removeModifier(id);
+        }
     }
 
 }

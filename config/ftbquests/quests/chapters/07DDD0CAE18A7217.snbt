@@ -28,13 +28,13 @@
 			dependencies: ["40917E4DCDE7F6E5"]
 			hide_dependency_lines: false
 			id: "C405363F17B9E624"
-				subtitle: "诅咒：32 RPM；修复后转速上限 512 RPM"
+				subtitle: "初始转速上限 256 RPM；重构后 1,682 RPM，攻击力 1.14×，最大生命值 +1.5 颗心"
 			tasks: [{
 				id: "5BE1924C8B650807"
 				item: "kubejs:gear_heart_repair_fragment_1"
 				type: "item"
 			}]
-			title: "安山校准齿片"
+			title: "转速重构芯片"
 			x: 2.0d
 			y: 0.0d
 		}
@@ -42,13 +42,13 @@
 			dependencies: ["C405363F17B9E624"]
 			hide_dependency_lines: false
 			id: "8E1C4BA4D5D33391"
-				subtitle: "解除 Create 容量额度；转速上限 1,024 RPM"
+				subtitle: "解除 Create 容量额度；转速上限 3,109 RPM，攻击力 1.29×，最大生命值 +3 颗心"
 			tasks: [{
 				id: "062074DDA749C95D"
 				item: "kubejs:gear_heart_repair_fragment_2"
 				type: "item"
 			}]
-			title: "黄铜应力垫片"
+			title: "应力重构芯片"
 			x: 4.0d
 			y: 0.0d
 		}
@@ -56,13 +56,13 @@
 			dependencies: ["8E1C4BA4D5D33391"]
 			hide_dependency_lines: false
 			id: "755C22E10F4965B3"
-				subtitle: "解除矿物处理次数额度；转速上限 2,048 RPM"
+				subtitle: "解除矿物处理次数额度；转速上限 4,535 RPM，攻击力 1.43×，最大生命值 +4.5 颗心"
 			tasks: [{
 				id: "5B04C74795E0C209"
 				item: "kubejs:gear_heart_repair_fragment_3"
 				type: "item"
 			}]
-			title: "冶化同步环"
+			title: "矿物处理重构芯片"
 			x: 6.0d
 			y: 0.0d
 		}
@@ -70,13 +70,13 @@
 			dependencies: ["755C22E10F4965B3"]
 			hide_dependency_lines: false
 			id: "DF25F0301998CAA9"
-				subtitle: "解除 AE2 自动合成并发额度；转速上限 4,096 RPM"
+				subtitle: "解除 AE2 自动合成并发额度；转速上限 5,961 RPM，攻击力 1.57×，最大生命值 +6 颗心"
 			tasks: [{
 				id: "1F7D253008B0A3FF"
 				item: "kubejs:gear_heart_repair_fragment_4"
 				type: "item"
 			}]
-			title: "ME 调度芯片"
+			title: "合成调度重构芯片"
 			x: 8.0d
 			y: 0.0d
 		}
@@ -84,13 +84,13 @@
 			dependencies: ["DF25F0301998CAA9"]
 			hide_dependency_lines: false
 			id: "A565E569C5BD20F6"
-				subtitle: "跨工序额度提高到 128 件/秒；转速上限 5,120 RPM"
+				subtitle: "跨工序额度提高到 128 件/秒；转速上限 7,387 RPM，攻击力 1.71×，最大生命值 +7.5 颗心"
 			tasks: [{
 				id: "8C303BA45C85A140"
 				item: "kubejs:gear_heart_repair_fragment_5"
 				type: "item"
 			}]
-			title: "跨域耦合环"
+			title: "跨工序重构芯片"
 			x: 10.0d
 			y: 0.0d
 		}
@@ -98,13 +98,13 @@
 			dependencies: ["A565E569C5BD20F6"]
 			hide_dependency_lines: false
 			id: "328F8A40F4E27C24"
-				subtitle: "活跃机器额度提高到 64 台；转速上限 8,192 RPM"
+				subtitle: "活跃机器额度提高到 64 台；转速上限 8,814 RPM，攻击力 1.86×，最大生命值 +9 颗心"
 			tasks: [{
 				id: "ABB6D2C279CD0038"
 				item: "kubejs:gear_heart_repair_fragment_6"
 				type: "item"
 			}]
-			title: "供能稳压芯"
+			title: "机器调度重构芯片"
 			x: 12.0d
 			y: 0.0d
 		}
@@ -112,13 +112,13 @@
 			dependencies: ["328F8A40F4E27C24"]
 			hide_dependency_lines: false
 			id: "F3B1FB5F0660503A"
-				subtitle: "全链释限；转速上限 10,240 RPM"
+				subtitle: "全链释限；转速上限 10,240 RPM，攻击力 2×，最大生命值 20 颗心"
 			tasks: [{
 				id: "9075638FD7367C89"
 				item: "kubejs:gear_heart_repair_fragment_7"
 				type: "item"
 			}]
-			title: "矩阵调度核"
+			title: "终产物重构芯片"
 			x: 14.0d
 			y: 0.0d
 		}
@@ -126,7 +126,7 @@
 			dependencies: ["F3B1FB5F0660503A"]
 			hide_dependency_lines: false
 			id: "89245EAF3B93C070"
-				subtitle: "转速 10,240 RPM，交互距离 +4，急迫 III，夜视 I，造成伤害提高 50%"
+				subtitle: "转速 10,240 RPM，攻击力 2×，最大生命值 20 颗心，交互距离 +4，急迫 III，夜视 I"
 			tasks: [{
 				id: "82AAA6F8E02EFA5D"
 				item: "kubejs:gear_heart_enchanted"

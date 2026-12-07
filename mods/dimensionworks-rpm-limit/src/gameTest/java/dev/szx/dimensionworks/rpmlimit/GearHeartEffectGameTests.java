@@ -129,13 +129,27 @@ public class GearHeartEffectGameTests {
     public static void everyRepairRaisesRpmAndFinalRepairUpgradesBonuses(GameTestHelper h) {
         var p = equipped(h, new RecordingConnection());
         try {
-            int[] expected = {512, 1024, 2048, 4096, 5120, 8192, 10240};
+            int[] expected = {1682, 3109, 4535, 5961, 7387, 8814, 10240};
+            var attackAttribute = p.getAttribute(Attributes.ATTACK_DAMAGE);
+            var healthAttribute = p.getAttribute(Attributes.MAX_HEALTH);
+            h.assertTrue(RpmLimitManager.getEffectiveLimit(p.getUUID()) == 256,
+                "An unreconstructed Gear Heart must start at 256 RPM");
+            near(h, attackAttribute.getValue(), attackAttribute.getBaseValue(),
+                "Initial attack damage must remain at its normal 1x value");
+            near(h, healthAttribute.getValue(), 20.0D,
+                "Initial maximum health must remain the vanilla 10 hearts");
             for (int stage = 0; stage < expected.length; stage++) {
                 h.assertTrue(GearHeartEffects.repairEquippedCurse(p, 1 << stage)
-                    == GearHeartEffects.RepairResult.REPAIRED, "Repair must take effect immediately");
+                    == GearHeartEffects.RepairResult.REPAIRED, "Reconstruction chip must take effect immediately");
                 h.assertTrue(RpmLimitManager.getLimit(p.getUUID()) == expected[stage]
                     && RpmLimitManager.getEffectiveLimit(p.getUUID()) == expected[stage],
-                    "Every repair must raise both the saved and effective RPM limit");
+                    "Every reconstruction must raise both the saved and effective RPM limit");
+                double multiplier = 1.0D + (stage + 1) / 7.0D;
+                double healthBonus = stage == 6 ? 20.0D : (stage + 1) * 3.0D;
+                near(h, attackAttribute.getValue(), attackAttribute.getBaseValue() * multiplier,
+                    "Attack damage must grow linearly with each reconstruction");
+                near(h, healthAttribute.getValue(), 20.0D + healthBonus,
+                    "Maximum health must use 1.5-heart increments and a final one-heart increment");
                 h.assertTrue(p.getEffect(MobEffects.DIG_SPEED).getAmplifier() == (stage == 6 ? 2 : 1),
                     "Only full release grants Haste III");
             }
@@ -159,26 +173,30 @@ public class GearHeartEffectGameTests {
     }
 
     @GameTest(template="empty")
-    public static void damageMultiplierChangesFromPenaltyToBonusAndClearsWithoutHeart(GameTestHelper h) {
+    public static void reconstructionScalesAttackAndHealthAndClearsWithoutHeart(GameTestHelper h) {
         var p = equipped(h, new RecordingConnection());
         try {
-            var cursed = new LivingIncomingDamageEvent(p, new net.neoforged.neoforge.common.damagesource.DamageContainer(p.damageSources().playerAttack(p), 10.25F));
-            NeoForge.EVENT_BUS.post(cursed);
-            near(h, cursed.getAmount(), 9.225D, "Damaged Gear Heart must retain the precise 10% penalty");
+            var attack = p.getAttribute(Attributes.ATTACK_DAMAGE);
+            var health = p.getAttribute(Attributes.MAX_HEALTH);
+            near(h, attack.getValue(), attack.getBaseValue(), "Initial attack damage must be 1x");
+            near(h, health.getValue(), 20.0D, "Initial maximum health must be 10 hearts");
+
             fullyRepair(h, p);
-            var released = new LivingIncomingDamageEvent(p, new net.neoforged.neoforge.common.damagesource.DamageContainer(p.damageSources().playerAttack(p), 10.25F));
-            NeoForge.EVENT_BUS.post(released);
-            near(h, released.getAmount(), 15.375D, "Full release must deal 50% more damage without the old penalty");
+            near(h, attack.getValue(), attack.getBaseValue() * 2.0D,
+                "Seven reconstructions must double attack damage");
+            near(h, health.getValue(), 40.0D,
+                "Seven reconstructions must cap maximum health at 20 hearts");
+            var event = new LivingIncomingDamageEvent(p,
+                new net.neoforged.neoforge.common.damagesource.DamageContainer(p.damageSources().playerAttack(p), 10.25F));
+            NeoForge.EVENT_BUS.post(event);
+            near(h, event.getAmount(), 10.25D,
+                "The legacy outgoing-damage hook must not add another multiplier");
+
             equip(p, ItemStack.EMPTY);
-            var normal = new LivingIncomingDamageEvent(p, new net.neoforged.neoforge.common.damagesource.DamageContainer(p.damageSources().playerAttack(p), 10.25F));
-            NeoForge.EVENT_BUS.post(normal);
-            near(h, normal.getAmount(), 10.25D, "No heart must leave outgoing damage unchanged");
-            for (var attribute : java.util.List.of(Attributes.BLOCK_INTERACTION_RANGE, Attributes.ENTITY_INTERACTION_RANGE)) {
-                var instance = p.getAttribute(attribute);
-                near(h, instance.getValue(), instance.getBaseValue(), "Removing the heart must clear reach modifiers");
-            }
-            h.assertTrue(!p.hasEffect(MobEffects.DIG_SPEED) && !p.hasEffect(MobEffects.NIGHT_VISION),
-                "Removing the full-release heart must clear its own potion effects");
+            near(h, attack.getValue(), attack.getBaseValue(),
+                "Removing the heart must clear its attack-damage modifier");
+            near(h, health.getValue(), 20.0D,
+                "Removing the heart must clear its maximum-health modifier");
             h.succeed();
         } finally { close(p); }
     }
@@ -190,11 +208,16 @@ public class GearHeartEffectGameTests {
             fullyRepair(h, p);
             var night = p.getEffect(MobEffects.NIGHT_VISION);
             equip(p, GearHeartState.reopenCurse(heart(p), 3));
-            h.assertTrue(RpmLimitManager.getEffectiveLimit(p.getUUID()) == 1024,
+            h.assertTrue(RpmLimitManager.getEffectiveLimit(p.getUUID()) == 3109,
                 "Reopened third curse must restore the RPM of the first two completed stages");
             h.assertTrue(p.getEffect(MobEffects.DIG_SPEED).getAmplifier() == 1,
                 "Reopened curse must downgrade this heart's Haste III to Haste II");
-            near(h, GearHeartEffects.outgoingDamageMultiplier(p), 0.9D, "Reopened heart must restore its damage penalty");
+            near(h, p.getAttribute(Attributes.ATTACK_DAMAGE).getValue(),
+                p.getAttribute(Attributes.ATTACK_DAMAGE).getBaseValue() * (1.0D + 2.0D / 7.0D),
+                "Reopening stage three must roll attack damage back to the second-stage multiplier");
+            near(h, p.getAttribute(Attributes.MAX_HEALTH).getValue(), 26.0D,
+                "Reopening stage three must roll maximum health back to 13 hearts");
+            near(h, GearHeartEffects.outgoingDamageMultiplier(p), 1.0D, "Attack scaling must come from the reconstruction attribute");
             for (var attribute : java.util.List.of(Attributes.BLOCK_INTERACTION_RANGE, Attributes.ENTITY_INTERACTION_RANGE)) {
                 var instance = p.getAttribute(attribute);
                 near(h, instance.getValue(), instance.getBaseValue() + 2, "Reopened heart must restore reach +2");
@@ -283,7 +306,7 @@ public class GearHeartEffectGameTests {
             var profile = RpmPlayerState.fromPlayerNbt(saved);
             h.assertTrue(saved.contains("NeoForgeData") && saved.getCompound("neoforge:attachments").contains("curios:inventory"),
                 "测试必须使用实际 NeoForge/Curios 附件序列化");
-            h.assertTrue(profile.base() == 2048 && profile.effective() == 2048 && !profile.commandOverride(),
+            h.assertTrue(profile.base() == 4535 && profile.effective() == 4535 && !profile.commandOverride(),
                 "从实际玩家文件恢复的 RPM 必须匹配齿轮之心的第三修复阶段");
             RpmLimitManager.setLimit(p, 64);
             var explicit = RpmPlayerState.fromPlayerNbt(p.saveWithoutId(new net.minecraft.nbt.CompoundTag()));
