@@ -35,6 +35,7 @@ public final class GearHeartEffects {
     private static final String RPM_SOURCE = "gear_heart:rpm";
     private static final String BONUS_STATE_KEY = "dimensionworks_gear_heart_bonuses";
     private static final String BONUS_RELEASED_KEY = "dimensionworks_gear_heart_bonus_released";
+    private static final String BONUS_HASTE_AMPLIFIER_KEY = "dimensionworks_gear_heart_haste_amplifier";
     private static final FixedIntervalTokenBucket TOKEN_BUCKET = new FixedIntervalTokenBucket();
     private static final Map<UUID, Integer> ACTIVE_QUOTA_MASKS = new ConcurrentHashMap<>();
 
@@ -262,12 +263,13 @@ public final class GearHeartEffects {
         player.getPersistentData().putBoolean(BONUS_RELEASED_KEY, stage == GearHeartState.REPAIR_STAGES);
 
         // Base reach is +3 blocks; each completed reconstruction adds exactly one more.
-        double reach = 3.0D + stage;
+        double reach = GearHeartState.interactionReachBonus(stage);
         addModifier(player, Attributes.BLOCK_INTERACTION_RANGE, BLOCK_REACH_ID, reach);
         addModifier(player, Attributes.ENTITY_INTERACTION_RANGE, ENTITY_REACH_ID, reach);
 
         // Haste progresses in three deliberate milestones: II -> III -> IV -> V.
-        int hasteAmplifier = stage < 2 ? 1 : stage < 4 ? 2 : stage < 6 ? 3 : 4;
+        int hasteAmplifier = GearHeartState.hasteAmplifier(stage);
+        player.getPersistentData().putInt(BONUS_HASTE_AMPLIFIER_KEY, hasteAmplifier);
         ensureHeartEffect(player, MobEffects.DIG_SPEED, hasteAmplifier);
         // Night Vision remains I for every reconstruction stage.
         ensureHeartEffect(player, MobEffects.NIGHT_VISION, 0);
@@ -334,11 +336,14 @@ public final class GearHeartEffects {
         removeModifier(player, Attributes.MAX_HEALTH, MAX_HEALTH_ID);
 
         if (player.getPersistentData().getBoolean(BONUS_STATE_KEY)) {
-            removeHeartEffect(player, MobEffects.DIG_SPEED,
-                player.getPersistentData().getBoolean(BONUS_RELEASED_KEY) ? 2 : 1);
+            int hasteAmplifier = player.getPersistentData().contains(BONUS_HASTE_AMPLIFIER_KEY)
+                ? player.getPersistentData().getInt(BONUS_HASTE_AMPLIFIER_KEY)
+                : (player.getPersistentData().getBoolean(BONUS_RELEASED_KEY) ? 2 : 1);
+            removeHeartEffect(player, MobEffects.DIG_SPEED, hasteAmplifier);
             removeHeartEffect(player, MobEffects.NIGHT_VISION, 0);
             player.getPersistentData().remove(BONUS_STATE_KEY);
             player.getPersistentData().remove(BONUS_RELEASED_KEY);
+            player.getPersistentData().remove(BONUS_HASTE_AMPLIFIER_KEY);
         }
     }
 
