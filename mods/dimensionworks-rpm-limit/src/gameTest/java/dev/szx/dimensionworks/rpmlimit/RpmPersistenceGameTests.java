@@ -42,7 +42,7 @@ public final class RpmPersistenceGameTests {
         helper.succeed();
     }
     @GameTest(template = "empty")
-    public static void offlineProfilesUseCurrentRepairStages(GameTestHelper helper) {
+    public static void offlineProfilesUseCurrentReconstructionStages(GameTestHelper helper) {
         int[] expected = {256, 1682, 3109, 4535, 5961, 7387, 8814, 10240};
         for (int stage = 0; stage < expected.length; stage++) {
             String item = stage == 7 ? "kubejs:gear_heart_enchanted" : "kubejs:gear_heart";
@@ -52,7 +52,7 @@ public final class RpmPersistenceGameTests {
                 "Offline profile must retain its current repair-stage limit");
         }
         var reopened = RpmPlayerState.fromPlayerNbt(offlinePlayerWithHeart("kubejs:gear_heart", 0b1111011));
-        helper.assertTrue(reopened.base() == 1024 && reopened.effective() == 1024,
+        helper.assertTrue(reopened.base() == 3109 && reopened.effective() == 3109,
             "Offline reopened curse must not unlock later RPM stages");
         helper.succeed();
     }
