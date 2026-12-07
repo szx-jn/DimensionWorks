@@ -2,16 +2,11 @@ package dev.szx.dimensionworks.rpmlimit;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -23,33 +18,6 @@ import top.theillusivec4.curios.api.type.capability.ICurio;
 /** NeoForge and Curios event bridge for Gear Heart behaviour and tooltips. */
 public final class GearHeartForgeEvents {
 
-    private static final String[] CURSE_KEYS = {
-        "tooltip.kubejs.gear_heart.curse.rotation_speed",
-        "tooltip.kubejs.gear_heart.curse.create_capacity",
-        "tooltip.kubejs.gear_heart.curse.mek_ore_operations",
-        "tooltip.kubejs.gear_heart.curse.ae_crafting_jobs",
-        "tooltip.kubejs.gear_heart.curse.cross_process",
-        "tooltip.kubejs.gear_heart.curse.active_machines",
-        "tooltip.kubejs.gear_heart.curse.final_production"
-    };
-    private static final int[] CURSE_BITS = {
-        GearHeartState.ROTATION_SPEED,
-        GearHeartState.CREATE_CAPACITY,
-        GearHeartState.MEK_ORE_OPERATIONS,
-        GearHeartState.AE_CRAFTING_JOBS,
-        GearHeartState.CROSS_PROCESS,
-        GearHeartState.ACTIVE_MACHINES,
-        GearHeartState.FINAL_PRODUCTION
-    };
-    private static final String[] REPAIRED_KEYS = {
-        "tooltip.kubejs.gear_heart.repaired.rotation_speed",
-        "tooltip.kubejs.gear_heart.repaired.create_capacity",
-        "tooltip.kubejs.gear_heart.repaired.mek_ore_operations",
-        "tooltip.kubejs.gear_heart.repaired.ae_crafting_jobs",
-        "tooltip.kubejs.gear_heart.repaired.cross_process",
-        "tooltip.kubejs.gear_heart.repaired.active_machines",
-        "tooltip.kubejs.gear_heart.repaired.final_production"
-    };
 
     private GearHeartForgeEvents() {}
 
