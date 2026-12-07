@@ -158,6 +158,17 @@ public final class GearHeartState {
         return 1.0D + (double) repairStage(repairedMask) / REPAIR_STAGES;
     }
 
+    /** Haste II at the base stage, then III, IV and V at two-stage intervals. */
+    public static int hasteAmplifier(int stage) {
+        int boundedStage = Math.max(0, Math.min(REPAIR_STAGES, stage));
+        return boundedStage < 2 ? 1 : boundedStage < 4 ? 2 : boundedStage < 6 ? 3 : 4;
+    }
+
+    /** Gear Heart interaction reach starts at +3 blocks and gains one per reconstruction. */
+    public static double interactionReachBonus(int stage) {
+        return 3.0D + Math.max(0, Math.min(REPAIR_STAGES, stage));
+    }
+
     /**
      * Max-health bonus in health points. The first six chips add 3 HP (1.5 hearts)
      * each; the seventh adds 2 HP (one heart), reaching exactly 40 HP / 20 hearts.
