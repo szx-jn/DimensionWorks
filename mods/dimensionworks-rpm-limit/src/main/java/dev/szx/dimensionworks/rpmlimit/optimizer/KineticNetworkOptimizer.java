@@ -351,6 +351,9 @@ public final class KineticNetworkOptimizer {
             }
         }
         invalidate(network);
+        // Publish even when capacity/stress totals are unchanged: the network-size RPM ceiling
+        // and the value displayed by goggles still changed.
+        PENDING_PUBLICATIONS.add(network);
         // Create.add already marks the added member dirty, and remove marks one remaining member
         // dirty. During a synchronous propagation batch, defer the full member publication to
         // the batch boundary instead of finding another member after every individual mutation.
@@ -376,6 +379,9 @@ public final class KineticNetworkOptimizer {
             cache.publishedOverloadKnown = false;
             cache.calculatedOverloadKnown = false;
             invalidate(network);
+            // A pruned member can change the network RPM ceiling even when SU and stress totals
+            // happen to remain numerically equal. Publish the new size-dependent limit once at tick end.
+            PENDING_PUBLICATIONS.add(network);
         }
     }
 
