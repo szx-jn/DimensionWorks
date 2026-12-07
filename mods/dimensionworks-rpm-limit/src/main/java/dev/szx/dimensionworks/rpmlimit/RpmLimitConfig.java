@@ -35,7 +35,7 @@ public final class RpmLimitConfig {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
 
         builder.push("rpm");
-        DEFAULT_RPM = builder.defineInRange("defaultRpm", 32, 1, 10240);
+        DEFAULT_RPM = builder.defineInRange("defaultRpm", 10240, 1, 10240);
         MAX_RPM = builder.defineInRange("maxRpm", 10240, 1, 10240);
         CACHE_INTERVAL_TICKS = builder.comment("12 ticks = 0.6 seconds")
             .defineInRange("cacheIntervalTicks", 12, 1, 200);
