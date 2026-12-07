@@ -19,7 +19,7 @@ public final class RpmLimitConfig {
     public static final ModConfigSpec.IntValue OVERSPEED_DEFAULT_SATURATION;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> OVERSPEED_CLASS_WHITELIST;
 
-    public static final ModConfigSpec.IntValue GEAR_HEART_ROTATION_CURSED_RPM;
+    public static final ModConfigSpec.IntValue GEAR_HEART_ROTATION_INITIAL_RPM;
     public static final ModConfigSpec.IntValue GEAR_HEART_ROTATION_RELEASED_RPM;
     public static final ModConfigSpec.IntValue GEAR_HEART_CREATE_CAPACITY_CURSED_SU;
     public static final ModConfigSpec.IntValue GEAR_HEART_MEK_ORE_OPERATIONS_CURSED_PER_SECOND;
@@ -74,10 +74,10 @@ public final class RpmLimitConfig {
         builder.pop();
 
         builder.push("gearHeart");
-        GEAR_HEART_ROTATION_CURSED_RPM = builder
-            .defineInRange("rotationCursedRpm", 32, 1, 10240);
+        GEAR_HEART_ROTATION_INITIAL_RPM = builder
+            .defineInRange("rotationInitialRpm", 256, 1, 10240);
         GEAR_HEART_ROTATION_RELEASED_RPM = builder
-            .comment("Final RPM ceiling; stages 1-6 use fixed limits of 512, 1024, 2048, 4096, 5120 and 8192 RPM.")
+            .comment("Final RPM ceiling; all seven reconstruction stages linearly interpolate from the initial ceiling.")
             .defineInRange("rotationReleasedRpm", 10240, 1, 10240);
         GEAR_HEART_CREATE_CAPACITY_CURSED_SU = builder
             .defineInRange("createCapacityCursedSu", 4096, 1, Integer.MAX_VALUE);
@@ -104,7 +104,7 @@ public final class RpmLimitConfig {
 
     public static int gearHeartRotationLimit(int repairedMask) {
         return Math.min(MAX_RPM.get(), GearHeartState.rotationLimit(repairedMask,
-            GEAR_HEART_ROTATION_CURSED_RPM.get(), GEAR_HEART_ROTATION_RELEASED_RPM.get()));
+            GEAR_HEART_ROTATION_INITIAL_RPM.get(), GEAR_HEART_ROTATION_RELEASED_RPM.get()));
     }
 
     private RpmLimitConfig() {}

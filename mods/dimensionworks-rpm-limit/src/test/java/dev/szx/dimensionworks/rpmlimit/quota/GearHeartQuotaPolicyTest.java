@@ -9,7 +9,7 @@ class GearHeartQuotaPolicyTest {
 
     @Test
     void exposesCursedLimits() {
-        assertEquals(32.0, GearHeartQuotaPolicy.limit(GearHeartQuotaType.ROTATION_SPEED, 0));
+        assertEquals(256.0, GearHeartQuotaPolicy.limit(GearHeartQuotaType.ROTATION_SPEED, 0));
         assertEquals(4096.0, GearHeartQuotaPolicy.limit(GearHeartQuotaType.CREATE_CAPACITY, 0));
         assertEquals(8.0, GearHeartQuotaPolicy.limit(GearHeartQuotaType.MEK_ORE_OPERATIONS, 0));
         assertEquals(1.0, GearHeartQuotaPolicy.limit(GearHeartQuotaType.AE_CRAFTING_JOBS, 0));
@@ -20,7 +20,7 @@ class GearHeartQuotaPolicyTest {
 
     @Test
     void appliesRepairedLimitsPerStage() {
-        assertEquals(512.0, GearHeartQuotaPolicy.limit(
+        assertEquals(1682.0, GearHeartQuotaPolicy.limit(
             GearHeartQuotaType.ROTATION_SPEED, GearHeartStateBits.ROTATION_SPEED));
         assertTrue(GearHeartQuotaPolicy.isReleased(
             GearHeartQuotaType.CREATE_CAPACITY, GearHeartStateBits.CREATE_CAPACITY));

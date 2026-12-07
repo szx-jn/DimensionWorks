@@ -13,7 +13,7 @@ public final class GearHeartQuotaPolicy {
         }
 
         return switch (type) {
-            case ROTATION_SPEED -> GearHeartState.rotationLimit(repairedMask, 32, 10240);
+            case ROTATION_SPEED -> GearHeartState.rotationLimit(repairedMask, 256, 10240);
             case CREATE_CAPACITY -> GearHeartState.isRepairApplied(
                 repairedMask, GearHeartState.CREATE_CAPACITY)
                 ? Double.POSITIVE_INFINITY : 4096.0D;

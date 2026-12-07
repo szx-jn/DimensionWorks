@@ -85,18 +85,20 @@ public final class GearHeartForgeEvents {
 
         boolean fullyReleased = GearHeartState.isFullyReleased(stack);
         int repairedMask = fullyReleased ? GearHeartState.ALL_CURSES : GearHeartState.getRepairedMask(stack);
+        int stage = GearHeartState.repairStage(repairedMask);
         event.getToolTip().add(Component.empty());
         event.getToolTip().add(Component.translatable("tooltip.kubejs.gear_heart.base")
             .withStyle(ChatFormatting.GREEN));
-        event.getToolTip().add(Component.translatable(fullyReleased
-            ? "tooltip.kubejs.gear_heart.blessed_reach" : "tooltip.kubejs.gear_heart.reach")
+        event.getToolTip().add(Component.translatable("tooltip.kubejs.gear_heart.reach_dynamic",
+            (int) GearHeartState.interactionReachBonus(stage)).withStyle(ChatFormatting.GREEN));
+        event.getToolTip().add(Component.translatable("tooltip.kubejs.gear_heart.haste_dynamic",
+            GearHeartState.hasteAmplifier(stage) + 1).withStyle(ChatFormatting.GREEN));
+        event.getToolTip().add(Component.translatable("tooltip.kubejs.gear_heart.attack_multiplier",
+            String.format(java.util.Locale.ROOT, "%.2f", GearHeartState.attackDamageMultiplier(repairedMask)))
             .withStyle(ChatFormatting.GREEN));
-        event.getToolTip().add(Component.translatable(fullyReleased
-            ? "tooltip.kubejs.gear_heart.blessed_haste" : "tooltip.kubejs.gear_heart.haste")
+        event.getToolTip().add(Component.translatable("tooltip.kubejs.gear_heart.max_health",
+            String.format(java.util.Locale.ROOT, "%.1f", GearHeartState.maxHealthBonus(repairedMask) / 2.0D))
             .withStyle(ChatFormatting.GREEN));
-        event.getToolTip().add(Component.translatable(fullyReleased
-            ? "tooltip.kubejs.gear_heart.damage_bonus" : "tooltip.kubejs.gear_heart.damage_penalty")
-            .withStyle(fullyReleased ? ChatFormatting.GREEN : ChatFormatting.RED));
         event.getToolTip().add(Component.translatable("tooltip.kubejs.gear_heart.night_vision")
             .withStyle(ChatFormatting.GREEN));
         event.getToolTip().add(Component.translatable("tooltip.kubejs.gear_heart.rotation_stage",
