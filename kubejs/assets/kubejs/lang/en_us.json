@@ -20,7 +20,7 @@
   "item.kubejs.gear_heart_repair_fragment_6": "Machine Scheduling Reconstruction Chip",
   "item.kubejs.gear_heart_repair_fragment_6.tooltip": "Reconstruction 6: improve active-machine capacity; attack damage reaches 1.86x and maximum health increases by 9 hearts total.",
   "item.kubejs.gear_heart_repair_fragment_7": "Final Production Reconstruction Chip",
-  "item.kubejs.gear_heart_repair_fragment_7.tooltip": "Reconstruction 7: remove the final-production bottleneck; reach 2x attack damage and 20 hearts of maximum health.",
+  "item.kubejs.gear_heart_repair_fragment_7.tooltip": "Reconstruction 7: remove the final-production bottleneck; reach +10 blocks of interaction range, Haste V, 2x attack damage, and 20 hearts of maximum health.",
   "tooltip.kubejs.gear_heart.base": "Trinket effects",
   "tooltip.kubejs.gear_heart.reach_dynamic": "Interaction range +%s blocks",
   "tooltip.kubejs.gear_heart.haste_dynamic": "Haste %s",
