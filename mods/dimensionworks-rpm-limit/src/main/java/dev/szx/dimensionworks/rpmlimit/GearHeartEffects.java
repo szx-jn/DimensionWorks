@@ -84,34 +84,19 @@ public final class GearHeartEffects {
     }
 
     public static int activeQuotaMask(UUID owner) {
-        return owner == null ? 0 : ACTIVE_QUOTA_MASKS.getOrDefault(owner, 0);
+        return GearHeartState.ALL_CURSES;
     }
 
     public static boolean anyQuotaUnreleased(int quotaBit) {
-        synchronized (ACTIVE_QUOTA_MASKS) {
-            for (int mask : ACTIVE_QUOTA_MASKS.values()) {
-                if ((mask & quotaBit) == 0) {
-                    return true;
-                }
-            }
-        }
         return false;
     }
 
     public static boolean hasQuota(UUID owner) {
-        return owner != null && ACTIVE_QUOTA_MASKS.containsKey(owner);
+        return false;
     }
 
     public static Set<UUID> unreleasedOwners(int quotaBit) {
-        Set<UUID> owners = new LinkedHashSet<>();
-        synchronized (ACTIVE_QUOTA_MASKS) {
-            for (Map.Entry<UUID, Integer> entry : ACTIVE_QUOTA_MASKS.entrySet()) {
-                if ((entry.getValue() & quotaBit) == 0) {
-                    owners.add(entry.getKey());
-                }
-            }
-        }
-        return owners;
+        return Set.of();
     }
 
     public static boolean tryQuotaForOwners(Collection<UUID> owners, GearHeartQuotaType type,
