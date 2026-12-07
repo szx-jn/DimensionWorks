@@ -5,7 +5,10 @@ StartupEvents.registry('item', event => {
     .maxStackSize(1)
     .rarity('epic')
     .glow(false)
-    .texture('kubejs:item/gear_heart_normal')
+    .modelGenerator(model => {
+      model.parent('minecraft:item/generated')
+      model.texture('layer0', 'kubejs:item/gear_heart_normal')
+    })
 })
 
 StartupEvents.registry('item', event => {
