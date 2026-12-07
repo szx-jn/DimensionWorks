@@ -42,6 +42,14 @@ class NetworkSizePenaltyTest {
         assertEquals(0.5F, NetworkSizePenalty.capacityLimit(0.5F, 1100), 0.0001F);
     }
 
+
+    @Test
+    void suCeilingNeverRisesAtTheOneSuFloor() {
+        assertEquals(1.0F, NetworkSizePenalty.capacityLimit(1_000.0F, 1000), 0.0001F);
+        assertEquals(1.0F, NetworkSizePenalty.capacityLimit(1_000.0F, 1001), 0.0001F);
+        assertEquals(1.0F, NetworkSizePenalty.capacityLimit(1_000.0F, 1100), 0.0001F);
+    }
+
     @Test
     void suCeilingNeverExceedsNaturalCapacity() {
         for (int size = 750; size <= 1200; size++) {
