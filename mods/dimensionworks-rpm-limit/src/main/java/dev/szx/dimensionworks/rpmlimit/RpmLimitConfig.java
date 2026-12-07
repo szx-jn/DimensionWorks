@@ -74,6 +74,7 @@ public final class RpmLimitConfig {
         builder.pop();
 
         builder.push("gearHeart");
+        builder.comment("Legacy compatibility settings only. Gear Heart curses and industrial quotas are disabled; these values are ignored.");
         GEAR_HEART_ROTATION_CURSED_RPM = builder
             .defineInRange("rotationCursedRpm", 32, 1, 10240);
         GEAR_HEART_ROTATION_RELEASED_RPM = builder
