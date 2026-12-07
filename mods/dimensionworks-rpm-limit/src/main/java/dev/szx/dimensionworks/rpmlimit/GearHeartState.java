@@ -161,7 +161,7 @@ public final class GearHeartState {
     /** Haste II at the base stage, then III, IV and V at two-stage intervals. */
     public static int hasteAmplifier(int stage) {
         int boundedStage = Math.max(0, Math.min(REPAIR_STAGES, stage));
-        return boundedStage < 2 ? 1 : boundedStage < 4 ? 2 : boundedStage < 6 ? 3 : 4;
+        return boundedStage < 2 ? 1 : boundedStage < 4 ? 2 : boundedStage < 7 ? 3 : 4;
     }
 
     /** Gear Heart interaction reach starts at +3 blocks and gains one per reconstruction. */
