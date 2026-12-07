@@ -60,10 +60,11 @@ public final class GearHeartEffects {
         ItemStack heart = maybeHeart.get();
         GearHeartMilestones.record(player.getPersistentData(), heart);
         boolean fullyReleased = GearHeartState.isFullyReleased(heart);
-        applyBaseBonuses(player, fullyReleased);
         int reconstructionMask = fullyReleased
             ? GearHeartState.ALL_CURSES : GearHeartState.getRepairedMask(heart);
-        applyReconstructionBonuses(player, GearHeartState.repairStage(reconstructionMask));
+        int stage = GearHeartState.repairStage(reconstructionMask);
+        applyBaseBonuses(player, stage);
+        applyReconstructionBonuses(player, stage);
         syncQuotaState(player, heart);
         if (fullyReleased || !GearHeartState.isCursed(heart)) {
             clearCurses(player);
@@ -256,18 +257,19 @@ public final class GearHeartEffects {
         removeBaseBonuses(player);
     }
 
-    private static void applyBaseBonuses(ServerPlayer player, boolean fullyReleased) {
-        boolean previouslyReleased = player.getPersistentData().getBoolean(BONUS_RELEASED_KEY);
-        if (previouslyReleased != fullyReleased) {
-            removeHeartEffect(player, MobEffects.DIG_SPEED, previouslyReleased ? 2 : 1);
-        }
+    private static void applyBaseBonuses(ServerPlayer player, int stage) {
         player.getPersistentData().putBoolean(BONUS_STATE_KEY, true);
-        player.getPersistentData().putBoolean(BONUS_RELEASED_KEY, fullyReleased);
-        double reach = fullyReleased ? 4.0D : 2.0D;
+        player.getPersistentData().putBoolean(BONUS_RELEASED_KEY, stage == GearHeartState.REPAIR_STAGES);
+
+        // Base reach is +3 blocks; each completed reconstruction adds exactly one more.
+        double reach = 3.0D + stage;
         addModifier(player, Attributes.BLOCK_INTERACTION_RANGE, BLOCK_REACH_ID, reach);
         addModifier(player, Attributes.ENTITY_INTERACTION_RANGE, ENTITY_REACH_ID, reach);
 
-        ensureHeartEffect(player, MobEffects.DIG_SPEED, fullyReleased ? 2 : 1);
+        // Haste progresses in three deliberate milestones: II -> III -> IV -> V.
+        int hasteAmplifier = stage < 2 ? 1 : stage < 4 ? 2 : stage < 6 ? 3 : 4;
+        ensureHeartEffect(player, MobEffects.DIG_SPEED, hasteAmplifier);
+        // Night Vision remains I for every reconstruction stage.
         ensureHeartEffect(player, MobEffects.NIGHT_VISION, 0);
     }
 
