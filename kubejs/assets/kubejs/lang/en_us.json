@@ -3,7 +3,7 @@
   "item.kubejs.incomplete_energy_plate.tooltip": "Continue the filling, material assembly, and pressing steps.",
   "item.kubejs.dimension_key": "Dimension Key",
   "item.kubejs.dimension_key.tooltip": "Right-click to enter the logistics dimension; your original main-hand item is returned on arrival.",
-  "item.kubejs.gear_heart": "Gear Heart",
+  "item.kubejs.gear_heart": "Strange Heart",
   "item.kubejs.gear_heart.tooltip": "A supreme creation damaged by industrial curses. Use the seven reconstruction chips in order to remove its bottlenecks and strengthen the Gear Heart.",
   "item.kubejs.gear_heart_enchanted": "Unchained Gear Heart",
   "item.kubejs.gear_heart_enchanted.tooltip": "All seven reconstructions are complete: 10,240 RPM, 2x attack damage, and 20 hearts of maximum health.",
