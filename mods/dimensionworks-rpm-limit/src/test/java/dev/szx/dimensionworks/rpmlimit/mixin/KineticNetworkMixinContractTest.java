@@ -79,6 +79,46 @@ class KineticNetworkMixinContractTest {
         assertTrue(optimizer.contains("cache.publishedOverloadKnown = false;"));
     }
 
+
+    @Test
+    void networkSizePenaltyUsesCreateSizeIncludingUnloadedMembers() throws IOException {
+        String rpmLimit = Files.readString(Path.of(
+            "src/main/java/dev/szx/dimensionworks/rpmlimit/optimizer/NetworkRpmLimit.java"));
+        String capacity = Files.readString(Path.of(
+            "src/main/java/dev/szx/dimensionworks/rpmlimit/quota/CreateCapacityRegistry.java"));
+
+        assertTrue(rpmLimit.contains("int physicalSize = network.getSize();"));
+        assertTrue(rpmLimit.contains("physicalSize--"));
+        assertTrue(rpmLimit.contains("NetworkSizePenalty.rpmLimit(ownerLimit, cached.physicalSize())"));
+        assertTrue(capacity.contains("NetworkSizePenalty.capacityLimit(ownerLimitedCapacity, network.getSize())"));
+    }
+
+    @Test
+    void networkRpmLimitIsAddedThroughTheCreateGoggleInformationCallback() throws IOException {
+        String source = Files.readString(Path.of(
+            "src/main/java/dev/szx/dimensionworks/rpmlimit/mixin/KineticBlockEntityMixin.java"));
+
+        assertTrue(source.contains("@Inject(method = \"addToGoggleTooltip\""));
+        assertTrue(source.contains("NetworkRpmLimit.limit(self)"));
+        assertTrue(source.contains("gui.stressometer.network_rpm_limit"));
+    }
+
+
+    @Test
+    void topologyChangesPublishSizeLimitsEvenWhenCapacityAndStressAreUnchanged() throws IOException {
+        String optimizer = Files.readString(Path.of(
+            "src/main/java/dev/szx/dimensionworks/rpmlimit/optimizer/KineticNetworkOptimizer.java"));
+
+        int pruned = optimizer.indexOf("public static void onMemberPruned(");
+        int loaded = optimizer.indexOf("public static void onMemberLoadedSilently(", pruned);
+        int topology = optimizer.indexOf("public static void onTopologyChanged(");
+        int following = optimizer.indexOf("public static void onMemberPruned(", topology);
+        assertTrue(pruned >= 0 && loaded > pruned);
+        assertTrue(topology >= 0 && following > topology);
+        assertTrue(optimizer.substring(pruned, loaded).contains("PENDING_PUBLICATIONS.add(network)"));
+        assertTrue(optimizer.substring(topology, following).contains("PENDING_PUBLICATIONS.add(network)"));
+    }
+
     private static int occurrences(String source, String needle) {
         int count = 0;
         int offset = 0;

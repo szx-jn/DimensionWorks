@@ -7,6 +7,7 @@ import dev.szx.dimensionworks.rpmlimit.OverspeedBonus;
 import dev.szx.dimensionworks.rpmlimit.RpmLimitManager;
 import dev.szx.dimensionworks.rpmlimit.RpmLimitMath;
 import dev.szx.dimensionworks.rpmlimit.optimizer.KineticNetworkOptimizer;
+import dev.szx.dimensionworks.rpmlimit.optimizer.NetworkRpmLimit;
 import dev.szx.dimensionworks.rpmlimit.optimizer.KineticPersistence;
 import com.simibubi.create.content.kinetics.KineticNetwork;
 import org.spongepowered.asm.mixin.injection.Redirect;
@@ -123,6 +124,25 @@ public abstract class KineticBlockEntityMixin {
             return;
         CreateLang.translate("gui.stressometer.overspeed_batch",
                 OverspeedBonus.formatMultiplier(multiplier))
+            .style(ChatFormatting.AQUA)
+            .forGoggles(tooltip);
+        cir.setReturnValue(true);
+    }
+
+    /**
+     * Create's goggle-information callback is the path used by goggles overlays (including
+     * tab-based engineer goggles). The hover-tooltip callback above is a different API.
+     */
+    @Inject(method = "addToGoggleTooltip", at = @At("RETURN"), cancellable = true, remap = false)
+    private void dimensionworks$networkRpmLimitGoggleTooltip(List<Component> tooltip,
+                                                              boolean isPlayerSneaking,
+                                                              CallbackInfoReturnable<Boolean> cir) {
+        KineticBlockEntity self = (KineticBlockEntity) (Object) this;
+        if (!self.hasNetwork()) {
+            return;
+        }
+        int limit = NetworkRpmLimit.limit(self);
+        CreateLang.translate("gui.stressometer.network_rpm_limit", limit)
             .style(ChatFormatting.AQUA)
             .forGoggles(tooltip);
         cir.setReturnValue(true);
