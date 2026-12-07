@@ -5,6 +5,7 @@ import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import dev.szx.dimensionworks.rpmlimit.GearHeartState;
 import dev.szx.dimensionworks.rpmlimit.GearHeartEffects;
 import dev.szx.dimensionworks.rpmlimit.RpmLimitConfig;
+import dev.szx.dimensionworks.rpmlimit.optimizer.NetworkSizePenalty;
 
 import java.util.Collections;
 import java.util.HashMap;
@@ -84,7 +85,8 @@ public final class CreateCapacityRegistry {
         if (!Double.isFinite(scaledTotal) || scaledTotal < 0.0D) {
             return 0.0F;
         }
-        return (float) Math.min(naturalCapacity, scaledTotal);
+        float ownerLimitedCapacity = (float) Math.min(naturalCapacity, scaledTotal);
+        return NetworkSizePenalty.capacityLimit(ownerLimitedCapacity, network.getSize());
     }
 
     static float applyOwnerQuota(Map<UUID, Double> raw, UUID owner, float naturalCapacity,
