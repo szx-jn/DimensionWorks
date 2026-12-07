@@ -239,7 +239,7 @@ public final class EnergyClientProbe {
         var player=level.getServer().getPlayerList().getPlayers().get(0);
         // Gear Heart industrial quotas are retired; this fixture starts unrestricted.
         dev.szx.dimensionworks.rpmlimit.GearHeartEffects.tickPlayer(player);
-        check("endgame fixture has repaired industrial quotas", !dev.szx.dimensionworks.rpmlimit.GearHeartEffects.hasQuota(player.getUUID()));
+        check("Gear Heart industrial quotas are disabled", !dev.szx.dimensionworks.rpmlimit.GearHeartEffects.hasQuota(player.getUUID()));
         dev.szx.dimensionworks.rpmlimit.RpmLimitManager.setLimit(player,10240);
         player.getAbilities().flying=true;player.onUpdateAbilities();player.connection.teleport(12,125,18,180,20);
         checkCoverage(level);
