@@ -8,9 +8,10 @@ import dev.szx.dimensionworks.rpmlimit.api.IRuntimeKineticMember;
 import java.util.Map;
 import java.util.WeakHashMap;
 
-/** Cache only topology/owner limits, never the current speed or overload flag. */
+/** Cache topology size and owner limits, never the current speed or overload flag. */
 public final class NetworkRpmLimit {
-    private static final Map<KineticNetwork, Integer> LIMITS = new WeakHashMap<>();
+    private record CachedLimit(int ownerLimit, int physicalSize) {}
+    private static final Map<KineticNetwork, CachedLimit> LIMITS = new WeakHashMap<>();
     private NetworkRpmLimit() {}
     public static int limit(KineticBlockEntity member) {
         if (member.getLevel() == null || !member.hasNetwork()) return RpmLimitManager.fallbackIndividualLimit(member);
@@ -19,25 +20,30 @@ public final class NetworkRpmLimit {
             return synced > 0 ? synced : RpmLimitManager.fallbackIndividualLimit(member);
         }
         KineticNetwork network = member.getOrCreateNetwork();
-        Integer cached = LIMITS.get(network);
+        CachedLimit cached = LIMITS.get(network);
         if (cached == null) {
             int minimum = Integer.MAX_VALUE;
+            // Create's size includes its persisted unloaded-member balance. Runtime adapters are
+            // synthetic graph members, not physical structures, and are excluded from the count.
+            int physicalSize = network.getSize();
             for (KineticBlockEntity participant : network.members.keySet()) {
-                // Runtime adapters inherit the network's limit; their synthetic BE has no owner.
-                if (!(participant instanceof IRuntimeKineticMember) && RpmLimitManager.directOwner(participant) != null
+                if (participant instanceof IRuntimeKineticMember) {
+                    physicalSize--;
+                    continue;
+                }
+                if (RpmLimitManager.directOwner(participant) != null
                     && participant.getLevel() != null
                     && !participant.isRemoved() && participant.getLevel().hasChunkAt(participant.getBlockPos())
                     && participant.getLevel().getBlockEntity(participant.getBlockPos()) == participant)
                     minimum = Math.min(minimum, RpmLimitManager.individualLimit(participant));
             }
-            cached = minimum == Integer.MAX_VALUE ? RpmLimitConfig.DEFAULT_RPM.get() : minimum;
+            int ownerLimit = minimum == Integer.MAX_VALUE ? RpmLimitConfig.DEFAULT_RPM.get() : minimum;
+            cached = new CachedLimit(ownerLimit, Math.max(0, physicalSize));
             LIMITS.put(network, cached);
         }
-        int ownerLimit = RpmLimitManager.directOwner(member) == null ? cached
-            : Math.min(RpmLimitManager.fallbackIndividualLimit(member), cached);
-        // getSize() includes Create's persisted unloaded-member balance, so chunk unloading
-        // cannot reduce the penalty or provide a way around the network ceiling.
-        return NetworkSizePenalty.rpmLimit(ownerLimit, network.getSize());
+        int ownerLimit = RpmLimitManager.directOwner(member) == null ? cached.ownerLimit()
+            : Math.min(RpmLimitManager.fallbackIndividualLimit(member), cached.ownerLimit());
+        return NetworkSizePenalty.rpmLimit(ownerLimit, cached.physicalSize());
     }
     public static void invalidate(KineticNetwork network) { LIMITS.remove(network); }
 }
