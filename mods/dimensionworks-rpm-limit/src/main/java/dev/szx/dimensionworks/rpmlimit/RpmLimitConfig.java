@@ -74,7 +74,7 @@ public final class RpmLimitConfig {
         builder.pop();
 
         builder.push("gearHeart");
-        GEAR_HEART_ROTATION_CURSED_RPM = builder
+        GEAR_HEART_ROTATION_INITIAL_RPM = builder
             .defineInRange("rotationInitialRpm", 256, 1, 10240);
         GEAR_HEART_ROTATION_RELEASED_RPM = builder
             .comment("Final RPM ceiling; all seven reconstruction stages linearly interpolate from the initial ceiling.")
@@ -104,7 +104,7 @@ public final class RpmLimitConfig {
 
     public static int gearHeartRotationLimit(int repairedMask) {
         return Math.min(MAX_RPM.get(), GearHeartState.rotationLimit(repairedMask,
-            GEAR_HEART_ROTATION_CURSED_RPM.get(), GEAR_HEART_ROTATION_RELEASED_RPM.get()));
+            GEAR_HEART_ROTATION_INITIAL_RPM.get(), GEAR_HEART_ROTATION_RELEASED_RPM.get()));
     }
 
     private RpmLimitConfig() {}
