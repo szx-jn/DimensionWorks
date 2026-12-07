@@ -71,6 +71,18 @@ class GearHeartStateTest {
     }
 
     @Test
+    void utilityBonusesProgressAsDesigned() {
+        int[] hasteLevels = {2, 2, 3, 3, 4, 4, 5, 5};
+        for (int stage = 0; stage <= GearHeartState.REPAIR_STAGES; stage++) {
+            assertEquals(hasteLevels[stage], GearHeartState.hasteAmplifier(stage) + 1);
+            assertEquals(3.0D + stage, GearHeartState.interactionReachBonus(stage), 0.000001D);
+        }
+        assertEquals(1, GearHeartState.hasteAmplifier(-10) + 1);
+        assertEquals(5, GearHeartState.hasteAmplifier(99) + 1);
+        assertEquals(10.0D, GearHeartState.interactionReachBonus(99), 0.000001D);
+    }
+
+    @Test
     void configOnlyContainsTheSevenIndustrialQuotaFamilies() throws IOException {
         String source = Files.readString(Path.of(
             "src/main/java/dev/szx/dimensionworks/rpmlimit/RpmLimitConfig.java"));
