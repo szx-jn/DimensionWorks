@@ -53,8 +53,15 @@ final class PlayerRpmStore {
         try {
             CompoundTag nbt = NbtIo.readCompressed(file.toPath(), NbtAccounter.create(16L * 1024 * 1024));
             RpmPlayerState.Profile profile = RpmPlayerState.fromPlayerNbt(nbt);
-            cache.put(owner, profile.base());
-            offlineEffective.put(owner, profile.effective());
+            int recoveredBase = profile.base();
+            int recoveredEffective = profile.effective();
+            // Migrate the old default/curse RPM cap for players who never set an explicit limit.
+            if (!profile.commandOverride() && recoveredBase < RpmLimitConfig.MAX_RPM.get()) {
+                recoveredBase = RpmLimitConfig.MAX_RPM.get();
+                recoveredEffective = RpmLimitConfig.MAX_RPM.get();
+            }
+            cache.put(owner, recoveredBase);
+            offlineEffective.put(owner, recoveredEffective);
             if (profile.commandOverride()) {
                 commandOverrides.add(owner);
             }
@@ -73,6 +80,10 @@ final class PlayerRpmStore {
         offlineEffective.remove(player.getUUID());
         checkedProfiles.add(player.getUUID());
         RpmPlayerState.restore(d);
+        if (!d.getBoolean(COMMAND_OVERRIDE_KEY) && d.contains(PLAYER_KEY, Tag.TAG_ANY_NUMERIC)
+            && d.getInt(PLAYER_KEY) < RpmLimitConfig.MAX_RPM.get()) {
+            d.putInt(PLAYER_KEY, RpmLimitConfig.MAX_RPM.get());
+        }
         if (!d.getBoolean(INIT_KEY) || !d.contains(PLAYER_KEY, Tag.TAG_ANY_NUMERIC)) {
             if (!d.contains(PLAYER_KEY, Tag.TAG_ANY_NUMERIC)) {
                 d.putInt(PLAYER_KEY, recovered == null ? RpmLimitConfig.DEFAULT_RPM.get() : recovered);
