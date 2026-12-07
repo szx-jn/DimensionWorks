@@ -68,28 +68,61 @@ public final class GearHeartState {
         return isItem(stack, NORMAL_ID);
     }
 
+    /** Legacy compatibility hook: Gear Hearts no longer carry curses. */
     public static boolean isCursed(ItemStack stack) {
-        return isDamagedGearHeart(stack);
+        return false;
     }
 
     public static boolean isBlessed(ItemStack stack) {
         return isEnchantedGearHeart(stack);
     }
 
+    /** The normal Gear Heart is no longer a damaged-state item. */
     public static boolean isDamagedGearHeart(ItemStack stack) {
-        return isItem(stack, NORMAL_ID);
+        return false;
     }
 
-    public static ItemStack createUnrepairedCursedHeart() {
+    /** Creates the clean, normal-texture Gear Heart granted to every player. */
+    public static ItemStack createGearHeart() {
         Item item = BuiltInRegistries.ITEM.getOptional(NORMAL_ID).orElse(null);
-        return item == null ? ItemStack.EMPTY : createUnrepairedCursedHeart(item);
+        return item == null ? ItemStack.EMPTY : new ItemStack(item);
+    }
+
+    /**
+     * Normalizes legacy hearts from older saves. The Gear Heart remains the same bound Curio,
+     * while old curse state and the damaged-model selector are removed.
+     */
+    public static ItemStack normalizeHeart(ItemStack current) {
+        if (!isGearHeart(current)) {
+            return current;
+        }
+        Item normalItem = BuiltInRegistries.ITEM.getOptional(NORMAL_ID).orElse(null);
+        if (normalItem == null) {
+            return current.copy();
+        }
+
+        ItemStack normalized = isNormalGearHeart(current)
+            ? current.copy()
+            : current.transmuteCopy(normalItem, 1);
+        normalized.remove(DataComponents.CUSTOM_MODEL_DATA);
+        if (normalized.has(DataComponents.CUSTOM_DATA)) {
+            CustomData.update(DataComponents.CUSTOM_DATA, normalized,
+                tag -> tag.remove(REPAIRED_MASK_KEY));
+            CompoundTag remaining = normalized.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+            if (remaining.isEmpty()) {
+                normalized.remove(DataComponents.CUSTOM_DATA);
+            }
+        }
+        return normalized;
+    }
+
+    /** Legacy alias retained for save/test compatibility; it now creates a clean heart. */
+    public static ItemStack createUnrepairedCursedHeart() {
+        return createGearHeart();
     }
 
     static ItemStack createUnrepairedCursedHeart(Item item) {
-        ItemStack heart = new ItemStack(item);
-        heart.set(DataComponents.CUSTOM_DATA, CustomData.of(unrepairedCursedHeartTag()));
-        heart.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(1));
-        return heart;
+        return new ItemStack(item);
     }
 
     static boolean shouldFillEmptySlot(ItemStack current) {

@@ -119,26 +119,24 @@ class InRepoModResourceContractTest(unittest.TestCase):
 
 
 class GearHeartRecipeContractTest(unittest.TestCase):
-    def test_repair_fragment_ids_are_concrete_strings(self) -> None:
-        source = (ROOT / "kubejs" / "server_scripts" / "gear_heart_recipes.js").read_text(
+    def test_legacy_repair_fragment_ids_remain_registered_but_not_craftable(self) -> None:
+        recipes = (ROOT / "kubejs" / "server_scripts" / "gear_heart_recipes.js").read_text(
             encoding="utf-8"
         )
-        self.assertNotIn("Array.from(", source)
-        for index in range(1, 8):
-            self.assertIn(f"kubejs:gear_heart_repair_fragment_{index}", source)
+        startup = (ROOT / "kubejs" / "startup_scripts" / "gear_heart.js").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("curse-repair recipes were retired", recipes)
+        self.assertNotIn("ServerEvents.recipes", recipes)
+        self.assertIn("gear_heart_repair_fragment_${index}", startup)
 
-    def test_create_transitional_item_uses_item_stack_json_object(self) -> None:
-        source = (ROOT / "kubejs" / "server_scripts" / "gear_heart_recipes.js").read_text(
+    def test_initial_heart_uses_normal_texture_without_damaged_override(self) -> None:
+        source = (ROOT / "kubejs" / "startup_scripts" / "gear_heart.js").read_text(
             encoding="utf-8"
         )
-        self.assertIn(
-            "transitional_item: { id: 'kubejs:incomplete_gear_heart_repair_fragment_1' }",
-            source,
-        )
-        self.assertNotIn(
-            "transitional_item: 'kubejs:incomplete_gear_heart_repair_fragment_1'",
-            source,
-        )
+        self.assertIn("gear_heart_normal", source)
+        self.assertNotIn("gear_heart_damaged", source)
+        self.assertNotIn("custom_model_data", source)
 
 
 if __name__ == "__main__":

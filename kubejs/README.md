@@ -48,26 +48,13 @@
 
 ## 齿轮之心
 
-`startup_scripts/gear_heart.js` 注册两个最高稀有度的齿轮之心和七个独立贴图的修复碎片；`server_scripts/gear_heart_recipes.js` 提供七个固定 ID 配方。
-四张齿轮之心贴图均为 32x32；所有状态都不启用附魔光效。
-
-| 物品 | `CustomModelData` | 状态 |
-| --- | --- | --- |
-| `kubejs:gear_heart` | `0` | 常态外观，携带七条未修复工业瓶颈 |
-| `kubejs:gear_heart` | `1` | 破损外观，携带同样的七条未修复工业瓶颈 |
-| `kubejs:gear_heart_enchanted` | `0` | 全链释限，不显示工业瓶颈 |
-
-`kubejs:gear_heart` 本身就是带工业瓶颈的物品，不需要手动设置 `CustomModelData`；物品说明会直接列出当前七条工业瓶颈，已破除项在原位置改为绿色效果。
-`kubejs:gear_heart_enchanted` 为全链齿轮之心。`kubejs:gear_heart_repair_fragment_1` 至 `_7` 对应七个固定配方，
-右键已装备的破损齿轮之心必须按 1 到 7 的顺序破除七条工业瓶颈。
-
-`data/curios/` 新增专属 `gear_heart` 槽，只接受齿轮之心；装备后由 RPM Limit 模组拦截
-手动取下并设为死亡保留。未完全修复时提供方块与实体交互距离 +2、急迫 II、夜视 I，造成伤害降低 10%；全链状态改为交互距离 +4、急迫 III、夜视 I，造成伤害提高 50%，不叠加原惩罚。伤害按小数倍率结算，不取整。
-
-初始上限为 32 RPM，七次修复依次使用固定档位 512、1,024、2,048、4,096、5,120、8,192、10,240 RPM。第三项立即移除矿物处理次数额度，第四项立即移除 AE2 自动合成并发额度；其他未修复项继续独立生效。物品说明显示当前连续修复阶段及其转速上限，当前玩家上限由 RPM Limit 按连续修复进度计算。
-工业额度运行效果与破除位写入同一模组，详见 `mods/dimensionworks-rpm-limit/README.md`。
-
-贴图生成流程见 `scripts/README.md`。
+- `startup_scripts/gear_heart.js` 注册齿轮之心物品；玩家登录后由 `dimensionworks-rpm-limit` 自动装备到专属 Curios 槽位。
+- 初始物品 ID 仍为 `kubejs:gear_heart`，中文显示名称为“心脏”，使用正常的 `gear_heart_normal` 贴图，不再切换损坏模型。
+- 旧存档登录时会清除 `CustomModelData` 损坏标记和旧修复进度，同时保留自定义名称、附魔及其他无关物品数据。
+- 齿轮之心保持不可手动摘下、死亡保留；正面效果为交互距离 +2、急迫 II、夜视 I，不再施加伤害惩罚或工业额度。
+- 七项旧诅咒及其 RPM、Create、Mekanism、AE2 和跨工序限制已经停用。原说明位置保留七行淡灰色“待重构……”占位。
+- 旧修复碎片物品继续注册以兼容已有存档，但配方和右键交互已停用；`gear_heart_enchanted` 仅作为旧存档兼容 ID 保留。
+- FTB Quests 只保留初次发现“心脏”的引导，不再要求制作修复碎片或完成旧的七阶段修复线。
 
 ## 洞穴维度工厂数据
 

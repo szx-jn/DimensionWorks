@@ -8,9 +8,6 @@ StartupEvents.registry('item', event => {
     .modelGenerator(model => {
       model.parent('minecraft:item/generated')
       model.texture('layer0', 'kubejs:item/gear_heart_normal')
-      model.override('kubejs:item/gear_heart_damaged', override => {
-        override.predicate('custom_model_data', 1)
-      })
     })
 })
 

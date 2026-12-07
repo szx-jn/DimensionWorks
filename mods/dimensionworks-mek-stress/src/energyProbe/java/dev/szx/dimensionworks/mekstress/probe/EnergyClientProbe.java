@@ -237,10 +237,9 @@ public final class EnergyClientProbe {
         level.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false,eventServer(level));
         for(int x=-1;x<=4;x++) for(int z=-1;z<=2;z++) level.setChunkForced(x,z,true);
         var player=level.getServer().getPlayerList().getPlayers().get(0);
-        // Explicit endgame fixture: preserve real quota code, repair only this disposable test character.
-        for(int bit=1;bit<=64;bit<<=1) dev.szx.dimensionworks.rpmlimit.GearHeartEffects.repairEquippedCurse(player,bit);
+        // Gear Heart industrial quotas are retired; this fixture starts unrestricted.
         dev.szx.dimensionworks.rpmlimit.GearHeartEffects.tickPlayer(player);
-        check("endgame fixture has repaired industrial quotas", !dev.szx.dimensionworks.rpmlimit.GearHeartEffects.hasQuota(player.getUUID()));
+        check("Gear Heart industrial quotas are disabled", !dev.szx.dimensionworks.rpmlimit.GearHeartEffects.hasQuota(player.getUUID()));
         dev.szx.dimensionworks.rpmlimit.RpmLimitManager.setLimit(player,10240);
         player.getAbilities().flying=true;player.onUpdateAbilities();player.connection.teleport(12,125,18,180,20);
         checkCoverage(level);

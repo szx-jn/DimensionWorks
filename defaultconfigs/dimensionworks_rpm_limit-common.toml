@@ -1,6 +1,6 @@
 [rpm]
 	#Range: 1 ~ 10240
-	defaultRpm = 32
+	defaultRpm = 10240
 	#Range: 1 ~ 10240
 	maxRpm = 10240
 	#12 ticks = 0.6 seconds
@@ -27,6 +27,7 @@
 	classWhitelist = []
 
 [gearHeart]
+    # Legacy compatibility settings only; Gear Heart curses and industrial quotas are disabled.
     rotationCursedRpm = 32
     #修复转速固定为 512、1024、2048、4096、5120、8192、10240 RPM；此值限制修复档位上限。
     rotationReleasedRpm = 10240

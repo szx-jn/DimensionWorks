@@ -2,16 +2,11 @@ package dev.szx.dimensionworks.rpmlimit;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -23,33 +18,6 @@ import top.theillusivec4.curios.api.type.capability.ICurio;
 /** NeoForge and Curios event bridge for Gear Heart behaviour and tooltips. */
 public final class GearHeartForgeEvents {
 
-    private static final String[] CURSE_KEYS = {
-        "tooltip.kubejs.gear_heart.curse.rotation_speed",
-        "tooltip.kubejs.gear_heart.curse.create_capacity",
-        "tooltip.kubejs.gear_heart.curse.mek_ore_operations",
-        "tooltip.kubejs.gear_heart.curse.ae_crafting_jobs",
-        "tooltip.kubejs.gear_heart.curse.cross_process",
-        "tooltip.kubejs.gear_heart.curse.active_machines",
-        "tooltip.kubejs.gear_heart.curse.final_production"
-    };
-    private static final int[] CURSE_BITS = {
-        GearHeartState.ROTATION_SPEED,
-        GearHeartState.CREATE_CAPACITY,
-        GearHeartState.MEK_ORE_OPERATIONS,
-        GearHeartState.AE_CRAFTING_JOBS,
-        GearHeartState.CROSS_PROCESS,
-        GearHeartState.ACTIVE_MACHINES,
-        GearHeartState.FINAL_PRODUCTION
-    };
-    private static final String[] REPAIRED_KEYS = {
-        "tooltip.kubejs.gear_heart.repaired.rotation_speed",
-        "tooltip.kubejs.gear_heart.repaired.create_capacity",
-        "tooltip.kubejs.gear_heart.repaired.mek_ore_operations",
-        "tooltip.kubejs.gear_heart.repaired.ae_crafting_jobs",
-        "tooltip.kubejs.gear_heart.repaired.cross_process",
-        "tooltip.kubejs.gear_heart.repaired.active_machines",
-        "tooltip.kubejs.gear_heart.repaired.final_production"
-    };
 
     private GearHeartForgeEvents() {}
 
@@ -83,90 +51,23 @@ public final class GearHeartForgeEvents {
             return;
         }
 
-        boolean fullyReleased = GearHeartState.isFullyReleased(stack);
-        int repairedMask = fullyReleased ? GearHeartState.ALL_CURSES : GearHeartState.getRepairedMask(stack);
         event.getToolTip().add(Component.empty());
         event.getToolTip().add(Component.translatable("tooltip.kubejs.gear_heart.base")
             .withStyle(ChatFormatting.GREEN));
-        event.getToolTip().add(Component.translatable(fullyReleased
-            ? "tooltip.kubejs.gear_heart.blessed_reach" : "tooltip.kubejs.gear_heart.reach")
+        event.getToolTip().add(Component.translatable("tooltip.kubejs.gear_heart.reach")
             .withStyle(ChatFormatting.GREEN));
-        event.getToolTip().add(Component.translatable(fullyReleased
-            ? "tooltip.kubejs.gear_heart.blessed_haste" : "tooltip.kubejs.gear_heart.haste")
+        event.getToolTip().add(Component.translatable("tooltip.kubejs.gear_heart.haste")
             .withStyle(ChatFormatting.GREEN));
-        event.getToolTip().add(Component.translatable(fullyReleased
-            ? "tooltip.kubejs.gear_heart.damage_bonus" : "tooltip.kubejs.gear_heart.damage_penalty")
-            .withStyle(fullyReleased ? ChatFormatting.GREEN : ChatFormatting.RED));
         event.getToolTip().add(Component.translatable("tooltip.kubejs.gear_heart.night_vision")
             .withStyle(ChatFormatting.GREEN));
-        event.getToolTip().add(Component.translatable("tooltip.kubejs.gear_heart.rotation_stage",
-            GearHeartState.repairStage(repairedMask), RpmLimitConfig.gearHeartRotationLimit(repairedMask))
-            .withStyle(ChatFormatting.AQUA));
-
-        if (fullyReleased) {
-            event.getToolTip().add(Component.empty());
-            event.getToolTip().add(Component.translatable("tooltip.kubejs.gear_heart.blessed_header")
-                .withStyle(ChatFormatting.GOLD));
-            event.getToolTip().add(Component.translatable("tooltip.kubejs.gear_heart.blessed")
-                .withStyle(ChatFormatting.GREEN));
-            return;
-        }
-
-        if (!GearHeartState.isDamagedGearHeart(stack)) {
-            return;
-        }
-
         event.getToolTip().add(Component.empty());
-        event.getToolTip().add(Component.translatable("tooltip.kubejs.gear_heart.curse_header")
-            .withStyle(ChatFormatting.DARK_RED));
-
-        int repaired = GearHeartState.getRepairedMask(stack);
-        for (int i = 0; i < CURSE_KEYS.length; i++) {
-            boolean isRepaired = (repaired & CURSE_BITS[i]) != 0;
-            String key = isRepaired ? REPAIRED_KEYS[i] : CURSE_KEYS[i];
-            MutableComponent line = i == 0
-                ? Component.translatable(key, RpmLimitConfig.gearHeartRotationLimit(repaired))
-                : Component.translatable(key);
-            event.getToolTip().add(line.withStyle(isRepaired ? ChatFormatting.GREEN : ChatFormatting.RED));
+        for (int i = 0; i < 7; i++) {
+            event.getToolTip().add(Component.translatable("tooltip.kubejs.gear_heart.pending_rework")
+                .withStyle(ChatFormatting.GRAY));
         }
     }
 
-    @SubscribeEvent
-    public static void rightClickItem(PlayerInteractEvent.RightClickItem event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)) {
-            return;
-        }
-        if (event.getHand() != InteractionHand.MAIN_HAND) {
-            return;
-        }
-
-        int repairBit = GearHeartState.repairBitForFragment(event.getItemStack());
-        if (repairBit == 0) {
-            return;
-        }
-
-        GearHeartEffects.RepairResult result =
-            GearHeartEffects.repairEquippedCurse(player, repairBit);
-        switch (result) {
-            case REPAIRED -> {
-                if (!player.isCreative()) {
-                    event.getItemStack().shrink(1);
-                }
-                player.displayClientMessage(
-                    Component.translatable("message.kubejs.gear_heart.repair.success"), true
-                );
-            }
-            case ALREADY_REPAIRED -> player.displayClientMessage(
-                Component.translatable("message.kubejs.gear_heart.repair.already_repaired"), true
-            );
-            case NO_TARGET -> player.displayClientMessage(
-                Component.translatable("message.kubejs.gear_heart.repair.no_target"), true
-            );
-        }
-
-        event.setCancellationResult(InteractionResult.SUCCESS);
-        event.setCanceled(true);
-    }
+    // Legacy repair fragments no longer interact with the Gear Heart.
 
     @SubscribeEvent
     public static void applyOutgoingDamageMultiplier(LivingIncomingDamageEvent event) {

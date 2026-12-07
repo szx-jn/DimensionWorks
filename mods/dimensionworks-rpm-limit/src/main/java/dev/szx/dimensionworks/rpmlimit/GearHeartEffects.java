@@ -53,18 +53,17 @@ public final class GearHeartEffects {
             return;
         }
 
-        ItemStack heart = maybeHeart.get();
-        GearHeartMilestones.record(player.getPersistentData(), heart);
-        boolean fullyReleased = GearHeartState.isFullyReleased(heart);
-        applyBaseBonuses(player, fullyReleased);
-        syncQuotaState(player, heart);
-        if (fullyReleased || !GearHeartState.isCursed(heart)) {
-            clearCurses(player);
-            updateQuotaMask(player.getUUID(), null);
-            return;
+        // Gear Heart curses and their industrial quotas have been retired. Preserve the
+        // original positive baseline effects, but never apply penalties or heart RPM caps.
+        applyBaseBonuses(player, false);
+        clearCurses(player);
+        updateQuotaMask(player.getUUID(), null);
+        if (!RpmLimitManager.hasCommandOverride(player)) {
+            int unrestricted = RpmLimitConfig.MAX_RPM.get();
+            if (RpmLimitApi.getLimit(player) != unrestricted) {
+                RpmLimitManager.setGearHeartDefaultLimit(player, unrestricted);
+            }
         }
-
-        updateQuotaMask(player.getUUID(), GearHeartState.getRepairedMask(heart));
     }
 
     private static void updateQuotaMask(UUID owner, Integer mask) {
@@ -85,34 +84,19 @@ public final class GearHeartEffects {
     }
 
     public static int activeQuotaMask(UUID owner) {
-        return owner == null ? 0 : ACTIVE_QUOTA_MASKS.getOrDefault(owner, 0);
+        return GearHeartState.ALL_CURSES;
     }
 
     public static boolean anyQuotaUnreleased(int quotaBit) {
-        synchronized (ACTIVE_QUOTA_MASKS) {
-            for (int mask : ACTIVE_QUOTA_MASKS.values()) {
-                if ((mask & quotaBit) == 0) {
-                    return true;
-                }
-            }
-        }
         return false;
     }
 
     public static boolean hasQuota(UUID owner) {
-        return owner != null && ACTIVE_QUOTA_MASKS.containsKey(owner);
+        return false;
     }
 
     public static Set<UUID> unreleasedOwners(int quotaBit) {
-        Set<UUID> owners = new LinkedHashSet<>();
-        synchronized (ACTIVE_QUOTA_MASKS) {
-            for (Map.Entry<UUID, Integer> entry : ACTIVE_QUOTA_MASKS.entrySet()) {
-                if ((entry.getValue() & quotaBit) == 0) {
-                    owners.add(entry.getKey());
-                }
-            }
-        }
-        return owners;
+        return Set.of();
     }
 
     public static boolean tryQuotaForOwners(Collection<UUID> owners, GearHeartQuotaType type,
@@ -182,16 +166,23 @@ public final class GearHeartEffects {
         boolean changed = false;
         for (int slot = 0; slot < handler.getSlots(); slot++) {
             ItemStack current = handler.getStacks().getStackInSlot(slot);
+            if (GearHeartState.isGearHeart(current)) {
+                ItemStack normalized = GearHeartState.normalizeHeart(current);
+                if (!ItemStack.matches(current, normalized)) {
+                    inventory.setEquippedCurio(GearHeartState.SLOT_ID, slot, normalized);
+                    changed = true;
+                }
+                continue;
+            }
             if (!GearHeartState.shouldFillEmptySlot(current)) {
                 continue;
             }
 
-            ItemStack heart = GearHeartState.createUnrepairedCursedHeart();
+            ItemStack heart = GearHeartState.createGearHeart();
             if (heart.isEmpty()) {
                 continue;
             }
             inventory.setEquippedCurio(GearHeartState.SLOT_ID, slot, heart);
-            syncQuotaState(player, heart);
             changed = true;
         }
         return changed;
@@ -223,7 +214,7 @@ public final class GearHeartEffects {
         if (heart.isEmpty()) {
             return 1.0F;
         }
-        return GearHeartState.isFullyReleased(heart.get()) ? 1.5F : 0.9F;
+        return 1.0F;
     }
 
     private static void syncQuotaState(ServerPlayer player, ItemStack heart) {

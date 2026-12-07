@@ -35,7 +35,7 @@ public final class RpmLimitConfig {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
 
         builder.push("rpm");
-        DEFAULT_RPM = builder.defineInRange("defaultRpm", 32, 1, 10240);
+        DEFAULT_RPM = builder.defineInRange("defaultRpm", 10240, 1, 10240);
         MAX_RPM = builder.defineInRange("maxRpm", 10240, 1, 10240);
         CACHE_INTERVAL_TICKS = builder.comment("12 ticks = 0.6 seconds")
             .defineInRange("cacheIntervalTicks", 12, 1, 200);
@@ -74,6 +74,7 @@ public final class RpmLimitConfig {
         builder.pop();
 
         builder.push("gearHeart");
+        builder.comment("Legacy compatibility settings only. Gear Heart curses and industrial quotas are disabled; these values are ignored.");
         GEAR_HEART_ROTATION_CURSED_RPM = builder
             .defineInRange("rotationCursedRpm", 32, 1, 10240);
         GEAR_HEART_ROTATION_RELEASED_RPM = builder

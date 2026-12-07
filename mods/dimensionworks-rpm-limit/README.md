@@ -18,68 +18,17 @@ The mod declares Create as a `BEFORE` dependency and its Mixin configuration is 
 
 ## 齿轮之心
 
-RPM Limit 模组承载 KubeJS 齿轮之心的工业额度运行时。物品由 `kubejs` 注册，Java 只按装备者 UUID 聚合当前加载且活跃的系统，不扫描卸载区块。
+齿轮之心由 KubeJS 注册为 `kubejs:gear_heart`，通过 Curios 的专用 `gear_heart` 槽位自动给予玩家。物品不可手动摘下，死亡时保留。
 
-- Curios 专属槽 `gear_heart` 只接受 `kubejs:gear_heart` 与 `kubejs:gear_heart_enchanted`；不可手动取下，死亡保留。
-- 玩家每次进入服务器后，登录事件会延后一 tick 检查 `gear_heart` 槽位；空槽自动补发
-  一个 `CustomModelData=1`、修复位掩码为 0 的破损齿轮之心，因此七条额度诅咒全部未修复。
-  已有物品的槽位不会被替换。
-- 未完全修复时提供方块与实体交互距离 +2、急迫 II、夜视 I，造成伤害降低 10%。全链状态改为交互距离 +4、急迫 III、夜视 I，造成伤害提高 50%，不叠加原伤害惩罚；伤害均按小数倍率结算，不取整。
-- 急迫与夜视为无限时长，隐藏粒子并保留图标。状态切换会更新既有距离修饰符及本饰品的急迫等级，保留其他来源的更强效果；跨维度继续向重建的客户端玩家重发当前效果与距离属性。当前效果不使用版本标记或迁移分支。
-- 修复必须按 1 到 7 顺序使用碎片；第七项完成后物品替换为 `kubejs:gear_heart_enchanted`，进入“全链释限”。
-- 完成第二项后在玩家持久数据 `PlayerPersisted.dimensionworks_gear_heart_stage_two` 记录永久里程碑；当前装备完成第二项时记录该里程碑。死亡复制该标记，管理员重新启用诅咒不会撤销已完成的里程碑。
-- 除转速限额外，齿轮之心额度按 `min(齿轮之心额度, 原模组能力)` 应用；修复或最终释限只能移除齿轮之心额度。转速命令值优先于齿轮之心 RPM 限额。
-- 无所有者系统进入共享后备桶，每个仍受诅咒的装备者都要承担共享用量。
+- 新玩家获得正常状态的齿轮之心，物品显示名称为“心脏”，使用 `gear_heart_normal` 贴图。
+- 旧存档登录时自动迁移：旧损坏模型标记与修复进度会被清除；已有自定义名称、附魔和其他无关物品数据会保留。
+- 当前保留的正面效果：方块/实体交互距离 +2、急迫 II、夜视 I；不再施加伤害惩罚或伤害倍率加成。
+- 原七项工业诅咒、RPM 限额、Create 容量额度、Mekanism 处理额度、AE2 合成并发额度、跨工序额度、活跃机器额度及高阶产物额度均已停用。
+- 默认玩家 RPM 上限为仓库硬上限 10,240 RPM；历史非命令覆盖档案会自动迁移。管理员通过 `/dw rpm <player> <limit>` 显式设置的上限继续优先。
+- 物品说明中原诅咒条目位置保留七行淡灰色“待重构……”，作为后续齿轮之心能力系统的占位。
+- 旧修复碎片物品 ID 继续注册，以便旧存档正常加载；相关配方与右键交互已停用，不再参与齿轮之心进度。
 
-管理员可使用统一的 `/dw` 命令管理指定在线玩家已装备的齿轮之心（需要权限等级 2）：
-
-```text
-/dw gearheart status <玩家>
-/dw gearheart curse clear <玩家> <序号 1-7>
-```
-
-`status` 显示七项诅咒的破除进度；`curse clear` 将指定项恢复为未破除状态并立即应用对应限制，转速按首个未修复项之前的连续进度重算，全链个人增益恢复为基础效果。目标玩家必须在线且装备齿轮之心。
-
-### 七阶段
-
-| 阶段 | 诅咒 | 单项修复 | 转速上限 |
-| --- | --- | --- | --- |
-| 1 | 装备者初始网络 32 RPM | 开始按修复阶段提高转速 | 512 RPM |
-| 2 | 全部活跃 Create 网络合计 4,096 SU | 立即移除自有 Create 容量额度 | 1,024 RPM |
-| 3 | Mek 矿物处理 8 次/秒 | 立即移除矿物处理次数额度 | 2,048 RPM |
-| 4 | AE2 自动合成 1 个 | 立即移除自动合成并发额度 | 4,096 RPM |
-| 5 | `gear_heart:cross_process` 16 件/秒 | 128 件/秒 | 5,120 RPM |
-| 6 | Mek/AE2 活跃设备各 8 台 | 各 64 台 | 8,192 RPM |
-| 7 | `gear_heart:final_production` 16 件/秒 | 转换为全链齿轮之心、移除全部工业额度 | 10,240 RPM |
-
-初始上限为 32 RPM，七次修复依次使用固定档位 512、1,024、2,048、4,096、5,120、8,192、10,240 RPM。其他尚未修复的诅咒继续独立生效，修复不会提升原模组实际能力。全链自动取得 10,240 RPM 默认上限。
-
-Create 容量、Mek 处理和 AE2 提交都在真实输出或提交边界先做完整预检；固定间隔令牌桶按玩家与额度类型隔离，同 tick 的多类请求原子提交，拒绝时不消耗输入或令牌。Create、Mek 和 AE2 白名单最终产物在空间模拟通过后才申请第七项额度。
-
-Mek 直接机械供能接受正反两个方向：有效速度按 `abs(RPM)` 收口，Mekanism 机器应力按 `abs(RPM) × 256` 计算，零转速不供能。该行为由 `dimensionworks-mek-stress` 的 `MachinePowerMath` 与输出 Mixin 覆盖。
-
-### 配置（COMMON，`[gearHeart]`）
-
-| 键 | 默认值 |
-| --- | ---: |
-| `rotationCursedRpm` | 32 |
-| `rotationReleasedRpm` | 10240 |
-| `createCapacityCursedSu` | 4096 |
-| `mekOreOperationsCursedPerSecond` | 8 |
-| `aeCraftingJobsCursed` | 1 |
-| `crossProcessItemsCursedPerSecond` | 16 |
-| `crossProcessItemsRepairedPerSecond` | 128 |
-| `activeMachinesCursed` | 8 |
-| `activeMachinesRepaired` | 64 |
-| `finalProductionItemsCursedPerSecond` | 16 |
-| `finalProductionItemsRepairedPerSecond` | 128 |
-
-全链配置为 `rotationReleasedRpm`。前六档使用固定值，初始与全链配置仅约束档位的下限和上限，不按比例缩放。第三、第四项修复后移除对应额度。只读取当前 `PlayerPersisted` 档案，非命令覆盖的玩家上限按当前阶段计算。
-
-### 运行边界与验收状态
-
-随机攻击、产出失败、冻结和夜晚饥饿配置已删除；不再取消玩家操作或吞入输入。具体本地验证记录见下方版本变更。完整整合包的客户端视觉、双人隔离、任务界面和 JEI 配方仍需游戏内验收。
-
+当前不再提供 `/dw gearheart` 诅咒状态或清除命令。
 ## Create 全局转速上限
 
 Create 自身还会用 `kinetics.maxRotationSpeed` 钳制所有动力方块，默认只有 256 RPM。
