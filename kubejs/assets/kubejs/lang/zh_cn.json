@@ -3,7 +3,7 @@
   "item.kubejs.incomplete_energy_plate.tooltip": "继续完成注液、材料装配与压制定型工序。",
   "item.kubejs.dimension_key": "维度钥匙",
   "item.kubejs.dimension_key.tooltip": "右键进入物流维度，成功抵达后归还原主手物品。",
-  "item.kubejs.gear_heart": "齿轮之心",
+  "item.kubejs.gear_heart": "奇怪的心",
   "item.kubejs.gear_heart.tooltip": "一件因诅咒而破损的至高造物。按顺序使用七种重构芯片，逐步解除工业瓶颈并强化齿轮之心。",
   "item.kubejs.gear_heart_enchanted": "全链齿轮之心",
   "item.kubejs.gear_heart_enchanted.tooltip": "七次重构全部完成：RPM 上限达到 10,240，攻击力达到 2 倍，最大生命值达到 20 颗心。",
