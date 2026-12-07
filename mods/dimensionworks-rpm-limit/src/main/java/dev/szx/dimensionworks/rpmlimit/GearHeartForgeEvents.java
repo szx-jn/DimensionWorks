@@ -99,42 +99,7 @@ public final class GearHeartForgeEvents {
         }
     }
 
-    @SubscribeEvent
-    public static void rightClickItem(PlayerInteractEvent.RightClickItem event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)) {
-            return;
-        }
-        if (event.getHand() != InteractionHand.MAIN_HAND) {
-            return;
-        }
-
-        int repairBit = GearHeartState.repairBitForFragment(event.getItemStack());
-        if (repairBit == 0) {
-            return;
-        }
-
-        GearHeartEffects.RepairResult result =
-            GearHeartEffects.repairEquippedCurse(player, repairBit);
-        switch (result) {
-            case REPAIRED -> {
-                if (!player.isCreative()) {
-                    event.getItemStack().shrink(1);
-                }
-                player.displayClientMessage(
-                    Component.translatable("message.kubejs.gear_heart.repair.success"), true
-                );
-            }
-            case ALREADY_REPAIRED -> player.displayClientMessage(
-                Component.translatable("message.kubejs.gear_heart.repair.already_repaired"), true
-            );
-            case NO_TARGET -> player.displayClientMessage(
-                Component.translatable("message.kubejs.gear_heart.repair.no_target"), true
-            );
-        }
-
-        event.setCancellationResult(InteractionResult.SUCCESS);
-        event.setCanceled(true);
-    }
+    // Legacy repair fragments no longer interact with the Gear Heart.
 
     @SubscribeEvent
     public static void applyOutgoingDamageMultiplier(LivingIncomingDamageEvent event) {
