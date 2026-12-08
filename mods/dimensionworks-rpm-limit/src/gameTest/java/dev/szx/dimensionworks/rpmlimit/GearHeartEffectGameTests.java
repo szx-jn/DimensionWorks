@@ -100,9 +100,9 @@ public class GearHeartEffectGameTests {
             h.assertTrue(effects>=2 && attrs>=1,"Both heart effects and reach attributes must be resent");
             h.assertTrue(!haste.isVisible() && !night.isVisible() && haste.showIcon() && night.showIcon(),"Heart particles must be hidden while icons remain");
             var blockReach = p.getAttribute(Attributes.BLOCK_INTERACTION_RANGE);
-            near(h, blockReach.getValue(), blockReach.getBaseValue() + (fullRelease ? 4 : 2),
+            near(h, blockReach.getValue(), blockReach.getBaseValue() + (fullRelease ? 10 : 3),
                 "Reach bonus must survive teleport");
-            h.assertTrue(haste.getAmplifier() == (fullRelease ? 2 : 1) && night.getAmplifier() == 0,
+            h.assertTrue(haste.getAmplifier() == (fullRelease ? 4 : 1) && night.getAmplifier() == 0,
                 "Teleport must preserve the appropriate Gear Heart effect levels");
             h.succeed();
         } finally { close(p); }
@@ -130,6 +130,7 @@ public class GearHeartEffectGameTests {
         var p = equipped(h, new RecordingConnection());
         try {
             int[] expected = {1682, 3109, 4535, 5961, 7387, 8814, 10240};
+            int[] expectedHasteAmplifiers = {1, 2, 2, 3, 3, 3, 4};
             var attackAttribute = p.getAttribute(Attributes.ATTACK_DAMAGE);
             var healthAttribute = p.getAttribute(Attributes.MAX_HEALTH);
             h.assertTrue(RpmLimitManager.getEffectiveLimit(p.getUUID()) == 256,
@@ -150,14 +151,14 @@ public class GearHeartEffectGameTests {
                     "Attack damage must grow linearly with each reconstruction");
                 near(h, healthAttribute.getValue(), 20.0D + healthBonus,
                     "Maximum health must use 1.5-heart increments and a final one-heart increment");
-                h.assertTrue(p.getEffect(MobEffects.DIG_SPEED).getAmplifier() == (stage == 6 ? 2 : 1),
-                    "Only full release grants Haste III");
+                h.assertTrue(p.getEffect(MobEffects.DIG_SPEED).getAmplifier() == expectedHasteAmplifiers[stage],
+                    "Haste must follow the configured reconstruction milestones");
             }
             h.assertTrue(GearHeartState.isBlessed(heart(p)) && !GearHeartEffects.hasQuota(p.getUUID()),
                 "Final repair must replace the item and remove its industrial quotas");
             for (var attribute : java.util.List.of(Attributes.BLOCK_INTERACTION_RANGE, Attributes.ENTITY_INTERACTION_RANGE)) {
                 var instance = p.getAttribute(attribute);
-                near(h, instance.getValue(), instance.getBaseValue() + 4, "Full release must grant reach +4");
+                near(h, instance.getValue(), instance.getBaseValue() + 10, "Full release must grant reach +10");
             }
             var haste = p.getEffect(MobEffects.DIG_SPEED);
             var night = p.getEffect(MobEffects.NIGHT_VISION);
@@ -210,8 +211,8 @@ public class GearHeartEffectGameTests {
             equip(p, GearHeartState.reopenCurse(heart(p), 3));
             h.assertTrue(RpmLimitManager.getEffectiveLimit(p.getUUID()) == 3109,
                 "Reopened third curse must restore the RPM of the first two completed stages");
-            h.assertTrue(p.getEffect(MobEffects.DIG_SPEED).getAmplifier() == 1,
-                "Reopened curse must downgrade this heart's Haste III to Haste II");
+            h.assertTrue(p.getEffect(MobEffects.DIG_SPEED).getAmplifier() == 2,
+                "Reopened curse must restore this heart's Haste III milestone");
             near(h, p.getAttribute(Attributes.ATTACK_DAMAGE).getValue(),
                 p.getAttribute(Attributes.ATTACK_DAMAGE).getBaseValue() * (1.0D + 2.0D / 7.0D),
                 "Reopening stage three must roll attack damage back to the second-stage multiplier");
@@ -220,14 +221,14 @@ public class GearHeartEffectGameTests {
             near(h, GearHeartEffects.outgoingDamageMultiplier(p), 1.0D, "Attack scaling must come from the reconstruction attribute");
             for (var attribute : java.util.List.of(Attributes.BLOCK_INTERACTION_RANGE, Attributes.ENTITY_INTERACTION_RANGE)) {
                 var instance = p.getAttribute(attribute);
-                near(h, instance.getValue(), instance.getBaseValue() + 2, "Reopened heart must restore reach +2");
+                near(h, instance.getValue(), instance.getBaseValue() + 5, "Reopened heart must restore reach +5");
             }
             h.assertTrue(p.getEffect(MobEffects.NIGHT_VISION) == night, "Night vision must survive a state transition");
             h.assertTrue(GearHeartEffects.repairEquippedCurse(p, GearHeartState.MEK_ORE_OPERATIONS)
                 == GearHeartEffects.RepairResult.REPAIRED && GearHeartState.isBlessed(heart(p)),
                 "Repairing the reopened gap must restore the final item");
             h.assertTrue(RpmLimitManager.getEffectiveLimit(p.getUUID()) == 10240
-                && p.getEffect(MobEffects.DIG_SPEED).getAmplifier() == 2,
+                && p.getEffect(MobEffects.DIG_SPEED).getAmplifier() == 4,
                 "Restored full release must regain its RPM and bonuses");
             h.succeed();
         } finally { close(p); }
@@ -255,7 +256,7 @@ public class GearHeartEffectGameTests {
     public static void strongerExternalEffectsSurviveFullReleaseAndReopenedCurse(GameTestHelper h) {
         var p = equipped(h, new RecordingConnection());
         try {
-            p.addEffect(new MobEffectInstance(MobEffects.DIG_SPEED, 200, 3, false, true, true));
+            p.addEffect(new MobEffectInstance(MobEffects.DIG_SPEED, 200, 5, false, true, true));
             var external = p.getEffect(MobEffects.DIG_SPEED);
             fullyRepair(h, p);
             equip(p, GearHeartState.reopenCurse(heart(p), 7));
