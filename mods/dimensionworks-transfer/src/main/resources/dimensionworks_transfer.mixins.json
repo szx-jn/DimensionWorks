@@ -28,6 +28,7 @@
   ],
   "client": [
     "ElasticParcelRenderMixin",
+    "TranscendentItemBorderMixin",
     "PackedPlayerPushMixin",
     "PackedPlayerSyncMixin",
     "PackedPlayerChainRidingMixin",

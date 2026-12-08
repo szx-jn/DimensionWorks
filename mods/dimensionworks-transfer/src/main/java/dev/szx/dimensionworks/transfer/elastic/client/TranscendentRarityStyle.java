@@ -7,7 +7,7 @@ import net.minecraft.network.chat.TextColor;
 /** Reuse Item Borders' Prism-backed color API; one instance owns the animation. */
 public final class TranscendentRarityStyle {
     private static final TextColor COLOR =
-        ItemBordersConfig.getColor("6_red_orange_yellow_green_aqua_blue_magenta");
+        ItemBordersConfig.getColor("20_red_orange_yellow_green_blue_purple");
 
     private TranscendentRarityStyle() {}
 

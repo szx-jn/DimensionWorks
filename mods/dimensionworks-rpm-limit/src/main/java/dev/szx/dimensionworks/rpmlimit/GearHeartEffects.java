@@ -269,6 +269,13 @@ public final class GearHeartEffects {
 
         // Haste progresses in three deliberate milestones: II -> III -> IV -> V.
         int hasteAmplifier = GearHeartState.hasteAmplifier(stage);
+        if (player.getPersistentData().getBoolean(BONUS_STATE_KEY)
+            && player.getPersistentData().contains(BONUS_HASTE_AMPLIFIER_KEY)) {
+            int previousAmplifier = player.getPersistentData().getInt(BONUS_HASTE_AMPLIFIER_KEY);
+            if (previousAmplifier > hasteAmplifier) {
+                removeHeartEffect(player, MobEffects.DIG_SPEED, previousAmplifier);
+            }
+        }
         player.getPersistentData().putInt(BONUS_HASTE_AMPLIFIER_KEY, hasteAmplifier);
         ensureHeartEffect(player, MobEffects.DIG_SPEED, hasteAmplifier);
         // Night Vision remains I for every reconstruction stage.
