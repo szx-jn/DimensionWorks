@@ -60,13 +60,15 @@
   "message.dimensionworks_transfer.tutorial_action": "Controls unlock when you arrive",
   "message.dimensionworks_transfer.no_safe_landing": "No safe landing in your plot: a safe floor and two clear vertical blocks are required.",
   "item.dimensionworks_transfer.elastic_packager": "Elastic Packager",
+  "tooltip.dimensionworks_transfer.mobile_packager": "Packs players into parcels for belts, frogports, chain conveyors, and other logistics.",
+  "tooltip.dimensionworks_transfer.elastic_packager": "Adds mob packing to the base tool; packed players can charge a launch and bounce on landing.",
+  "tooltip.dimensionworks_transfer.block_packager": "Adds block packing to the elastic packager's abilities.",
   "item.dimensionworks_transfer.twilight_dispatch_upgrade": "Legacy Terminal Upgrade",
   "tooltip.dimensionworks_transfer.twilight_dispatch_upgrade": "Legacy item; dispatch terminals now allow travel to every registered dimension.",
   "message.dimensionworks_transfer.upgrade_deprecated": "This upgrade is retired; dispatch terminals now allow travel to every registered dimension.",
   "item.dimensionworks_transfer.block_packager": "Block Packager",
   "item.dimensionworks_transfer.advanced_packager": "Advanced Packager",
-  "tooltip.dimensionworks_transfer.advanced_packager.1": "A packager with every ability unlocked",
-  "tooltip.dimensionworks_transfer.advanced_packager.2": "Using it takes unparalleled imagination!",
+  "tooltip.dimensionworks_transfer.advanced_packager.ability": "Packs players, mobs, blocks, and Sable ships; packed players can launch and bounce, with special-block and mod-data compatibility.",
   "subtitles.dimensionworks_transfer.parcel_overcharge": "Parcel overcharges",
   "rarity.dimensionworks_transfer.transcendent": "Transcendent"
 }
