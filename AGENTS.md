@@ -15,7 +15,7 @@
 - 尚未移植的子项目仍保留旧构建，仅用于逐项迁移，不代表目标整合包已可运行。根目录 `settings.gradle` 只收录已接入目标构建的模块。
 - 自研 Mod 的 group 为 `dev.szx.dimensionworks`，归档名与 modId 使用下划线，例如 `dimensionworks_rpm_limit`
 
-用户已明确批准本分支的 Minecraft、Loader、Java 和构建迁移，执行依据为 `docs/superpowers/plans/2026-11-20-neoforge-1.21.1-migration.md`。其他基线变更仍须先确认。
+用户已明确批准本仓库当前的 Minecraft、Loader、Java 和构建基线。其他基线变更仍须先确认。
 
 ## 真相源
 

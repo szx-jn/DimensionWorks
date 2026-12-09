@@ -145,7 +145,7 @@ ItemEvents.foodEaten(DW_MAGIC_EGG_ID, event => {
     dwFinishMagicEggDeath(player)
     return
   }
-  // KubeJS persistentData 与 Forge persistentData 不同；明确传递原倒计时数据。
+  // KubeJS persistentData 与模组选择状态不同；显式传递倒计时数据。
   $DWMagicEggSelection.open(player, data)
 })
 

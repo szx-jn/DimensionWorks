@@ -11,15 +11,13 @@
 
 | 项目 | 当前正式发行版 |
 | --- | --- |
-| 版本 | **0.4.12** |
+| 版本 | **0.4.41** |
 | Minecraft | 1.21.1 |
 | 加载器 | NeoForge |
 | NeoForge 版本 | 21.1.267 |
 | Java | 21 |
 
-正式发行版已完成从 Minecraft 1.20.1 Forge 到 Minecraft 1.21.1 NeoForge 的版本迁移。旧版与当前版本属于不同 Minecraft/加载器环境，**不要直接用当前版本文件覆盖旧实例**。首次安装请使用完整客户端包；已有实例更新前应确认对应 Release 的更新说明和更新器支持范围。
-
-版本号和可下载文件以 [GitHub Releases](https://github.com/szx-jn/DimensionWorks/releases) 为准。仓库中的迁移记录主要用于追溯迁移过程与验证边界，不应被理解为当前正式版仍停留在迁移前状态。
+正式发行版针对 Minecraft 1.21.1 与 NeoForge。首次安装请使用完整客户端包；已有实例更新前应确认对应 Release 的更新说明和更新器支持范围。
 
 ## 官方维护平台范围
 

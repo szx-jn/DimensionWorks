@@ -29,9 +29,6 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: 安装图像测试依赖
-        run: python3 -m pip install -r scripts/requirements-memory-assets.txt
-
       - name: 检查 JSON、KubeJS 与 Python
         run: |
           set -euo pipefail

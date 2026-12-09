@@ -26,7 +26,7 @@ def mrpack(version: str = "0.3.41", dependencies: dict | None = None) -> bytes:
     with zipfile.ZipFile(buffer, "w") as archive:
         archive.writestr("modrinth.index.json", json.dumps({
             "game": "minecraft", "versionId": version,
-            "dependencies": {"minecraft": "1.20.1", "forge": "47.4.23"} if dependencies is None else dependencies,
+            "dependencies": {"minecraft": "1.21.1", "neoforge": "21.1.267"} if dependencies is None else dependencies,
         }))
     return buffer.getvalue()
 
@@ -40,8 +40,8 @@ class BbsmcSyncTest(unittest.TestCase):
         metadata = sync.version_metadata(release, "doVGSZq0", {filename: mrpack(tag, dependencies)})
         self.assertEqual(metadata["loaders"], ["neoforge"])
         self.assertEqual(metadata["game_versions"], ["1.21.1"])
-        with self.assertRaisesRegex(ValueError, "唯一"):
-            sync.version_metadata(release, "doVGSZq0", {filename: mrpack(tag, dict(dependencies, forge="47.4.23"))})
+        with self.assertRaisesRegex(ValueError, "Minecraft 1.21.1 / NeoForge"):
+            sync.version_metadata(release, "doVGSZq0", {filename: mrpack(tag, {"minecraft": "1.20.1", "legacy_loader": "1"})})
 
     def setUp(self) -> None:
         self.filename = "DimensionWorks-0.3.41.mrpack"

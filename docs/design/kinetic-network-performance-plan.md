@@ -4,7 +4,7 @@
 
 2026-11-04 源码审查。整合包清单固定 Create mc1.20.1-6.0.8；自研工程依赖 6.0.8-291 slim，Minecraft 1.20.1、Forge 47.4.16。上游源码已克隆至 `/workspace/Create-6.0.8`，tag `mc1.20.1-6.0.8`，提交 `1a1a9a2819b4f89f78caec41b55ed8cb222fa24b`。正式实验还须核对运行 jar 的哈希和实际加载 mixin，不能把源码版本标记当成二进制一致性证明。
 
-本文件是实施方案，不是已经优化完成的报告。真实 Forge 服务器基准与测试世界已准备并运行，证据见 [实测报告](../validation/kinetic-lab/report.md)，具体实现任务见 [6luna 交接](kinetic-network-implementation-handoff.md)。没有当前玩家存档的 CPU 采样，也没有完整整合包兼容结果。当前容器没有可用图形桌面，未启动可见客户端。
+本文件是 2026-11-04 基于旧版 Forge 1.20.1 的历史设计方案，不代表当前 NeoForge 版本的性能验证结果。临时探针、原始采样及验证报告已清理；本文仅保留当时的算法分析与设计约束。具体历史交接见 [实施交接](kinetic-network-implementation-handoff.md)。
 
 ## 已确认的放大路径
 

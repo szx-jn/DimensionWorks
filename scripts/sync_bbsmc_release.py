@@ -75,9 +75,9 @@ def version_metadata(release: dict, project_id: str, files: dict[str, bytes]) ->
     if index["game"] != "minecraft" or index["versionId"] != version:
         raise ValueError("MRPack 游戏或版本号与 GitHub 发行版不一致")
     dependencies = index["dependencies"]
-    loaders = [loader for loader in ("forge", "neoforge") if loader in dependencies]
-    if len(loaders) != 1:
-        raise ValueError("DimensionWorks MRPack 必须声明唯一的 Forge 或 NeoForge 依赖")
+    if "neoforge" not in dependencies or dependencies.get("minecraft") != "1.21.1":
+        raise ValueError("DimensionWorks MRPack 必须声明 Minecraft 1.21.1 / NeoForge 依赖")
+    loaders = ["neoforge"]
     if not isinstance(release["body"], str) or not release["body"].strip():
         raise ValueError("GitHub 发行版更新日志为空，停止同步")
     return {

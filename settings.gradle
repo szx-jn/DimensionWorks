@@ -7,7 +7,7 @@ pluginManagement {
 
 rootProject.name = 'dimensionworks'
 
-// 逐项接入并验证；未移植的 Forge 工程不能混入目标构建。
+// 只接入已迁移并验证的目标模块。
 include 'dimensionworks-item-pickup-guard', 'dimensionworks-localization', 'dimensionworks-drop-lifetime',
         'dimensionworks-ftbchunks-no-forceload', 'dimensionworks-version-gate', 'dimensionworks-spectator-toggle', 'dimensionworks-magic-egg', 'dimensionworks-stress-gauge-alarm', 'dimensionworks-wrench-compat', 'dimensionworks-rpm-limit', 'dimensionworks-mek-stress', 'dimensionworks-cave-factory', 'dimensionworks-transfer', 'dimensionworks-pressure-crystals', 'dimensionworks-maid-ae-crank', 'dimensionworks-jei-ticks', 'dimensionworks-shortcut-panel'
 rootProject.children.each { module ->

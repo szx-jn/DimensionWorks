@@ -6,7 +6,7 @@
 
 在仓库根目录运行 `./gradlew :dimensionworks-rpm-limit:build :dimensionworks-rpm-limit:runGameTestServer --no-daemon`。Create 6.0.10、Curios 9.6.0、Mekanism 10.7.19、AE2 19.2.20 均固定到已核对的发行 JAR；测试源集与夹具不进入生产 JAR。
 
-文中早期 Forge 验证记录属于 1.20.1 基线，不能作为本次迁移通过的依据；本次结果见文末和[迁移执行记录](../../docs/validation/2026-11-20-neoforge-migration-execution.md)。
+
 
 ## 模块间 Java API
 
@@ -106,7 +106,7 @@ Create 自身还会用 `kinetics.maxRotationSpeed` 钳制所有动力方块，�
 - 显式动力传播和多轴容量事务在事务结束时同步一次。独立动力源同一网络调速时保留网络成员账目，避免 Create 先全网移除再重新加入；分支改变网络 ID 或失去动力源时仍使用 Create 的正常移除路径。
 - 不重写 Create 的转速传播图，也不修改或分发 Create 源码。
 
-该改造将 4096 成员网络的 100 次顺序应力变化从 100 次全网同步收敛为 1 次；必要的成员同步仍是 O(N)。失效的容量样本仍可能触发一次完整 source 扫描；重启或区块加载时，每个恢复网络至多额外同步一次。完整轴链调速仍须遍历成员以更新各自转速。若附属在同一调用中依赖成员的非阈值 stress/capacity 快照，可在自己的边界调用 Create 的 `network.sync()`。本测试不是完整整合包或玩家工厂 TPS 证明，隔离性能对照见 `docs/validation/kinetic-lab/report.md`。
+旧版 Forge 隔离基准曾记录：4096 成员网络的 100 次顺序应力变化由 100 次全网同步降为 1 次；该结果不代表当前 NeoForge 版本或完整整合包 TPS，原始采样已清理。必要成员同步仍为 O(N)；失效的容量样本仍可能触发一次完整 source 扫描；重启或区块加载时，每个恢复网络至多额外同步一次。完整轴链调速仍须遍历成员以更新各自转速。若附属在同一调用中依赖成员的非阈值 stress/capacity 快照，可在自己的边界调用 Create 的 `network.sync()`。
 
 超速倍率在 `KineticNetwork#getActualStressOf` 的实际应力边界动态应用，`network.members` 只保存速度无关的基础 impact，因此速度断点、玩家 RPM 上限和附属发电机变速后不会继续沿用旧应力系数。未结束的异常批次会在服务器 tick 末保守收束；普通延后快照也在 tick 末统一发布，单个网络刷新异常会被隔离并记录。
 

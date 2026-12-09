@@ -15,11 +15,11 @@ import package_server
 
 
 class NativeServerPackagingTest(unittest.TestCase):
-    def test_refuses_forge_manifest_before_downloading_or_installing(self) -> None:
+    def test_rejects_non_target_pack_before_downloading_or_installing(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             manifest = root / "mods.json"
-            manifest.write_text(json.dumps({"minecraft": {"version": "1.20.1", "loader": "forge"}, "mods": []}))
+            manifest.write_text(json.dumps({"minecraft": {"version": "1.20.1", "loader": "legacy"}, "mods": []}))
             with patch.object(package_server, "MANIFEST", manifest), patch.object(package_server, "install_neoforge") as install:
                 with self.assertRaisesRegex(ValueError, "1.21.1 NeoForge"):
                     package_server.build_server_pack("0.3.52", root / "pack.zip", root, "java", verbose=False)

@@ -9,7 +9,7 @@
 - `config/`、`defaultconfigs/`、`kubejs/`：随包分发的服务端配置、脚本与数据。
 - Minecraft 1.21.1 / 固定版 NeoForge（版本来自根 `gradle.properties`），Java 21：包含已安装的 `libraries/` 与启动参数。
 
-迁移期间清单若仍指向 Forge，打包会明确拒绝，禁止生成混合加载器包。目标清单闭合并验证后，生成命令：
+打包器只接受当前固定的 Minecraft 与 NeoForge 配置；生成服务端包：
 
 ```sh
 python3 scripts/package_server.py
@@ -19,11 +19,11 @@ python3 scripts/package_server.py
 
 服务端包不提交世界存档、日志、密钥、玩家名单或其他运行时私有数据。
 
-## 从 Forge 首次升级
+## 首次迁移旧实例
 
-`0.4.0` 使用完整客户端与服务端包新建独立实例。停止旧服后，封存整个旧实例，包括世界、配置、登录身份与权限。先按[离线迁移与审计流程](../scripts/migration/README.md)转换已校验的快照副本，再启动 NeoForge 实例。上线前由管理员用原认证方式登录，核对 UUID、背包、机械与存储，并验证保存重启。
+使用完整客户端与服务端包建立独立的新实例。先停止旧服务器并封存整个旧实例，包括世界、配置、登录身份与权限；再按[离线迁移与审计流程](../scripts/migration/README.md)转换已校验的快照副本。上线前用原认证方式登录，核对 UUID、背包、机械与存储，并验证保存重启。
 
-回退时关闭新版，恢复整套 Forge 旧实例与同一冷快照，并恢复旧服务启动入口。新版产生的进度不会随旧快照回退。管理员切换步骤和实际验证见[迁移执行记录](../docs/validation/2026-11-20-neoforge-migration-execution.md)。
+回退时关闭新版，恢复整套旧实例与同一冷快照，并恢复旧服务启动入口。新版产生的进度不会随旧快照回退。旧档离线审计、恢复与转换边界见[迁移工具说明](../scripts/migration/README.md)。
 
 ## MSL 与正版双重认证
 
