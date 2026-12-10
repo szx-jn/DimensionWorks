@@ -7,10 +7,10 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
-import sys
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / ".codex" / "hooks"))
+
 import auto_commit_push
 
 
@@ -39,7 +39,12 @@ class DirectoryLockFallbackTest(unittest.TestCase):
     def test_stop_turn_commits_and_requests_push_with_fallback_lock(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             repo = Path(directory)
-            subprocess.run(["git", "init", "-b", "hook-test"], cwd=repo, check=True, capture_output=True)
+            subprocess.run(
+                ["git", "init", "-b", "hook-test"],
+                cwd=repo,
+                check=True,
+                capture_output=True,
+            )
             subprocess.run(["git", "config", "user.name", "Hook Test"], cwd=repo, check=True)
             subprocess.run(
                 ["git", "config", "user.email", "hook-test@example.invalid"], cwd=repo, check=True
@@ -51,12 +56,21 @@ class DirectoryLockFallbackTest(unittest.TestCase):
             )
             (repo / "tracked.txt").write_text("before\n", encoding="utf-8")
             subprocess.run(["git", "add", "tracked.txt"], cwd=repo, check=True)
-            subprocess.run(["git", "commit", "-m", "test(seed): initialize"], cwd=repo, check=True, capture_output=True)
+            subprocess.run(
+                ["git", "commit", "-m", "test(seed): initialize"],
+                cwd=repo,
+                check=True,
+                capture_output=True,
+            )
             (repo / "tracked.txt").write_text("after\n", encoding="utf-8")
 
             event = {"hook_event_name": "Stop", "cwd": str(repo), "stop_hook_active": False}
             with (
-                patch.object(auto_commit_push.fcntl, "flock", side_effect=OSError(errno.ENOSYS, "unsupported")),
+                patch.object(
+                    auto_commit_push.fcntl,
+                    "flock",
+                    side_effect=OSError(errno.ENOSYS, "unsupported"),
+                ),
                 patch.object(auto_commit_push, "push_branch") as push_branch,
                 patch.object(sys, "stdin", io.StringIO(json.dumps(event))),
                 patch.object(sys, "stdout", io.StringIO()) as stdout,
@@ -66,7 +80,11 @@ class DirectoryLockFallbackTest(unittest.TestCase):
 
             self.assertEqual(
                 subprocess.run(
-                    ["git", "show", "HEAD:tracked.txt"], cwd=repo, check=True, capture_output=True, text=True
+                    ["git", "show", "HEAD:tracked.txt"],
+                    cwd=repo,
+                    check=True,
+                    capture_output=True,
+                    text=True,
                 ).stdout,
                 "after\n",
             )

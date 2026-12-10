@@ -8,8 +8,8 @@ what failed without extending or retrying the turn.
 
 from __future__ import annotations
 
-import json
 import errno
+import json
 import os
 import subprocess
 import sys
