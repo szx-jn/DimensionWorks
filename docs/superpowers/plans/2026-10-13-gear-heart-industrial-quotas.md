@@ -1,6 +1,8 @@
 # 齿轮之心工业瓶颈与修复祝福实施计划
 
-> 本文件保留 2026-10-13 的历史实施记录。2026-11-07 起，七阶段转速、第三/第四项释限与全链个人增益以对应设计规格及 `mods/dimensionworks-rpm-limit/README.md` 的最新说明为准；下文旧 512 RPM、64 次/秒和 80 个并发目标已被替代。
+> **已退役的历史计划（2026-12-09）**：其工业限制、额度门禁、惩罚性状态与“解除诅咒”工作项已全部停用/移除。当前七阶段正向成长及淡灰占位 UI 见 [`docs/design/gear-heart-reconstruction.md`](../../design/gear-heart-reconstruction.md)；勿按本文旧额度目标恢复代码。
+
+> 本文件保留 2026-10-13 的历史实施记录。2026-12-09 起，七项工业限制与惩罚性额度门禁整体退役；不要按下文恢复旧功能。当前 Gear Heart 正向成长和七行“待重构……”见 [`docs/design/gear-heart-reconstruction.md`](../../design/gear-heart-reconstruction.md)。
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 

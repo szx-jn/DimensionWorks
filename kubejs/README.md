@@ -48,24 +48,13 @@
 
 ## 齿轮之心
 
-`startup_scripts/gear_heart.js` 注册两个最高稀有度的齿轮之心和七个独立贴图的修复碎片；`server_scripts/gear_heart_recipes.js` 提供七个固定 ID 配方。
-四张齿轮之心贴图均为 32x32；所有状态都不启用附魔光效。
+`startup_scripts/gear_heart.js` 注册齿轮之心、七个重构芯片和用于第一阶段配方的中间件；`server_scripts/gear_heart_recipes.js` 保留七个既有配方 ID。旧物品 ID、配方 ID 和位掩码继续兼容。
 
-| 物品 | `CustomModelData` | 状态 |
-| --- | --- | --- |
-| `kubejs:gear_heart` | `0` | 常态外观，携带七条未修复工业瓶颈 |
-| `kubejs:gear_heart` | `1` | 破损外观，携带同样的七条未修复工业瓶颈 |
-| `kubejs:gear_heart_enchanted` | `0` | 全链释限，不显示工业瓶颈 |
+`kubejs:gear_heart` 与 `kubejs:gear_heart_enchanted` 使用统一模型。装备说明显示现有正向效果与重构进度，并在两个物品上都列出七行淡灰色“待重构……”。七个芯片与 FTB 阶段任务统一使用“重构芯片 I–VII”名称；目前不再显示旧工业限制说明。
 
-`kubejs:gear_heart` 本身就是带工业瓶颈的物品，不需要手动设置 `CustomModelData`；物品说明会直接列出当前七条工业瓶颈，已破除项在原位置改为绿色效果。
-`kubejs:gear_heart_enchanted` 为全链齿轮之心。`kubejs:gear_heart_repair_fragment_1` 至 `_7` 对应七个固定配方，
-右键已装备的齿轮之心必须按 1 到 7 的顺序使用重构芯片；每次重构同时线性提升 RPM 与攻击力，并增加最大生命值（前六次每次 +1.5 颗心，最后一次 +1 颗心）。
+右键已装备的齿轮之心，按 1 到 7 顺序使用重构芯片。每次重构都会提升攻击力与最大生命值，并逐步提升交互距离和急迫；夜视 I 保持不变。第七阶段将物品转换为 `kubejs:gear_heart_enchanted`。阶段成长不改变玩家 RPM、Create 容量、Mekanism 处理、AE2 并发、机器数量或产物吞吐上限。
 
-`data/curios/` 新增专属 `gear_heart` 槽，只接受齿轮之心；装备后由 RPM Limit 模组拦截
-手动取下并设为死亡保留。齿轮之心不可摘除，初始提供交互距离 +3 格、急迫 II、夜视 I；每次重构使交互距离再增加 1 格（满级 +10），急迫在第 2、4、7 次重构分别提升至 III、IV、V，夜视始终为 I。攻击力与最大生命值按七阶段重构成长。
-
-初始上限为 32 RPM，七次修复依次使用固定档位 512、1,024、2,048、4,096、5,120、8,192、10,240 RPM。第三项立即移除矿物处理次数额度，第四项立即移除 AE2 自动合成并发额度；其他未修复项继续独立生效。物品说明显示当前连续修复阶段及其转速上限，当前玩家上限由 RPM Limit 按连续修复进度计算。
-工业额度运行效果与破除位写入同一模组，详见 `mods/dimensionworks-rpm-limit/README.md`。
+`data/curios/` 的专属 `gear_heart` 槽只接受齿轮之心；装备后由 RPM Limit 模组拦截手动取下并设为死亡保留。七阶段结构的未来能力尚待设计、实现和审核，不得将历史限制视作既定设计。
 
 贴图生成流程见 `scripts/README.md`。
 

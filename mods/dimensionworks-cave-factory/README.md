@@ -53,7 +53,7 @@
 - `FactoryMachineBlockEntity#phase()`：机器相位状态。
 - `FluidStabilizerBlockEntity`：通用 4:1 稳定化接口。
 
-流体稳定器在输出空间检查后、消耗流体前申请 `gear_heart:final_production` 额度；额度不足时整批不开始，不产生部分流体扣除。该接口使用仅暴露 `ItemStack` 的 `FinalProductionGate#tryConsumeItem`，不会把 Mekanism 类型泄漏到 Cave Factory 的编译边界。
+流体稳定器仍在输出空间检查后、消耗流体前执行原子提交；齿轮之心旧 `final_production` 额度门禁已退役，不会额外限制稳定器产出。
 
 ## 构建
 

@@ -1,43 +1,34 @@
 package dev.szx.dimensionworks.rpmlimit;
 
-import dev.szx.dimensionworks.rpmlimit.quota.FixedIntervalTokenBucket;
-import dev.szx.dimensionworks.rpmlimit.quota.GearHeartQuotaType;
+import net.minecraft.core.Holder;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.core.Holder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
 import top.theillusivec4.curios.api.CuriosApi;
 import top.theillusivec4.curios.api.SlotResult;
 import top.theillusivec4.curios.api.type.capability.ICuriosItemHandler;
 
-import java.util.Collection;
-import java.util.LinkedHashSet;
-import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 
 /** Runtime effects driven by the equipped Gear Heart. */
 public final class GearHeartEffects {
 
-    public enum RepairResult {
+    public enum ReconstructionResult {
         NO_TARGET,
-        ALREADY_REPAIRED,
-        REPAIRED
+        ALREADY_COMPLETE,
+        RECONSTRUCTED
     }
 
     private static final String RPM_SOURCE = "gear_heart:rpm";
     private static final String BONUS_STATE_KEY = "dimensionworks_gear_heart_bonuses";
     private static final String BONUS_RELEASED_KEY = "dimensionworks_gear_heart_bonus_released";
     private static final String BONUS_HASTE_AMPLIFIER_KEY = "dimensionworks_gear_heart_haste_amplifier";
-    private static final FixedIntervalTokenBucket TOKEN_BUCKET = new FixedIntervalTokenBucket();
-    private static final Map<UUID, Integer> ACTIVE_QUOTA_MASKS = new ConcurrentHashMap<>();
 
     private static final ResourceLocation BLOCK_REACH_ID =
         ResourceLocation.fromNamespaceAndPath(DimensionWorksRpmLimit.MOD_ID, "gear_heart_block_reach");
@@ -54,115 +45,55 @@ public final class GearHeartEffects {
         Optional<ItemStack> maybeHeart = equippedHeart(player);
         if (maybeHeart.isEmpty()) {
             clearAll(player);
-            updateQuotaMask(player.getUUID(), null);
             return;
         }
 
         ItemStack heart = maybeHeart.get();
         GearHeartMilestones.record(player.getPersistentData(), heart);
-        boolean fullyReleased = GearHeartState.isFullyReleased(heart);
-        int reconstructionMask = fullyReleased
-            ? GearHeartState.ALL_CURSES : GearHeartState.getRepairedMask(heart);
-        int stage = GearHeartState.repairStage(reconstructionMask);
+        int stage = GearHeartState.repairStage(GearHeartState.getRepairedMask(heart));
         applyBaseBonuses(player, stage);
         applyReconstructionBonuses(player, stage);
-        syncQuotaState(player, heart);
-        if (fullyReleased || !GearHeartState.isCursed(heart)) {
-            clearCurses(player);
-            updateQuotaMask(player.getUUID(), null);
-            return;
-        }
-
-        updateQuotaMask(player.getUUID(), GearHeartState.getRepairedMask(heart));
-    }
-
-    private static void updateQuotaMask(UUID owner, Integer mask) {
-        Integer previous = mask == null ? ACTIVE_QUOTA_MASKS.remove(owner) : ACTIVE_QUOTA_MASKS.put(owner, mask);
-        if (!java.util.Objects.equals(previous, mask))
-            dev.szx.dimensionworks.rpmlimit.quota.CreateCapacityRegistry.requestReallocation();
+        syncQuotaState(player);
     }
 
     public static void clearPlayer(ServerPlayer player) {
         clearAll(player);
-        TOKEN_BUCKET.clearOwner(player.getUUID());
-        updateQuotaMask(player.getUUID(), null);
-    }
-
-    public static boolean tryQuota(UUID owner, GearHeartQuotaType type,
-                                   double amount, double perSecond, long tick) {
-        return TOKEN_BUCKET.tryTake(owner, type, amount, perSecond, tick);
-    }
-
-    public static int activeQuotaMask(UUID owner) {
-        return owner == null ? 0 : ACTIVE_QUOTA_MASKS.getOrDefault(owner, 0);
-    }
-
-    public static boolean anyQuotaUnreleased(int quotaBit) {
-        synchronized (ACTIVE_QUOTA_MASKS) {
-            for (int mask : ACTIVE_QUOTA_MASKS.values()) {
-                if ((mask & quotaBit) == 0) {
-                    return true;
-                }
-            }
-        }
-        return false;
     }
 
     public static boolean hasQuota(UUID owner) {
-        return owner != null && ACTIVE_QUOTA_MASKS.containsKey(owner);
+        return false;
     }
 
-    public static Set<UUID> unreleasedOwners(int quotaBit) {
-        Set<UUID> owners = new LinkedHashSet<>();
-        synchronized (ACTIVE_QUOTA_MASKS) {
-            for (Map.Entry<UUID, Integer> entry : ACTIVE_QUOTA_MASKS.entrySet()) {
-                if ((entry.getValue() & quotaBit) == 0) {
-                    owners.add(entry.getKey());
-                }
-            }
-        }
-        return owners;
-    }
-
-    public static boolean tryQuotaForOwners(Collection<UUID> owners, GearHeartQuotaType type,
-                                            double amount, double perSecond, long tick) {
-        return TOKEN_BUCKET.tryTakeMany(owners, type, amount, perSecond, tick);
-    }
-
-    public static boolean tryQuotaPlan(Collection<FixedIntervalTokenBucket.QuotaRequest> requests) {
-        return TOKEN_BUCKET.tryTakePlan(requests);
-    }
-
-    public static RepairResult repairEquippedCurse(ServerPlayer player, int repairBit) {
-        if (repairBit == 0 || Integer.bitCount(repairBit) != 1) {
-            return RepairResult.NO_TARGET;
+    public static ReconstructionResult reconstructEquipped(ServerPlayer player, int reconstructionBit) {
+        if (reconstructionBit == 0 || Integer.bitCount(reconstructionBit) != 1) {
+            return ReconstructionResult.NO_TARGET;
         }
 
         Optional<ICuriosItemHandler> maybeInventory = CuriosApi.getCuriosInventory(player);
         if (maybeInventory.isEmpty()) {
-            return RepairResult.NO_TARGET;
+            return ReconstructionResult.NO_TARGET;
         }
 
         ICuriosItemHandler inventory = maybeInventory.get();
         for (SlotResult result : inventory.findCurios(GearHeartState.SLOT_ID)) {
             ItemStack stack = result.stack();
-            if (GearHeartState.isFullyReleased(stack)) {
-                return RepairResult.ALREADY_REPAIRED;
+            if (GearHeartState.isFullyReconstructed(stack)) {
+                return ReconstructionResult.ALREADY_COMPLETE;
             }
-            if (!GearHeartState.isCursed(stack)) {
+            if (!GearHeartState.isNormalGearHeart(stack)) {
                 continue;
             }
 
-            int fragmentIndex = Integer.numberOfTrailingZeros(repairBit) + 1;
+            int fragmentIndex = Integer.numberOfTrailingZeros(reconstructionBit) + 1;
             int repairedMask = GearHeartState.getRepairedMask(stack);
             if (!GearHeartState.canRepair(repairedMask, fragmentIndex)) {
-                return RepairResult.ALREADY_REPAIRED;
+                return ReconstructionResult.ALREADY_COMPLETE;
             }
 
             ItemStack repaired = stack.copy();
-            GearHeartState.setRepairedMask(repaired, repairedMask | repairBit);
-            if (GearHeartState.isFullyReleasedMask(repairedMask | repairBit)) {
-                repaired = GearHeartState.finalizeRepair(repaired);
+            GearHeartState.setRepairedMask(repaired, repairedMask | reconstructionBit);
+            if (GearHeartState.isFullyReconstructedMask(repairedMask | reconstructionBit)) {
+                repaired = GearHeartState.finalizeReconstruction(repaired);
             }
 
             inventory.setEquippedCurio(
@@ -171,9 +102,9 @@ public final class GearHeartEffects {
                 repaired
             );
             tickPlayer(player);
-            return RepairResult.REPAIRED;
+            return ReconstructionResult.RECONSTRUCTED;
         }
-        return RepairResult.NO_TARGET;
+        return ReconstructionResult.NO_TARGET;
     }
 
     public static boolean ensureGearHeartSlots(ServerPlayer player) {
@@ -195,12 +126,12 @@ public final class GearHeartEffects {
                 continue;
             }
 
-            ItemStack heart = GearHeartState.createUnrepairedCursedHeart();
+            ItemStack heart = GearHeartState.createGearHeart();
             if (heart.isEmpty()) {
                 continue;
             }
             inventory.setEquippedCurio(GearHeartState.SLOT_ID, slot, heart);
-            syncQuotaState(player, heart);
+            syncQuotaState(player);
             changed = true;
         }
         return changed;
@@ -232,30 +163,24 @@ public final class GearHeartEffects {
         return 1.0F;
     }
 
-    private static void syncQuotaState(ServerPlayer player, ItemStack heart) {
-        boolean fullyReleased = GearHeartState.isFullyReleased(heart);
-        int repairedMask = fullyReleased ? GearHeartState.ALL_CURSES : GearHeartState.getRepairedMask(heart);
-        int rpm = RpmLimitConfig.gearHeartRotationLimit(repairedMask);
-
-        // Every repair stage, including a reopened curse, follows its current RPM limit.
-        // Explicit /dw rpm (or API setLimit) values keep their priority.
-        if (!RpmLimitManager.hasCommandOverride(player) && RpmLimitApi.getLimit(player) != rpm) {
-            RpmLimitManager.setGearHeartDefaultLimit(player, rpm);
-        }
-        if (fullyReleased) {
-            clearCurses(player);
-        } else {
-            RpmLimitApi.setExternalLimit(player, RPM_SOURCE, rpm);
-        }
-    }
-
-    private static void clearCurses(ServerPlayer player) {
+    private static void syncQuotaState(ServerPlayer player) {
+        // Gear Heart no longer contributes any industrial quota or RPM restriction.
         RpmLimitApi.removeExternalLimit(player, RPM_SOURCE);
+        restoreConfiguredDefaultRpm(player);
     }
 
     private static void clearAll(ServerPlayer player) {
-        clearCurses(player);
+        RpmLimitApi.removeExternalLimit(player, RPM_SOURCE);
+        restoreConfiguredDefaultRpm(player);
         removeBaseBonuses(player);
+    }
+
+    private static void restoreConfiguredDefaultRpm(ServerPlayer player) {
+        if (RpmLimitManager.hasCommandOverride(player)) return;
+        int configuredDefault = RpmLimitConfig.DEFAULT_RPM.get();
+        if (RpmLimitApi.getLimit(player) != configuredDefault) {
+            RpmLimitManager.setGearHeartDefaultLimit(player, configuredDefault);
+        }
     }
 
     private static void applyBaseBonuses(ServerPlayer player, int stage) {
@@ -285,7 +210,7 @@ public final class GearHeartEffects {
     private static void applyReconstructionBonuses(ServerPlayer player, int stage) {
         double attackMultiplierBonus = (double) stage / GearHeartState.REPAIR_STAGES;
         int stageMask = stage == GearHeartState.REPAIR_STAGES
-            ? GearHeartState.ALL_CURSES : (1 << stage) - 1;
+            ? GearHeartState.ALL_RECONSTRUCTIONS : (1 << stage) - 1;
         double maxHealthBonus = GearHeartState.maxHealthBonus(stageMask);
 
         if (attackMultiplierBonus <= 0.0D) {

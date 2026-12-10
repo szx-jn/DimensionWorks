@@ -2,8 +2,8 @@ package dev.szx.dimensionworks.rpmlimit;
 
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.component.CustomData;
-import net.minecraft.world.item.component.CustomModelData;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -16,15 +16,15 @@ public final class GearHeartState {
     public static final String REPAIRED_MASK_KEY = "DimensionWorksGearHeartRepaired";
     public static final int REPAIR_STAGES = 7;
 
-    public static final int ROTATION_SPEED = 1;
-    public static final int CREATE_CAPACITY = 1 << 1;
-    public static final int MEK_ORE_OPERATIONS = 1 << 2;
-    public static final int AE_CRAFTING_JOBS = 1 << 3;
-    public static final int CROSS_PROCESS = 1 << 4;
-    public static final int ACTIVE_MACHINES = 1 << 5;
-    public static final int FINAL_PRODUCTION = 1 << 6;
-    public static final int ALL_CURSES = ROTATION_SPEED | CREATE_CAPACITY | MEK_ORE_OPERATIONS
-        | AE_CRAFTING_JOBS | CROSS_PROCESS | ACTIVE_MACHINES | FINAL_PRODUCTION;
+    public static final int RECONSTRUCTION_1 = 1;
+    public static final int RECONSTRUCTION_2 = 1 << 1;
+    public static final int RECONSTRUCTION_3 = 1 << 2;
+    public static final int RECONSTRUCTION_4 = 1 << 3;
+    public static final int RECONSTRUCTION_5 = 1 << 4;
+    public static final int RECONSTRUCTION_6 = 1 << 5;
+    public static final int RECONSTRUCTION_7 = 1 << 6;
+    public static final int ALL_RECONSTRUCTIONS = RECONSTRUCTION_1 | RECONSTRUCTION_2 | RECONSTRUCTION_3
+        | RECONSTRUCTION_4 | RECONSTRUCTION_5 | RECONSTRUCTION_6 | RECONSTRUCTION_7;
 
     private static final ResourceLocation NORMAL_ID =
         ResourceLocation.fromNamespaceAndPath("kubejs", "gear_heart");
@@ -40,13 +40,13 @@ public final class GearHeartState {
         ResourceLocation.fromNamespaceAndPath("kubejs", "gear_heart_repair_fragment_7")
     };
     private static final int[] REPAIR_FRAGMENT_BITS = {
-        ROTATION_SPEED,
-        CREATE_CAPACITY,
-        MEK_ORE_OPERATIONS,
-        AE_CRAFTING_JOBS,
-        CROSS_PROCESS,
-        ACTIVE_MACHINES,
-        FINAL_PRODUCTION
+        RECONSTRUCTION_1,
+        RECONSTRUCTION_2,
+        RECONSTRUCTION_3,
+        RECONSTRUCTION_4,
+        RECONSTRUCTION_5,
+        RECONSTRUCTION_6,
+        RECONSTRUCTION_7
     };
 
     private GearHeartState() {}
@@ -68,28 +68,29 @@ public final class GearHeartState {
         return isItem(stack, NORMAL_ID);
     }
 
-    public static boolean isCursed(ItemStack stack) {
-        return isDamagedGearHeart(stack);
-    }
-
-    public static boolean isBlessed(ItemStack stack) {
+    public static boolean isFinalGearHeart(ItemStack stack) {
         return isEnchantedGearHeart(stack);
     }
 
-    public static boolean isDamagedGearHeart(ItemStack stack) {
-        return isItem(stack, NORMAL_ID);
-    }
-
-    public static ItemStack createUnrepairedCursedHeart() {
+    public static ItemStack createGearHeart() {
         Item item = BuiltInRegistries.ITEM.getOptional(NORMAL_ID).orElse(null);
-        return item == null ? ItemStack.EMPTY : createUnrepairedCursedHeart(item);
+        return item == null ? ItemStack.EMPTY : createGearHeart(item);
     }
 
-    static ItemStack createUnrepairedCursedHeart(Item item) {
+    static ItemStack createGearHeart(Item item) {
         ItemStack heart = new ItemStack(item);
-        heart.set(DataComponents.CUSTOM_DATA, CustomData.of(unrepairedCursedHeartTag()));
-        heart.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(1));
+        heart.set(DataComponents.CUSTOM_DATA, CustomData.of(initialReconstructionTag()));
+        heart.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, false);
         return heart;
+    }
+
+    static boolean awaken(ItemStack stack) {
+        if (!isGearHeart(stack)) {
+            return false;
+        }
+        stack.set(DataComponents.CUSTOM_NAME, Component.translatable("item.kubejs.gear_heart.awakened"));
+        stack.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
+        return true;
     }
 
     static boolean shouldFillEmptySlot(ItemStack current) {
@@ -100,7 +101,7 @@ public final class GearHeartState {
         return empty;
     }
 
-    static CompoundTag unrepairedCursedHeartTag() {
+    static CompoundTag initialReconstructionTag() {
         CompoundTag tag = new CompoundTag();
         tag.putInt(REPAIRED_MASK_KEY, 0);
         return tag;
@@ -141,16 +142,13 @@ public final class GearHeartState {
     }
 
     public static int repairStage(int repairedMask) {
-        int next = nextRepairIndex(repairedMask);
-        return next == 0 ? REPAIR_STAGES : next - 1;
-    }
-
-    /** Linear RPM progression from the configured initial ceiling to the final ceiling. */
-    public static int rotationLimit(int repairedMask, int initialRpm, int releasedRpm) {
-        int stage = repairStage(repairedMask);
-        int start = Math.max(1, initialRpm);
-        int end = Math.max(start, releasedRpm);
-        return (int) Math.round(start + ((double) (end - start) * stage / REPAIR_STAGES));
+        int normalized = normalizeMask(repairedMask);
+        int stage = 0;
+        for (int bit : REPAIR_FRAGMENT_BITS) {
+            if ((normalized & bit) == 0) break;
+            stage++;
+        }
+        return stage;
     }
 
     /** Attack damage grows linearly from 1x to 2x across the seven reconstruction stages. */
@@ -178,25 +176,21 @@ public final class GearHeartState {
         return stage == REPAIR_STAGES ? 20.0D : stage * 3.0D;
     }
 
-    public static boolean isFullyReleasedMask(int repairedMask) {
-        return normalizeMask(repairedMask) == ALL_CURSES;
+    public static boolean isFullyReconstructedMask(int repairedMask) {
+        return normalizeMask(repairedMask) == ALL_RECONSTRUCTIONS;
     }
 
-    public static boolean isFullyReleased(ItemStack stack) {
-        return isBlessed(stack)
-            || isFullyReleasedMask(getRepairedMask(stack));
-    }
-
-    public static boolean isRepairApplied(int repairedMask, int repairBit) {
-        return (normalizeMask(repairedMask) & repairBit) != 0;
+    public static boolean isFullyReconstructed(ItemStack stack) {
+        return isFinalGearHeart(stack)
+            || isFullyReconstructedMask(getRepairedMask(stack));
     }
 
     public static int normalizeMask(int repairedMask) {
-        return repairedMask & ALL_CURSES;
+        return repairedMask & ALL_RECONSTRUCTIONS;
     }
 
-    public static ItemStack reopenCurse(ItemStack current, int curseIndex) {
-        if (current == null || current.isEmpty() || curseIndex < 1 || curseIndex > 7
+    public static ItemStack reopenReconstruction(ItemStack current, int reconstructionIndex) {
+        if (current == null || current.isEmpty() || reconstructionIndex < 1 || reconstructionIndex > 7
             || !isGearHeart(current)) {
             return ItemStack.EMPTY;
         }
@@ -206,27 +200,22 @@ public final class GearHeartState {
             return ItemStack.EMPTY;
         }
 
-        int bit = REPAIR_FRAGMENT_BITS[curseIndex - 1];
+        int bit = REPAIR_FRAGMENT_BITS[reconstructionIndex - 1];
         ItemStack reopened = current.transmuteCopy(normalItem, 1);
         setRepairedMask(reopened, getRepairedMask(current) & ~bit);
-        reopened.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(1));
         return reopened;
     }
 
-    public static ItemStack finalizeRepair(ItemStack repaired) {
+    public static ItemStack finalizeReconstruction(ItemStack reconstructed) {
         Item item = BuiltInRegistries.ITEM.getOptional(ENCHANTED_ID).orElse(null);
         if (item == null) {
-            return repaired;
+            return reconstructed;
         }
 
-        ItemStack finalStack = repaired.transmuteCopy(item, 1);
+        ItemStack finalStack = reconstructed.transmuteCopy(item, 1);
         finalStack.remove(DataComponents.CUSTOM_MODEL_DATA);
-        setRepairedMask(finalStack, ALL_CURSES);
+        setRepairedMask(finalStack, ALL_RECONSTRUCTIONS);
         return finalStack;
-    }
-
-    public static boolean isCurseActive(ItemStack stack, int curseMask) {
-        return isCursed(stack) && (getRepairedMask(stack) & curseMask) == 0;
     }
 
     public static int getRepairedMask(ItemStack stack) {

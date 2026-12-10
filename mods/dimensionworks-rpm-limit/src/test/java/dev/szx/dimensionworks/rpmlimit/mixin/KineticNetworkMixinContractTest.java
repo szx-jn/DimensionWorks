@@ -90,7 +90,8 @@ class KineticNetworkMixinContractTest {
         assertTrue(rpmLimit.contains("int physicalSize = network.getSize();"));
         assertTrue(rpmLimit.contains("physicalSize--"));
         assertTrue(rpmLimit.contains("NetworkSizePenalty.rpmLimit(ownerLimit, cached.physicalSize())"));
-        assertTrue(capacity.contains("NetworkSizePenalty.capacityLimit(ownerLimitedCapacity, network.getSize())"));
+        assertTrue(capacity.contains("NetworkSizePenalty.capacityLimit(naturalCapacity, network.getSize())"));
+        assertFalse(capacity.contains("GearHeartEffects"));
     }
 
     @Test

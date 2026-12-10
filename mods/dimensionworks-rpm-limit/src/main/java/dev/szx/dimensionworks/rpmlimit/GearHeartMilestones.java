@@ -15,10 +15,10 @@ public final class GearHeartMilestones {
 
     public static void record(CompoundTag data, ItemStack heart) {
         if (reachedStageTwo(data) || !GearHeartState.isGearHeart(heart)) return;
-        boolean finished = GearHeartState.isBlessed(heart);
+        boolean finished = GearHeartState.isFinalGearHeart(heart);
         int mask = GearHeartState.getRepairedMask(heart);
-        if (finished || (mask & (GearHeartState.ROTATION_SPEED | GearHeartState.CREATE_CAPACITY))
-                == (GearHeartState.ROTATION_SPEED | GearHeartState.CREATE_CAPACITY)) {
+        int stageTwoMask = GearHeartState.RECONSTRUCTION_1 | GearHeartState.RECONSTRUCTION_2;
+        if (finished || (mask & stageTwoMask) == stageTwoMask) {
             CompoundTag stable = data.getCompound(Player.PERSISTED_NBT_TAG);
             stable.putBoolean(STAGE_TWO, true);
             data.put(Player.PERSISTED_NBT_TAG, stable);

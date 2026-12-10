@@ -13,7 +13,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public final class RpmPersistenceGameTests {
     private static CompoundTag repairedOfflinePlayer() {
-        return offlinePlayerWithHeart("kubejs:gear_heart_enchanted", GearHeartState.ALL_CURSES);
+        return offlinePlayerWithHeart("kubejs:gear_heart_enchanted", GearHeartState.ALL_RECONSTRUCTIONS);
     }
     private static CompoundTag offlinePlayerWithHeart(String itemId, int repairedMask) {
         CompoundTag heart = new CompoundTag(); heart.putString("id", itemId);
@@ -30,30 +30,33 @@ public final class RpmPersistenceGameTests {
         CompoundTag caps = new CompoundTag(); caps.put("curios:inventory", inventory);
         CompoundTag player = new CompoundTag(); player.put(net.neoforged.neoforge.attachment.AttachmentHolder.ATTACHMENTS_NBT_KEY, caps);
         CompoundTag data = new CompoundTag();
-        data.putInt(RpmPlayerState.LIMIT, RpmLimitConfig.gearHeartRotationLimit(repairedMask));
+        data.putInt(RpmPlayerState.LIMIT, 256 + Integer.bitCount(repairedMask) * 512);
         data.putBoolean(RpmPlayerState.INITIALIZED, true);
         RpmPlayerState.persist(data); player.put("NeoForgeData", data); return player;
     }
     @GameTest(template = "empty")
-    public static void repairedOfflineOwnerRecoversFull10240Limit(GameTestHelper helper) {
+    public static void reconstructedOfflineOwnerRestoresGlobalDefaultRpm(GameTestHelper helper) {
         RpmPlayerState.Profile profile = RpmPlayerState.fromPlayerNbt(repairedOfflinePlayer());
-        helper.assertTrue(profile.base() == 10240 && profile.effective() == 10240,
-            "Fully repaired offline owner must recover the full 10240 RPM limit");
+        helper.assertTrue(profile.base() == RpmLimitConfig.DEFAULT_RPM.get()
+                && profile.effective() == RpmLimitConfig.DEFAULT_RPM.get(),
+            "A fully reconstructed heart must not raise the configured global RPM default");
         helper.succeed();
     }
     @GameTest(template = "empty")
-    public static void offlineProfilesUseCurrentReconstructionStages(GameTestHelper helper) {
-        int[] expected = {256, 1682, 3109, 4535, 5961, 7387, 8814, 10240};
-        for (int stage = 0; stage < expected.length; stage++) {
-            String item = stage == 7 ? "kubejs:gear_heart_enchanted" : "kubejs:gear_heart";
+    public static void offlineProfilesIgnoreRetiredGearHeartRpmStages(GameTestHelper helper) {
+        for (int stage = 0; stage <= GearHeartState.REPAIR_STAGES; stage++) {
+            String item = stage == GearHeartState.REPAIR_STAGES
+                ? "kubejs:gear_heart_enchanted" : "kubejs:gear_heart";
             CompoundTag player = offlinePlayerWithHeart(item, (1 << stage) - 1);
             RpmPlayerState.Profile profile = RpmPlayerState.fromPlayerNbt(player);
-            helper.assertTrue(profile.base() == expected[stage] && profile.effective() == expected[stage],
-                "Offline profile must retain its current repair-stage limit");
+            helper.assertTrue(profile.base() == RpmLimitConfig.DEFAULT_RPM.get()
+                    && profile.effective() == RpmLimitConfig.DEFAULT_RPM.get(),
+                "Historical Gear Heart stage RPM must migrate to the configured global default");
         }
         var reopened = RpmPlayerState.fromPlayerNbt(offlinePlayerWithHeart("kubejs:gear_heart", 0b1111011));
-        helper.assertTrue(reopened.base() == 3109 && reopened.effective() == 3109,
-            "Offline reopened curse must not unlock later RPM stages");
+        helper.assertTrue(reopened.base() == RpmLimitConfig.DEFAULT_RPM.get()
+                && reopened.effective() == RpmLimitConfig.DEFAULT_RPM.get(),
+            "Reopening a reconstruction must not add an RPM cap");
         helper.succeed();
     }
     @GameTest(template = "empty")

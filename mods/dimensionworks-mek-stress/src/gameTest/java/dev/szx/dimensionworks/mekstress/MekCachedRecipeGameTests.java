@@ -103,42 +103,28 @@ public final class MekCachedRecipeGameTests {
     }
 
     @GameTest(template = "empty", timeoutTicks = 100)
-    public static void actualMekanismCachedRecipeObeysOreRateAndRepair(GameTestHelper helper) {
+    public static void actualMekanismCachedRecipeHasNoGearHeartRateOrMachineCap(GameTestHelper helper) {
         var player = equippedPlayer(helper);
         var position = new BlockPos(2, 1, 2);
         helper.setBlock(position,
             BuiltInRegistries.BLOCK.get(ResourceLocation.parse("mekanism:crusher")).defaultBlockState());
         var machine = (TileEntityMekanism) helper.getBlockEntity(position);
         var recipe = new CountingRecipe();
-        process(recipe, machine);
-        helper.assertTrue(recipe.completed == 0,
-            "Ore processing quota must not accumulate enough for one operation on the first tick");
-        helper.runAfterDelay(3, () -> {
-            try {
+        try {
+            for (int i = 0; i < 16; i++) {
                 process(recipe, machine);
-                helper.assertTrue(recipe.completed == 1,
-                    "The 8 operations/second quota must allow one CachedRecipe operation after three ticks");
-                process(recipe, machine);
-                helper.assertTrue(recipe.completed == 1,
-                    "A second CachedRecipe operation in the same tick must be denied");
-                for (int stage = 0; stage < 3; stage++) {
-                    helper.assertTrue(GearHeartEffects.repairEquippedCurse(player, 1 << stage)
-                            == GearHeartEffects.RepairResult.REPAIRED,
-                        "Sequential Gear Heart repair must succeed");
-                }
-                process(recipe, machine);
-                helper.assertTrue(recipe.completed == 2,
-                    "Repairing the third stage must release the ore-processing quota");
-                helper.assertTrue(MekProcessingContext.current() == null,
-                    "Mekanism processing context must be cleared after each operation");
-                helper.succeed();
-            } finally {
-                GearHeartEffects.clearPlayer(player);
-                player.serverLevel().removePlayerImmediately(player,
-                    net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
-                ((io.netty.channel.embedded.EmbeddedChannel) player.connection.getConnection().channel())
-                    .finishAndReleaseAll();
             }
-        });
+            helper.assertTrue(recipe.completed == 16,
+                "Gear Heart must not limit actual CachedRecipe operations in one tick");
+            helper.assertTrue(MekProcessingContext.current() == null,
+                "Mekanism processing context must be cleared after each operation");
+            helper.succeed();
+        } finally {
+            GearHeartEffects.clearPlayer(player);
+            player.serverLevel().removePlayerImmediately(player,
+                net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
+            ((io.netty.channel.embedded.EmbeddedChannel) player.connection.getConnection().channel())
+                .finishAndReleaseAll();
+        }
     }
 }

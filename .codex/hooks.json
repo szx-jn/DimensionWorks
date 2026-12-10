@@ -7,7 +7,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/usr/bin/python3 \"$(git rev-parse --show-toplevel)/.codex/hooks/pack_preflight.py\"",
+            "command": "if command -v python3 >/dev/null 2>&1; then python3 \"$PWD/.codex/hooks/pack_preflight.py\"; else printf '%s\\n' '{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"DimensionWorks packaging preflight requires Python 3, but python3 is not available on PATH. Install Python 3 or add it to PATH, then retry.\"}}'; fi",
             "timeout": 180,
             "statusMessage": "Running DimensionWorks packaging preflight"
           }
@@ -19,7 +19,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/usr/bin/python3 \"$(git rev-parse --show-toplevel)/.codex/hooks/auto_commit_push.py\"",
+            "command": "if command -v python3 >/dev/null 2>&1; then GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.directory GIT_CONFIG_VALUE_0=\"$(pwd -P)\" python3 \"$PWD/.codex/hooks/auto_commit_push.py\"; else printf '%s\\n' '{\"systemMessage\":\"DimensionWorks automatic commit hook could not run because Python 3 (python3) is not available on PATH. Install Python 3 or add it to PATH to enable this hook.\"}'; fi",
             "timeout": 180,
             "statusMessage": "Committing and pushing completed changes"
           }

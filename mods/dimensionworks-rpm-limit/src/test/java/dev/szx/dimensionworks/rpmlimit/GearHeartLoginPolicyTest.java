@@ -16,8 +16,8 @@ class GearHeartLoginPolicyTest {
     }
 
     @Test
-    void replacementHeartStartsWithEveryCurseUnrepaired() {
-        CompoundTag heart = GearHeartState.unrepairedCursedHeartTag();
+    void replacementHeartStartsWithEmptyReconstructionMask() {
+        CompoundTag heart = GearHeartState.initialReconstructionTag();
 
         assertFalse(heart.contains("CustomModelData"), "模型编号应使用独立数据组件");
         assertEquals(0, heart.getInt(GearHeartState.REPAIRED_MASK_KEY));

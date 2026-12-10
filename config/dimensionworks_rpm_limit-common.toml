@@ -26,17 +26,3 @@
 	#Extra block entity classes that should batch too, as fully qualified or simple names.
 	#Rotation-only and item-moving blocks must stay out of this list.
 	classWhitelist = []
-
-[gearHeart]
-    rotationInitialRpm = 256
-    #初始转速上限为 256 RPM；七次重构将线性提升到 rotationReleasedRpm。
-    rotationReleasedRpm = 10240
-    createCapacityCursedSu = 4096
-    mekOreOperationsCursedPerSecond = 8
-    aeCraftingJobsCursed = 1
-    crossProcessItemsCursedPerSecond = 16
-    crossProcessItemsRepairedPerSecond = 128
-    activeMachinesCursed = 8
-    activeMachinesRepaired = 64
-    finalProductionItemsCursedPerSecond = 16
-    finalProductionItemsRepairedPerSecond = 128

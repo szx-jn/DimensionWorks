@@ -21,7 +21,7 @@ public final class TutorialEvents {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         if (TutorialManager.locked(player)) {
             event.setCanceled(true);
-            if (event.getHand() == InteractionHand.MAIN_HAND && TutorialManager.isKey(event.getItemStack())) {
+            if (event.getHand() == InteractionHand.MAIN_HAND && TutorialManager.canUseKey(player)) {
                 TutorialManager.use(player);
             }
             return;
@@ -36,7 +36,7 @@ public final class TutorialEvents {
     public static void tutorialBlock(PlayerInteractEvent.RightClickBlock event) {
         if (event.getEntity() instanceof ServerPlayer player && TutorialManager.locked(player)) {
             event.setCanceled(true);
-            if (event.getHand() == InteractionHand.MAIN_HAND && TutorialManager.isKey(event.getItemStack())) {
+            if (event.getHand() == InteractionHand.MAIN_HAND && TutorialManager.canUseKey(player)) {
                 TutorialManager.use(player);
             }
         }
@@ -46,7 +46,7 @@ public final class TutorialEvents {
     public static void tutorialEntity(PlayerInteractEvent.EntityInteract event) {
         if (event.getEntity() instanceof ServerPlayer player && TutorialManager.locked(player)) {
             event.setCanceled(true);
-            if (event.getHand() == InteractionHand.MAIN_HAND && TutorialManager.isKey(event.getItemStack())) {
+            if (event.getHand() == InteractionHand.MAIN_HAND && TutorialManager.canUseKey(player)) {
                 TutorialManager.use(player);
             }
         }
@@ -56,7 +56,7 @@ public final class TutorialEvents {
     public static void tutorialEntitySpecific(PlayerInteractEvent.EntityInteractSpecific event) {
         if (event.getEntity() instanceof ServerPlayer player && TutorialManager.locked(player)) {
             event.setCanceled(true);
-            if (event.getHand() == InteractionHand.MAIN_HAND && TutorialManager.isKey(event.getItemStack())) {
+            if (event.getHand() == InteractionHand.MAIN_HAND && TutorialManager.canUseKey(player)) {
                 TutorialManager.use(player);
             }
         }

@@ -19,18 +19,6 @@ public final class RpmLimitConfig {
     public static final ModConfigSpec.IntValue OVERSPEED_DEFAULT_SATURATION;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> OVERSPEED_CLASS_WHITELIST;
 
-    public static final ModConfigSpec.IntValue GEAR_HEART_ROTATION_INITIAL_RPM;
-    public static final ModConfigSpec.IntValue GEAR_HEART_ROTATION_RELEASED_RPM;
-    public static final ModConfigSpec.IntValue GEAR_HEART_CREATE_CAPACITY_CURSED_SU;
-    public static final ModConfigSpec.IntValue GEAR_HEART_MEK_ORE_OPERATIONS_CURSED_PER_SECOND;
-    public static final ModConfigSpec.IntValue GEAR_HEART_AE_CRAFTING_JOBS_CURSED;
-    public static final ModConfigSpec.IntValue GEAR_HEART_CROSS_PROCESS_CURSED_PER_SECOND;
-    public static final ModConfigSpec.IntValue GEAR_HEART_CROSS_PROCESS_REPAIRED_PER_SECOND;
-    public static final ModConfigSpec.IntValue GEAR_HEART_ACTIVE_MACHINES_CURSED;
-    public static final ModConfigSpec.IntValue GEAR_HEART_ACTIVE_MACHINES_REPAIRED;
-    public static final ModConfigSpec.IntValue GEAR_HEART_FINAL_PRODUCTION_CURSED_PER_SECOND;
-    public static final ModConfigSpec.IntValue GEAR_HEART_FINAL_PRODUCTION_REPAIRED_PER_SECOND;
-
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
 
@@ -73,38 +61,7 @@ public final class RpmLimitConfig {
             );
         builder.pop();
 
-        builder.push("gearHeart");
-        GEAR_HEART_ROTATION_INITIAL_RPM = builder
-            .defineInRange("rotationInitialRpm", 256, 1, 10240);
-        GEAR_HEART_ROTATION_RELEASED_RPM = builder
-            .comment("Final RPM ceiling; all seven reconstruction stages linearly interpolate from the initial ceiling.")
-            .defineInRange("rotationReleasedRpm", 10240, 1, 10240);
-        GEAR_HEART_CREATE_CAPACITY_CURSED_SU = builder
-            .defineInRange("createCapacityCursedSu", 4096, 1, Integer.MAX_VALUE);
-        GEAR_HEART_MEK_ORE_OPERATIONS_CURSED_PER_SECOND = builder
-            .defineInRange("mekOreOperationsCursedPerSecond", 8, 1, 1_000_000);
-        GEAR_HEART_AE_CRAFTING_JOBS_CURSED = builder
-            .defineInRange("aeCraftingJobsCursed", 1, 1, 1024);
-        GEAR_HEART_CROSS_PROCESS_CURSED_PER_SECOND = builder
-            .defineInRange("crossProcessItemsCursedPerSecond", 16, 1, 1_000_000);
-        GEAR_HEART_CROSS_PROCESS_REPAIRED_PER_SECOND = builder
-            .defineInRange("crossProcessItemsRepairedPerSecond", 128, 1, 1_000_000);
-        GEAR_HEART_ACTIVE_MACHINES_CURSED = builder
-            .defineInRange("activeMachinesCursed", 8, 1, 100_000);
-        GEAR_HEART_ACTIVE_MACHINES_REPAIRED = builder
-            .defineInRange("activeMachinesRepaired", 64, 1, 100_000);
-        GEAR_HEART_FINAL_PRODUCTION_CURSED_PER_SECOND = builder
-            .defineInRange("finalProductionItemsCursedPerSecond", 16, 1, 1_000_000);
-        GEAR_HEART_FINAL_PRODUCTION_REPAIRED_PER_SECOND = builder
-            .defineInRange("finalProductionItemsRepairedPerSecond", 128, 1, 1_000_000);
-        builder.pop();
-
         SPEC = builder.build();
-    }
-
-    public static int gearHeartRotationLimit(int repairedMask) {
-        return Math.min(MAX_RPM.get(), GearHeartState.rotationLimit(repairedMask,
-            GEAR_HEART_ROTATION_INITIAL_RPM.get(), GEAR_HEART_ROTATION_RELEASED_RPM.get()));
     }
 
     private RpmLimitConfig() {}

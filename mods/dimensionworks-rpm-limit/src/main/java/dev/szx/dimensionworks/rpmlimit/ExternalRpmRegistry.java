@@ -4,9 +4,8 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** Tracks external RPM limit modifiers per player (e.g. Gear Heart stage limits). */
+/** Tracks independent external RPM limit modifiers per player. */
 final class ExternalRpmRegistry {
-    private static final String GEAR_HEART_RPM_SOURCE = "gear_heart:rpm";
     private final Map<UUID, Map<String, Integer>> externalLimits = new ConcurrentHashMap<>();
 
     void clear() {
@@ -25,9 +24,6 @@ final class ExternalRpmRegistry {
     int applyModifiers(UUID owner, int baseEffective, boolean commandOverride) {
         int effective = baseEffective;
         for (Map.Entry<String, Integer> entry : limitsFor(owner).entrySet()) {
-            if (commandOverride && GEAR_HEART_RPM_SOURCE.equals(entry.getKey())) {
-                continue;
-            }
             effective = Math.min(effective, PlayerRpmStore.sanitize(entry.getValue()));
         }
         return effective;

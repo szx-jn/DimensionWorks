@@ -44,18 +44,13 @@ public final class RpmPlayerState {
         boolean override = data.getBoolean(OVERRIDE);
         int base = data.contains(LIMIT, Tag.TAG_ANY_NUMERIC) ? cap(data.getInt(LIMIT)) : RpmLimitConfig.DEFAULT_RPM.get();
         CompoundTag heart = equippedHeart(player);
-        CompoundTag heartTag = heart.getCompound("components").getCompound("minecraft:custom_data");
-        boolean enchanted = "kubejs:gear_heart_enchanted".equals(heart.getString("id"));
-        int repairedMask = heartTag.getInt(GearHeartState.REPAIRED_MASK_KEY);
-        boolean fullyRepaired = enchanted || GearHeartState.isFullyReleasedMask(repairedMask);
-        int stageRpm = RpmLimitConfig.gearHeartRotationLimit(
-            fullyRepaired ? GearHeartState.ALL_CURSES : repairedMask);
-        if (!heart.isEmpty() && !override) base = stageRpm;
-        int effective = base;
-        if (!override && !heart.isEmpty() && !fullyRepaired) {
-            effective = Math.min(base, stageRpm);
+        boolean hasHeart = !heart.isEmpty();
+        if (hasHeart && !override) {
+            // Older releases stored a stage-derived Gear Heart cap as the player's base RPM. The heart
+            // no longer contributes RPM limits, so recover the configured global default instead.
+            base = RpmLimitConfig.DEFAULT_RPM.get();
         }
-        return new Profile(cap(base), cap(effective), override);
+        return new Profile(cap(base), cap(base), override);
     }
     private static CompoundTag equippedHeart(CompoundTag player) {
         ListTag slots = player.getCompound(net.neoforged.neoforge.attachment.AttachmentHolder.ATTACHMENTS_NBT_KEY).getCompound("curios:inventory").getList("Curios", Tag.TAG_COMPOUND);

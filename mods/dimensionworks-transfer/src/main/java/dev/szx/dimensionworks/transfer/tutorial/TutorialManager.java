@@ -4,6 +4,7 @@ import dev.szx.dimensionworks.transfer.WDKeys;
 import dev.szx.dimensionworks.transfer.access.TransferAccess;
 import dev.szx.dimensionworks.transfer.handler.TransferController;
 import dev.szx.dimensionworks.transfer.network.TransferNetwork;
+import dev.szx.dimensionworks.transfer.flight.ParcelFlight;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -26,6 +27,13 @@ public final class TutorialManager {
     public static boolean locked(ServerPlayer player) {
         CompoundTag state = TutorialSavedData.get(player).get(player.getUUID());
         return state != null && !state.getBoolean(DONE);
+    }
+
+    /** The only packet-level action allowed through the tutorial input lock. */
+    public static boolean canUseKey(ServerPlayer player) {
+        CompoundTag state = TutorialSavedData.get(player).get(player.getUUID());
+        return state != null && !state.getBoolean(DONE) && !state.getBoolean(USED)
+            && isKey(player.getMainHandItem());
     }
 
     /** Starts the tutorial exactly once after stage two has been permanently recorded. */
@@ -57,6 +65,12 @@ public final class TutorialManager {
             return;
         }
 
+        if (state.getBoolean(USED) && !ParcelFlight.active(player)) {
+            state.putBoolean(USED, false);
+            savedData.setDirty();
+            TransferNetwork.tutorial(player, true);
+        }
+
         player.getInventory().selected = state.getInt(SAVED_SLOT);
         if (!isKey(player.getMainHandItem())) {
             player.setItemInHand(InteractionHand.MAIN_HAND, createKey());
@@ -64,7 +78,7 @@ public final class TutorialManager {
         player.setDeltaMovement(0, 0, 0);
         player.fallDistance = 0;
 
-        if (player.tickCount % 40 == 0) {
+        if (!state.getBoolean(USED) && player.tickCount % 40 == 0) {
             TransferNetwork.tutorial(player, true);
         }
 
@@ -94,26 +108,36 @@ public final class TutorialManager {
 
         TutorialSavedData savedData = TutorialSavedData.get(player);
         CompoundTag state = savedData.get(player.getUUID());
+        boolean inTutorial = state != null && !state.getBoolean(DONE);
+        if (inTutorial && state.getBoolean(USED)) {
+            return false;
+        }
         boolean alreadyUnlocked = TransferAccess.hasUnlockTag(player);
         player.addTag(TransferAccess.UNLOCK_TAG);
-        if (state != null && !state.getBoolean(DONE)) {
+        if (inTutorial) {
             state.putBoolean(USED, true);
             savedData.setDirty();
         }
 
-        if (!TransferController.enterWithKey(player)) {
+        boolean entered = inTutorial
+            ? TransferController.enterViaKeyFlight(player)
+            : TransferController.useFromKey(player);
+        if (!entered) {
             if (!alreadyUnlocked) {
                 player.removeTag(TransferAccess.UNLOCK_TAG);
             }
-            if (state != null) {
+            if (inTutorial) {
                 state.putBoolean(USED, false);
                 savedData.setDirty();
             }
             return false;
         }
 
-        if (state == null || state.getBoolean(DONE)) {
+        if (!inTutorial) {
             usedKey.shrink(1);
+        }
+        if (inTutorial) {
+            TransferNetwork.tutorial(player, false);
         }
         // The right-click/respawn inventory synchronization must finish before restoring Hand.
         // tick() owns restoration on the following server tick, once the player is in the plot.

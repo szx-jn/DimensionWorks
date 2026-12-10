@@ -9,9 +9,11 @@ what failed without extending or retrying the turn.
 from __future__ import annotations
 
 import json
+import errno
 import os
 import subprocess
 import sys
+import time
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -59,6 +61,12 @@ class Context:
     changed_files: int = 0
     made_commit: bool = False
     remote: str = "origin"
+
+
+@dataclass
+class HookLock:
+    lock_file: object | None = None
+    lock_directory: Path | None = None
 
 
 def run(
@@ -234,16 +242,89 @@ def acquire_lock(root: Path):
     lock_path = git_path(root, "codex-auto-commit-push.lock")
     lock_file = lock_path.open("a+", encoding="utf-8")
     if fcntl is None:
-        return lock_file
+        lock_file.close()
+        return acquire_directory_lock(lock_path)
     try:
         fcntl.flock(lock_file.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
     except BlockingIOError as error:
         lock_file.close()
         raise HookFailure("并发检查", "另一个自动提交正在进行中") from error
-    return lock_file
+    except OSError as error:
+        lock_file.close()
+        unsupported_errors = {errno.ENOSYS, errno.ENOLCK}
+        if hasattr(errno, "ENOTSUP"):
+            unsupported_errors.add(errno.ENOTSUP)
+        if hasattr(errno, "EOPNOTSUPP"):
+            unsupported_errors.add(errno.EOPNOTSUPP)
+        if error.errno not in unsupported_errors:
+            raise HookFailure("并发检查", f"无法取得自动提交锁：{error}") from error
+        return acquire_directory_lock(lock_path)
+    return HookLock(lock_file=lock_file)
 
 
-def release_lock(lock_file) -> None:
+def acquire_directory_lock(lock_path: Path) -> HookLock:
+    lock_directory = lock_path.with_name(f"{lock_path.name}.d")
+    for _ in range(2):
+        try:
+            lock_directory.mkdir()
+            (lock_directory / "owner").write_text(str(os.getpid()), encoding="ascii")
+            return HookLock(lock_directory=lock_directory)
+        except FileExistsError:
+            if not remove_stale_directory_lock(lock_directory):
+                raise HookFailure("并发检查", "另一个自动提交正在进行中")
+        except OSError as error:
+            try:
+                (lock_directory / "owner").unlink(missing_ok=True)
+                lock_directory.rmdir()
+            except OSError:
+                pass
+            raise HookFailure("并发检查", f"无法创建自动提交锁：{error}") from error
+    raise HookFailure("并发检查", "无法回收过期的自动提交锁")
+
+
+def remove_stale_directory_lock(lock_directory: Path) -> bool:
+    owner_file = lock_directory / "owner"
+    try:
+        pid = int(owner_file.read_text(encoding="ascii").strip())
+    except (OSError, ValueError):
+        try:
+            age_seconds = time.time() - lock_directory.stat().st_mtime
+        except OSError:
+            return False
+        if age_seconds < 30:
+            return False
+    else:
+        try:
+            os.kill(pid, 0)
+            return False
+        except ProcessLookupError:
+            pass
+        except PermissionError:
+            return False
+        except OSError:
+            return False
+
+    try:
+        owner_file.unlink(missing_ok=True)
+        lock_directory.rmdir()
+        return True
+    except OSError:
+        return False
+
+
+def release_lock(lock: HookLock) -> None:
+    if lock.lock_directory is not None:
+        owner_file = lock.lock_directory / "owner"
+        try:
+            owner_file.unlink(missing_ok=True)
+            lock.lock_directory.rmdir()
+        except OSError as error:
+            raise HookFailure("并发检查", f"无法释放自动提交锁：{error}") from error
+        return
+
+    lock_file = lock.lock_file
+    if lock_file is None:
+        return
     try:
         if fcntl is not None:
             fcntl.flock(lock_file.fileno(), fcntl.LOCK_UN)

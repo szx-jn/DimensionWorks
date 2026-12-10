@@ -14,6 +14,8 @@ import net.minecraft.network.protocol.game.ClientboundUpdateMobEffectPacket;
 import net.minecraft.network.protocol.game.ClientboundUpdateAttributesPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.item.ItemStack;
@@ -61,13 +63,37 @@ public class GearHeartEffectGameTests {
     }
     private static void fullyRepair(GameTestHelper helper, ServerPlayer player) {
         for (int stage = 0; stage < GearHeartState.REPAIR_STAGES; stage++) {
-            helper.assertTrue(GearHeartEffects.repairEquippedCurse(player, 1 << stage)
-                == GearHeartEffects.RepairResult.REPAIRED, "Sequential repair must succeed");
+            helper.assertTrue(GearHeartEffects.reconstructEquipped(player, 1 << stage)
+                == GearHeartEffects.ReconstructionResult.RECONSTRUCTED, "Sequential repair must succeed");
         }
     }
     private static void near(GameTestHelper helper, double actual, double expected, String message) {
         helper.assertTrue(Math.abs(actual - expected) < 0.00001D, message);
     }
+    @GameTest(template="empty")
+    public static void awakeningApiRenamesHeartAndEnablesGlint(GameTestHelper h) {
+        var p = equipped(h, new RecordingConnection());
+        try {
+            ItemStack initial = heart(p);
+            h.assertTrue(!initial.has(DataComponents.CUSTOM_MODEL_DATA),
+                "New Strange Heart must use the common Gear Heart model without damaged model data");
+            h.assertTrue(Boolean.FALSE.equals(initial.get(DataComponents.ENCHANTMENT_GLINT_OVERRIDE)),
+                "New Strange Heart must not glow before awakening");
+
+            h.assertTrue(GearHeartApi.awaken(p), "KubeJS awakening API must find the equipped heart");
+            ItemStack awakened = heart(p);
+            h.assertTrue(Component.translatable("item.kubejs.gear_heart.awakened")
+                    .equals(awakened.get(DataComponents.CUSTOM_NAME)),
+                "Awakened heart must display its translated Gear Heart name");
+            h.assertTrue(Boolean.TRUE.equals(awakened.get(DataComponents.ENCHANTMENT_GLINT_OVERRIDE)),
+                "Awakened heart must have enchantment glint");
+            h.assertTrue(GearHeartApi.awaken(p), "Awakening API must be safe to call repeatedly");
+            h.succeed();
+        } finally {
+            close(p);
+        }
+    }
+
     @GameTest(template="empty")
     public static void teleportResendsInfiniteEffectsAndReachAfterRespawn(GameTestHelper h) {
         checkTeleportSync(h, false);
@@ -126,25 +152,25 @@ public class GearHeartEffectGameTests {
     }
 
     @GameTest(template="empty")
-    public static void everyRepairRaisesRpmAndFinalRepairUpgradesBonuses(GameTestHelper h) {
+    public static void everyReconstructionPreservesGlobalRpmAndImprovesBonuses(GameTestHelper h) {
         var p = equipped(h, new RecordingConnection());
         try {
-            int[] expected = {1682, 3109, 4535, 5961, 7387, 8814, 10240};
+            int defaultRpm = RpmLimitConfig.DEFAULT_RPM.get();
             int[] expectedHasteAmplifiers = {1, 2, 2, 3, 3, 3, 4};
             var attackAttribute = p.getAttribute(Attributes.ATTACK_DAMAGE);
             var healthAttribute = p.getAttribute(Attributes.MAX_HEALTH);
-            h.assertTrue(RpmLimitManager.getEffectiveLimit(p.getUUID()) == 256,
-                "An unreconstructed Gear Heart must start at 256 RPM");
+            h.assertTrue(RpmLimitManager.getEffectiveLimit(p.getUUID()) == defaultRpm,
+                "An equipped Gear Heart must preserve the configured global RPM default");
             near(h, attackAttribute.getValue(), attackAttribute.getBaseValue(),
                 "Initial attack damage must remain at its normal 1x value");
             near(h, healthAttribute.getValue(), 20.0D,
                 "Initial maximum health must remain the vanilla 10 hearts");
-            for (int stage = 0; stage < expected.length; stage++) {
-                h.assertTrue(GearHeartEffects.repairEquippedCurse(p, 1 << stage)
-                    == GearHeartEffects.RepairResult.REPAIRED, "Reconstruction chip must take effect immediately");
-                h.assertTrue(RpmLimitManager.getLimit(p.getUUID()) == expected[stage]
-                    && RpmLimitManager.getEffectiveLimit(p.getUUID()) == expected[stage],
-                    "Every reconstruction must raise both the saved and effective RPM limit");
+            for (int stage = 0; stage < GearHeartState.REPAIR_STAGES; stage++) {
+                h.assertTrue(GearHeartEffects.reconstructEquipped(p, 1 << stage)
+                    == GearHeartEffects.ReconstructionResult.RECONSTRUCTED, "Reconstruction chip must take effect immediately");
+                h.assertTrue(RpmLimitManager.getLimit(p.getUUID()) == defaultRpm
+                    && RpmLimitManager.getEffectiveLimit(p.getUUID()) == defaultRpm,
+                    "Reconstruction stages must not impose Gear Heart RPM limits");
                 double multiplier = 1.0D + (stage + 1) / 7.0D;
                 double healthBonus = stage == 6 ? 20.0D : (stage + 1) * 3.0D;
                 near(h, attackAttribute.getValue(), attackAttribute.getBaseValue() * multiplier,
@@ -154,8 +180,8 @@ public class GearHeartEffectGameTests {
                 h.assertTrue(p.getEffect(MobEffects.DIG_SPEED).getAmplifier() == expectedHasteAmplifiers[stage],
                     "Haste must follow the configured reconstruction milestones");
             }
-            h.assertTrue(GearHeartState.isBlessed(heart(p)) && !GearHeartEffects.hasQuota(p.getUUID()),
-                "Final repair must replace the item and remove its industrial quotas");
+            h.assertTrue(GearHeartState.isFinalGearHeart(heart(p)) && !GearHeartEffects.hasQuota(p.getUUID()),
+                "Final reconstruction must replace the item without activating any quota");
             for (var attribute : java.util.List.of(Attributes.BLOCK_INTERACTION_RANGE, Attributes.ENTITY_INTERACTION_RANGE)) {
                 var instance = p.getAttribute(attribute);
                 near(h, instance.getValue(), instance.getBaseValue() + 10, "Full release must grant reach +10");
@@ -203,16 +229,16 @@ public class GearHeartEffectGameTests {
     }
 
     @GameTest(template="empty")
-    public static void reopeningAnEarlierCurseRestoresBaseBonusesAndRecomputesRpm(GameTestHelper h) {
+    public static void reopeningAnEarlierReconstructionRollsBackBonusesWithoutChangingRpm(GameTestHelper h) {
         var p = equipped(h, new RecordingConnection());
         try {
             fullyRepair(h, p);
             var night = p.getEffect(MobEffects.NIGHT_VISION);
-            equip(p, GearHeartState.reopenCurse(heart(p), 3));
-            h.assertTrue(RpmLimitManager.getEffectiveLimit(p.getUUID()) == 3109,
-                "Reopened third curse must restore the RPM of the first two completed stages");
+            equip(p, GearHeartState.reopenReconstruction(heart(p), 3));
+            h.assertTrue(RpmLimitManager.getEffectiveLimit(p.getUUID()) == RpmLimitConfig.DEFAULT_RPM.get(),
+                "Removing a reconstruction stage must not add a Gear Heart RPM cap");
             h.assertTrue(p.getEffect(MobEffects.DIG_SPEED).getAmplifier() == 2,
-                "Reopened curse must restore this heart's Haste III milestone");
+                "Changing reconstruction state must preserve this heart's Haste III milestone");
             near(h, p.getAttribute(Attributes.ATTACK_DAMAGE).getValue(),
                 p.getAttribute(Attributes.ATTACK_DAMAGE).getBaseValue() * (1.0D + 2.0D / 7.0D),
                 "Reopening stage three must roll attack damage back to the second-stage multiplier");
@@ -224,18 +250,18 @@ public class GearHeartEffectGameTests {
                 near(h, instance.getValue(), instance.getBaseValue() + 5, "Reopened heart must restore reach +5");
             }
             h.assertTrue(p.getEffect(MobEffects.NIGHT_VISION) == night, "Night vision must survive a state transition");
-            h.assertTrue(GearHeartEffects.repairEquippedCurse(p, GearHeartState.MEK_ORE_OPERATIONS)
-                == GearHeartEffects.RepairResult.REPAIRED && GearHeartState.isBlessed(heart(p)),
-                "Repairing the reopened gap must restore the final item");
-            h.assertTrue(RpmLimitManager.getEffectiveLimit(p.getUUID()) == 10240
+            h.assertTrue(GearHeartEffects.reconstructEquipped(p, GearHeartState.RECONSTRUCTION_3)
+                == GearHeartEffects.ReconstructionResult.RECONSTRUCTED && GearHeartState.isFinalGearHeart(heart(p)),
+                "Reconstructing the skipped stage must restore the final item");
+            h.assertTrue(RpmLimitManager.getEffectiveLimit(p.getUUID()) == RpmLimitConfig.DEFAULT_RPM.get()
                 && p.getEffect(MobEffects.DIG_SPEED).getAmplifier() == 4,
-                "Restored full release must regain its RPM and bonuses");
+                "Completing the reconstruction must preserve global RPM while regaining stage bonuses");
             h.succeed();
         } finally { close(p); }
     }
 
     @GameTest(template="empty")
-    public static void explicitCommandRpmSurvivesAllRepairsAndReopenedCurse(GameTestHelper h) {
+    public static void explicitCommandRpmSurvivesAllReconstructionsAndMaskChanges(GameTestHelper h) {
         var p = equipped(h, new RecordingConnection());
         try {
             RpmLimitManager.setLimit(p, 128);
@@ -245,9 +271,9 @@ public class GearHeartEffectGameTests {
             h.assertTrue(RpmLimitManager.getEffectiveLimit(p.getUUID()) == 128,
                 "Full release and login must preserve an explicit lower command limit");
             RpmLimitManager.setLimit(p, 10240);
-            equip(p, GearHeartState.reopenCurse(heart(p), 1));
+            equip(p, GearHeartState.reopenReconstruction(heart(p), 1));
             h.assertTrue(RpmLimitManager.getEffectiveLimit(p.getUUID()) == 10240,
-                "Reopened first curse must preserve an explicit higher command limit");
+                "A changed reconstruction mask must preserve the explicit higher command limit");
             h.succeed();
         } finally { close(p); }
     }
@@ -259,7 +285,7 @@ public class GearHeartEffectGameTests {
             p.addEffect(new MobEffectInstance(MobEffects.DIG_SPEED, 200, 5, false, true, true));
             var external = p.getEffect(MobEffects.DIG_SPEED);
             fullyRepair(h, p);
-            equip(p, GearHeartState.reopenCurse(heart(p), 7));
+            equip(p, GearHeartState.reopenReconstruction(heart(p), 7));
             h.assertTrue(p.getEffect(MobEffects.DIG_SPEED) == external
                 && external.getDuration() == 200 && external.isVisible(),
                 "State transitions must preserve a stronger external effect and its display flags");
@@ -278,18 +304,18 @@ public class GearHeartEffectGameTests {
                 .getOrThrow(net.minecraft.world.item.enchantment.Enchantments.UNBREAKING), 3);
             net.minecraft.world.item.component.CustomData.update(net.minecraft.core.component.DataComponents.CUSTOM_DATA,
                 stack, tag -> tag.putString("dw_test_marker", "kept"));
-            h.assertTrue(stack.get(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA).value() == 1,
-                "未修复齿轮之心必须使用模型组件 1");
+            h.assertTrue(!stack.has(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA),
+                "所有齿轮之心状态都使用统一模型，不再写入破损模型编号");
             fullyRepair(h, p);
             var blessed = heart(p);
             h.assertTrue(!blessed.has(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA),
-                "完全修复必须清除损坏模型组件");
-            var reopened = GearHeartState.reopenCurse(blessed, 3);
+                "完全重构后的齿轮之心仍使用统一模型");
+            var reopened = GearHeartState.reopenReconstruction(blessed, 3);
             var loaded = ItemStack.parse(h.getLevel().registryAccess(), reopened.save(h.getLevel().registryAccess())).orElseThrow();
             h.assertTrue(GearHeartState.getRepairedMask(loaded) == 0b1111011,
-                "重新打开第三项诅咒的标记必须在落盘后保持");
-            h.assertTrue(loaded.get(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA).value() == 1,
-                "重新打开诅咒必须恢复损坏模型");
+                "Reconstructing the third stage must preserve its saved mask after disk encoding");
+            h.assertTrue(!loaded.has(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA),
+                "Changing reconstruction stages must not restore a damaged-model selector");
             h.assertTrue(name.equals(loaded.get(net.minecraft.core.component.DataComponents.CUSTOM_NAME))
                 && loaded.getEnchantments().equals(blessed.getEnchantments())
                 && loaded.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA).copyTag().getString("dw_test_marker").equals("kept"),
@@ -302,13 +328,14 @@ public class GearHeartEffectGameTests {
     public static void offlineProfileReadsActualNeoForgeAndCuriosSave(GameTestHelper h) {
         var p = equipped(h, new RecordingConnection());
         try {
-            for (int stage = 0; stage < 3; stage++) GearHeartEffects.repairEquippedCurse(p, 1 << stage);
+            for (int stage = 0; stage < 3; stage++) GearHeartEffects.reconstructEquipped(p, 1 << stage);
             var saved = p.saveWithoutId(new net.minecraft.nbt.CompoundTag());
             var profile = RpmPlayerState.fromPlayerNbt(saved);
             h.assertTrue(saved.contains("NeoForgeData") && saved.getCompound("neoforge:attachments").contains("curios:inventory"),
                 "测试必须使用实际 NeoForge/Curios 附件序列化");
-            h.assertTrue(profile.base() == 4535 && profile.effective() == 4535 && !profile.commandOverride(),
-                "从实际玩家文件恢复的 RPM 必须匹配齿轮之心的第三修复阶段");
+            h.assertTrue(profile.base() == RpmLimitConfig.DEFAULT_RPM.get()
+                && profile.effective() == RpmLimitConfig.DEFAULT_RPM.get() && !profile.commandOverride(),
+                "Offline profile recovery must not restore retired Gear Heart RPM stages");
             RpmLimitManager.setLimit(p, 64);
             var explicit = RpmPlayerState.fromPlayerNbt(p.saveWithoutId(new net.minecraft.nbt.CompoundTag()));
             h.assertTrue(explicit.base() == 64 && explicit.effective() == 64 && explicit.commandOverride(),

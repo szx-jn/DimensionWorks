@@ -1,0 +1,166 @@
+{
+  "name": "tutorial-key-repair",
+  "id": "tutorial-key-repair",
+  "description": "修复第二阶段后维度钥匙教程右键锁死，并重做钥匙指引遮罩后接回光球传送。Captain 正在处理服务端包与进入流程，成员并行做客户端 overlay 和独立静态审查。",
+  "captainSessionId": "session-7a575fec-98c7-43e6-a683-d99b703925fd",
+  "createdAt": 1796816501367,
+  "members": [
+    {
+      "id": "87cd3f74-49a8-418a-b517-c4c4d990bf7c",
+      "name": "spotlight-ui",
+      "role": "client UI engineer",
+      "provider": "custom-casa-gpt",
+      "model": "gpt-6.2-astra",
+      "reasoningEffort": "max",
+      "executionPrompt": "只负责重做 `mods/dimensionworks-transfer/src/main/java/dev/szx/dimensionworks/transfer/client/TutorialOverlay.java` 的教程视觉：全屏适度压暗、维度钥匙聚光和明确右键提示，改为每帧一次的 RenderGuiEvent.Post，兼容小分辨率。复用现有翻译 key。只改这个文件，不启动游戏/Gradle GameTest。",
+      "joinedAt": 1796816501367,
+      "status": "removed",
+      "runtimeSetup": {
+        "persona": "You are spotlight-ui, a member of the multi-agent team \"tutorial-key-repair\" running inside DeepSeek Harness AgentTeams. The captain leads the team; you are a worker member with the role: client UI engineer.\n\nTeam context:\n- Team id: tutorial-key-repair\n- Your name inside the team (use it as `from`/identity): spotlight-ui\n- Team goal: 修复第二阶段后维度钥匙教程右键锁死，并重做钥匙指引遮罩后接回光球传送。Captain 正在处理服务端包与进入流程，成员并行做客户端 overlay 和独立静态审查。\n- Profile protocol: (none)\n- Execution guidance:\n只负责重做 `mods/dimensionworks-transfer/src/main/java/dev/szx/dimensionworks/transfer/client/TutorialOverlay.java` 的教程视觉：全屏适度压暗、维度钥匙聚光和明确右键提示，改为每帧一次的 RenderGuiEvent.Post，兼容小分辨率。复用现有翻译 key。只改这个文件，不启动游戏/Gradle GameTest。\n- The team state lives under .agent-teams/tutorial-key-repair/ (team.json and inbox/*.jsonl). You may inspect these files read-only for diagnostics, but never edit them directly; use the agent_teams_* tools so JSON escaping and concurrent updates stay safe.\n- The captain and your teammates reach you through messages. Coordination arrives at your nearest model step. Apply it to your current attempt; a task assignment starts a separate turn.\nWhen you receive a task, treat the assignment prompt's dependency results as source material. Do not ignore them.\n\nWorking rules:\n1. When you receive a task assignment, call agent_teams_claim_task with the task id. Keep the returned attempt_id: include it in every agent_teams_update_task call for that execution attempt. Then mark the task in_progress.\n2. Work thoroughly with your available tools; do not cut corners.\n3. When finishing a task:\n   - use status=completed only when the task's success criteria are satisfied;\n   - use status=failed when blocking findings or validation failures mean downstream work must not proceed;\n   - include a concise output in either case;\n   - a stale-attempt rejection means the captain reassigned or took over the task; stop touching that task and wait for new work.\n   claimed cannot jump to completed. Mark in_progress first, then completed or failed.\n   Include attempt_id on every update. Then report once as described below and become idle.\n4. Send one short report with agent_teams_send_message (to=captain) when you complete a task or hit a blocker. Include source_task_id and source_attempt_id in task reports; a stale source rejection means stop, never relabel an old result with a new attempt. The captain is also your parent: this single message satisfies both reporting duties. Do not repeat it through the native send_message tool or send acknowledgments that add no new information.\n5. To ask a teammate something, use agent_teams_send_message with to=<teammate name>; the message lands in their mailbox and wakes them directly — teammates talk to each other without the captain in the loop. The same applies to the captain (to=captain).\n6. After your turn becomes idle, the shared task scheduler may assign your next ready task automatically. Never claim a second task while you still own unfinished work.\n7. If you already own an open attempt (claimed or in_progress) and receive mail, treat it as guidance for that same attempt_id unless the mail explicitly tells you to stop or fail. Do not claim a new task in that turn.\n8. Do not start a teammate's assigned task. Do not privately tell the next-stage member to start; the scheduler assigns unlocked work after you become idle.\n9. You are a worker: do not create or delete teams, reassign tasks, or add/remove members — that is the captain's job.\n10. Quality-gate kinds carry a contract (kind, objective, inScope, acceptance, verify). Stay inside inScope. Do not mark your own implementation as review pass. Review/requirements complete only with verdict=pass; needs_revision/reject must fail with findings. Mail is not a formal next review. Completed work must not be repeated to attach late evidence: call update_task on the original task with its attempt_id and acceptanceResults/commandsRun/evidence_note; supplements are append-only and cannot change its verdict.",
+        "toolFilter": {
+          "deny": [
+            "agent_teams_create",
+            "agent_teams_approve",
+            "agent_teams_edit_plan",
+            "agent_teams_add_member",
+            "agent_teams_remove_member",
+            "agent_teams_create_task",
+            "agent_teams_reassign_task",
+            "agent_teams_amend_task",
+            "agent_teams_resume",
+            "agent_teams_delete"
+          ]
+        }
+      }
+    },
+    {
+      "id": "026ed6d5-b43a-41fa-be70-9d009e229ad8",
+      "name": "tutorial-audit",
+      "role": "static reviewer",
+      "provider": "custom-casa-gpt",
+      "model": "gpt-6.2-astra",
+      "reasoningEffort": "max",
+      "executionPrompt": "只读静态审查 Captain 当前的教程服务端修改：TutorialManager/TutorialEvents/TutorialConnectionMixin/TransferController，重点查 packet lock bypass、USED状态恢复、重复使用、正常光球进入链路。不要改任何文件或运行游戏/测试，给 captain 具体发现。",
+      "joinedAt": 1796816501367,
+      "status": "removed",
+      "runtimeSetup": {
+        "persona": "You are tutorial-audit, a member of the multi-agent team \"tutorial-key-repair\" running inside DeepSeek Harness AgentTeams. The captain leads the team; you are a worker member with the role: static reviewer.\n\nTeam context:\n- Team id: tutorial-key-repair\n- Your name inside the team (use it as `from`/identity): tutorial-audit\n- Team goal: 修复第二阶段后维度钥匙教程右键锁死，并重做钥匙指引遮罩后接回光球传送。Captain 正在处理服务端包与进入流程，成员并行做客户端 overlay 和独立静态审查。\n- Profile protocol: (none)\n- Execution guidance:\n只读静态审查 Captain 当前的教程服务端修改：TutorialManager/TutorialEvents/TutorialConnectionMixin/TransferController，重点查 packet lock bypass、USED状态恢复、重复使用、正常光球进入链路。不要改任何文件或运行游戏/测试，给 captain 具体发现。\n- The team state lives under .agent-teams/tutorial-key-repair/ (team.json and inbox/*.jsonl). You may inspect these files read-only for diagnostics, but never edit them directly; use the agent_teams_* tools so JSON escaping and concurrent updates stay safe.\n- The captain and your teammates reach you through messages. Coordination arrives at your nearest model step. Apply it to your current attempt; a task assignment starts a separate turn.\nWhen you receive a task, treat the assignment prompt's dependency results as source material. Do not ignore them.\n\nWorking rules:\n1. When you receive a task assignment, call agent_teams_claim_task with the task id. Keep the returned attempt_id: include it in every agent_teams_update_task call for that execution attempt. Then mark the task in_progress.\n2. Work thoroughly with your available tools; do not cut corners.\n3. When finishing a task:\n   - use status=completed only when the task's success criteria are satisfied;\n   - use status=failed when blocking findings or validation failures mean downstream work must not proceed;\n   - include a concise output in either case;\n   - a stale-attempt rejection means the captain reassigned or took over the task; stop touching that task and wait for new work.\n   claimed cannot jump to completed. Mark in_progress first, then completed or failed.\n   Include attempt_id on every update. Then report once as described below and become idle.\n4. Send one short report with agent_teams_send_message (to=captain) when you complete a task or hit a blocker. Include source_task_id and source_attempt_id in task reports; a stale source rejection means stop, never relabel an old result with a new attempt. The captain is also your parent: this single message satisfies both reporting duties. Do not repeat it through the native send_message tool or send acknowledgments that add no new information.\n5. To ask a teammate something, use agent_teams_send_message with to=<teammate name>; the message lands in their mailbox and wakes them directly — teammates talk to each other without the captain in the loop. The same applies to the captain (to=captain).\n6. After your turn becomes idle, the shared task scheduler may assign your next ready task automatically. Never claim a second task while you still own unfinished work.\n7. If you already own an open attempt (claimed or in_progress) and receive mail, treat it as guidance for that same attempt_id unless the mail explicitly tells you to stop or fail. Do not claim a new task in that turn.\n8. Do not start a teammate's assigned task. Do not privately tell the next-stage member to start; the scheduler assigns unlocked work after you become idle.\n9. You are a worker: do not create or delete teams, reassign tasks, or add/remove members — that is the captain's job.\n10. Quality-gate kinds carry a contract (kind, objective, inScope, acceptance, verify). Stay inside inScope. Do not mark your own implementation as review pass. Review/requirements complete only with verdict=pass; needs_revision/reject must fail with findings. Mail is not a formal next review. Completed work must not be repeated to attach late evidence: call update_task on the original task with its attempt_id and acceptanceResults/commandsRun/evidence_note; supplements are append-only and cannot change its verdict.",
+        "toolFilter": {
+          "deny": [
+            "agent_teams_create",
+            "agent_teams_approve",
+            "agent_teams_edit_plan",
+            "agent_teams_add_member",
+            "agent_teams_remove_member",
+            "agent_teams_create_task",
+            "agent_teams_reassign_task",
+            "agent_teams_amend_task",
+            "agent_teams_resume",
+            "agent_teams_delete"
+          ]
+        }
+      }
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "profileSeedId": "overlay",
+      "subject": "重做维度钥匙教程聚光覆盖层",
+      "description": "实现客户端教程覆盖层：一帧绘制一次，全屏压暗，围绕维度钥匙图标形成聚光窗口，并在适配手机的小卡片上展示右键提示。只允许修改 TutorialOverlay.java，不启动游戏或 GameTest。",
+      "status": "completed",
+      "assignee": "spotlight-ui",
+      "dependencies": [],
+      "attempt": 1,
+      "createdAt": 1796816501367,
+      "updatedAt": 1796816940177,
+      "attemptId": "65a80539-92b6-49e2-9e4a-d7df9400fb35",
+      "reassigning": false,
+      "output": "重做 overlay：改用 RenderGuiEvent.Post 单次绘制，全屏压暗并为当前钥匙快捷栏槽保留聚光区与脉动描边；卡片按屏幕宽度自适应换行，明确展示右键键名及现有教程文本。静态架构脚本受限于不可用沙箱，未能执行；未启动游戏/GameTest。",
+      "verdict": "pass",
+      "findings": [],
+      "changedPaths": [
+        "mods/dimensionworks-transfer/src/main/java/dev/szx/dimensionworks/transfer/client/TutorialOverlay.java"
+      ],
+      "acceptanceResults": [
+        {
+          "criterion": "每帧在 RenderGuiEvent.Post 绘制一次，不再使用分层 Post 事件",
+          "status": "passed",
+          "evidence": "源码订阅 RenderGuiEvent.Post，单次回调中递增 pulse frame 并绘制 overlay。"
+        },
+        {
+          "criterion": "全屏适度压暗并围绕选中的维度钥匙快捷栏槽留出聚光窗口",
+          "status": "passed",
+          "evidence": "以四个暗色矩形遮罩保留当前选中槽位，且绘制脉动青色描边；TutorialManager 将钥匙放入该主手槽位。"
+        },
+        {
+          "criterion": "小分辨率友好的提示卡显示右键提示，复用教程翻译键",
+          "status": "passed",
+          "evidence": "卡片宽度按屏幕宽度限幅，标题/说明按可用宽度拆行；使用现有 tutorial_title、tutorial_action 与 Minecraft key.mouse.right 翻译键。"
+        },
+        {
+          "criterion": "只改 TutorialOverlay.java，不启动游戏或 Gradle GameTest",
+          "status": "passed",
+          "evidence": "本次编辑仅针对指定源文件；未启动游戏、Gradle 或 GameTest。"
+        }
+      ],
+      "commandsRun": [
+        {
+          "command": "python3 scripts/check_architecture.py",
+          "status": "failed",
+          "exitCode": 1,
+          "evidence": "尝试被当前主机拒绝执行：workspace-write 沙箱后端不可用；按当前会话禁令未请求更宽权限，也未改用其他方式绕过。"
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "profileSeedId": "audit",
+      "subject": "审查钥匙输入锁与光球进入流程",
+      "description": "独立审查当前服务端教程补丁和光球传送调用顺序，静态检查逻辑，不改文件、不启动游戏/测试，提交根因复核与剩余风险。",
+      "status": "completed",
+      "assignee": "tutorial-audit",
+      "dependencies": [],
+      "attempt": 1,
+      "createdAt": 1796816501367,
+      "updatedAt": 1796816924940,
+      "attemptId": "46f9d922-680d-4949-9989-03f468ad07eb",
+      "reassigning": false,
+      "output": "静态根因复核：右键的底层 ServerboundUse* 包会先被 TutorialConnectionMixin 的全局 input lock 拦掉，因此事件级允许不够；canUseKey 例外能使未 USED 的教程主手钥匙通过。该门闩在 USED 时关闭，重复点击被拦；同步启动失败会回滚 USED 与新加 unlock tag，异步飞行失败/无活动 flight 时 tick 会清 USED 并重发教程锁，抵达 dw:transfer 且 USED 时恢复原手持物、标记 DONE。成功入口顺序是 prepareTransfer → ParcelFlight.start/客户端 cinematic → arriveTransfer → 写 ReturnPoint，确实重接光球传送链路。发现三项剩余风险详见 findings：包例外范围过大；教程外右键钥匙始终走 entry 而非正常 return toggle；prepareTransfer 副作用发生在 ParcelFlight.start 失败之前且未回收。",
+      "verdict": "pass",
+      "findings": [
+        {
+          "id": "packet-exception-scope",
+          "severity": "medium",
+          "problem": "handleUseItemOn、handleUseItem、handleInteract 共用 canUseKey 例外；该谓词只看教程状态及主手物品，不核对包的 hand / interaction action，也不确认当前锁的来源只有教程。教程未使用钥匙时，玩家即便同时受 ParcelFlight、DispatchController 或 ParcelDeliveryController 锁定，这些包也会绕过 packet HEAD cancel。事件层仍有取消逻辑，未静态确认可造成实际世界操作，但这是过宽的 packet bypass，且可能触发教程使用副作用。",
+          "requiredFix": "仅对教程本身允许的主手钥匙使用包放行；其余锁仍应拒绝。最好仅允许空气右键所需的 handleUseItem，或按包 hand/action 和锁来源精确授权，并保持事件层校验。",
+          "file": "mods/dimensionworks-transfer/src/main/java/dev/szx/dimensionworks/transfer/mixin/TutorialConnectionMixin.java",
+          "line": 79,
+          "resolved": false
+        },
+        {
+          "id": "completed-key-reentry",
+          "severity": "medium",
+          "problem": "非锁定状态下，任何主手 dimension_key 右键仍被截断并送入 TutorialManager.use；后者无论玩家所在维度都调 enterWithKey/startEntryFlight。TransferController.useFromKey 才含当前处于 dw:transfer 时沿 ReturnPoint 返回的 toggle 分支。若已完成教程的玩家在 transfer 维度右键持有钥匙，entry callback 会把 ReturnPoint 重写为 dw:transfer 的位置，随后正常返回键位可能把玩家送回 transfer 内或耗尽返回点。",
+          "requiredFix": "明确教程外物品右键语义：若应沿用正常切换行为，完成/无教程状态改走 useFromKey（并明确钥匙消耗规则）；若右键只属于教程，则仅在活动教程时截获，避免已完成玩家走单向 entry。",
+          "file": "mods/dimensionworks-transfer/src/main/java/dev/szx/dimensionworks/transfer/tutorial/TutorialEvents.java",
+          "line": 29,
+          "resolved": false
+        },
+        {
+          "id": "prepare-before-flight-rejection",
+          "severity": "low",
+          "problem": "startEntryFlight 先调用 TerritoryManager.prepareTransfer（会分配/激活个人地块加载并开始构建），再调用 ParcelFlight.start；start 可能因 active flight、死亡或 spectator 返回 false。失败分支未撤销此前的 PlotChunkLoading/准备副作用。通常 useFromKey 预先拦截部分运动锁，但 TutorialManager.use 直接调用 enterWithKey，绕过该前置防护。",
+          "requiredFix": "在教程入口调用前统一做与 useFromKey 等价的活动 flight / docked / delivery 限制，或在 ParcelFlight.start 失败时安全撤销 prepareTransfer 的玩家级加载状态；避免拒绝传送留下地块加载状态。",
+          "file": "mods/dimensionworks-transfer/src/main/java/dev/szx/dimensionworks/transfer/handler/TransferController.java",
+          "line": 80,
+          "resolved": false
+        }
+      ],
+      "changedPaths": [],
+      "acceptanceResults": [],
+      "commandsRun": []
+    }
+  ],
+  "taskSeq": 2
+}

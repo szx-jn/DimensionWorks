@@ -54,6 +54,12 @@ public final class TransferController {
         return enterTransfer(player);
     }
 
+    /** Player key entry point that follows the normal orb flight sequence. */
+    public static boolean enterViaKeyFlight(ServerPlayer player) {
+        return startEntryFlight(player);
+    }
+
+    /** Direct transfer entry point retained for controlled integrations and GameTests. */
     public static boolean enterWithKey(ServerPlayer player) {
         return enterTransfer(player);
     }
@@ -74,6 +80,7 @@ public final class TransferController {
     }
 
     private static boolean startEntryFlight(ServerPlayer player) {
+        if (!player.isAlive() || player.isSpectator() || ParcelFlight.active(player)) return false;
         ReturnPoint point = new ReturnPoint(
             player.level().dimension().location(),
             player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot());

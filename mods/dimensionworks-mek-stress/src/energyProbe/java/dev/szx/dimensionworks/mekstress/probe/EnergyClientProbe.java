@@ -238,7 +238,7 @@ public final class EnergyClientProbe {
         for(int x=-1;x<=4;x++) for(int z=-1;z<=2;z++) level.setChunkForced(x,z,true);
         var player=level.getServer().getPlayerList().getPlayers().get(0);
         // Explicit endgame fixture: preserve real quota code, repair only this disposable test character.
-        for(int bit=1;bit<=64;bit<<=1) dev.szx.dimensionworks.rpmlimit.GearHeartEffects.repairEquippedCurse(player,bit);
+        for(int bit=1;bit<=64;bit<<=1) dev.szx.dimensionworks.rpmlimit.GearHeartEffects.reconstructEquipped(player,bit);
         dev.szx.dimensionworks.rpmlimit.GearHeartEffects.tickPlayer(player);
         check("endgame fixture has repaired industrial quotas", !dev.szx.dimensionworks.rpmlimit.GearHeartEffects.hasQuota(player.getUUID()));
         dev.szx.dimensionworks.rpmlimit.RpmLimitManager.setLimit(player,10240);

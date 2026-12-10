@@ -12,19 +12,13 @@ import dev.szx.dimensionworks.rpmlimit.api.ITopologyAdapterRegistry;
 import dev.szx.dimensionworks.rpmlimit.api.RpmLimitServices;
 import dev.szx.dimensionworks.rpmlimit.diagnostics.TopologyNetwork;
 import dev.szx.dimensionworks.rpmlimit.optimizer.KineticNetworkOptimizer;
-import dev.szx.dimensionworks.rpmlimit.quota.FinalProductionGate;
-import dev.szx.dimensionworks.rpmlimit.quota.FixedIntervalTokenBucket;
 import dev.szx.dimensionworks.rpmlimit.quota.GearHeartOwnerResolver;
-import dev.szx.dimensionworks.rpmlimit.quota.GearHeartQuotaPolicy;
-import dev.szx.dimensionworks.rpmlimit.quota.GearHeartQuotaType;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.fluids.FluidStack;
 
-import java.util.ArrayList;
 import java.util.Collection;
-import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
@@ -176,104 +170,47 @@ public final class RpmLimitServiceBindings {
 
         @Override
         public boolean hasQuota(UUID owner) {
-            return GearHeartEffects.hasQuota(owner);
+            return false;
         }
 
         @Override
         public int activeQuotaMask(UUID owner) {
-            return GearHeartEffects.activeQuotaMask(owner);
+            return GearHeartState.ALL_RECONSTRUCTIONS;
         }
 
         @Override
         public Set<UUID> unreleasedOwners(QuotaFamily family) {
-            return GearHeartEffects.unreleasedOwners(toRepairBit(family));
+            return Set.of();
         }
 
         @Override
         public boolean isRepairApplied(int repairedMask, QuotaFamily family) {
-            return GearHeartState.isRepairApplied(repairedMask, toRepairBit(family));
+            return true;
         }
 
         @Override
         public double configuredRateLimit(int repairedMask, QuotaFamily family) {
-            GearHeartQuotaType type = toQuotaType(family);
-            double policy = GearHeartQuotaPolicy.limit(type, repairedMask);
-            if (Double.isInfinite(policy)) {
-                return policy;
-            }
-            return switch (family) {
-                case MEK_ORE_OPERATIONS -> GearHeartState.isRepairApplied(repairedMask, GearHeartState.MEK_ORE_OPERATIONS)
-                    ? Double.POSITIVE_INFINITY
-                    : Math.min(RpmLimitConfig.GEAR_HEART_MEK_ORE_OPERATIONS_CURSED_PER_SECOND.get(), policy);
-                case CROSS_PROCESS -> Math.min(
-                    GearHeartState.isRepairApplied(repairedMask, GearHeartState.CROSS_PROCESS)
-                        ? RpmLimitConfig.GEAR_HEART_CROSS_PROCESS_REPAIRED_PER_SECOND.get()
-                        : RpmLimitConfig.GEAR_HEART_CROSS_PROCESS_CURSED_PER_SECOND.get(),
-                    policy);
-                case ACTIVE_MACHINES -> Math.min(
-                    GearHeartState.isRepairApplied(repairedMask, GearHeartState.ACTIVE_MACHINES)
-                        ? RpmLimitConfig.GEAR_HEART_ACTIVE_MACHINES_REPAIRED.get()
-                        : RpmLimitConfig.GEAR_HEART_ACTIVE_MACHINES_CURSED.get(),
-                    policy);
-                case FINAL_PRODUCTION -> Math.min(
-                    GearHeartState.isRepairApplied(repairedMask, GearHeartState.FINAL_PRODUCTION)
-                        ? RpmLimitConfig.GEAR_HEART_FINAL_PRODUCTION_REPAIRED_PER_SECOND.get()
-                        : RpmLimitConfig.GEAR_HEART_FINAL_PRODUCTION_CURSED_PER_SECOND.get(),
-                    policy);
-                default -> policy;
-            };
+            return Double.POSITIVE_INFINITY;
         }
 
         @Override
         public boolean tryQuotaPlan(Collection<QuotaRequest> requests) {
-            if (requests == null || requests.isEmpty()) {
-                return true;
-            }
-            List<FixedIntervalTokenBucket.QuotaRequest> internal = new ArrayList<>(requests.size());
-            for (QuotaRequest req : requests) {
-                internal.add(new FixedIntervalTokenBucket.QuotaRequest(
-                    req.owner(), toQuotaType(req.family()), req.amount(), req.perSecond(), req.tick()));
-            }
-            return GearHeartEffects.tryQuotaPlan(internal);
+            return true;
         }
 
         @Override
         public boolean tryConsumeFinalItem(UUID owner, ItemStack output, long amount, long tick) {
-            return FinalProductionGate.tryConsumeItem(owner, output, amount, tick);
+            return true;
         }
 
         @Override
         public boolean tryConsumeFinalFluid(UUID owner, FluidStack output, long amount, long tick) {
-            return FinalProductionGate.tryConsume(owner, output, amount, tick);
+            return true;
         }
 
         @Override
         public boolean tryConsumeFinalTagged(UUID owner, boolean taggedAsFinalProduction, long amount, long tick) {
-            return FinalProductionGate.tryConsumeTagged(owner, taggedAsFinalProduction, amount, tick);
-        }
-
-        private static GearHeartQuotaType toQuotaType(QuotaFamily family) {
-            return switch (family) {
-                case ROTATION_SPEED -> GearHeartQuotaType.ROTATION_SPEED;
-                case CREATE_CAPACITY -> GearHeartQuotaType.CREATE_CAPACITY;
-                case MEK_ORE_OPERATIONS -> GearHeartQuotaType.MEK_ORE_OPERATIONS;
-                case AE_CRAFTING_JOBS -> GearHeartQuotaType.AE_CRAFTING_JOBS;
-                case CROSS_PROCESS -> GearHeartQuotaType.CROSS_PROCESS;
-                case ACTIVE_MACHINES -> GearHeartQuotaType.ACTIVE_MACHINES;
-                case FINAL_PRODUCTION -> GearHeartQuotaType.FINAL_PRODUCTION;
-            };
-        }
-
-        private static int toRepairBit(QuotaFamily family) {
-            return switch (family) {
-                case ROTATION_SPEED -> GearHeartState.ROTATION_SPEED;
-                case CREATE_CAPACITY -> GearHeartState.CREATE_CAPACITY;
-                case MEK_ORE_OPERATIONS -> GearHeartState.MEK_ORE_OPERATIONS;
-                case AE_CRAFTING_JOBS -> GearHeartState.AE_CRAFTING_JOBS;
-                case CROSS_PROCESS -> GearHeartState.CROSS_PROCESS;
-                case ACTIVE_MACHINES -> GearHeartState.ACTIVE_MACHINES;
-                case FINAL_PRODUCTION -> GearHeartState.FINAL_PRODUCTION;
-            };
+            return true;
         }
     }
 

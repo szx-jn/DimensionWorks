@@ -33,6 +33,7 @@ class RpmLimitManagerContractTest {
 
         String outputGate = Files.readString(Path.of(
             "src/main/java/dev/szx/dimensionworks/rpmlimit/quota/FinalProductionGate.java"));
-        assertTrue(outputGate.contains("owner = GearHeartOwnerResolver.normalize(owner)"));
+        assertTrue(outputGate.contains("public static boolean tryConsumeItem("));
+        assertTrue(outputGate.contains("return true;"));
     }
 }

@@ -31,9 +31,20 @@ public abstract class TutorialConnectionMixin {
     @Shadow public ServerPlayer player;
 
     @Unique
-    private boolean dimensionworks$inputLocked() {
-        return TutorialManager.locked(player) || ParcelFlight.active(player) || DispatchController.docked(player)
+    private boolean dimensionworks$otherInputLocked() {
+        return ParcelFlight.active(player) || DispatchController.docked(player)
             || dev.szx.dimensionworks.transfer.delivery.ParcelDeliveryController.locksMovement(player);
+    }
+
+    @Unique
+    private boolean dimensionworks$inputLocked() {
+        return TutorialManager.locked(player) || dimensionworks$otherInputLocked();
+    }
+
+    @Unique
+    private boolean dimensionworks$keyUseLocked() {
+        return dimensionworks$otherInputLocked()
+            || (TutorialManager.locked(player) && !TutorialManager.canUseKey(player));
     }
 
     @Inject(method = "handleMovePlayer", at = @At("HEAD"), cancellable = true)
@@ -78,17 +89,17 @@ public abstract class TutorialConnectionMixin {
 
     @Inject(method = "handleUseItemOn", at = @At("HEAD"), cancellable = true)
     private void freezeBlockUse(ServerboundUseItemOnPacket packet, CallbackInfo ci) {
-        if (dimensionworks$inputLocked()) ci.cancel();
+        if (dimensionworks$keyUseLocked()) ci.cancel();
     }
 
     @Inject(method = "handleUseItem", at = @At("HEAD"), cancellable = true)
     private void freezeItemUse(ServerboundUseItemPacket packet, CallbackInfo ci) {
-        if (dimensionworks$inputLocked()) ci.cancel();
+        if (dimensionworks$keyUseLocked()) ci.cancel();
     }
 
     @Inject(method = "handleInteract", at = @At("HEAD"), cancellable = true)
     private void freezeEntityUse(ServerboundInteractPacket packet, CallbackInfo ci) {
-        if (dimensionworks$inputLocked()) ci.cancel();
+        if (dimensionworks$keyUseLocked()) ci.cancel();
     }
 
     @Inject(method = "handlePlayerCommand", at = @At("HEAD"), cancellable = true)

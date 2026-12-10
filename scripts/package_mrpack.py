@@ -590,7 +590,7 @@ def main() -> None:
         print("step: pack-version")
         print(f"detail: {error}")
         raise SystemExit(1)
-    output = args.output or Path("/Users/szx/Desktop/整合包产物") / f"DimensionWorks-{version}.mrpack"
+    output = args.output or ROOT / "dist" / f"DimensionWorks-{version}.mrpack"
     manifest_output = args.manifest_output or output.with_name(
         f"{output.stem}-update-manifest.tsv"
     )

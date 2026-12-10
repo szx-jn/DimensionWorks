@@ -6,11 +6,11 @@
 
 在仓库根目录运行 `./gradlew :dimensionworks-rpm-limit:build :dimensionworks-rpm-limit:runGameTestServer --no-daemon`。Create 6.0.10、Curios 9.6.0、Mekanism 10.7.19、AE2 19.2.20 均固定到已核对的发行 JAR；测试源集与夹具不进入生产 JAR。
 
-文中早期 Forge 验证记录属于 1.20.1 基线，不能作为本次迁移通过的依据；本次结果见文末和[迁移执行记录](../../docs/validation/2026-11-20-neoforge-migration-execution.md)。
+文中早期 Forge 验证记录属于 1.20.1 基线，不能作为本次迁移通过的依据；本次结果见文末和[迁移执行记录](../../docs/validation/2026-11-20-neoforge-migration-execution.md)。后续版本记录中的旧齿轮之心配额描述仅为历史记录，当前行为以“齿轮之心”章节为准。
 
 ## 模块间 Java API
 
-其他自研模块通过 `dev.szx.dimensionworks.rpmlimit.api` 调用限速与工业额度能力，不直接依赖内部管理器、优化器或配额实现。主要入口为 `RpmLimitServices.rpm()`、`optimizer()`、`overspeed()`、`quota()` 与 `topology()`；接口契约不依赖 RPM Limit 的实现包，由模组组合根在初始化时绑定且拒绝重复绑定。Mekanism 配方上下文、Mixin 和专属处理逻辑由 `dimensionworks_mek_stress` 持有。现有 `/dw` 命令与 KubeJS 调用入口保持不变。
+其他自研模块通过 `dev.szx.dimensionworks.rpmlimit.api` 调用限速与性能服务；`quota()` 保留兼容接口，但 Gear Heart 配额门禁已全部退役，其适配入口不拒绝操作、合成或产出。模块仍不直接依赖内部管理器与优化器。主要入口为 `RpmLimitServices.rpm()`、`optimizer()`、`overspeed()`、`quota()` 与 `topology()`；服务由模组组合根在初始化时绑定且拒绝重复绑定。Mekanism 配方上下文和 Mixins 由 `dimensionworks_mek_stress` 持有。
 
 ## Default
 New players start at **32 RPM**. The hard maximum is **10240 RPM**.
@@ -18,67 +18,32 @@ The mod declares Create as a `BEFORE` dependency and its Mixin configuration is 
 
 ## 齿轮之心
 
-RPM Limit 模组承载 KubeJS 齿轮之心的工业额度运行时。物品由 `kubejs` 注册，Java 只按装备者 UUID 聚合当前加载且活跃的系统，不扫描卸载区块。
+RPM Limit 模组承载 KubeJS 齿轮之心的阶段成长与旧限额兼容桥接。七项工业诅咒及其实际限制已退役，齿轮之心不再修改工业配额或阶段 RPM。
 
-- Curios 专属槽 `gear_heart` 只接受 `kubejs:gear_heart` 与 `kubejs:gear_heart_enchanted`；不可手动取下，死亡保留。
-- 玩家每次进入服务器后，登录事件会延后一 tick 检查 `gear_heart` 槽位；空槽自动补发
-  一个 `CustomModelData=1`、重构进度掩码为 0 的破损齿轮之心，因此七条额度诅咒全部未修复。
-  已有物品的槽位不会被替换。
-- 提供方块与实体交互距离 +3；每完成一项重构再增加 +1，全链为 +10。急迫按阶段递进：基础 II，第 2/4/7 项后分别提升至 III/IV/V；夜视 I。攻击力由七阶段重构属性修饰符线性提升，从 1× 到 2×；最大生命值前六次每次增加 3 HP（1.5 颗心），第七次增加 2 HP（1 颗心），从默认 10 颗心到封顶 20 颗心。
-- 急迫与夜视为无限时长，隐藏粒子并保留图标。状态切换会更新既有距离修饰符及本饰品的急迫等级，保留其他来源的更强效果；跨维度继续向重建的客户端玩家重发当前效果与距离属性。当前效果不使用版本标记或迁移分支。
-- 重构芯片必须按 1 到 7 顺序使用；每次同时提升 RPM、攻击力和最大生命值。第七项完成后物品替换为 `kubejs:gear_heart_enchanted`，进入“全链释限”。
-- 完成第二项后在玩家持久数据 `PlayerPersisted.dimensionworks_gear_heart_stage_two` 记录永久里程碑；当前装备完成第二项时记录该里程碑。死亡复制该标记，管理员重新启用诅咒不会撤销已完成的里程碑。
-- 除转速限额外，齿轮之心额度按 `min(齿轮之心额度, 原模组能力)` 应用；重构或最终释限只能移除齿轮之心额度。转速命令值优先于齿轮之心 RPM 限额。
-- 无所有者系统进入共享后备桶，每个仍受诅咒的装备者都要承担共享用量。
+- Curios 专属槽 `gear_heart` 只接受 `kubejs:gear_heart` 与 `kubejs:gear_heart_enchanted`；不可手动取下，死亡保留。登录后空槽会自动补入普通齿轮之心，已有物品和重构掩码不会被覆盖。
+- 七个重构芯片保留原物品 ID、配方 ID、顺序和持久化位掩码。每次完成一阶段都会提升攻击力、最大生命值与对应饰品增益；第七次重构后转换为 `kubejs:gear_heart_enchanted`。
+- 交互距离由 +3 格逐阶段增加至 +10 格；急迫由 II 起步，在第 2/4/7 阶段分别提高至 III/IV/V；夜视 I 持续保留。攻击力从 1× 线性成长至 2×；最大生命值由 10 颗心逐阶段成长并封顶于 20 颗心。
+- 齿轮之心不会设置玩家 RPM 上限或 Create 容量额度。既有旧存档中由齿轮之心写入的非命令 RPM 值会恢复为当前 `defaultRpm`；管理员 `/dw rpm <player> <limit>` 覆盖、其他外部 RPM 限制及 `maxRpm` 硬上限继续生效。
+- Mekanism 处理速率、AE2 合成并发/设备数、跨工序和标记产物的旧齿轮之心门禁已移除。Create 容量路径继续应用独立的网络规模规则；其他模组原生限制不变。
+- 齿轮之心说明和 FTB 任务中的七个结构统一显示淡灰色“待重构……”。待设计能力尚未确定，不存在隐藏限额。
 
-管理员可使用统一的 `/dw` 命令管理指定在线玩家已装备的齿轮之心（需要权限等级 2）：
+管理员可使用权限等级 2 的重构进度查询命令：
 
 ```text
 /dw gearheart status <玩家>
-/dw gearheart curse clear <玩家> <序号 1-7>
 ```
 
-`status` 显示七项诅咒的重构进度；`curse clear` 将指定项恢复为未破除状态并立即应用对应限制，转速按首个未重构项之前的连续进度重算，全链个人增益恢复为基础效果。目标玩家必须在线且装备齿轮之心。
+命令只显示重构进度；旧 `/dw gearheart curse clear` 命令不再存在。
 
-### 七阶段
+Mekanism 机械供能仍接受正反两个方向：有效速度按 `abs(RPM)` 收口，Mekanism 机器应力按 `abs(RPM) × 256` 计算，零转速不供能。行为由 `dimensionworks-mek-stress` 的 `MachinePowerMath` 与输出 Mixin 覆盖。
 
-| 阶段 | 诅咒 | 单项修复 | 转速上限 |
-| --- | --- | --- | --- |
-| 1 | 装备者初始网络 256 RPM | 解除转速瓶颈；攻击力 1.14×，最大生命值 +1.5 颗心 | 1,682 RPM |
-| 2 | 全部活跃 Create 网络合计 4,096 SU | 移除自有 Create 容量额度；攻击力 1.29×，最大生命值 +3 颗心 | 3,109 RPM |
-| 3 | Mek 矿物处理 8 次/秒 | 移除矿物处理次数额度；攻击力 1.43×，最大生命值 +4.5 颗心 | 4,535 RPM |
-| 4 | AE2 自动合成 1 个 | 移除自动合成并发额度；攻击力 1.57×，最大生命值 +6 颗心 | 5,961 RPM |
-| 5 | `gear_heart:cross_process` 16 件/秒 | 128 件/秒；攻击力 1.71×，最大生命值 +7.5 颗心 | 7,387 RPM |
-| 6 | Mek/AE2 活跃设备各 8 台 | 各 64 台；攻击力 1.86×，最大生命值 +9 颗心 | 8,814 RPM |
-| 7 | `gear_heart:final_production` 16 件/秒 | 转换为全链齿轮之心、移除全部工业额度；攻击力 2×，最大生命值 20 颗心 | 10,240 RPM |
+### 配置
 
-初始上限为 256 RPM，七次重构按 256 到 10,240 RPM 线性插值，整数 RPM 取最近值。攻击力从 1× 线性提升到 2×；最大生命值前六次每次 +1.5 颗心，最后一次 +1 颗心，最终封顶 20 颗心。其他尚未重构的工业瓶颈继续独立生效；全链状态自动取得 10,240 RPM 默认上限。
-
-Create 容量、Mek 处理和 AE2 提交都在真实输出或提交边界先做完整预检；固定间隔令牌桶按玩家与额度类型隔离，同 tick 的多类请求原子提交，拒绝时不消耗输入或令牌。Create、Mek 和 AE2 白名单最终产物在空间模拟通过后才申请第七项额度。
-
-Mek 直接机械供能接受正反两个方向：有效速度按 `abs(RPM)` 收口，Mekanism 机器应力按 `abs(RPM) × 256` 计算，零转速不供能。该行为由 `dimensionworks-mek-stress` 的 `MachinePowerMath` 与输出 Mixin 覆盖。
-
-### 配置（COMMON，`[gearHeart]`）
-
-| 键 | 默认值 |
-| --- | ---: |
-| `rotationInitialRpm` | 256 |
-| `rotationReleasedRpm` | 10240 |
-| `createCapacityCursedSu` | 4096 |
-| `mekOreOperationsCursedPerSecond` | 8 |
-| `aeCraftingJobsCursed` | 1 |
-| `crossProcessItemsCursedPerSecond` | 16 |
-| `crossProcessItemsRepairedPerSecond` | 128 |
-| `activeMachinesCursed` | 8 |
-| `activeMachinesRepaired` | 64 |
-| `finalProductionItemsCursedPerSecond` | 16 |
-| `finalProductionItemsRepairedPerSecond` | 128 |
-
-全链配置为 `rotationReleasedRpm`。七次重构按初始值到全链值线性插值；重构属性由装备中的进度掩码实时计算。第三、第四项重构后移除对应额度。只读取当前 `PlayerPersisted` 档案，非命令覆盖的玩家上限按当前阶段计算。
+`[gearHeart]` 阶段 RPM、Create 容量、Mekanism、AE2、跨工序、活跃机器与终产物额度配置已从当前配置规格及随包默认值中移除。其余 `[rpm]` 默认/最大 RPM 和超速配置保持原样。旧配置文件中遗留的未知 `[gearHeart]` 键不再被读取或应用。
 
 ### 运行边界与验收状态
 
-随机攻击、产出失败、冻结和夜晚饥饿配置已删除；不再取消玩家操作或吞入输入。具体本地验证记录见下方版本变更。完整整合包的客户端视觉、双人隔离、任务界面和 JEI 配方仍需游戏内验收。
+重构成长只改变齿轮之心的正向阶段属性，不替代 Create、Mekanism、AE2 或其他系统的原生规则。代码、配置及 README 说明不代表已完成游戏内界面、多人和旧档实机验收；本次实际验证以交付记录列出的命令为准。
 
 ## Create 全局转速上限
 
@@ -98,25 +63,24 @@ Create 自身还会用 `kinetics.maxRotationSpeed` 钳制所有动力方块，�
 - 网络结构变化、区块实体移除或无法确认缓存有效时，丢弃缓存并回退到完整核算。
 - 普通缓存失效不再伪装成区块加载恢复；只有静默恢复成员才保留“数值没变也要同步一次”的标记。
 - 失效时保留旧贡献表并用有效标记拒绝读取，避免对大型 WeakHashMap 反复执行全表 `clear()`；真实重建时再替换表。
-- 容量缓存保存的是应用齿轮之心额度前的自然容量；玩家额度仍在返回边界应用。
-- Create 容量配额保留每网络的所有者样本，并用 UUID 直接读取聚合总量；常规容量查询不再遍历其他网络样本。样本变更按差值维护总量，服务端 tick 清理阶段会核对仍加载的网络并清除失效样本。
-- 所有者改归属即使没有改变 RPM，也会失效并重算该网络的配额样本。
+- Create 容量缓存保存自然容量；返回前仅应用独立的网络规模策略。齿轮之心所有者聚合容量样本及相关限额已删除。
+- Gear Heart 所有者改归属不再触发个人 SU 额度重分配；仍会按现有缓存失效路径更新网络计算。
 - 每次 Create 应力或容量变化仍立即更新权威总值；若全网的过载标志没有翻转，成员快照合并到本 tick 末发布。跨入或退出过载会在当前调用内同步所有成员，保证机器立即停机或恢复。
 - 上次完整成员同步后的过载态会单独记录。已知网络结构下，判断是否跨过过载阈值只比较即时聚合值，不再为每次变化扫描全部成员；结构变更和恢复加载会使标记失效，首次保守校验仍检查成员。
 - 显式动力传播和多轴容量事务在事务结束时同步一次。独立动力源同一网络调速时保留网络成员账目，避免 Create 先全网移除再重新加入；分支改变网络 ID 或失去动力源时仍使用 Create 的正常移除路径。
 - 不重写 Create 的转速传播图，也不修改或分发 Create 源码。
 
-该改造将 4096 成员网络的 100 次顺序应力变化从 100 次全网同步收敛为 1 次；必要的成员同步仍是 O(N)。失效的容量样本仍可能触发一次完整 source 扫描；重启或区块加载时，每个恢复网络至多额外同步一次。完整轴链调速仍须遍历成员以更新各自转速。若附属在同一调用中依赖成员的非阈值 stress/capacity 快照，可在自己的边界调用 Create 的 `network.sync()`。本测试不是完整整合包或玩家工厂 TPS 证明，隔离性能对照见 `docs/validation/kinetic-lab/report.md`。
+该改造将 4096 成员网络的 100 次顺序应力变化从 100 次全网同步收敛为 1 次；必要的成员同步仍是 O(N)。失效的 Create 自身自然容量缓存仍可能触发一次 source 扫描；重启或区块加载时，每个恢复网络至多额外同步一次。完整轴链调速仍须遍历成员以更新各自转速。若附属在同一调用中依赖成员的非阈值 stress/capacity 快照，可在自己的边界调用 Create 的 `network.sync()`。本测试不是完整整合包或玩家工厂 TPS 证明，隔离性能对照见 `docs/validation/kinetic-lab/report.md`。
 
 超速倍率在 `KineticNetwork#getActualStressOf` 的实际应力边界动态应用，`network.members` 只保存速度无关的基础 impact，因此速度断点、玩家 RPM 上限和附属发电机变速后不会继续沿用旧应力系数。未结束的异常批次会在服务器 tick 末保守收束；普通延后快照也在 tick 末统一发布，单个网络刷新异常会被隔离并记录。
 
 恢复 Create 从区块数据静默重建的网络成员后，RPM Limit 会安排该网络在下一 tick 完成一次成员同步。即使重算后的容量和应力总值与存档相同，也会重新应用各机器的超载状态，避免旧的超载标记在重启后让整个网络持续停转。若网络实际仍然超载，同步后仍会正确停机。正常的网络重算已执行同步时不会重复同步；每次网络区块恢复最多额外进行一次全网同步，不增加每 tick 的常驻扫描。
 
-### 所有权与额度边界
+### 所有权与转速边界
 
 - 已识别所有者的网络中，无直接所有者的中继继承网络最低上限；完全无法识别所有者的网络，实际工作转速回退到保守默认 RPM。
 - 已经由其他自研适配器收口转速的虚拟成员通过 `IPreclampedKineticSpeed` 跳过二次限速。
-- Gear Heart 的 Create 容量按每个 source 的实际容量与所有者分别分桶；混合所有者网络不会整体归给第一个活跃成员。
+- Create 自身网络规模限制独立作用于实际容量；齿轮之心不再聚合 source 容量或施加额外 SU 截断。
 - 速度控制器只在原存档缺少所有者时补写发送者，不覆盖既有所有者。
 
 ## Command

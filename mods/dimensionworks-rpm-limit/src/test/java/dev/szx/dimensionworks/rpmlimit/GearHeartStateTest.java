@@ -10,64 +10,36 @@ import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
 
 class GearHeartStateTest {
-
     @Test
-    void repairsMustBeStrictlySequential() {
+    void reconstructionStagesMustBeStrictlySequential() {
         assertEquals(1, GearHeartState.nextRepairIndex(0));
         assertEquals(3, GearHeartState.nextRepairIndex(0b0000011));
-        assertEquals(0, GearHeartState.nextRepairIndex(GearHeartState.ALL_CURSES));
-
+        assertEquals(0, GearHeartState.nextRepairIndex(GearHeartState.ALL_RECONSTRUCTIONS));
         assertTrue(GearHeartState.canRepair(0, 1));
         assertFalse(GearHeartState.canRepair(0, 2));
         assertTrue(GearHeartState.canRepair(0b0000011, 3));
         assertFalse(GearHeartState.canRepair(0b0000101, 3));
-        assertFalse(GearHeartState.canRepair(GearHeartState.ALL_CURSES, 7));
+        assertFalse(GearHeartState.canRepair(GearHeartState.ALL_RECONSTRUCTIONS, 7));
     }
 
     @Test
-    void seventhRepairCompletesTheMask() {
-        assertTrue(GearHeartState.isFullyReleasedMask(0b1111111));
-        assertFalse(GearHeartState.isFullyReleasedMask(0b0111111));
+    void reconstructionMaskAndStageRemainPersistable() {
+        assertTrue(GearHeartState.isFullyReconstructedMask(0b1111111));
+        assertFalse(GearHeartState.isFullyReconstructedMask(0b0111111));
         assertEquals(0b0101010, GearHeartState.normalizeMask(0b10101010));
-    }
-
-    @Test
-    void everyRepairUsesItsSpecifiedRotationLimit() {
-        int[] expected = {256, 1682, 3109, 4535, 5961, 7387, 8814, 10240};
-        for (int stage = 0; stage < expected.length; stage++) {
-            int mask = (1 << stage) - 1;
-            assertEquals(stage, GearHeartState.repairStage(mask));
-            assertEquals(expected[stage], GearHeartState.rotationLimit(mask, 256, 10240));
-        }
-    }
-
-    @Test
-    void missingEarlierRepairsCannotUnlockLaterRotationStages() {
-        assertEquals(0, GearHeartState.repairStage(0b1111110));
         assertEquals(2, GearHeartState.repairStage(0b1111011));
-        assertEquals(3109, GearHeartState.rotationLimit(0b1111011, 256, 10240));
         assertEquals(7, GearHeartState.repairStage(0b11111111));
     }
 
     @Test
-    void rotationStagesUseLinearInterpolationWithinConfiguredBounds() {
-        assertEquals(256, GearHeartState.rotationLimit(0, 256, 320));
-        assertEquals(283, GearHeartState.rotationLimit(0b111, 256, 320));
-        assertEquals(1353, GearHeartState.rotationLimit(0b11, 256, 4096));
-        assertEquals(2999, GearHeartState.rotationLimit(0b11111, 256, 4096));
-        assertEquals(320, GearHeartState.rotationLimit(GearHeartState.ALL_CURSES, 256, 320));
-        assertEquals(100, GearHeartState.rotationLimit(GearHeartState.ALL_CURSES, 100, 80));
-    }
-
-    @Test
-    void reconstructionBonusesReachTheSpecifiedCaps() {
+    void reconstructionBonusesReachTheirCaps() {
         assertEquals(1.0D, GearHeartState.attackDamageMultiplier(0), 0.000001D);
         assertEquals(1.0D + 1.0D / 7.0D, GearHeartState.attackDamageMultiplier(1), 0.000001D);
-        assertEquals(2.0D, GearHeartState.attackDamageMultiplier(GearHeartState.ALL_CURSES), 0.000001D);
+        assertEquals(2.0D, GearHeartState.attackDamageMultiplier(GearHeartState.ALL_RECONSTRUCTIONS), 0.000001D);
         assertEquals(0.0D, GearHeartState.maxHealthBonus(0), 0.000001D);
         assertEquals(3.0D, GearHeartState.maxHealthBonus(1), 0.000001D);
         assertEquals(18.0D, GearHeartState.maxHealthBonus(0b0111111), 0.000001D);
-        assertEquals(20.0D, GearHeartState.maxHealthBonus(GearHeartState.ALL_CURSES), 0.000001D);
+        assertEquals(20.0D, GearHeartState.maxHealthBonus(GearHeartState.ALL_RECONSTRUCTIONS), 0.000001D);
     }
 
     @Test
@@ -83,28 +55,30 @@ class GearHeartStateTest {
     }
 
     @Test
-    void configOnlyContainsTheSevenIndustrialQuotaFamilies() throws IOException {
+    void everyHeartTooltipShowsSevenGrayPendingStructureLines() throws IOException {
+        String source = Files.readString(Path.of(
+            "src/main/java/dev/szx/dimensionworks/rpmlimit/GearHeartForgeEvents.java"));
+        String chinese = Files.readString(Path.of("../../kubejs/assets/kubejs/lang/zh_cn.json"));
+
+        assertTrue(source.contains("for (int i = 0; i < GearHeartState.REPAIR_STAGES; i++)"));
+        assertTrue(source.contains("tooltip.kubejs.gear_heart.reconstruction_pending"));
+        assertTrue(source.contains("withStyle(ChatFormatting.GRAY)"));
+        assertFalse(source.contains("tooltip.kubejs.gear_heart.curse."));
+        assertTrue(chinese.contains("\"tooltip.kubejs.gear_heart.reconstruction_pending\": \"待重构……\""));
+    }
+
+    @Test
+    void rpmConfigNoLongerContainsGearHeartQuotaSettings() throws IOException {
         String source = Files.readString(Path.of(
             "src/main/java/dev/szx/dimensionworks/rpmlimit/RpmLimitConfig.java"));
-
-        assertTrue(source.contains("rotationInitialRpm"));
-        assertTrue(source.contains("rotationReleasedRpm"));
-        assertTrue(source.contains("createCapacityCursedSu"));
-        assertTrue(source.contains("mekOreOperationsCursedPerSecond"));
-        assertFalse(source.contains("mekOreOperationsRepairedPerSecond"));
-        assertTrue(source.contains("aeCraftingJobsCursed"));
-        assertFalse(source.contains("aeCraftingJobsRepaired"));
-        assertTrue(source.contains("crossProcessItemsCursedPerSecond"));
-        assertTrue(source.contains("crossProcessItemsRepairedPerSecond"));
-        assertTrue(source.contains("activeMachinesCursed"));
-        assertTrue(source.contains("activeMachinesRepaired"));
-        assertTrue(source.contains("finalProductionItemsCursedPerSecond"));
-        assertTrue(source.contains("finalProductionItemsRepairedPerSecond"));
-
-        assertFalse(source.contains("outputFailureChance"));
-        assertFalse(source.contains("freezeChance"));
-        assertFalse(source.contains("freezeIntervalMinSeconds"));
-        assertFalse(source.contains("freezeIntervalMaxSeconds"));
-        assertFalse(source.contains("freezeDurationTicks"));
+        assertTrue(source.contains("DEFAULT_RPM"));
+        assertTrue(source.contains("MAX_RPM"));
+        assertFalse(source.contains("rotationInitialRpm"));
+        assertFalse(source.contains("createCapacityCursedSu"));
+        assertFalse(source.contains("mekOreOperationsCursedPerSecond"));
+        assertFalse(source.contains("aeCraftingJobsCursed"));
+        assertFalse(source.contains("crossProcessItemsCursedPerSecond"));
+        assertFalse(source.contains("activeMachinesCursed"));
+        assertFalse(source.contains("finalProductionItemsCursedPerSecond"));
     }
 }
