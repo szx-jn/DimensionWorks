@@ -310,10 +310,16 @@ class BbsmcSyncTest(unittest.TestCase):
             mock.patch.object(sync, "upload_files", return_value=None) as upload,
         ):
             self.assertIn("BBSMC OK", self.run_sync())
-        last_name = list(self.files)[-1]
-        upload.assert_called_once_with(
-            self.metadata, {last_name: self.files[last_name]}, "token", version_id="new-version",
+        missing_names = set(self.files) - {file["filename"] for file in existing["files"]}
+        self.assertEqual(upload.call_count, len(missing_names))
+        self.assertEqual(
+            [call.args[1] for call in upload.call_args_list],
+            [{name: self.files[name]} for name in sorted(missing_names, key=lambda name: len(self.files[name]))],
         )
+        for call in upload.call_args_list:
+            self.assertEqual(call.args[0], self.metadata)
+            self.assertEqual(call.args[2], "token")
+            self.assertEqual(call.kwargs, {"version_id": "new-version"})
         with (
             mock.patch.object(sync, "github_json", return_value=self.release),
             self.downloads(),
