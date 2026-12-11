@@ -76,13 +76,23 @@ public final class CrystallizedFluidClientCheck {
             client.getConnection().registryAccess());
         var shared = dev.szx.dimensionworks.cavefactory.registry.CFItems.CREATIVE_TAB.get();
         int dedicatedCount = 0;
+        var creativeTabMismatches = new java.util.ArrayList<String>();
         for (var item : net.minecraft.core.registries.BuiltInRegistries.ITEM) {
             var id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item);
             if (!packOwned(id)) continue;
-            require(shared.getDisplayItems().stream().anyMatch(stack -> stack.is(item)), "Dedicated item missing from shared tab: " + id);
-            require(net.minecraft.world.item.CreativeModeTabs.searchTab().getDisplayItems().stream().anyMatch(stack -> stack.is(item)), "Dedicated item missing from global search: " + id);
+            long expectedOccurrences = id.toString().equals("dimensionworks_mek_stress:gas_output") ? 0 : 1;
+            long sharedOccurrences = shared.getDisplayItems().stream().filter(stack -> stack.is(item)).count();
+            long searchOccurrences = net.minecraft.world.item.CreativeModeTabs.searchTab().getDisplayItems().stream()
+                .filter(stack -> stack.is(item)).count();
+            if (sharedOccurrences != expectedOccurrences) {
+                creativeTabMismatches.add(id + " shared=" + sharedOccurrences + " expected=" + expectedOccurrences);
+            }
+            if (searchOccurrences != expectedOccurrences) {
+                creativeTabMismatches.add(id + " search=" + searchOccurrences + " expected=" + expectedOccurrences);
+            }
             dedicatedCount++;
         }
+        require(creativeTabMismatches.isEmpty(), "Unexpected shared/global-search item counts: " + creativeTabMismatches);
         for (var tab : net.minecraft.world.item.CreativeModeTabs.tabs()) {
             if (tab == shared || tab == net.minecraft.world.item.CreativeModeTabs.searchTab()) continue;
             for (var stack : tab.getDisplayItems()) require(!packOwned(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem())), "Dedicated item leaked into other tab");

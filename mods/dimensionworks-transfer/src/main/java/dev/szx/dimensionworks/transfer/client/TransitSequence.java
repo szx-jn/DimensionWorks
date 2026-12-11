@@ -43,6 +43,7 @@ public final class TransitSequence {
     private static double loadedProgress;
     private static int loadedChunks;
     private static int loadingSampleTicks;
+    private static final int LOADING_SAMPLE_INTERVAL_TICKS = 10;
     private static int cabinExitTicks;
     private static int successfulFlights;
 
@@ -226,9 +227,12 @@ public final class TransitSequence {
         } else if (phase == Phase.FLIGHT) {
             ticks = Math.min(ticks + 1, FlightMotion.DEPARTURE + 1);
             if (ticks == FlightMotion.ASCENT_END) journeyElapsed(Util.getMillis());
-            if (++loadingSampleTicks >= 3) {
+            if (++loadingSampleTicks >= LOADING_SAMPLE_INTERVAL_TICKS) {
                 loadingSampleTicks = 0;
-                sampleLoadingProgress();
+                long introElapsed = journeyElapsed(Util.getMillis());
+                if (ticks < FlightMotion.ASCENT_END || introElapsed >= JourneyIntro.DURATION_MILLIS) {
+                    sampleLoadingProgress();
+                }
             }
         } else if (phase == Phase.LANDING) {
             ticks++;

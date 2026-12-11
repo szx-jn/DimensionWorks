@@ -60,7 +60,7 @@ public final class HeartAirSupply implements GasCanisterContainer {
 
     @Override
     public int getPriority() {
-        return Integer.MAX_VALUE;
+        return Integer.MIN_VALUE;
     }
 
     @Override

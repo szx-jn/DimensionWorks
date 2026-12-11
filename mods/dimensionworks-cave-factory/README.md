@@ -71,7 +71,7 @@
 
 ## 0.1.2：共享维度工坊页签
 
-复用 `dimensionworks_cave_factory:main` 统一展示所有 `dimensionworks_*` 和 `kubejs` 专属物品，中文标题为「维度工坊」，从其他普通页签移除重复专属物品，搜索页签保持可检索。不依赖其他自研模组的 Java 类，按注册表收录新增物品。
+复用 `dimensionworks_cave_factory:main` 统一展示所有 `dimensionworks_*` 和 `kubejs` 专属物品，中文标题为「维度工坊」。普通页签不再重复收录这些物品；全局搜索按注册 ID 保留一份默认物品栈。不依赖其他自研模组的 Java 类，按注册表收录新增物品。
 
 
 ## 0.1.3：结晶金属改为真实流体

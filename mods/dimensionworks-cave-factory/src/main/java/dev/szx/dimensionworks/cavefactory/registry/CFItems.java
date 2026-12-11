@@ -22,12 +22,22 @@ import java.util.Map;
 public final class CFItems {
     @net.neoforged.bus.api.SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.LOWEST)
     public static void keepDedicatedItemsInSharedTab(net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent event) {
-        if (event.getTabKey().location().equals(CREATIVE_TAB.getId())
-            || event.getTabKey() == net.minecraft.world.item.CreativeModeTabs.SEARCH) return;
+        if (event.getTabKey().location().equals(CREATIVE_TAB.getId())) return;
         java.util.function.Predicate<ItemStack> dedicated = stack -> {
             var id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem());
             return id != null && (id.getNamespace().equals("dimensionworks") || id.getNamespace().startsWith("dimensionworks_") || id.getNamespace().equals("kubejs"));
         };
+        if (event.getTabKey() == net.minecraft.world.item.CreativeModeTabs.SEARCH) {
+            var dedicatedItems = new java.util.LinkedHashSet<Item>();
+            event.getSearchEntries().stream().filter(dedicated).forEach(stack -> dedicatedItems.add(stack.getItem()));
+            event.getSearchEntries().stream().filter(dedicated).toList()
+                .forEach(stack -> event.remove(stack, CreativeModeTab.TabVisibility.SEARCH_TAB_ONLY));
+            dedicatedItems.stream()
+                .filter(item -> !"dimensionworks_mek_stress:gas_output".equals(
+                    net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item).toString()))
+                .forEach(item -> event.accept(new ItemStack(item), CreativeModeTab.TabVisibility.SEARCH_TAB_ONLY));
+            return;
+        }
         java.util.stream.Stream.concat(event.getParentEntries().stream(), event.getSearchEntries().stream())
             .filter(dedicated).toList()
             .forEach(stack -> event.remove(stack, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS));
