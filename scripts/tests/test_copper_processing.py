@@ -63,15 +63,15 @@ process.stdout.write(JSON.stringify({recipes, removed}));
         self.assertEqual(recipe["type"], "create:crushing")
         self.assertEqual(recipe["input"], "minecraft:copper_ingot")
         products = recipe["output"]
-        self.assertEqual([(p["count"], p.get("chance", 1)) for p in products], [(1, 1), (2, 0.8), (1, 0.6)])
+        self.assertEqual([(p["count"], p.get("chance", 1)) for p in products], [(1, 1), (1, 0.5)])
         self.assertTrue(all(p["item"] == "mekanism:dust_copper" for p in products))
-        self.assertAlmostEqual(sum(p["count"] * p.get("chance", 1) for p in products), 3.2)
+        self.assertAlmostEqual(sum(p["count"] * p.get("chance", 1) for p in products), 1.5)
 
     def test_veridium_is_heated_mixing_with_four_real_dust_inputs(self) -> None:
         recipe = self.recipes["veridium_from_dust"]
         self.assertEqual(recipe["type"], "create:mixing")
         self.assertEqual(recipe["heat"], "heated")
-        self.assertEqual(recipe["output"], "2x create:veridium")
+        self.assertEqual(recipe["output"], "create:veridium")
         self.assertEqual(recipe["input"].count("mekanism:dust_copper"), 4)
         self.assertEqual(recipe["input"].count("minecraft:cobblestone"), 1)
         self.assertEqual(len(recipe["input"]), 5)
@@ -83,8 +83,9 @@ process.stdout.write(JSON.stringify({recipes, removed}));
         self.assertEqual(recipe["ingredients"], [{"item": "create:veridium", "count": 1}])
         self.assertEqual(recipe["results"], [{"id": "minecraft:raw_copper", "count": 2}])
         self.assertEqual(recipe["gas_ingredients"], [{
-            "amount": 1,
-            "ingredient": {"gas": "dimensionworks:oxygen"}
+            "amount": 8000,
+            "ingredient": {"gas": "dimensionworks:oxygen"},
+            "minimum_pressure": 200000,
         }])
 
 

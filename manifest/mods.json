@@ -612,6 +612,16 @@
       "url": "https://github.com/szx-jn/DimensionWorks/tree/1.21.1-neoforge/mods/dimensionworks-rpm-limit"
     },
     {
+      "id": "dimensionworks_airtight_heart",
+      "name": "DimensionWorks Airtight Gear Heart",
+      "source": "in-repo",
+      "project_path": "mods/dimensionworks-airtight-heart",
+      "version": "0.1.0",
+      "required": true,
+      "environment": "both",
+      "url": "https://github.com/szx-jn/DimensionWorks/tree/main/mods/dimensionworks-airtight-heart"
+    },
+    {
       "id": "dimensionworks_spectator_toggle",
       "name": "DimensionWorks Spectator Toggle",
       "source": "in-repo",
