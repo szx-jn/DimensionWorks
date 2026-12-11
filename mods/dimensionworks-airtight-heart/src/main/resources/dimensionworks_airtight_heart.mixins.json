@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.szx.dimensionworks.airtightheart.mixin.ccb",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "AirtightUpgradePacketMixin",
+    "AirtightUpgradableMenuAccessor",
+    "MenuBaseAccessor"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

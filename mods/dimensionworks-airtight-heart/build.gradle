@@ -1,0 +1,27 @@
+plugins { id 'java-library' }
+
+version = '0.1.0'
+base.archivesName = 'dimensionworks_airtight_heart'
+apply from: rootProject.file('gradle/neoforge-module.gradle')
+apply from: rootProject.file('gradle/neoforge-create.gradle')
+
+repositories {
+    maven {
+        url = 'https://cursemaven.com'
+        content { includeGroup 'curse.maven' }
+        metadataSources { artifact() }
+    }
+}
+
+dependencies {
+    implementation project(':dimensionworks-rpm-limit')
+    compileOnly 'curse.maven:create-crafted-beginning-1802168:9658463'
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.10.2'
+}
+
+test { useJUnitPlatform() }
+sourceSets.test {
+    compileClasspath += sourceSets.main.compileClasspath
+    runtimeClasspath += sourceSets.main.runtimeClasspath
+}

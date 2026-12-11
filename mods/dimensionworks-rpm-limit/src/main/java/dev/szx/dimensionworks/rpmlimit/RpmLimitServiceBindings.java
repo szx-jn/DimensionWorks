@@ -6,9 +6,11 @@ import dev.szx.dimensionworks.rpmlimit.GearHeartEffects;
 import dev.szx.dimensionworks.rpmlimit.GearHeartState;
 import dev.szx.dimensionworks.rpmlimit.api.IKineticOptimizerService;
 import dev.szx.dimensionworks.rpmlimit.api.IQuotaGateService;
+import dev.szx.dimensionworks.rpmlimit.api.IGearHeartProgressService;
 import dev.szx.dimensionworks.rpmlimit.api.IRpmLimitService;
 import dev.szx.dimensionworks.rpmlimit.api.IOverspeedService;
 import dev.szx.dimensionworks.rpmlimit.api.ITopologyAdapterRegistry;
+import dev.szx.dimensionworks.rpmlimit.api.GearHeartProgressServices;
 import dev.szx.dimensionworks.rpmlimit.api.RpmLimitServices;
 import dev.szx.dimensionworks.rpmlimit.diagnostics.TopologyNetwork;
 import dev.szx.dimensionworks.rpmlimit.optimizer.KineticNetworkOptimizer;
@@ -17,6 +19,7 @@ import dev.szx.dimensionworks.rpmlimit.quota.FixedIntervalTokenBucket;
 import dev.szx.dimensionworks.rpmlimit.quota.GearHeartOwnerResolver;
 import dev.szx.dimensionworks.rpmlimit.quota.GearHeartQuotaPolicy;
 import dev.szx.dimensionworks.rpmlimit.quota.GearHeartQuotaType;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -45,6 +48,23 @@ public final class RpmLimitServiceBindings {
 
     public static void install() {
         RpmLimitServices.install(new RpmLimitServices.Services(RPM, OPTIMIZER, OVERSPEED, QUOTA, TOPOLOGY));
+        GearHeartProgressServices.install(new DefaultGearHeartProgressService());
+    }
+
+    private static final class DefaultGearHeartProgressService implements IGearHeartProgressService {
+        @Override
+        public int equippedStage(Player player) {
+            var inventory = top.theillusivec4.curios.api.CuriosApi.getCuriosInventory(player).orElse(null);
+            if (inventory == null) {
+                return 0;
+            }
+            for (var result : inventory.findCurios(GearHeartState.SLOT_ID)) {
+                if (GearHeartState.isGearHeart(result.stack())) {
+                    return GearHeartState.repairStage(GearHeartState.getRepairedMask(result.stack()));
+                }
+            }
+            return 0;
+        }
     }
 
     private static final class DefaultRpmLimitService implements IRpmLimitService {
