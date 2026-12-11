@@ -50,38 +50,61 @@ final class TransitDepartureScreen extends Screen {
         int centerY = height / 2;
         int color = TransitSequence.orbColor();
         int span = Math.max(width, height);
-        int opening = Math.max(2, (int) (span * 0.9 * reveal));
-        int shadowAlpha = (int) (0xA0 * (1 - reveal * 0.35));
-        graphics.fill(centerX - opening / 2, 0, centerX + opening / 2, height,
-            shadowAlpha << 24 | 0x030711);
+        int shadowAlpha = (int) (0x28 + 0xA8 * reveal);
+        graphics.fill(0, 0, width, height, shadowAlpha << 24 | 0x020816);
 
-        int crackLength = (int) (height * (0.14 + 0.86 * reveal));
-        int previousX = centerX;
-        for (int segment = 0; segment < 36; segment++) {
-            int y0 = centerY - crackLength / 2 + crackLength * segment / 36;
-            int y1 = centerY - crackLength / 2 + crackLength * (segment + 1) / 36;
-            int jitter = (int) (Math.sin(segment * 2.73 + openedAt * 0.001) * (3 + 9 * reveal));
-            int nextX = centerX + jitter;
-            int alpha = (int) (0xA0 * reveal);
-            graphics.fill(Math.min(previousX, nextX) - 2, y0, Math.max(previousX, nextX) + 3, y1 + 1,
-                alpha << 24 | color);
-            graphics.fill(nextX - 1, y0, nextX + 2, y1 + 1, (int) (0xE0 * reveal) << 24 | 0xE9FAFF);
-            previousX = nextX;
+        double time = (Util.getMillis() - openedAt) * 0.001;
+        int radiusX = (int) (span * 0.58 * reveal);
+        int radiusY = (int) (height * 0.39 * reveal);
+        if (radiusX > 4 && radiusY > 4) {
+            drawRing(graphics, centerX, centerY, radiusX, radiusY, (float) (time * 0.16),
+                (int) (0x70 * reveal) << 24 | color);
+            drawSegmentedRing(graphics, centerX, centerY, (int) (radiusX * 0.78),
+                (int) (radiusY * 0.83), (float) (-time * 0.34), (int) (0xB0 * reveal) << 24 | 0xE9FAFF);
+            drawSegmentedRing(graphics, centerX, centerY, (int) (radiusX * 1.07),
+                (int) (radiusY * 1.08), (float) (time * 0.26), (int) (0x78 * reveal) << 24 | color);
         }
+        drawStarfield(graphics, centerX, centerY, radiusX, radiusY, reveal, time);
+        drawScanlineGlitches(graphics, centerY, reveal, time, color);
+    }
 
-        double rayLength = span * (0.08 + 0.67 * reveal);
-        for (int ray = 0; ray < 32; ray++) {
-            double angle = Math.PI * 2 * ray / 32.0 + 0.08;
-            double length = rayLength * (0.45 + (ray % 5) * 0.13);
-            drawRay(graphics, centerX, centerY, Math.cos(angle) * length, Math.sin(angle) * length,
-                1 + (ray % 3), (int) (0x30 + 0x90 * reveal) << 24 | color);
+    private static void drawSegmentedRing(GuiGraphics graphics, int centerX, int centerY,
+                                          int radiusX, int radiusY, float rotation, int color) {
+        for (int segment = 0; segment < 64; segment++) {
+            if (segment % 4 == 3) continue;
+            double a0 = rotation + Math.PI * 2 * segment / 64.0;
+            double a1 = rotation + Math.PI * 2 * (segment + 1) / 64.0;
+            drawRay(graphics, centerX + Math.cos(a0) * radiusX, centerY + Math.sin(a0) * radiusY,
+                (Math.cos(a1) - Math.cos(a0)) * radiusX,
+                (Math.sin(a1) - Math.sin(a0)) * radiusY, 2, color);
         }
-        drawRing(graphics, centerX, centerY, (int) (24 + 140 * reveal), (int) (42 + 170 * reveal),
-            (float) (openedAt * 0.001), (int) (0x65 * reveal) << 24 | color);
-        drawRing(graphics, centerX, centerY, (int) (16 + 96 * reveal), (int) (28 + 118 * reveal),
-            (float) (-openedAt * 0.0014), (int) (0x8A * reveal) << 24 | 0xE8F8FF);
-        graphics.fill(0, 0, width, 2, (int) (0x90 * reveal) << 24 | color);
-        graphics.fill(0, height - 2, width, height, (int) (0x90 * reveal) << 24 | color);
+    }
+
+    private void drawStarfield(GuiGraphics graphics, int centerX, int centerY,
+                               int radiusX, int radiusY, double reveal, double time) {
+        for (int star = 0; star < 96; star++) {
+            double seed = star * 2.399963229728653;
+            double radial = Math.sqrt(((star * 47) % 97) / 97.0);
+            double x = Math.cos(seed + time * 0.08) * radiusX * radial;
+            double y = Math.sin(seed + time * 0.08) * radiusY * radial;
+            int size = star % 11 == 0 ? 2 : 1;
+            int alpha = (int) ((0x35 + 0xC0 * (0.5 + 0.5 * Math.sin(time * 2 + star))) * reveal);
+            graphics.fill(centerX + (int) x, centerY + (int) y,
+                centerX + (int) x + size, centerY + (int) y + size, alpha << 24 | 0xDAF6FF);
+        }
+    }
+
+    private void drawScanlineGlitches(GuiGraphics graphics, int centerY,
+                                      double reveal, double time, int color) {
+        if (reveal < 0.08) return;
+        for (int band = 0; band < 7; band++) {
+            double wave = Math.sin(time * 6.5 + band * 2.17);
+            int y = centerY + (int) (wave * height * (0.08 + band * 0.035));
+            int width = (int) (this.width * (0.04 + ((band * 37) % 31) / 100.0));
+            int x = (int) ((this.width - width) * ((Math.sin(time * 4.2 + band * 3.1) + 1) * 0.5));
+            int alpha = (int) (0x1C * reveal);
+            graphics.fill(x, y, x + width, y + 1 + band % 3, alpha << 24 | color);
+        }
     }
 
     private static void drawRing(GuiGraphics graphics, int centerX, int centerY,

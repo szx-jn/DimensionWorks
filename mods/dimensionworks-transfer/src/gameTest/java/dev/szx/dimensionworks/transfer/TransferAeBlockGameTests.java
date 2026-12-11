@@ -104,6 +104,40 @@ public final class TransferAeBlockGameTests {
     }
 
     @GameTest(template = "empty")
+    public static void transferDimensionAllowsOnlyVanillaCreateAndMekanismAndConsumesBeds(GameTestHelper helper) {
+        var level = transfer(helper);
+        var pos = pos(helper);
+        var player = player(level);
+        try {
+            helper.assertTrue(!TransferBlockPolicy.forbidden(Blocks.STONE.defaultBlockState()),
+                "Vanilla construction remains allowed");
+            helper.assertTrue(!TransferBlockPolicy.forbidden(block("create:cogwheel").defaultBlockState()),
+                "Create construction remains allowed");
+            helper.assertTrue(!TransferBlockPolicy.forbidden(block("mekanism:steel_casing").defaultBlockState()),
+                "Mekanism construction remains allowed");
+            helper.assertTrue(TransferBlockPolicy.forbidden(block("ae2:charger").defaultBlockState()),
+                "AE2 blocks remain explicitly forbidden");
+            helper.assertTrue(TransferBlockPolicy.forbidden(block("twilightforest:naga_stone").defaultBlockState()),
+                "Unrelated mod blocks are outside the transfer whitelist");
+            helper.assertTrue(TransferBlockPolicy.forbidden(Blocks.WHITE_BED.defaultBlockState()),
+                "All vanilla beds are forbidden despite the vanilla namespace being allowed");
+
+            var bed = new ItemStack(Blocks.WHITE_BED, 2);
+            player.setItemInHand(InteractionHand.MAIN_HAND, bed);
+            var context = new BlockPlaceContext(new UseOnContext(player, InteractionHand.MAIN_HAND, hit(pos.below())));
+            var result = ((BlockItem) bed.getItem()).place(context);
+            helper.assertTrue(result == InteractionResult.FAIL, "Bed placement must be cancelled");
+            helper.assertTrue(bed.getCount() == 1, "The attempted bed must be consumed");
+            helper.assertTrue(level.getBlockState(pos).isAir(), "No bed may be placed in the transfer dimension");
+            helper.assertTrue(!level.dimensionType().bedWorks(), "The dimension type must reject bed spawn points too");
+        } finally {
+            player.discard();
+            level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
     public static void deniesAePartsBeforeCreatingHostOrConsumingItems(GameTestHelper helper) {
         var level = transfer(helper);
         var pos = pos(helper);

@@ -110,9 +110,9 @@ final class TransitPortalModel extends EntityModel<TransitPortalVisualEntity> {
     }
 
     void animate(long elapsedMillis) {
-        rotor.zRot = elapsedMillis * 0.00038f;
-        iris.zRot = -elapsedMillis * 0.00072f;
-        aperture.zRot = elapsedMillis * 0.00012f;
+        rotor.zRot = elapsedMillis * 0.00046f;
+        iris.zRot = -elapsedMillis * 0.00094f;
+        aperture.zRot = elapsedMillis * 0.0007f;
     }
 
     void renderStator(PoseStack pose, VertexConsumer vertices, int packedLight, int packedOverlay) {

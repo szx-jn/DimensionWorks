@@ -31,8 +31,8 @@ final class TransitPortalRenderer extends EntityRenderer<TransitPortalVisualEnti
         if (opening <= 0) return;
 
         long elapsed = TransitSequence.topElapsedMillis();
-        double pulse = 0.98 + Math.sin(elapsed * 0.005) * 0.02;
-        float scale = (float) (opening * pulse / 16.0);
+        double pulse = 0.975 + Math.sin(elapsed * 0.0042) * 0.025;
+        float scale = (float) (opening * pulse / 9.0);
         model.animate(elapsed);
 
         pose.pushPose();

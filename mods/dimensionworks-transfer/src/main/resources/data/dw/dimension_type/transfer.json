@@ -1,6 +1,6 @@
 {
   "ambient_light": 1.0,
-  "bed_works": true,
+  "bed_works": false,
   "coordinate_scale": 1.0,
   "effects": "dw:transfer",
   "fixed_time": 6000,

@@ -54,7 +54,6 @@ public final class TransitFlightScreen extends net.minecraft.client.gui.screens.
         int fade = (int) (255 * (1 - FlightMotion.smooth(FlightMotion.progress(
             TransitSequence.landingTicks() + partialTick, FlightMotion.DESCENT))));
         graphics.fill(0, 0, width, height, fade << 24);
-        TransitSequence.renderBeam(graphics, 0, partialTick);
     }
 
     private void renderJourney(GuiGraphics graphics, long now) {

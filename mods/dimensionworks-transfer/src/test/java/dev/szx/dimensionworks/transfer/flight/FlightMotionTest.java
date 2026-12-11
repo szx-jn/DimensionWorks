@@ -47,18 +47,35 @@ final class FlightMotionTest {
     }
 
     @Test
-    void cinematicAscentReachesAbsolutePortalHeightAtOneHundredBlocksPerSecond() {
-        assertEquals(1_360, FlightMotion.ascentDurationMillis(64));
-        assertEquals(200, FlightMotion.ascentDurationMillis(220));
-        assertEquals(0, FlightMotion.ascentDurationMillis(200));
+    void cinematicAscentChargesThenAcceleratesToOneHundredBlocksPerSecond() {
+        assertEquals(2_560, FlightMotion.ascentDurationMillis(64));
+        assertEquals(1_333, FlightMotion.ascentDurationMillis(220));
+        assertEquals(700, FlightMotion.ascentDurationMillis(200));
 
         assertEquals(64, FlightMotion.ascentWorldY(64, 0), 1.0e-9);
-        assertEquals(114, FlightMotion.ascentWorldY(64, 500), 1.0e-9);
-        assertEquals(164, FlightMotion.ascentWorldY(64, 1_000), 1.0e-9);
-        assertEquals(200, FlightMotion.ascentWorldY(64, 1_360), 1.0e-9);
+        assertEquals(64, FlightMotion.ascentWorldY(64, 500), 1.0e-9);
+        assertEquals(76.5, FlightMotion.ascentWorldY(64, 1_200), 1.0e-9);
+        assertEquals(114, FlightMotion.ascentWorldY(64, 1_700), 1.0e-9);
+        assertEquals(200, FlightMotion.ascentWorldY(64, 2_560), 1.0e-9);
         assertEquals(200, FlightMotion.ascentWorldY(64, 3_000), 1.0e-9);
-        assertEquals(210, FlightMotion.ascentWorldY(220, 100), 1.0e-9);
-        assertEquals(200, FlightMotion.ascentWorldY(220, 200), 1.0e-9);
+        assertEquals(220, FlightMotion.ascentWorldY(220, 700), 1.0e-9);
+        assertEquals(219.5, FlightMotion.ascentWorldY(220, 800), 1.0e-9);
+        assertEquals(200, FlightMotion.ascentWorldY(220, 1_333), 1.0e-9);
+
+        assertEquals(0, FlightMotion.chargeProgress(0), 1.0e-9);
+        assertTrue(FlightMotion.chargeProgress(350) > 0);
+        assertEquals(1, FlightMotion.chargeProgress(FlightMotion.ORB_CHARGE_MILLIS), 1.0e-9);
+
+        double previousHeight = 64;
+        double previousStep = 0;
+        for (long elapsed = 50; elapsed <= FlightMotion.ascentDurationMillis(64); elapsed += 50) {
+            double height = FlightMotion.ascentWorldY(64, elapsed);
+            double step = height - previousHeight;
+            assertTrue(height >= previousHeight);
+            assertTrue(step + 1.0e-9 >= previousStep);
+            previousHeight = height;
+            previousStep = step;
+        }
     }
 
     @Test

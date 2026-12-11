@@ -15,7 +15,10 @@ public final class FlightMotion {
 
     public static final double ASCENT_TARGET_Y = 200;
     public static final double ASCENT_SPEED_BLOCKS_PER_SECOND = 100;
-    public static final long CAMERA_PULL_MILLIS = 1_000;
+    public static final long ORB_CHARGE_MILLIS = 700;
+    public static final double ASCENT_ACCELERATION_BLOCKS_PER_SECOND_SQUARED = 100;
+    public static final long ASCENT_ACCELERATION_MILLIS = 1_000;
+    public static final long CAMERA_PULL_MILLIS = 1_250;
     public static final long PORTAL_OPEN_DELAY_MILLIS = 150;
     public static final long PORTAL_OPEN_MILLIS = 900;
     public static final long PORTAL_ENTRY_START_MILLIS = 1_250;
@@ -30,18 +33,39 @@ public final class FlightMotion {
         return Math.clamp(time / duration, 0, 1);
     }
 
-    /** Time required to travel vertically from {@code sourceY} to world height 200 at 100 blocks/s. */
+    /** Total wind-up and flight time to reach world height 200. */
     public static long ascentDurationMillis(double sourceY) {
-        return (long) Math.ceil(Math.abs(ASCENT_TARGET_Y - sourceY)
-            / ASCENT_SPEED_BLOCKS_PER_SECOND * 1_000);
+        return ORB_CHARGE_MILLIS + ascentTravelDurationMillis(sourceY);
     }
 
-    /** Absolute world Y during the constant-speed ascent, clamped at the portal altitude. */
+    /** Flight time after the wind-up, with constant acceleration up to 100 blocks per second. */
+    public static long ascentTravelDurationMillis(double sourceY) {
+        double distance = Math.abs(ASCENT_TARGET_Y - sourceY);
+        double accelerationSeconds = ASCENT_ACCELERATION_MILLIS / 1_000.0;
+        double distanceDuringAcceleration = 0.5 * ASCENT_ACCELERATION_BLOCKS_PER_SECOND_SQUARED
+            * accelerationSeconds * accelerationSeconds;
+        double seconds = distance <= distanceDuringAcceleration
+            ? Math.sqrt(2 * distance / ASCENT_ACCELERATION_BLOCKS_PER_SECOND_SQUARED)
+            : accelerationSeconds + (distance - distanceDuringAcceleration) / ASCENT_SPEED_BLOCKS_PER_SECOND;
+        return (long) Math.ceil(seconds * 1_000);
+    }
+
+    /** Absolute world Y during charge and accelerated ascent, clamped at the portal altitude. */
     public static double ascentWorldY(double sourceY, long elapsedMillis) {
         double distance = ASCENT_TARGET_Y - sourceY;
-        double travelled = Math.min(Math.abs(distance), ASCENT_SPEED_BLOCKS_PER_SECOND
-            * Math.max(0, elapsedMillis) / 1_000.0);
+        double seconds = Math.max(0, elapsedMillis - ORB_CHARGE_MILLIS) / 1_000.0;
+        double accelerationSeconds = ASCENT_ACCELERATION_MILLIS / 1_000.0;
+        double accelerationDistance = 0.5 * ASCENT_ACCELERATION_BLOCKS_PER_SECOND_SQUARED
+            * accelerationSeconds * accelerationSeconds;
+        double travelled = seconds <= accelerationSeconds
+            ? 0.5 * ASCENT_ACCELERATION_BLOCKS_PER_SECOND_SQUARED * seconds * seconds
+            : accelerationDistance + ASCENT_SPEED_BLOCKS_PER_SECOND * (seconds - accelerationSeconds);
+        travelled = Math.min(Math.abs(distance), travelled);
         return sourceY + Math.copySign(travelled, distance);
+    }
+
+    public static double chargeProgress(long elapsedMillis) {
+        return smooth(progress(elapsedMillis, ORB_CHARGE_MILLIS));
     }
 
     public static double cameraPullProgress(long topElapsedMillis) {

@@ -6,7 +6,6 @@ import dev.szx.dimensionworks.transfer.flight.TransitPortalVisualEntity;
 import dev.szx.dimensionworks.transfer.network.TransferNetwork;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
 import dev.szx.dimensionworks.transfer.dispatch.DispatchScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
@@ -24,7 +23,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
 import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 
-/** Client-only camera and beam animation; authoritative player movement stays server-side. */
+/** Client-only camera and orb animation; authoritative player movement stays server-side. */
 @EventBusSubscriber(modid = "dimensionworks_transfer", value = Dist.CLIENT)
 public final class TransitSequence {
     private enum Phase { IDLE, CABIN, SELECTING, CABIN_EXIT, FLIGHT, LANDING }
@@ -34,7 +33,6 @@ public final class TransitSequence {
     private static int color = 0x59C9FF;
     private static Vec3 emitter = Vec3.ZERO;
     private static Vec3 arrival;
-    private static Vec3 cameraOffset = new Vec3(0, 0, -4);
     private static float cameraYaw;
     private static float cameraPitch;
     private static ResourceLocation sourceDimension;
@@ -77,7 +75,7 @@ public final class TransitSequence {
 
     public static void flight(int rgb, Vec3 origin, ResourceLocation source, ResourceLocation destination) {
         removePortalVisual();
-        captureFlightCamera(origin);
+        captureFlightCamera();
         rememberAndSetThirdPerson();
         phase = Phase.FLIGHT;
         ticks = 0;
@@ -212,8 +210,25 @@ public final class TransitSequence {
         return Math.max(0, flightElapsedMillis() - FlightMotion.ascentDurationMillis(emitter.y));
     }
 
+    static long flightElapsedMillis() {
+        return flightElapsedMillisInternal();
+    }
+
+    static Vec3 orbPositionAtFlightElapsed(long elapsedMillis) {
+        long ascentDuration = FlightMotion.ascentDurationMillis(emitter.y);
+        if (elapsedMillis <= ascentDuration) {
+            return new Vec3(emitter.x, FlightMotion.ascentWorldY(emitter.y, elapsedMillis), emitter.z);
+        }
+        double entry = FlightMotion.portalEntryProgress(elapsedMillis - ascentDuration);
+        return new Vec3(emitter.x, FlightMotion.ASCENT_TARGET_Y + 6 * entry, emitter.z);
+    }
+
+    static Vec3 portalCenter() {
+        return new Vec3(emitter.x, FlightMotion.ASCENT_TARGET_Y + 6, emitter.z);
+    }
+
     public static float cameraYaw() {
-        return cameraYaw + 90 * (float) FlightMotion.cameraPullProgress(topElapsedMillis());
+        return cameraYaw + 35 * (float) FlightMotion.cameraPullProgress(topElapsedMillis());
     }
 
     public static double portalOpenProgress() {
@@ -222,12 +237,18 @@ public final class TransitSequence {
 
     public static float orbRadius(float partialTick) {
         if (phase == Phase.FLIGHT) {
+            long elapsed = flightElapsedMillis();
+            if (elapsed < FlightMotion.ORB_CHARGE_MILLIS) {
+                double charge = FlightMotion.chargeProgress(elapsed);
+                double pulse = 0.045 * Math.sin(elapsed * 0.035);
+                return (float) (0.24 + 0.42 * charge + pulse);
+            }
             double travelled = Math.abs(flightHeight(partialTick) - emitter.y);
             double entry = FlightMotion.portalEntryProgress(topElapsedMillis());
-            return (float) ((0.2 + 0.45 * FlightMotion.smooth(FlightMotion.progress(travelled, 10)))
+            return (float) ((0.66 + 0.28 * FlightMotion.smooth(FlightMotion.progress(travelled, 35)))
                 * (1 - entry));
         }
-        return (float) (0.2 + 0.4 * FlightMotion.smooth(FlightMotion.progress(flightHeight(partialTick), 10)));
+        return (float) (0.56 + 0.35 * FlightMotion.smooth(FlightMotion.progress(flightHeight(partialTick), 30)));
     }
 
     public static float blackout(float partialTick) {
@@ -239,10 +260,11 @@ public final class TransitSequence {
         if (phase == Phase.FLIGHT || phase == Phase.LANDING) {
             Vec3 orb = orbPosition(partialTick);
             double pull = FlightMotion.cameraPullProgress(topElapsedMillis());
-            Vec3 sideViewOffset = offsetBehind(cameraYaw + 90, 45, 26);
-            Vec3 viewOffset = cameraOffset.lerp(sideViewOffset, pull);
-            float yaw = cameraYaw + 90 * (float) pull;
-            float pitch = cameraPitch + (45 - cameraPitch) * (float) pull;
+            Vec3 approachOffset = offsetBehind(cameraYaw, cameraPitch, 4.5);
+            Vec3 closeViewOffset = offsetBehind(cameraYaw + 35, -38, 6.5);
+            Vec3 viewOffset = approachOffset.lerp(closeViewOffset, pull);
+            float yaw = cameraYaw + 35 * (float) pull;
+            float pitch = cameraPitch + (-38 - cameraPitch) * (float) pull;
             return new CameraFrame(orb.add(viewOffset), yaw, pitch, true);
         }
         if (phase == Phase.CABIN || phase == Phase.SELECTING || phase == Phase.CABIN_EXIT) {
@@ -267,6 +289,18 @@ public final class TransitSequence {
         Minecraft client = Minecraft.getInstance();
         if (phase != Phase.IDLE && client.options.getCameraType() != CameraType.THIRD_PERSON_BACK) {
             client.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+        }
+        if ((phase == Phase.FLIGHT || phase == Phase.LANDING) && client.player != null && !client.player.isAlive()) {
+            cancel();
+            return;
+        }
+        if ((phase == Phase.FLIGHT || phase == Phase.LANDING) && client.level != null
+            && sourceDimension != null && targetDimension != null) {
+            ResourceLocation current = client.level.dimension().location();
+            if (!current.equals(sourceDimension) && !current.equals(targetDimension)) {
+                cancel();
+                return;
+            }
         }
         if (phase == Phase.CABIN && ++ticks >= FlightMotion.DOCK + 2) {
             phase = Phase.SELECTING;
@@ -309,36 +343,6 @@ public final class TransitSequence {
         }
     }
 
-    static void renderBeam(GuiGraphics graphics, int overlayAlpha, float partialTick) {
-        if (phase != Phase.FLIGHT && phase != Phase.LANDING) return;
-        int width = graphics.guiWidth();
-        int height = graphics.guiHeight();
-        int x = width / 2;
-        double time = ticks + partialTick;
-        double progress = phase == Phase.FLIGHT
-            ? FlightMotion.progress(time - FlightMotion.CHARGE, FlightMotion.ASCENT)
-            : FlightMotion.progress(time, FlightMotion.DESCENT);
-        double fade = phase == Phase.FLIGHT
-            ? 1 - FlightMotion.progress(time - FlightMotion.ASCENT_END + 8, 8)
-            : 1 - FlightMotion.progress(time - FlightMotion.DESCENT, FlightMotion.SETTLE);
-        int orbY = height / 2;
-        if (overlayAlpha > 0) {
-            graphics.fill(0, 0, width, height, overlayAlpha << 24);
-        }
-        int tailLength = Math.max(4, (int) ((phase == Phase.FLIGHT ? progress : 1 - progress) * height * .72));
-        int direction = phase == Phase.FLIGHT ? 1 : -1;
-        for (int segment = 0; segment < 20; segment++) {
-            double portion = segment / 20.0;
-            int y1 = orbY + direction * (int) (tailLength * portion);
-            int y2 = orbY + direction * (int) (tailLength * (portion + .05));
-            int alpha = (int) (175 * (1 - portion) * fade);
-            graphics.fill(x - 2, Math.min(y1, y2), x + 3, Math.max(y1, y2) + 1, alpha << 24 | color);
-        }
-        if (phase == Phase.LANDING) {
-            drawOrb(graphics, x, orbY, (float) (time * 0.24), color);
-        }
-    }
-
     public static void finish() {
         if (phase == Phase.LANDING) {
             successfulFlights++;
@@ -353,7 +357,6 @@ public final class TransitSequence {
         CinematicSnapshot.release();
         arrival = null;
         emitter = Vec3.ZERO;
-        cameraOffset = new Vec3(0, 0, -4);
         sourceDimension = null;
         targetDimension = null;
         targetReady = false;
@@ -361,8 +364,7 @@ public final class TransitSequence {
         loadedChunks = 0;
         loadingSampleTicks = 0;
         cabinExitTicks = 0;
-        Minecraft.getInstance().options.setCameraType(CameraType.FIRST_PERSON);
-        previousCameraType = null;
+        restoreCameraType();
     }
 
     public static void cancel() {
@@ -375,7 +377,6 @@ public final class TransitSequence {
         CinematicSnapshot.release();
         arrival = null;
         emitter = Vec3.ZERO;
-        cameraOffset = new Vec3(0, 0, -4);
         sourceDimension = null;
         targetDimension = null;
         targetReady = false;
@@ -384,6 +385,10 @@ public final class TransitSequence {
         loadingSampleTicks = 0;
         cabinExitTicks = 0;
         restoreCameraType();
+        Minecraft client = Minecraft.getInstance();
+        if (client.screen instanceof TransitFlightScreen || client.screen instanceof TransitDepartureScreen) {
+            client.setScreen(null);
+        }
     }
 
     private static void rememberAndSetThirdPerson() {
@@ -397,26 +402,19 @@ public final class TransitSequence {
         portalVisual = null;
     }
 
-    private static void captureFlightCamera(Vec3 origin) {
+    private static void captureFlightCamera() {
         Minecraft client = Minecraft.getInstance();
         Camera camera = client.gameRenderer.getMainCamera();
         CameraType currentType = client.options.getCameraType();
         if (currentType == CameraType.THIRD_PERSON_BACK) {
             cameraYaw = camera.getYRot();
-            cameraPitch = camera.getXRot();
-            cameraOffset = camera.getPosition().subtract(origin);
-            if (cameraOffset.length() < 2.5) {
-                cameraOffset = offsetBehind(cameraYaw, cameraPitch, 4);
-            }
-            return;
+        } else {
+            cameraYaw = client.player.getYRot();
         }
-
-        cameraYaw = client.player.getYRot();
-        cameraPitch = client.player.getXRot();
-        cameraOffset = offsetBehind(cameraYaw, cameraPitch, 4);
+        cameraPitch = -8;
     }
 
-    private static long flightElapsedMillis() {
+    private static long flightElapsedMillisInternal() {
         return Math.max(0, Util.getMillis() - flightStartedAt);
     }
 
@@ -435,19 +433,31 @@ public final class TransitSequence {
         previousCameraType = null;
     }
 
-    private static void drawOrb(GuiGraphics graphics, int cx, int cy, float rotation, int color) {
-        graphics.pose().pushPose();
-        graphics.pose().translate(cx, cy, 0);
-        for (int layer = 0; layer < 3; layer++) {
-            graphics.pose().pushPose();
-            graphics.pose().mulPose(com.mojang.math.Axis.ZP.rotation(rotation + layer * (float) Math.PI / 3));
-            int halfSize = layer == 1 ? 6 : 5;
-            int alpha = layer == 2 ? 0xA0 : 0xD8;
-            graphics.fill(-halfSize, -halfSize, halfSize, halfSize, alpha << 24 | color);
-            graphics.pose().popPose();
+    public static double starfieldBlend(ResourceLocation currentDimension) {
+        boolean inTransferDimension = currentDimension != null
+            && currentDimension.equals(dev.szx.dimensionworks.transfer.WDKeys.TRANSFER_ID);
+        if (phase != Phase.FLIGHT && phase != Phase.LANDING) return inTransferDimension ? 1 : 0;
+        if (sourceDimension == null || targetDimension == null) return inTransferDimension ? 1 : 0;
+
+        boolean entering = targetDimension.equals(dev.szx.dimensionworks.transfer.WDKeys.TRANSFER_ID)
+            && !sourceDimension.equals(dev.szx.dimensionworks.transfer.WDKeys.TRANSFER_ID);
+        boolean exiting = sourceDimension.equals(dev.szx.dimensionworks.transfer.WDKeys.TRANSFER_ID)
+            && !targetDimension.equals(dev.szx.dimensionworks.transfer.WDKeys.TRANSFER_ID);
+        if (phase == Phase.LANDING) {
+            if (entering && inTransferDimension) return 1;
+            if (exiting && !inTransferDimension) {
+                return 1 - FlightMotion.smooth(FlightMotion.progress(ticks + 1,
+                    FlightMotion.DESCENT + FlightMotion.SETTLE));
+            }
+            return inTransferDimension ? 1 : 0;
         }
-        graphics.fill(-2, -2, 2, 2, 0xFFFFFFFF);
-        graphics.pose().popPose();
+
+        if (exiting) return 1;
+
+        double duration = FlightMotion.ascentDurationMillis(emitter.y) + FlightMotion.topSequenceDurationMillis();
+        double progress = FlightMotion.smooth(FlightMotion.progress(flightElapsedMillis(), duration));
+        if (entering) return progress;
+        return inTransferDimension ? 1 : 0;
     }
 
     public static ResourceLocation sourceDimension() { return sourceDimension; }

@@ -11,7 +11,7 @@ import net.neoforged.api.distmarker.OnlyIn;
 import org.joml.Matrix4f;
 
 /**
- * Client look of {@code dw:transfer}: no sky, no clouds, no weather, and a permanently
+ * Client look of {@code dw:transfer}: a dark starfield, no clouds or weather, and a permanently
  * bright lightmap of the same intensity the overworld reaches at noon.
  */
 @OnlyIn(Dist.CLIENT)
@@ -39,6 +39,7 @@ public final class TransferDimensionEffects extends DimensionSpecialEffects {
     public boolean renderSky(ClientLevel level, int ticks, float partialTick, Matrix4f modelViewMatrix, Camera camera,
                             Matrix4f projectionMatrix, boolean isFoggy, Runnable setupFog) {
         setupFog.run();
+        // TransitSkyRenderer draws the transfer starfield at AFTER_SKY so the same fade works in every dimension.
         return true;
     }
 

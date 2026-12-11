@@ -17,9 +17,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class TransferBlockPlacementMixin {
     @Inject(method = "place", at = @At("HEAD"), cancellable = true)
     private void dimensionworks$denyPlacement(BlockPlaceContext context, CallbackInfoReturnable<InteractionResult> cir) {
-        if (TransferBlockPolicy.inTransfer(context.getLevel())
-                && TransferBlockPolicy.forbidden(((BlockItem) (Object) this).getBlock().defaultBlockState())) {
-            TransferBlockPolicy.notifyDenied(context.getPlayer());
+        var state = ((BlockItem) (Object) this).getBlock().defaultBlockState();
+        if (TransferBlockPolicy.denyPlacement(context, state)) {
             cir.setReturnValue(InteractionResult.FAIL);
         }
     }

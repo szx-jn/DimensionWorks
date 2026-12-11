@@ -4,7 +4,7 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
-/** Pack addons, including AppMek whose AE2 dependency is optional in its metadata. */
+/** Resolves AE2 addons and integration namespaces, including optional dependency declarations. */
 public final class AeBlockNamespaces {
     public static final Set<String> PACK_ADDONS = Set.of("ae2", "ae2ct", "ae2omnicells", "ae2wtlib",
         "appliedcreate", "appmek", "expatternprovider", "megacells", "meplacementtool", "neoecoae");
