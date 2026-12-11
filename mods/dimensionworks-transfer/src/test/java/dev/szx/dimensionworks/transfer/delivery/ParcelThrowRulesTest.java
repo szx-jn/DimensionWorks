@@ -8,11 +8,20 @@ import org.junit.jupiter.api.Test;
 
 class ParcelThrowRulesTest {
     @Test
-    void onlyFullChargeOrOverchargeUsesTheCinematic() {
+    void theCompletedSecondStageAloneUsesTheCinematic() {
         assertFalse(ParcelThrowRules.usesCinematic(0));
-        assertFalse(ParcelThrowRules.usesCinematic(ParcelThrowRules.FULL - 1));
-        assertTrue(ParcelThrowRules.usesCinematic(ParcelThrowRules.FULL));
+        assertFalse(ParcelThrowRules.usesCinematic(ParcelThrowRules.FULL));
+        assertFalse(ParcelThrowRules.usesCinematic(ParcelThrowRules.OVERCHARGE - 1));
         assertTrue(ParcelThrowRules.usesCinematic(ParcelThrowRules.OVERCHARGE));
+    }
+
+    @Test
+    void secondStageBoostsNativePackageThrowUpToFiveTimes() {
+        assertEquals(1, ParcelThrowRules.throwMultiplier(ParcelThrowRules.FULL));
+        assertTrue(ParcelThrowRules.throwMultiplier(ParcelThrowRules.FULL + 1) > 1);
+        assertTrue(ParcelThrowRules.throwMultiplier(ParcelThrowRules.OVERCHARGE - 2) < 5);
+        assertEquals(5, ParcelThrowRules.throwMultiplier(ParcelThrowRules.OVERCHARGE - 1));
+        assertEquals(5, ParcelThrowRules.throwMultiplier(ParcelThrowRules.OVERCHARGE));
     }
 
     @Test

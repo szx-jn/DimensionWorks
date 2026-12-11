@@ -15,7 +15,8 @@ abstract class ParcelThrowMovementMixin {
     @Inject(method = "move", at = @At("HEAD"), cancellable = true)
     private void dimensionworks$holdDuringThrow(MoverType type, Vec3 movement, CallbackInfo ci) {
         LocalPlayer player = (LocalPlayer) (Object) this;
-        if (ParcelThrowClient.holdsLocalPlayer(player) || ParcelSlapClient.holdsLocalPlayer(player)) {
+        if (ParcelThrowClient.holdsLocalPlayer(player) || ParcelSlapClient.holdsLocalPlayer(player)
+            || dev.szx.dimensionworks.transfer.client.SelfDeliveryClient.holdsLocalPlayer(player)) {
             player.setDeltaMovement(Vec3.ZERO);
             player.resetFallDistance();
             ci.cancel();

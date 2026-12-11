@@ -59,6 +59,10 @@ public final class ElasticParcelState {
         ElasticCharge charge = CHARGES.computeIfAbsent(player.getUUID(), id -> new ElasticCharge());
         int released = charge.input(down);
         if (released > 0 && canCharge(player)) {
+            if (released == ElasticCharge.FULL_TICKS
+                && SelfDeliveryController.offerChoice(player, net.minecraft.util.Mth.clamp(pitch, -90, 90), yaw)) {
+                return;
+            }
             Vec3 direction = Vec3.directionFromRotation(net.minecraft.util.Mth.clamp(pitch, -90, 90), yaw);
             player.setDeltaMovement(direction.scale(ElasticCharge.speed(released)));
             player.setOnGround(false);

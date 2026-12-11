@@ -33,6 +33,7 @@
     "PackedPlayerSyncMixin",
     "PackedPlayerChainRidingMixin",
     "TransitCameraMixin",
+    "SelfDeliveryLoadingScreenMixin",
     "ParcelThrowMovementMixin",
     "ParcelThrowCapeMixin",
     "ParcelThrowHeldItemMixin",

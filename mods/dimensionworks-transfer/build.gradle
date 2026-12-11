@@ -26,6 +26,7 @@ sourceSets.test {
     runtimeClasspath += sourceSets.main.runtimeClasspath
 }
 ext.gameTestCount = project.hasProperty('alexDispatchCheck') ? 68 : project.hasProperty('elasticRecipeCheck') ? 60 : 57
+ext.gameTestCount += 1
 def gameTestNamespaces = ['dimensionworks_transfer', 'dimensionworks_elastic', 'dimensionworks_cardboard']
 if (project.hasProperty('cardboardStorageCheck')) {
     dependencies {
@@ -79,6 +80,7 @@ if (project.hasProperty('transferClientCheck')) {
                   vertical: ['dimensionworks.elasticVerticalBeltClientCheck', 'ELASTIC_VERTICAL_BELT_CLIENT_CHECK_PASS:'],
                   dispatch: ['dimensionworks.dispatchClientCheck', 'ALEX_DISPATCH_GUI_PASS:'],
                   parcel: ['dimensionworks.parcelDeliveryClientCheck', 'PARCEL_DELIVERY_CLIENT_CHECK_PASS:'],
+                  selfdelivery: ['dimensionworks.selfDeliveryDemo', 'SELF_DELIVERY_DEMO_LOOP_READY'],
                   slap: ['dimensionworks.parcelSlapClientCheck', 'PARCEL_SLAP_CLIENT_CHECK_PASS:'],
                   transfer: ['dimensionworks.transferTravelClientCheck', 'TRANSFER TRAVEL CLIENT CHECK PASSED:'],
                   gui: ['dimensionworks.guiClientCheck', 'CUSTOM_GUI_CLIENT_CHECK_PASS:']]

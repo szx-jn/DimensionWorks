@@ -13,7 +13,13 @@ public final class ParcelThrowRules {
 
     private ParcelThrowRules() {}
 
-    public static boolean usesCinematic(int ticks) { return ticks >= FULL; }
+    public static boolean usesCinematic(int ticks) { return ticks >= OVERCHARGE; }
+
+    /** The last ordinary throw reaches 5x; a completed second stage uses the existing delivery. */
+    public static double throwMultiplier(int ticks) {
+        double progress = Math.clamp((ticks - FULL) / (double) (OVERCHARGE - FULL - 1), 0, 1);
+        return 1 + 4 * progress * progress * (3 - 2 * progress);
+    }
 
     public static boolean matches(String address, String name) {
         return address.startsWith("@") && address.length() > 1 && address.substring(1).equals(name);

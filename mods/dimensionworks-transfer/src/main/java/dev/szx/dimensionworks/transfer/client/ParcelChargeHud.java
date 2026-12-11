@@ -31,13 +31,29 @@ final class ParcelChargeHud {
         var buffers = graphics.bufferSource();
         RenderType layer = RenderType.guiOverlay();
         VertexConsumer vertices = buffers.getBuffer(layer);
-        if (surge > 0) drawOverflow(graphics, vertices, width, height, smooth(surge), age);
+        if (surge > 0) drawOverflow(graphics, vertices, width, height, smooth(surge), age, false);
         drawGauge(new Mesh(vertices, graphics.pose().last().pose()), width, height - bottomOffset - GAUGE_HALF_HEIGHT,
-            power, surge, age);
+            power, surge, age, false);
         buffers.endBatch(layer);
     }
 
-    private static void drawGauge(Mesh mesh, int width, float y, float power, float surge, float age) {
+    static void renderElastic(GuiGraphics graphics, float age, int statusStackHeight) {
+        int width = graphics.guiWidth();
+        int height = graphics.guiHeight();
+        int bottomOffset = Math.max(HOTBAR_HEIGHT + HOTBAR_GAP, statusStackHeight - 10 + 3);
+        if (width < 120 || height < bottomOffset + 2 * GAUGE_HALF_HEIGHT) return;
+        float power = Mth.clamp(age / dev.szx.dimensionworks.transfer.elastic.ElasticCharge.FULL_TICKS, 0, 1);
+        var buffers = graphics.bufferSource();
+        RenderType layer = RenderType.guiOverlay();
+        VertexConsumer vertices = buffers.getBuffer(layer);
+        drawOverflow(graphics, vertices, width, height, power * .76f, age, true);
+        drawGauge(new Mesh(vertices, graphics.pose().last().pose()), width,
+            height - bottomOffset - GAUGE_HALF_HEIGHT, power, 0, age, true);
+        buffers.endBatch(layer);
+    }
+
+    private static void drawGauge(Mesh mesh, int width, float y, float power, float surge, float age,
+                                  boolean elastic) {
         float center = width * .5f;
         float half = Math.min(68, width * .23f);
         float left = center - half;
@@ -48,12 +64,17 @@ final class ParcelChargeHud {
         boolean overcharged = surge >= 1;
 
         mesh.bevel(left - 2, right + 2, y, 9, 8, 0xB0150D13, 0x8010070B);
-        if (surge > 0) {
-            int glow = tint(0xFF5934, surge * (.37f + .08f * Mth.sin(age * .24f)));
-            mesh.bevel(left - 5, right + 5, y, GAUGE_HALF_HEIGHT, 11, glow, 0x0DFF361F);
+        if (surge > 0 || elastic && power > 0) {
+            int glow = tint(elastic ? 0x79CF59 : 0xFF5934,
+                (elastic ? power : surge) * (.37f + .08f * Mth.sin(age * .24f)));
+            mesh.bevel(left - 5, right + 5, y, GAUGE_HALF_HEIGHT, 11, glow,
+                elastic ? 0x0D79CF59 : 0x0DFF361F);
         }
-        mesh.bevel(left, right, y, 7, 6, overcharged ? 0xFFFFB38D : 0xFFA78164, 0xFF4A3542);
-        mesh.bevel(left + 1, right - 1, y, 6, 5, 0xF42D252D, 0xFA13131C);
+        mesh.bevel(left, right, y, 7, 6,
+            elastic ? 0xFFB4D98A : overcharged ? 0xFFFFB38D : 0xFFA78164,
+            elastic ? 0xFF456842 : 0xFF4A3542);
+        mesh.bevel(left + 1, right - 1, y, 6, 5,
+            elastic ? 0xF42D3D31 : 0xF42D252D, elastic ? 0xFA17211B : 0xFA13131C);
 
         for (int i = 0; i < POWER_CELLS + SURGE_CELLS; i++) {
             boolean hot = i >= POWER_CELLS;
@@ -61,22 +82,26 @@ final class ParcelChargeHud {
             float x = first + i * stride;
             float length = stride - 2;
             float cellHeight = hot ? 3.5f : 3;
-            int emptyTop = hot ? 0xFF5B3036 : 0xFF4D4140;
-            mesh.cell(x, y, length, cellHeight, emptyTop, 0xFF29212B);
+            int emptyTop = elastic ? (i % 2 == 0 ? 0xFF344A34 : 0xFF3C5238)
+                : hot ? 0xFF5B3036 : 0xFF4D4140;
+            mesh.cell(x, y, length, cellHeight, emptyTop, elastic ? 0xFF19261E : 0xFF29212B);
             if (filled > 0) {
-                int top = hot ? overcharged ? 0xFFFFE0AB : 0xFFFF9C79 : 0xFFFFE4A6;
-                int bottom = hot ? 0xFFFF5137 : 0xFFC88B4C;
+                int top = elastic ? 0xFFE4FFC6 : hot ? overcharged ? 0xFFFFE0AB : 0xFFFF9C79 : 0xFFFFE4A6;
+                int bottom = elastic ? 0xFF61B64A : hot ? 0xFFFF5137 : 0xFFC88B4C;
                 mesh.cell(x, y, length * filled, cellHeight, top, bottom);
             }
         }
 
         // The two latches close at distinct thresholds, so progress is legible by silhouette too.
-        drawLatch(mesh, joint - 1, y, power >= 1, 0xFFFFDF98);
-        drawLatch(mesh, right - 6, y, overcharged, 0xFFFFAE84);
-        mesh.diamond(left + 9, y, 5, 4.5f, 0xFFF0BB82, 0xFF694444);
-        mesh.diamond(left + 9, y, 3.5f, 3, 0xFF2D242D, 0xFF17131A);
+        drawLatch(mesh, joint - 1, y, power >= 1, elastic ? 0xFFDAF6B0 : 0xFFFFDF98);
+        drawLatch(mesh, right - 6, y, overcharged || elastic && power >= 1,
+            elastic ? 0xFF9CF074 : 0xFFFFAE84);
+        mesh.diamond(left + 9, y, 5, 4.5f, elastic ? 0xFF9BCB6C : 0xFFF0BB82,
+            elastic ? 0xFF365B39 : 0xFF694444);
+        mesh.diamond(left + 9, y, 3.5f, 3, elastic ? 0xFF1C2A20 : 0xFF2D242D, 0xFF17131A);
         if (power > 0) mesh.diamond(left + 9, y, 2.8f * power, 2.4f * power,
-            overcharged ? 0xFFFFF2CC : 0xFFFFD89C, surge > 0 ? 0xFFFF6544 : 0xFFE0A262);
+            elastic ? 0xFFF0FFD9 : overcharged ? 0xFFFFF2CC : 0xFFFFD89C,
+            elastic ? 0xFF60BC48 : surge > 0 ? 0xFFFF6544 : 0xFFE0A262);
     }
 
     private static void drawLatch(Mesh mesh, float x, float y, boolean closed, int color) {
@@ -87,7 +112,7 @@ final class ParcelChargeHud {
     }
 
     private static void drawOverflow(GuiGraphics graphics, VertexConsumer vertices, int width, int height,
-                                     float surge, float age) {
+                                     float surge, float age, boolean elastic) {
         float depth = Mth.clamp(Math.min(width, height) * .098f, 12, 32);
         float sinceFull = Math.max(0, age - ParcelThrowRules.OVERCHARGE);
         float wave = .84f + .10f * Mth.sin(age * .23f)
@@ -104,20 +129,21 @@ final class ParcelChargeHud {
                 // Leave the quickbar, hearts, and food region untouched.
                 float open = span * .5f - 112;
                 if (open >= 8) {
-                    drawEdge(mesh, 0, open, depth, surge * wave, age, 4.6f);
-                    drawEdge(mesh, span - open, span, depth, surge * wave, age, 6.5f);
+                    drawEdge(mesh, 0, open, depth, surge * wave, age, 4.6f, elastic);
+                    drawEdge(mesh, span - open, span, depth, surge * wave, age, 6.5f, elastic);
                 }
             } else {
-                drawEdge(mesh, 0, span, depth, surge * wave, age, edge * 2.3f);
+                drawEdge(mesh, 0, span, depth, surge * wave, age, edge * 2.3f, elastic);
             }
             poses.popPose();
         }
     }
 
     private static void drawEdge(Mesh mesh, float start, float finish, float depth, float strength,
-                                 float age, float seed) {
+                                 float age, float seed, boolean elastic) {
+        int accent = elastic ? 0x79CF59 : 0xB62532;
         mesh.quad(start, 0, start, depth, finish, depth, finish, 0,
-            tint(0xB62532, .53f * strength), 0x00E73D32);
+            tint(accent, .53f * strength), elastic ? 0x0079CF59 : 0x00E73D32);
         int count = Mth.clamp(Math.round((finish - start) / 40), 2, 12);
         float spacing = (finish - start) / count;
         for (int i = 0; i < count; i++) {
@@ -128,22 +154,23 @@ final class ParcelChargeHud {
             float drift = spacing * (.28f + .14f * Mth.sin(phase * .67f));
             float girth = spacing * (.16f + .045f * flow);
             if ((i & 1) == 0) drift = -drift;
-            drawRibbon(mesh, origin, length, drift, girth, strength, phase);
+            drawRibbon(mesh, origin, length, drift, girth, strength, phase, elastic);
 
             float travel = phase / TAU - Mth.floor(phase / TAU);
             float glint = Mth.sin(travel * Mth.PI) * strength;
             float sparkX = origin + drift * travel * 1.1f;
             float sparkY = length * (.22f + travel * .96f);
             mesh.diamond(sparkX, sparkY, .8f + .65f * glint, 1.6f + 1.3f * glint,
-                tint(0xFFDC9D, glint * .8f), tint(0xFA4B44, glint * .2f));
+                tint(elastic ? 0xE8FFD5 : 0xFFDC9D, glint * .8f),
+                tint(elastic ? 0x8FD86A : 0xFA4B44, glint * .2f));
         }
     }
 
     private static void drawRibbon(Mesh mesh, float origin, float length, float drift, float girth,
-                                   float strength, float phase) {
+                                   float strength, float phase, boolean elastic) {
         float previousX = origin;
         float previousWidth = girth;
-        int previousCore = tint(0xF45043, strength * .58f);
+        int previousCore = tint(elastic ? 0x96E878 : 0xF45043, strength * .58f);
         float previousY = 0;
         int rim = 0x00FF503D;
         for (int step = 1; step <= RIBBON_STEPS; step++) {
@@ -152,7 +179,8 @@ final class ParcelChargeHud {
             float x = origin + drift * smooth(t) + Mth.sin(phase - t * 4) * girth * 2 * t * (1 - t);
             float width = .12f + girth * (1 - t) * (1 - .7f * t);
             float opacity = strength * (1 - t) * (.58f + .31f * Mth.sin(t * Mth.PI));
-            int core = tint(t > .28f ? 0xFFA575 : 0xFF614B, opacity);
+            int core = tint(elastic ? (t > .28f ? 0xA4D77A : 0xE5FFD0)
+                : (t > .28f ? 0xFFA575 : 0xFF614B), opacity);
             mesh.quad(previousX - previousWidth, previousY, x - width, y, x, y, previousX, previousY,
                 rim, rim, core, previousCore);
             mesh.quad(previousX, previousY, x, y, x + width, y, previousX + previousWidth, previousY,

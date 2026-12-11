@@ -73,17 +73,8 @@ public final class ElasticParcelClient {
         if (!event.getName().equals(VanillaGuiLayers.HOTBAR) || mc.player == null
             || !ElasticParcelState.isElastic(mc.player) || charge.ticks() == 0) return;
         var g = event.getGuiGraphics();
-        int left = g.guiWidth() / 2 - 62;
-        int bottom = g.guiHeight() - 22 - 20;
-        boolean full = charge.ticks() == ElasticCharge.FULL_TICKS;
-        int[] colors = {0xFF71CF52, 0xFFEFA33F, 0xFFEA5546};
-        for (int segment = 0; segment < 3; segment++) {
-            int x = left + segment * 42;
-            g.fill(x - 1, bottom - 8, x + 41, bottom, 0xC0162414);
-            g.fill(x, bottom - 7, x + 40, bottom - 1, 0xB03A4235);
-            int amount = Math.max(0, Math.min(40, charge.ticks() * 120 / ElasticCharge.FULL_TICKS - segment * 40));
-            g.fill(x, bottom - 7, x + amount, bottom - 1, full ? 0xFFFFD45B : colors[segment]);
-        }
+        ParcelChargeHud.renderElastic(g, charge.ticks() + event.getPartialTick().getGameTimeDeltaPartialTick(false),
+            Math.max(mc.gui.leftHeight, mc.gui.rightHeight));
     }
 
     /** Reuse the exact CMP package model and motion; only palette and opacity change. */

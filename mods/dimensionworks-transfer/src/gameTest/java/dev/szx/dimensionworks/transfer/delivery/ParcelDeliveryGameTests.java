@@ -161,7 +161,7 @@ public class ParcelDeliveryGameTests {
         var box = packageOf(pigEgg("Special parcel pig", 1));
         PackageItem.addAddress(box, "@SlapTarget");
         sender.setItemInHand(InteractionHand.MAIN_HAND, box);
-        box.getItem().releaseUsing(box, sender.level(), sender, box.getUseDuration(sender) - ParcelThrowRules.FULL);
+        box.getItem().releaseUsing(box, sender.level(), sender, box.getUseDuration(sender) - ParcelThrowRules.OVERCHARGE);
         helper.assertTrue(recipient.getEffect(MobEffects.DAMAGE_RESISTANCE) == null,
             "Protection must start at parcel contact, not launch");
         helper.runAfterDelay(STATIONARY_DELIVERY_DEADLINE, () -> {
@@ -293,7 +293,7 @@ public class ParcelDeliveryGameTests {
             new ItemStack(Items.DIAMOND));
         PackageItem.addAddress(box, "@ParcelOverload");
         sender.setItemInHand(InteractionHand.MAIN_HAND, box);
-        box.getItem().releaseUsing(box, sender.level(), sender, box.getUseDuration(sender) - ParcelThrowRules.FULL);
+        box.getItem().releaseUsing(box, sender.level(), sender, box.getUseDuration(sender) - ParcelThrowRules.OVERCHARGE);
         helper.assertTrue(box.isEmpty() && ParcelDeliveryController.active(sender) && messages.isEmpty(),
             "An overloaded throw must consume the parcel and wind up before reporting the collapse");
         helper.runAfterDelay(ParcelThrowRules.WINDUP + 1, () -> {
@@ -398,12 +398,28 @@ public class ParcelDeliveryGameTests {
         nativeThrows.getFirst().discard();
         sender.setXRot(0);
 
+        var surcharged = packageOf(new ItemStack(Items.DIAMOND, 2));
+        PackageItem.addAddress(surcharged, "@CrossParcelTarget");
+        var expectedBoostedBox = surcharged.copy();
+        sender.setItemInHand(InteractionHand.MAIN_HAND, surcharged);
+        surcharged.getItem().releaseUsing(surcharged, sender.level(), sender,
+            surcharged.getUseDuration(sender) - (ParcelThrowRules.OVERCHARGE - 1));
+        var boostedThrows = helper.getLevel().getEntitiesOfClass(PackageEntity.class,
+            sender.getBoundingBox().inflate(4), entity -> ItemStack.matches(entity.getBox(), expectedBoostedBox));
+        helper.assertTrue(surcharged.isEmpty() && boostedThrows.size() == 1
+                && Math.abs(boostedThrows.getFirst().getDeltaMovement().length() - 10) < 1.0e-5
+                && !ParcelDeliveryController.active(sender),
+            "A second-stage release below full charge must keep native physics and reach five times its speed: stack="
+                + surcharged + ", entities=" + boostedThrows.size() + ", velocity="
+                + (boostedThrows.isEmpty() ? "none" : boostedThrows.getFirst().getDeltaMovement()));
+        boostedThrows.getFirst().discard();
+
         sender.setItemInHand(InteractionHand.MAIN_HAND, packageOf(new ItemStack(Items.DIAMOND, 5)));
         ItemStack held = sender.getItemInHand(InteractionHand.MAIN_HAND);
         PackageItem.addAddress(held, "@CrossParcelTarget");
         sender.setDeltaMovement(0, -1.4, 0);
         sender.fallDistance = 26;
-        held.getItem().releaseUsing(held, sender.level(), sender, held.getUseDuration(sender) - ParcelThrowRules.FULL);
+        held.getItem().releaseUsing(held, sender.level(), sender, held.getUseDuration(sender) - ParcelThrowRules.OVERCHARGE);
         helper.assertTrue(sender.getItemInHand(InteractionHand.MAIN_HAND).isEmpty(),
             "The thrown package must be consumed immediately");
         var anchor = sender.position();
@@ -456,7 +472,7 @@ public class ParcelDeliveryGameTests {
         var box = packageOf(new ItemStack(Items.DIAMOND, 2));
         PackageItem.addAddress(box, "@ChaseRecipient");
         sender.setItemInHand(InteractionHand.MAIN_HAND, box);
-        box.getItem().releaseUsing(box, sender.level(), sender, box.getUseDuration(sender) - ParcelThrowRules.FULL);
+        box.getItem().releaseUsing(box, sender.level(), sender, box.getUseDuration(sender) - ParcelThrowRules.OVERCHARGE);
         var state = ParcelDeliveryState.get(sender.server);
         boolean[] correctEntry = {false};
         boolean[] passedThroughBlock = {false};
@@ -531,7 +547,7 @@ public class ParcelDeliveryGameTests {
         PackageItem.addAddress(box, "@TimeoutTarget");
         sender.setItemInHand(InteractionHand.MAIN_HAND, box);
         int started = server.getTickCount();
-        box.getItem().releaseUsing(box, sender.level(), sender, box.getUseDuration(sender) - ParcelThrowRules.FULL);
+        box.getItem().releaseUsing(box, sender.level(), sender, box.getUseDuration(sender) - ParcelThrowRules.OVERCHARGE);
         int deadline = ParcelThrowRules.ARRIVAL + 200;
         for (int tick = ParcelThrowRules.ARRIVAL + 1; tick <= deadline; tick++) {
             helper.runAfterDelay(tick, () -> target.setPos(target.position().add(.73, 0, -.73)));
@@ -594,7 +610,7 @@ public class ParcelDeliveryGameTests {
             box.getItem().releaseUsing(box, sender.level(), sender, duration - 2);
             helper.assertTrue(!box.isEmpty() && !ParcelDeliveryController.active(sender),
                 "A brief tap must not consume cargo or launch");
-            box.getItem().releaseUsing(box, sender.level(), sender, duration - ParcelThrowRules.FULL);
+            box.getItem().releaseUsing(box, sender.level(), sender, duration - ParcelThrowRules.OVERCHARGE);
             var session = ParcelDeliveryState.get(sender.server).sessions.get(sender.getUUID());
             helper.assertTrue(box.isEmpty() && session != null && session.target() == null,
                 "Every full-charge throw must start the cinematic, but only a matching @name may deliver");
@@ -638,7 +654,7 @@ public class ParcelDeliveryGameTests {
         var box = packageOf(new ItemStack(Items.EMERALD, 3));
         PackageItem.addAddress(box, "@ParcelFull");
         sender.setItemInHand(InteractionHand.MAIN_HAND, box);
-        box.getItem().releaseUsing(box, sender.level(), sender, box.getUseDuration(sender) - ParcelThrowRules.FULL);
+        box.getItem().releaseUsing(box, sender.level(), sender, box.getUseDuration(sender) - ParcelThrowRules.OVERCHARGE);
         helper.runAfterDelay(STATIONARY_DELIVERY_DEADLINE, () -> {
             try {
                 ItemStack returned = sender.getItemInHand(InteractionHand.MAIN_HAND);

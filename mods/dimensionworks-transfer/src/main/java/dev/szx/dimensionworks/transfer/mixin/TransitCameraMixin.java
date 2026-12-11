@@ -28,6 +28,13 @@ public abstract class TransitCameraMixin {
             setRotation(parcelFrame.yaw(), parcelFrame.pitch());
             return;
         }
+        var selfDeliveryFrame = dev.szx.dimensionworks.transfer.client.SelfDeliveryClient.cameraFrame();
+        if (selfDeliveryFrame != null) {
+            Vec3 pos = selfDeliveryFrame.absolutePosition();
+            setPosition(pos.x, pos.y, pos.z);
+            setRotation(selfDeliveryFrame.yaw(), selfDeliveryFrame.pitch());
+            return;
+        }
         TransitSequence.CameraFrame frame = TransitSequence.cameraFrame(partialTick);
         if (frame == null) return;
         if (frame.absolute()) {

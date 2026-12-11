@@ -20,6 +20,7 @@ import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.players.PlayerList;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
@@ -46,6 +47,36 @@ public final class ElasticParcelGameTests {
     private static void pack(ServerPlayer p) { PackPlayerPacket.pack(p, p, true); }
     private static void checkVec(GameTestHelper h, Vec3 actual, Vec3 expected, String message) {
         h.assertTrue(actual.distanceTo(expected) < 1e-6, message + ": " + actual + " != " + expected);
+    }
+    @SuppressWarnings("unchecked")
+    private static void online(GameTestHelper h, ServerPlayer player) {
+        try {
+            var server = h.getLevel().getServer().getPlayerList();
+            var byUuidField = PlayerList.class.getDeclaredField("playersByUUID");
+            var playersField = PlayerList.class.getDeclaredField("players");
+            byUuidField.setAccessible(true);
+            playersField.setAccessible(true);
+            var byUuid = (java.util.Map<UUID, ServerPlayer>) byUuidField.get(server);
+            var players = (java.util.List<ServerPlayer>) playersField.get(server);
+            byUuid.put(player.getUUID(), player);
+            players.add(player);
+        } catch (ReflectiveOperationException exception) {
+            throw new AssertionError(exception);
+        }
+    }
+    @SuppressWarnings("unchecked")
+    private static void offline(GameTestHelper h, ServerPlayer player) {
+        try {
+            var server = h.getLevel().getServer().getPlayerList();
+            var byUuidField = PlayerList.class.getDeclaredField("playersByUUID");
+            var playersField = PlayerList.class.getDeclaredField("players");
+            byUuidField.setAccessible(true);
+            playersField.setAccessible(true);
+            ((java.util.Map<UUID, ServerPlayer>) byUuidField.get(server)).remove(player.getUUID(), player);
+            ((java.util.List<ServerPlayer>) playersField.get(server)).remove(player);
+        } catch (ReflectiveOperationException exception) {
+            throw new AssertionError(exception);
+        }
     }
 
     @GameTest(template="empty")
@@ -171,6 +202,31 @@ public final class ElasticParcelGameTests {
             checkVec(h,p.getDeltaMovement(),Vec3.directionFromRotation(0,0).scale(1.4708333333333334),"Partial charge must retain its previous strength");
             h.succeed();
         } finally { close(p); }
+    }
+
+    @GameTest(template="empty")
+    public static void fullChargeOffersChoiceAndSuperJumpKeepsItsOriginalLaunch(GameTestHelper h) {
+        var p = player(h); var target = player(h);
+        online(h, p); online(h, target);
+        try {
+            pack(p);
+            p.setOnGround(true);
+            h.assertTrue(SelfDeliveryController.offerChoice(p, -30, 90),
+                "A live full-charge elastic parcel must receive a one-use choice");
+            h.assertTrue(SelfDeliveryController.locksMovement(p),
+                "The player must stay anchored until choosing a full-charge action");
+            SelfDeliveryController.chooseSuperJump(p);
+            checkVec(h, p.getDeltaMovement(),
+                Vec3.directionFromRotation(-30, 90).scale(18.5625),
+                "The super-jump choice must retain the existing full-charge speed and direction");
+            h.assertTrue(!SelfDeliveryController.locksMovement(p),
+                "Choosing super jump must consume and release the pending choice");
+            h.succeed();
+        } finally {
+            SelfDeliveryController.cancelSelection(p);
+            offline(h, p); offline(h, target);
+            close(p); close(target);
+        }
     }
 
     @GameTest(template="empty")
