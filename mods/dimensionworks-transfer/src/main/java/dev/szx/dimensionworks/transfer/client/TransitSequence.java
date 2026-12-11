@@ -81,8 +81,6 @@ public final class TransitSequence {
         ticks = 0;
         flightStartedAt = Util.getMillis();
         departureScreenShown = false;
-        CinematicSnapshot.release();
-        CinematicSnapshot.prepare();
         LOADING_ANIMATION.reset();
         color = rgb & 0xFFFFFF;
         emitter = origin;
@@ -113,9 +111,11 @@ public final class TransitSequence {
 
     public static void beginLanding(Vec3 position) {
         if (phase == Phase.FLIGHT) {
+            Vec3 landingPoint = arrival == null ? position : arrival;
+            removePortalVisual();
             phase = Phase.LANDING;
             ticks = 0;
-            arrival = position;
+            arrival = landingPoint;
             targetReady = true;
         }
     }
@@ -190,10 +190,7 @@ public final class TransitSequence {
             double entry = FlightMotion.portalEntryProgress(elapsed - ascentDuration);
             return FlightMotion.ASCENT_TARGET_Y + 6 * entry;
         }
-        return phase == Phase.LANDING
-            ? FlightMotion.HEIGHT * (1 - FlightMotion.accelerate(
-                FlightMotion.progress(ticks + partialTick, FlightMotion.DESCENT)))
-            : 0;
+        return phase == Phase.LANDING ? FlightMotion.descentHeight(ticks + partialTick) : 0;
     }
 
     public static Vec3 orbPosition(float partialTick) {
@@ -204,6 +201,16 @@ public final class TransitSequence {
             return arrival.add(0, flightHeight(partialTick) + 0.8, 0);
         }
         return null;
+    }
+
+    public static Vec3 orbPositionAtLandingTick(double landingTick) {
+        if (phase != Phase.LANDING || arrival == null) return null;
+        return arrival.add(0, FlightMotion.descentHeight(landingTick) + 0.8, 0);
+    }
+
+    public static double landingProgress(float partialTick) {
+        return phase == Phase.LANDING
+            ? FlightMotion.smooth(FlightMotion.progress(ticks + partialTick, FlightMotion.DESCENT)) : 0;
     }
 
     public static long topElapsedMillis() {
@@ -225,6 +232,25 @@ public final class TransitSequence {
 
     static Vec3 portalCenter() {
         return new Vec3(emitter.x, FlightMotion.ASCENT_TARGET_Y + 6, emitter.z);
+    }
+
+    public static boolean portalApertureCoversViewport() {
+        Minecraft client = Minecraft.getInstance();
+        double aspect = client.getWindow().getWidth() / (double) client.getWindow().getHeight();
+        double fov = client.options.fov().get();
+        CameraFrame frame = cameraFrame(0);
+        if (frame == null || frame.absolutePosition() == null) return false;
+        double distance = Math.abs(frame.absolutePosition().y - portalCenter().y);
+        double minimumRadius = TransitPortalModel.APERTURE_RADIUS_BLOCKS * 1.2 * 0.95;
+        return PortalApertureProjection.coversViewport(minimumRadius, distance, fov, aspect);
+    }
+
+    private static double portalCameraStandOff() {
+        Minecraft client = Minecraft.getInstance();
+        double aspect = client.getWindow().getWidth() / (double) client.getWindow().getHeight();
+        double fov = client.options.fov().get();
+        double minimumRadius = TransitPortalModel.APERTURE_RADIUS_BLOCKS * 1.2 * 0.95;
+        return PortalApertureProjection.cameraDistance(minimumRadius, fov, aspect);
     }
 
     public static float cameraYaw() {
@@ -257,21 +283,77 @@ public final class TransitSequence {
     }
 
     public static CameraFrame cameraFrame(float partialTick) {
-        if (phase == Phase.FLIGHT || phase == Phase.LANDING) {
+        if (phase == Phase.LANDING) {
+            Vec3 orb = orbPosition(partialTick);
+            float yaw = cameraYaw + 35;
+            float pitch = 28;
+            Vec3 position = orb.add(offsetBehind(yaw, pitch, 7.0));
+            double settle = FlightMotion.smooth(FlightMotion.progress(
+                ticks + partialTick - FlightMotion.DESCENT, FlightMotion.SETTLE));
+            if (settle > 0) {
+                CameraFrame destinationView = restoredCameraFrame(partialTick);
+                position = position.lerp(destinationView.absolutePosition(), settle);
+                yaw = net.minecraft.util.Mth.rotLerp((float) settle, yaw, destinationView.yaw());
+                pitch = net.minecraft.util.Mth.lerp((float) settle, pitch, destinationView.pitch());
+            }
+            return new CameraFrame(position, yaw, pitch, true);
+        }
+        if (phase == Phase.FLIGHT) {
             Vec3 orb = orbPosition(partialTick);
             double pull = FlightMotion.cameraPullProgress(topElapsedMillis());
             Vec3 approachOffset = offsetBehind(cameraYaw, cameraPitch, 4.5);
-            Vec3 closeViewOffset = offsetBehind(cameraYaw + 35, -38, 6.5);
+            Vec3 closeViewOffset = offsetBehind(cameraYaw + 35, -38, 8.0);
             Vec3 viewOffset = approachOffset.lerp(closeViewOffset, pull);
             float yaw = cameraYaw + 35 * (float) pull;
             float pitch = cameraPitch + (-38 - cameraPitch) * (float) pull;
-            return new CameraFrame(orb.add(viewOffset), yaw, pitch, true);
+            Vec3 position = orb.add(viewOffset);
+            if (phase == Phase.FLIGHT) {
+                double entry = FlightMotion.cameraEnterProgress(topElapsedMillis());
+                Vec3 apertureApproach = portalCenter().add(0, -portalCameraStandOff(), 0);
+                position = position.lerp(apertureApproach, entry);
+                if (entry > 0) {
+                    Vec3 focus = portalCenter().subtract(position);
+                    double horizontal = focus.horizontalDistance();
+                    if (horizontal > 1.0e-6) yaw = (float) Math.toDegrees(Math.atan2(-focus.x, focus.z));
+                    pitch = (float) -Math.toDegrees(Math.atan2(focus.y, horizontal));
+                }
+                double portalCrossing = FlightMotion.loadingBackgroundProgress(topElapsedMillis());
+                if (portalCrossing > 0) {
+                    Vec3 beyondAperture = portalCenter().add(0, 0.7, 0);
+                    position = apertureApproach.lerp(beyondAperture, portalCrossing);
+                }
+            }
+            return new CameraFrame(position, yaw, pitch, true);
         }
         if (phase == Phase.CABIN || phase == Phase.SELECTING || phase == Phase.CABIN_EXIT) {
             float fraction = (float) FlightMotion.progress(ticks + partialTick, FlightMotion.DOCK);
             return new CameraFrame(null, Float.NaN, 18 + 3 * (float) FlightMotion.smooth(fraction), false);
         }
         return null;
+    }
+
+    private static CameraFrame restoredCameraFrame(float partialTick) {
+        Minecraft client = Minecraft.getInstance();
+        Entity player = client.player;
+        if (player == null) return new CameraFrame(Vec3.ZERO, cameraYaw, cameraPitch, true);
+        if (previousCameraType == CameraType.THIRD_PERSON_BACK) {
+            Camera camera = client.gameRenderer.getMainCamera();
+            return new CameraFrame(camera.getPosition(), camera.getYRot(), camera.getXRot(), true);
+        }
+        if (previousCameraType == CameraType.THIRD_PERSON_FRONT) {
+            float yaw = player.getYRot() + 180;
+            float pitch = -player.getXRot();
+            Vec3 eye = player.getEyePosition(partialTick);
+            Vec3 position = eye.add(player.getViewVector(partialTick).scale(4));
+            Vec3 direction = position.subtract(eye);
+            HitResult hit = client.level.clip(new ClipContext(eye, position,
+                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
+            if (hit.getType() == HitResult.Type.BLOCK) {
+                position = hit.getLocation().subtract(direction.normalize().scale(0.15));
+            }
+            return new CameraFrame(position, yaw, pitch, true);
+        }
+        return new CameraFrame(player.getEyePosition(partialTick), player.getYRot(), player.getXRot(), true);
     }
 
     public static Vec3 clipLandingCamera(Vec3 desiredPosition, BlockGetter level, Entity cameraEntity) {
@@ -328,8 +410,7 @@ public final class TransitSequence {
         Minecraft client = Minecraft.getInstance();
         if (phase != Phase.FLIGHT || client.screen instanceof TransitFlightScreen
             || client.screen instanceof TransitDepartureScreen || departureScreenShown) return;
-        if (topElapsedMillis() >= FlightMotion.SPACE_RUPTURE_START_MILLIS) {
-            CinematicSnapshot.capture();
+        if (topElapsedMillis() >= FlightMotion.CAMERA_ENTER_START_MILLIS) {
             departureScreenShown = true;
             client.setScreen(new TransitDepartureScreen());
         }
@@ -354,7 +435,6 @@ public final class TransitSequence {
         flightStartedAt = 0;
         departureScreenShown = false;
         LOADING_ANIMATION.reset();
-        CinematicSnapshot.release();
         arrival = null;
         emitter = Vec3.ZERO;
         sourceDimension = null;
@@ -374,7 +454,6 @@ public final class TransitSequence {
         flightStartedAt = 0;
         departureScreenShown = false;
         LOADING_ANIMATION.reset();
-        CinematicSnapshot.release();
         arrival = null;
         emitter = Vec3.ZERO;
         sourceDimension = null;

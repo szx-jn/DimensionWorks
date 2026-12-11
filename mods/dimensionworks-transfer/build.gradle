@@ -81,6 +81,7 @@ if (project.hasProperty('transferClientCheck')) {
                   parcel: ['dimensionworks.parcelDeliveryClientCheck', 'PARCEL_DELIVERY_CLIENT_CHECK_PASS:'],
                   slap: ['dimensionworks.parcelSlapClientCheck', 'PARCEL_SLAP_CLIENT_CHECK_PASS:'],
                   transfer: ['dimensionworks.transferTravelClientCheck', 'TRANSFER TRAVEL CLIENT CHECK PASSED:'],
+                  demo: ['dimensionworks.transferCinematicDemo', 'TRANSFER CINEMATIC DEMO READY:'],
                   gui: ['dimensionworks.guiClientCheck', 'CUSTOM_GUI_CLIENT_CHECK_PASS:']]
     if (!checks.containsKey(mode)) throw new GradleException('Unknown transferClientCheck: ' + mode)
     if (mode == 'gui') {
@@ -108,8 +109,12 @@ if (project.hasProperty('transferClientCheck')) {
             sourceSet = sourceSets.clientCheck
             gameDirectory = project.file('run-client-' + mode)
             systemProperty checks[mode][0], 'true'
+            if (mode == 'demo' && project.hasProperty('transferDemoCapture')) {
+                systemProperty 'dimensionworks.transferDemoCapture', 'true'
+            }
             jvmArguments.addAll("-Xmx${project.findProperty('transferClientHeap') ?: '2G'}".toString(), '-XX:ActiveProcessorCount=2')
-            programArguments.addAll('--width', '1024', '--height', '600')
+            programArguments.addAll('--width', mode == 'demo' ? '1440' : '1024',
+                '--height', mode == 'demo' ? '900' : '600')
         }
     }
     tasks.named('runClient') {

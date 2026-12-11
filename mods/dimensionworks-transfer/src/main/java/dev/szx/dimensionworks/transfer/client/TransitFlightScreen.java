@@ -51,9 +51,11 @@ public final class TransitFlightScreen extends net.minecraft.client.gui.screens.
             renderJourney(graphics, Util.getMillis());
             return;
         }
-        int fade = (int) (255 * (1 - FlightMotion.smooth(FlightMotion.progress(
-            TransitSequence.landingTicks() + partialTick, FlightMotion.DESCENT))));
-        graphics.fill(0, 0, width, height, fade << 24);
+        double landingTicks = TransitSequence.landingTicks() + partialTick;
+        double landingProgress = FlightMotion.smooth(FlightMotion.progress(landingTicks, FlightMotion.DESCENT));
+        renderLoadingBackground(graphics, 1 - landingProgress);
+        renderLoadingContent(graphics, Util.getMillis(), 1,
+            1 - FlightMotion.smooth(FlightMotion.progress(landingTicks, 8)));
     }
 
     private void renderJourney(GuiGraphics graphics, long now) {
@@ -61,6 +63,25 @@ public final class TransitFlightScreen extends net.minecraft.client.gui.screens.
     }
 
     static void renderLoadingFrame(GuiGraphics graphics, long now, double displayedProgress) {
+        renderLoadingBackground(graphics, 1);
+        renderLoadingContent(graphics, now, displayedProgress, 1);
+    }
+
+    static void renderLoadingBackground(GuiGraphics graphics, double opacity) {
+        TransitBackground.render(graphics, opacity);
+    }
+
+    static void renderLoadingContent(GuiGraphics graphics, long now, double displayedProgress, double opacity) {
+        if (opacity <= 0) return;
+        graphics.flush();
+        graphics.setColor(1, 1, 1, (float) Math.clamp(opacity, 0, 1));
+        drawBrassFrame(graphics, graphics.guiWidth(), graphics.guiHeight());
+        renderLoadingContent(graphics, now, displayedProgress);
+        graphics.flush();
+        graphics.setColor(1, 1, 1, 1);
+    }
+
+    private static void renderLoadingContent(GuiGraphics graphics, long now, double displayedProgress) {
         int width = graphics.guiWidth();
         int height = graphics.guiHeight();
         net.minecraft.client.gui.Font font = Minecraft.getInstance().font;
@@ -75,9 +96,6 @@ public final class TransitFlightScreen extends net.minecraft.client.gui.screens.
         int barLeft = layout.barLeft();
         int barRight = Math.max(barLeft, right - imageSize / 2 - 5);
 
-        graphics.fill(0, 0, width, height, 0xFF050912);
-        drawBrassFrame(graphics, width, height);
-        drawStarfield(graphics, now, width, height);
         drawDimension(graphics, TransitSequence.sourceDimension(), left - imageSize / 2,
             imageTop, imageSize, imageHeight, 0x9BA6AE, displayedProgress, false);
         drawDimension(graphics, TransitSequence.targetDimension(), right - imageSize / 2,
@@ -114,26 +132,10 @@ public final class TransitFlightScreen extends net.minecraft.client.gui.screens.
         drawOrb(graphics, barLeft + (barRight - barLeft) * displayedProgress, barY, now);
     }
 
-    private static void drawStarfield(GuiGraphics graphics, long time, int width, int height) {
-        for (int i = 0; i < 72; i++) {
-            int seed = i * 0x45D9F3B;
-            int span = Math.max(1, width - 48);
-            int drift = (int) ((time * 35L / 1000L) % span);
-            int x = Math.floorMod((seed ^ (seed >>> 13)) - drift, span) + 24;
-            int y = Math.floorMod(seed * 31 ^ (seed >>> 7), Math.max(1, height - 48)) + 24;
-            int twinkle = (int) Math.floorMod(time / 240L + i * 17L, 5);
-            int alpha = 38 + twinkle * 13;
-            int size = i % 11 == 0 ? 2 : 1;
-            graphics.fill(x, y, x + size, y + size, alpha << 24 | (i % 7 == 0 ? 0xBFD8E8 : 0x8295B5));
-        }
-        graphics.fill(width / 2 - 1, 0, width / 2 + 1, height, 0x0E9FC5D8);
-    }
-
     private static void drawBrassFrame(GuiGraphics graphics, int width, int height) {
-        graphics.fill(9, 9, width - 9, height - 9, 0xFF3A2A1B);
-        graphics.fill(12, 12, width - 12, height - 12, 0xFFC19A5B);
-        graphics.fill(14, 14, width - 14, height - 14, 0xFF241F1A);
-        graphics.fill(17, 17, width - 17, height - 17, 0xFF090F18);
+        drawFrameBand(graphics, width, height, 9, 3, 0xFF3A2A1B);
+        drawFrameBand(graphics, width, height, 12, 2, 0xFFC19A5B);
+        drawFrameBand(graphics, width, height, 14, 3, 0xFF241F1A);
         graphics.fill(17, height - 19, width - 17, height - 17, 0xFF765832);
         graphics.fill(17, 17, width - 17, 19, 0xFF765832);
         for (int x : new int[] {22, width - 23}) {
@@ -142,6 +144,14 @@ public final class TransitFlightScreen extends net.minecraft.client.gui.screens.
                 graphics.fill(x - 1, y - 1, x + 2, y + 2, 0xFF553D21);
             }
         }
+    }
+
+    private static void drawFrameBand(GuiGraphics graphics, int width, int height,
+                                      int inset, int thickness, int color) {
+        graphics.fill(inset, inset, width - inset, inset + thickness, color);
+        graphics.fill(inset, height - inset - thickness, width - inset, height - inset, color);
+        graphics.fill(inset, inset + thickness, inset + thickness, height - inset - thickness, color);
+        graphics.fill(width - inset - thickness, inset + thickness, width - inset, height - inset - thickness, color);
     }
 
     private static void drawDimensionLabel(GuiGraphics graphics, Component label, int centerX, int y,
@@ -262,7 +272,7 @@ public final class TransitFlightScreen extends net.minecraft.client.gui.screens.
 
     @Override
     public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        graphics.fill(0, 0, width, height, 0xFF000000);
+        renderLoadingBackground(graphics, 1);
     }
 
     @Override
