@@ -46,7 +46,7 @@
   "tooltip.kubejs.gear_heart.repaired.final_production": "白名单产出瓶颈已破除：额度提高到 128 件/秒",
   "message.kubejs.gear_heart.repair.success": "重构芯片生效，齿轮之心完成一次重构并解除一项工业瓶颈。",
   "message.kubejs.gear_heart.stage_two_relay_title": "齿轮之心档案：旧网关重新上线",
-  "message.kubejs.gear_heart.stage_two_relay_lore": "齿轮之心原是旧维度工坊跨维度物流网的调度核心。第二次重构修复应力缓冲回路后，它重新发出识别脉冲，唤醒被收折在 Y=200 相位层的中继环。传送门不是凭空生成：它是为避开地表遮挡而预先锚定在高空的旧网关；维度钥匙则是留给检修者的应急凭证。",
+  "message.kubejs.gear_heart.stage_two_relay_lore": "齿轮之心原是旧维度工坊跨维度物流网的调度核心。第二次重构修复应力缓冲回路后，它重新发出识别脉冲，取得旧中继环的控制权。传送门并非凭空生成：它是预先锚定在 Y=200 相位层的旧网关；使用维度钥匙时才从折叠状态展开，传送完成后重新收折。钥匙是旧系统留给检修者的应急凭证。",
   "message.kubejs.gear_heart.repair.already_repaired": "该阶段已经完成或顺序不正确，重构芯片未被消耗。",
   "message.kubejs.gear_heart.repair.no_target": "未找到已装备的齿轮之心，重构芯片未被消耗。",
   "message.kubejs.dimension_key.unlocked": "维度钥匙已经生效，中转维度现已永久解锁。",
