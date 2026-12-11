@@ -5,11 +5,13 @@ import dev.szx.dimensionworks.rpmlimit.api.GearHeartProgressServices;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.ty.createcraftedbeginning.api.canister.CanisterCapabilities;
 import net.ty.createcraftedbeginning.api.canister.GasCanisterContainer;
 import net.ty.createcraftedbeginning.api.gas.Gas;
 import net.ty.createcraftedbeginning.api.gas.GasAction;
 import net.ty.createcraftedbeginning.api.gas.GasPressure;
 import net.ty.createcraftedbeginning.api.gas.GasStack;
+import top.theillusivec4.curios.api.CuriosApi;
 
 import java.util.List;
 
@@ -23,8 +25,51 @@ public final class HeartAirSupply implements GasCanisterContainer {
     }
 
     public static List<GasCanisterContainer> forPlayer(Player player) {
-        return GearHeartProgressServices.equippedStage(player) >= AirtightUpgradePolicy.HEART_STAGE_FOR_GAS
-            ? List.of(INSTANCE) : List.of();
+        if (GearHeartProgressServices.equippedStage(player) < AirtightUpgradePolicy.HEART_STAGE_FOR_GAS
+            || hasUsableGasSource(player)) {
+            return List.of();
+        }
+        return List.of(INSTANCE);
+    }
+
+    private static boolean hasUsableGasSource(Player player) {
+        // 玩家身上已有可供装备使用的气体时，让真实气罐独占供气。
+        if (hasUsableGasSource(player.getOffhandItem())) return true;
+        for (ItemStack armor : player.getArmorSlots()) {
+            if (hasUsableGasSource(armor)) return true;
+        }
+
+        var curios = CuriosApi.getCuriosInventory(player).orElse(null);
+        if (curios != null) {
+            for (var slotHandler : curios.getCurios().values()) {
+                var stacks = slotHandler.getStacks();
+                var activeSlots = slotHandler.getActiveStates();
+                for (int slot = 0; slot < stacks.getSlots(); slot++) {
+                    if (slot < activeSlots.size() && activeSlots.get(slot)
+                        && hasUsableGasSource(stacks.getStackInSlot(slot))) {
+                        return true;
+                    }
+                }
+            }
+        }
+
+        var inventory = player.getInventory();
+        for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
+            if (hasUsableGasSource(inventory.getItem(slot))) return true;
+        }
+        return false;
+    }
+
+    private static boolean hasUsableGasSource(ItemStack stack) {
+        if (stack.isEmpty()) return false;
+        GasCanisterContainer container = stack.getCapability(CanisterCapabilities.ITEM);
+        if (container == null) return false;
+
+        for (int tank = 0; tank < container.getTanks(); tank++) {
+            GasStack gas = container.getGasInTank(tank);
+            if (!gas.isEmpty() && gas.getGasType().isUsableInEquipment()) return true;
+        }
+        return false;
     }
 
     @Override

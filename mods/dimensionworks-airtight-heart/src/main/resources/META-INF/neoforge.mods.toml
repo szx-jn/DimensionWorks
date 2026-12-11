@@ -26,6 +26,12 @@ versionRange="[0.4.22,)"
 ordering="AFTER"
 side="BOTH"
 [[dependencies.dimensionworks_airtight_heart]]
+modId="curios"
+type="required"
+versionRange="[9.6.0,10)"
+ordering="AFTER"
+side="BOTH"
+[[dependencies.dimensionworks_airtight_heart]]
 modId="createcraftedbeginning"
 type="required"
 versionRange="[0.1.1,0.1.2)"

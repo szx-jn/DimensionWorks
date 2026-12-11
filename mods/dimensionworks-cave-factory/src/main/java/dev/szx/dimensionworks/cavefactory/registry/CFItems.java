@@ -28,14 +28,15 @@ public final class CFItems {
             return id != null && (id.getNamespace().equals("dimensionworks") || id.getNamespace().startsWith("dimensionworks_") || id.getNamespace().equals("kubejs"));
         };
         if (event.getTabKey() == net.minecraft.world.item.CreativeModeTabs.SEARCH) {
+            // 搜索页父项是实际展示列表；统一按物品类型保留一份默认物品栈。
             var dedicatedItems = new java.util.LinkedHashSet<Item>();
-            event.getSearchEntries().stream().filter(dedicated).forEach(stack -> dedicatedItems.add(stack.getItem()));
-            event.getSearchEntries().stream().filter(dedicated).toList()
-                .forEach(stack -> event.remove(stack, CreativeModeTab.TabVisibility.SEARCH_TAB_ONLY));
+            event.getParentEntries().stream().filter(dedicated).forEach(stack -> dedicatedItems.add(stack.getItem()));
+            event.getParentEntries().stream().filter(dedicated).toList()
+                .forEach(stack -> event.remove(stack, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS));
             dedicatedItems.stream()
                 .filter(item -> !"dimensionworks_mek_stress:gas_output".equals(
                     net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item).toString()))
-                .forEach(item -> event.accept(new ItemStack(item), CreativeModeTab.TabVisibility.SEARCH_TAB_ONLY));
+                .forEach(item -> event.accept(new ItemStack(item), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS));
             return;
         }
         java.util.stream.Stream.concat(event.getParentEntries().stream(), event.getSearchEntries().stream())

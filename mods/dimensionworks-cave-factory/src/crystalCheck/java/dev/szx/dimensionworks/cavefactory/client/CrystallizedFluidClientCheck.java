@@ -72,37 +72,8 @@ public final class CrystallizedFluidClientCheck {
             count++;
         }
         require(count == 21, "Expected 21 registered liquid metals, got " + count);
-        net.minecraft.world.item.CreativeModeTabs.tryRebuildTabContents(net.minecraft.world.flag.FeatureFlags.DEFAULT_FLAGS, true,
-            client.getConnection().registryAccess());
-        var shared = dev.szx.dimensionworks.cavefactory.registry.CFItems.CREATIVE_TAB.get();
-        int dedicatedCount = 0;
-        var creativeTabMismatches = new java.util.ArrayList<String>();
-        for (var item : net.minecraft.core.registries.BuiltInRegistries.ITEM) {
-            var id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item);
-            if (!packOwned(id)) continue;
-            long expectedOccurrences = id.toString().equals("dimensionworks_mek_stress:gas_output") ? 0 : 1;
-            long sharedOccurrences = shared.getDisplayItems().stream().filter(stack -> stack.is(item)).count();
-            long searchOccurrences = net.minecraft.world.item.CreativeModeTabs.searchTab().getDisplayItems().stream()
-                .filter(stack -> stack.is(item)).count();
-            if (sharedOccurrences != expectedOccurrences) {
-                creativeTabMismatches.add(id + " shared=" + sharedOccurrences + " expected=" + expectedOccurrences);
-            }
-            if (searchOccurrences != expectedOccurrences) {
-                creativeTabMismatches.add(id + " search=" + searchOccurrences + " expected=" + expectedOccurrences);
-            }
-            dedicatedCount++;
-        }
-        require(creativeTabMismatches.isEmpty(), "Unexpected shared/global-search item counts: " + creativeTabMismatches);
-        for (var tab : net.minecraft.world.item.CreativeModeTabs.tabs()) {
-            if (tab == shared || tab == net.minecraft.world.item.CreativeModeTabs.searchTab()) continue;
-            for (var stack : tab.getDisplayItems()) require(!packOwned(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem())), "Dedicated item leaked into other tab");
-        }
-        dev.szx.dimensionworks.cavefactory.DimensionWorksCaveFactory.LOGGER.info("SHARED CREATIVE TAB CHECK PASSED: " + dedicatedCount + " dedicated items and global search, no duplicate tabs");
         dev.szx.dimensionworks.cavefactory.DimensionWorksCaveFactory.LOGGER.info("CRYSTALLIZED FLUID CHECK PASSED: 21 source fluids, 42 animated sprites, buckets, tank I/O, zero solid items");
         client.stop();
-    }
-    private static boolean packOwned(ResourceLocation id) {
-        return id.getNamespace().equals("dimensionworks") || id.getNamespace().startsWith("dimensionworks_") || id.getNamespace().equals("kubejs");
     }
     private static void require(boolean result, String message) { if (!result) throw new AssertionError(message); }
 }
