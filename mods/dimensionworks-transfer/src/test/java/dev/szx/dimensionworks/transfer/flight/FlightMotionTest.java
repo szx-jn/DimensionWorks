@@ -45,4 +45,60 @@ final class FlightMotionTest {
         assertEquals(1, FlightMotion.fadeToBlack(FlightMotion.ASCENT_END, FlightMotion.ASCENT_END));
         assertTrue(FlightMotion.ASCENT_END < FlightMotion.DEPARTURE);
     }
+
+    @Test
+    void cinematicAscentReachesAbsolutePortalHeightAtOneHundredBlocksPerSecond() {
+        assertEquals(1_360, FlightMotion.ascentDurationMillis(64));
+        assertEquals(200, FlightMotion.ascentDurationMillis(220));
+        assertEquals(0, FlightMotion.ascentDurationMillis(200));
+
+        assertEquals(64, FlightMotion.ascentWorldY(64, 0), 1.0e-9);
+        assertEquals(114, FlightMotion.ascentWorldY(64, 500), 1.0e-9);
+        assertEquals(164, FlightMotion.ascentWorldY(64, 1_000), 1.0e-9);
+        assertEquals(200, FlightMotion.ascentWorldY(64, 1_360), 1.0e-9);
+        assertEquals(200, FlightMotion.ascentWorldY(64, 3_000), 1.0e-9);
+        assertEquals(210, FlightMotion.ascentWorldY(220, 100), 1.0e-9);
+        assertEquals(200, FlightMotion.ascentWorldY(220, 200), 1.0e-9);
+    }
+
+    @Test
+    void topCameraPortalEntryAndRuptureProgressAdvanceInOrder() {
+        assertEquals(0, FlightMotion.cameraPullProgress(0), 1.0e-9);
+        assertTrue(FlightMotion.cameraPullProgress(500) > 0);
+        assertEquals(1, FlightMotion.cameraPullProgress(FlightMotion.CAMERA_PULL_MILLIS), 1.0e-9);
+
+        assertEquals(0, FlightMotion.portalOpenProgress(FlightMotion.PORTAL_OPEN_DELAY_MILLIS), 1.0e-9);
+        assertTrue(FlightMotion.portalOpenProgress(600) > 0);
+        assertEquals(1, FlightMotion.portalOpenProgress(
+            FlightMotion.PORTAL_OPEN_DELAY_MILLIS + FlightMotion.PORTAL_OPEN_MILLIS), 1.0e-9);
+
+        assertEquals(0, FlightMotion.portalEntryProgress(FlightMotion.PORTAL_ENTRY_START_MILLIS), 1.0e-9);
+        assertTrue(FlightMotion.portalEntryProgress(FlightMotion.PORTAL_ENTRY_START_MILLIS + 300) > 0);
+        assertEquals(1, FlightMotion.portalEntryProgress(
+            FlightMotion.PORTAL_ENTRY_START_MILLIS + FlightMotion.PORTAL_ENTRY_MILLIS), 1.0e-9);
+
+        assertEquals(0, FlightMotion.spaceRuptureProgress(FlightMotion.SPACE_RUPTURE_START_MILLIS), 1.0e-9);
+        assertTrue(FlightMotion.spaceRuptureProgress(FlightMotion.SPACE_RUPTURE_START_MILLIS + 325) > 0);
+        assertEquals(1, FlightMotion.spaceRuptureProgress(FlightMotion.topSequenceDurationMillis()), 1.0e-9);
+        assertEquals(2_500, FlightMotion.topSequenceDurationMillis());
+
+        double previousCamera = 0;
+        double previousPortal = 0;
+        double previousEntry = 0;
+        double previousRupture = 0;
+        for (long elapsed = 0; elapsed <= FlightMotion.topSequenceDurationMillis(); elapsed += 25) {
+            double camera = FlightMotion.cameraPullProgress(elapsed);
+            double portal = FlightMotion.portalOpenProgress(elapsed);
+            double entry = FlightMotion.portalEntryProgress(elapsed);
+            double rupture = FlightMotion.spaceRuptureProgress(elapsed);
+            assertTrue(camera >= previousCamera);
+            assertTrue(portal >= previousPortal);
+            assertTrue(entry >= previousEntry);
+            assertTrue(rupture >= previousRupture);
+            previousCamera = camera;
+            previousPortal = portal;
+            previousEntry = entry;
+            previousRupture = rupture;
+        }
+    }
 }
