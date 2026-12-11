@@ -45,12 +45,11 @@ abstract class AirtightUpgradePacketMixin {
 
         if (!(menu instanceof AirtightArmorMenu armorMenu)
             || !upgrade.armor().itemId().equals(BuiltInRegistries.ITEM.getKey(
-                ((MenuBaseAccessor) menu).dimensionworks$contentHolder().getItem()).toString())) {
+                menu.contentHolder.getItem()).toString())) {
             return;
         }
         int stage = GearHeartProgressServices.equippedStage(player);
-        net.minecraft.world.item.ItemStack contentHolder =
-            ((MenuBaseAccessor) menu).dimensionworks$contentHolder();
+        net.minecraft.world.item.ItemStack contentHolder = menu.contentHolder;
         if (AirtightArmorState.normalizeStack(contentHolder, stage)) {
             player.getInventory().setChanged();
         }

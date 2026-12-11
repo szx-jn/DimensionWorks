@@ -5,8 +5,7 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "AirtightUpgradePacketMixin",
-    "AirtightUpgradableMenuAccessor",
-    "MenuBaseAccessor"
+    "AirtightUpgradableMenuAccessor"
   ],
   "injectors": {
     "defaultRequire": 1
