@@ -54,4 +54,16 @@ class LoadingProgressAnimationTest {
         assertEquals(1, animation.progress(1000));
         assertTrue(animation.complete(1000));
     }
+
+    @Test
+    void resetClearsProgressBetweenTransfers() {
+        LoadingProgressAnimation animation = new LoadingProgressAnimation();
+        animation.observe(0.75, 100);
+        assertTrue(animation.progress(200) > 0);
+
+        animation.reset();
+
+        assertEquals(0, animation.progress(200));
+        assertFalse(animation.complete(200));
+    }
 }

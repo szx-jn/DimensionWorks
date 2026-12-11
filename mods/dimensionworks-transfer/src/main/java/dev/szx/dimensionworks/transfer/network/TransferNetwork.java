@@ -18,7 +18,7 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 public final class TransferNetwork {
     private TransferNetwork() {}
     public static void register(RegisterPayloadHandlersEvent event) {
-        var registrar=event.registrar("7");
+        var registrar=event.registrar("8");
         registrar.playToServer(TransferToggleRequest.TYPE, TransferToggleRequest.CODEC, (packet,context)->{
             if(context.player() instanceof ServerPlayer player)TransferServices.networkRouter().onToggleRequested(player);
         });
@@ -34,6 +34,9 @@ public final class TransferNetwork {
         registrar.playToClient(CloseDispatchScreen.TYPE, CloseDispatchScreen.CODEC, (packet,context)->TransferClientPayloads.close());
         registrar.playToServer(FlightFinished.TYPE, FlightFinished.CODEC, (packet, context) -> {
             if (context.player() instanceof ServerPlayer player) ParcelFlight.arrivedClient(player);
+        });
+        registrar.playToServer(FlightDepartureReady.TYPE, FlightDepartureReady.CODEC, (packet, context) -> {
+            if (context.player() instanceof ServerPlayer player) ParcelFlight.departureReady(player);
         });
         registrar.playToClient(FlightArrival.TYPE, FlightArrival.CODEC, (packet,context)->TransferClientPayloads.arrived(packet));
         registrar.playToClient(CabinEntry.TYPE, CabinEntry.CODEC, (packet,context)->TransferClientPayloads.cabin(packet));
@@ -64,6 +67,7 @@ public final class TransferNetwork {
         PacketDistributor.sendToPlayer(player,new FlightArrival(position));
     }
     public static void flightFinished(){PacketDistributor.sendToServer(new FlightFinished());}
+    public static void flightDepartureReady(){PacketDistributor.sendToServer(new FlightDepartureReady());}
     public static void cancelCinematic(ServerPlayer player) {
         PacketDistributor.sendToPlayer(player,new CancelCinematic());
     }
@@ -148,6 +152,11 @@ public final class TransferNetwork {
         public static final Type<FlightFinished> TYPE=TransferNetwork.type("flight_finished");
         public static final StreamCodec<RegistryFriendlyByteBuf,FlightFinished> CODEC=StreamCodec.unit(new FlightFinished());
         @Override public Type<FlightFinished> type(){return TYPE;}
+    }
+    public record FlightDepartureReady() implements CustomPacketPayload {
+        public static final Type<FlightDepartureReady> TYPE=TransferNetwork.type("flight_departure_ready");
+        public static final StreamCodec<RegistryFriendlyByteBuf,FlightDepartureReady> CODEC=StreamCodec.unit(new FlightDepartureReady());
+        @Override public Type<FlightDepartureReady> type(){return TYPE;}
     }
     public record CancelCinematic() implements CustomPacketPayload {
         public static final Type<CancelCinematic> TYPE=TransferNetwork.type("cancel_cinematic");
