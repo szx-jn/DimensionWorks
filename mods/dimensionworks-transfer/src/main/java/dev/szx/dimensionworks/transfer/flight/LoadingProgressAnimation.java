@@ -19,6 +19,12 @@ public final class LoadingProgressAnimation {
         }
     }
 
+    public void reset() {
+        segmentStart = 0;
+        target = 0;
+        segmentStartedAt = 0;
+    }
+
     public double progress(long nowMillis) {
         return valueAt(nowMillis);
     }

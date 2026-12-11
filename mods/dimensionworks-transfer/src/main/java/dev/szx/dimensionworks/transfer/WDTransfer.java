@@ -55,6 +55,7 @@ public final class WDTransfer {
         dev.szx.dimensionworks.transfer.elastic.PackagerItems.ITEMS.register(modEventBus);
         dev.szx.dimensionworks.transfer.dispatch.DispatchItems.ITEMS.register(modEventBus);
         DispatchBlocks.BLOCKS.register(modEventBus);
+        dev.szx.dimensionworks.transfer.flight.TransitPortalEntityTypes.ENTITY_TYPES.register(modEventBus);
         ModChunkGenerators.CHUNK_GENERATORS.register(modEventBus);
         LOGGER.info("DimensionWorks Transfer loaded");
     }

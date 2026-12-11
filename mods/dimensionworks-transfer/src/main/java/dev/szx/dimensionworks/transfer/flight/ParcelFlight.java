@@ -23,6 +23,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 @EventBusSubscriber(modid = WDTransfer.MOD_ID)
 public final class ParcelFlight {
     private static final Map<UUID, Flight> ACTIVE = new HashMap<>();
+    private static final int MAX_CINEMATIC_WAIT_TICKS = 1_200;
 
     private ParcelFlight() {}
 
@@ -38,8 +39,11 @@ public final class ParcelFlight {
         player.stopRiding();
         if (packingPolicy == PackingPolicy.ENSURE_PACKED && !PlayerParcel.pack(player)) return false;
         hold(player, player.position());
+        int departureAt = player.server.getTickCount() + (int) Math.ceil(
+            (FlightMotion.ascentDurationMillis(emitter.y) + FlightMotion.topSequenceDurationMillis()
+                + FlightMotion.PRELOAD_PAGE_VISIBLE_MILLIS) / 50.0);
         ACTIVE.put(player.getUUID(), new Flight(player.level().dimension(), player.position(), temporary,
-            travel, player.server.getTickCount() + FlightMotion.DEPARTURE));
+            travel, departureAt, player.server.getTickCount() + MAX_CINEMATIC_WAIT_TICKS, false));
         TransferNetwork.flight(player, destination, emitter);
         return true;
     }
@@ -58,12 +62,18 @@ public final class ParcelFlight {
             return;
         }
         hold(player, flight.anchor);
-        if (player.server.getTickCount() < flight.until) return;
         if (flight.travel == null) {
+            if (player.server.getTickCount() < flight.until) return;
             ACTIVE.remove(player.getUUID());
             finish(player, flight, true);
             return;
         }
+        if (player.server.getTickCount() >= flight.until) {
+            ACTIVE.remove(player.getUUID());
+            finish(player, flight, true);
+            return;
+        }
+        if (!flight.departureReady || player.server.getTickCount() < flight.departureAt) return;
         boolean arrived;
         try {
             arrived = flight.travel.test(player);
@@ -73,12 +83,21 @@ public final class ParcelFlight {
         }
         if (arrived) {
             ACTIVE.put(player.getUUID(), new Flight(player.level().dimension(), player.position(), flight.temporary,
-                null, player.server.getTickCount() + 1200));
+                null, player.server.getTickCount(), player.server.getTickCount() + MAX_CINEMATIC_WAIT_TICKS, true));
             TransferNetwork.arrived(player, player.position());
         } else {
             ACTIVE.remove(player.getUUID());
             finish(player, flight, true);
         }
+    }
+
+    public static void departureReady(ServerPlayer player) {
+        Flight flight = ACTIVE.get(player.getUUID());
+        if (flight == null || flight.travel == null || flight.departureReady
+            || player.server.getTickCount() >= flight.until
+            || !player.isAlive() || !player.level().dimension().equals(flight.dimension)) return;
+        ACTIVE.put(player.getUUID(), new Flight(flight.dimension, flight.anchor, flight.temporary,
+            flight.travel, flight.departureAt, flight.until, true));
     }
 
     public static void arrivedClient(ServerPlayer player) {
@@ -117,7 +136,7 @@ public final class ParcelFlight {
     }
 
     private record Flight(ResourceKey<Level> dimension, Vec3 anchor, boolean temporary,
-                          Predicate<ServerPlayer> travel, int until) {}
+                          Predicate<ServerPlayer> travel, int departureAt, int until, boolean departureReady) {}
 
     public enum PackingPolicy {
         ENSURE_PACKED,

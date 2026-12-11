@@ -22,6 +22,7 @@ public final class FlightMotion {
     public static final long PORTAL_ENTRY_MILLIS = 600;
     public static final long SPACE_RUPTURE_MILLIS = 650;
     public static final long SPACE_RUPTURE_START_MILLIS = PORTAL_ENTRY_START_MILLIS + PORTAL_ENTRY_MILLIS;
+    public static final long PRELOAD_PAGE_VISIBLE_MILLIS = 180;
 
     private FlightMotion() {}
 

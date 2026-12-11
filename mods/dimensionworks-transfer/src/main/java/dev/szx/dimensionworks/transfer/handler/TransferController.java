@@ -42,14 +42,14 @@ public final class TransferController {
         }
         Optional<ReturnPoint> point = ReturnPointSavedData.get(player.server.overworld()).get(player.getUUID());
         if (point.isEmpty()) return returnToSavedPoint(player);
-        return ParcelFlight.start(player, point.get().dimension(), player.getEyePosition(),
-            ParcelFlight.PackingPolicy.PRESERVE,
-            TransferController::completeReturn);
+        return startReturnFlight(player, point.get());
     }
 
     private static boolean toggle(ServerPlayer player) {
         if (player.level().dimension().equals(WDKeys.TRANSFER_LEVEL)) {
-            return returnToSavedPoint(player);
+            Optional<ReturnPoint> point = ReturnPointSavedData.get(player.server.overworld()).get(player.getUUID());
+            if (point.isEmpty()) return returnToSavedPoint(player);
+            return startReturnFlight(player, point.get());
         }
         return enterTransfer(player);
     }
@@ -59,18 +59,12 @@ public final class TransferController {
     }
 
     private static boolean enterTransfer(ServerPlayer player) {
-        ReturnPoint point = new ReturnPoint(
-                player.level().dimension().location(),
-                player.getX(),
-                player.getY(),
-                player.getZ(),
-                player.getYRot(),
-                player.getXRot());
-        if (!TerritoryManager.sendToTransfer(player)) {
-            return false;
-        }
-        ReturnPointSavedData.get(player.server.overworld()).put(player.getUUID(), point);
-        return true;
+        return startEntryFlight(player);
+    }
+
+    private static boolean startReturnFlight(ServerPlayer player, ReturnPoint point) {
+        return ParcelFlight.start(player, point.dimension(), player.getEyePosition(),
+            ParcelFlight.PackingPolicy.PRESERVE, TransferController::completeReturn);
     }
 
     private static boolean startEntryFlight(ServerPlayer player) {

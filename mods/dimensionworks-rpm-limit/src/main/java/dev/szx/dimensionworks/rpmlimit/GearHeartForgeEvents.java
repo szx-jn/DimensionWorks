@@ -157,6 +157,12 @@ public final class GearHeartForgeEvents {
                 player.displayClientMessage(
                     Component.translatable("message.kubejs.gear_heart.repair.success"), true
                 );
+                if (repairBit == GearHeartState.CREATE_CAPACITY) {
+                    player.displayClientMessage(Component.translatable(
+                        "message.kubejs.gear_heart.stage_two_relay_title").withStyle(ChatFormatting.GOLD), false);
+                    player.displayClientMessage(Component.translatable(
+                        "message.kubejs.gear_heart.stage_two_relay_lore").withStyle(ChatFormatting.GRAY), false);
+                }
             }
             case ALREADY_REPAIRED -> player.displayClientMessage(
                 Component.translatable("message.kubejs.gear_heart.repair.already_repaired"), true

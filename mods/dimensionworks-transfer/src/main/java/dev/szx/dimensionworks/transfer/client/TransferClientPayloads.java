@@ -41,7 +41,9 @@ public final class TransferClientPayloads {
     }
     public static void cancelCinematic() {
         Minecraft client = Minecraft.getInstance();
-        if (client.screen instanceof TransitFlightScreen) client.setScreen(null);
+        if (client.screen instanceof TransitFlightScreen || client.screen instanceof TransitDepartureScreen) {
+            client.setScreen(null);
+        }
         TransitSequence.cancel();
     }
 }

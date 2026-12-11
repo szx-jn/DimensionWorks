@@ -1,8 +1,6 @@
 package dev.szx.dimensionworks.transfer.client;
 
 import dev.szx.dimensionworks.transfer.flight.FlightMotion;
-import dev.szx.dimensionworks.transfer.flight.JourneyIntro;
-import dev.szx.dimensionworks.transfer.flight.LoadingProgressAnimation;
 import java.util.function.BooleanSupplier;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
@@ -14,8 +12,6 @@ import net.minecraft.resources.ResourceLocation;
 public final class TransitFlightScreen extends net.minecraft.client.gui.screens.ReceivingLevelScreen {
     private final BooleanSupplier levelReady;
     private final long openedAt = Util.getMillis();
-    private static final long LOADING_REVEAL_MILLIS = 180;
-    private final LoadingProgressAnimation loadingAnimation = new LoadingProgressAnimation();
     private boolean descentStarted;
     private boolean targetReadyShown;
     private int targetReadyTicks;
@@ -28,6 +24,7 @@ public final class TransitFlightScreen extends net.minecraft.client.gui.screens.
     @Override
     public void tick() {
         long now = Util.getMillis();
+        TransitSequence.observeLoadingAnimation(now);
         boolean destinationReady = levelReady.getAsBoolean() || TransitSequence.loadingProgress() >= 1;
         if (destinationReady) {
             if (!targetReadyShown) {
@@ -37,9 +34,8 @@ public final class TransitFlightScreen extends net.minecraft.client.gui.screens.
                 targetReadyTicks++;
             }
         }
-        observeLoading(now, TransitSequence.journeyElapsed(now));
         if (destinationReady && !descentStarted && targetReadyTicks >= 10
-            && loadingAnimation.complete(now)) {
+            && TransitSequence.displayedLoadingProgress(now) >= 1) {
             descentStarted = true;
             TransitSequence.beginLanding(Minecraft.getInstance().player.position());
         }
@@ -61,37 +57,14 @@ public final class TransitFlightScreen extends net.minecraft.client.gui.screens.
         TransitSequence.renderBeam(graphics, 0, partialTick);
     }
 
-    private long revealElapsed(long now, long journeyElapsed) {
-        return Math.min(now - openedAt, journeyElapsed - JourneyIntro.DURATION_MILLIS);
+    private void renderJourney(GuiGraphics graphics, long now) {
+        renderLoadingFrame(graphics, now, TransitSequence.displayedLoadingProgress(now));
     }
 
-    private void observeLoading(long now, long journeyElapsed) {
-        if (revealElapsed(now, journeyElapsed) >= LOADING_REVEAL_MILLIS) {
-            loadingAnimation.observe(TransitSequence.loadingProgress(), now);
-        }
-    }
-
-    static void renderJourneyIntro(GuiGraphics graphics, long elapsed) {
+    static void renderLoadingFrame(GuiGraphics graphics, long now, double displayedProgress) {
         int width = graphics.guiWidth();
         int height = graphics.guiHeight();
-        JourneyLayout layout = JourneyLayout.fit(width);
-        int barY = height / 2;
-        int barLeft = layout.barLeft();
-        double t = JourneyIntro.fraction(elapsed);
-        graphics.fill(0, 0, width, height, 0xFF000000);
-        drawOrb(graphics,
-            arcCoordinate(width / 2, width / 2 - Math.min(90, width / 10),
-                barLeft + Math.min(40, width / 18), barLeft, t),
-            arcCoordinate(barY, barY + Math.min(46, height / 9),
-                barY + Math.min(24, height / 18), barY, t), elapsed);
-    }
-
-    private void renderJourney(GuiGraphics graphics, long now) {
-        long elapsed = TransitSequence.journeyElapsed(now);
-        if (elapsed < JourneyIntro.DURATION_MILLIS) {
-            renderJourneyIntro(graphics, elapsed);
-            return;
-        }
+        net.minecraft.client.gui.Font font = Minecraft.getInstance().font;
         JourneyLayout layout = JourneyLayout.fit(width);
         int imageSize = layout.imageSize();
         int imageHeight = imageSize * 82 / 108;
@@ -103,12 +76,9 @@ public final class TransitFlightScreen extends net.minecraft.client.gui.screens.
         int barLeft = layout.barLeft();
         int barRight = Math.max(barLeft, right - imageSize / 2 - 5);
 
-        // The fixed-time orb entrance is not loading progress, even if all chunks arrived early.
-        observeLoading(now, elapsed);
-        double displayedProgress = loadingAnimation.progress(now);
         graphics.fill(0, 0, width, height, 0xFF050912);
-        drawBrassFrame(graphics);
-        drawStarfield(graphics, now);
+        drawBrassFrame(graphics, width, height);
+        drawStarfield(graphics, now, width, height);
         drawDimension(graphics, TransitSequence.sourceDimension(), left - imageSize / 2,
             imageTop, imageSize, imageHeight, 0x9BA6AE, displayedProgress, false);
         drawDimension(graphics, TransitSequence.targetDimension(), right - imageSize / 2,
@@ -116,13 +86,13 @@ public final class TransitFlightScreen extends net.minecraft.client.gui.screens.
         Component source = dimensionName(TransitSequence.sourceDimension());
         Component target = dimensionName(TransitSequence.targetDimension());
         int labelWidth = Math.max(28, Math.min(140, right - left - 14));
-        drawDimensionLabel(graphics, source, left, imageTop + imageHeight + 8, labelWidth);
-        drawDimensionLabel(graphics, target, right, imageTop + imageHeight + 8, labelWidth);
+        drawDimensionLabel(graphics, source, left, imageTop + imageHeight + 8, labelWidth, font);
+        drawDimensionLabel(graphics, target, right, imageTop + imageHeight + 8, labelWidth, font);
 
         int nameWidth = Math.max(24, (width - 64 - font.width("  →  ")) / 2);
         Component routeTitle = Component.translatable(
             "dispatch.dimensionworks_transfer.transition_title",
-            ellipsize(source, nameWidth), ellipsize(target, nameWidth));
+            ellipsize(source, nameWidth, font), ellipsize(target, nameWidth, font));
         int titleY = Math.max(18, imageTop - 36);
         graphics.drawCenteredString(font, routeTitle, width / 2, titleY, 0xFFFFE9B6);
         graphics.fill(width / 2 - 94, titleY + 12, width / 2 + 94, titleY + 13, 0xFF9E7139);
@@ -141,15 +111,11 @@ public final class TransitFlightScreen extends net.minecraft.client.gui.screens.
             Component.translatable("dispatch.dimensionworks_transfer.transition_percent", percent),
             0, 0, 0xFFFFE9B6);
         graphics.pose().popPose();
-        drawChunkReadout(graphics, width / 2, barY + imageHeight / 2 + 48);
-        double reveal = FlightMotion.smooth(FlightMotion.progress(
-            revealElapsed(now, elapsed), LOADING_REVEAL_MILLIS));
-        int black = (int) (255 * (1 - reveal));
-        graphics.fill(0, 0, width, height, black << 24);
-        drawOrb(graphics, barLeft + (barRight - barLeft) * displayedProgress, barY, elapsed);
+        drawChunkReadout(graphics, width / 2, barY + imageHeight / 2 + 48, font);
+        drawOrb(graphics, barLeft + (barRight - barLeft) * displayedProgress, barY, now);
     }
 
-    private void drawStarfield(GuiGraphics graphics, long time) {
+    private static void drawStarfield(GuiGraphics graphics, long time, int width, int height) {
         for (int i = 0; i < 72; i++) {
             int seed = i * 0x45D9F3B;
             int span = Math.max(1, width - 48);
@@ -164,7 +130,7 @@ public final class TransitFlightScreen extends net.minecraft.client.gui.screens.
         graphics.fill(width / 2 - 1, 0, width / 2 + 1, height, 0x0E9FC5D8);
     }
 
-    private void drawBrassFrame(GuiGraphics graphics) {
+    private static void drawBrassFrame(GuiGraphics graphics, int width, int height) {
         graphics.fill(9, 9, width - 9, height - 9, 0xFF3A2A1B);
         graphics.fill(12, 12, width - 12, height - 12, 0xFFC19A5B);
         graphics.fill(14, 14, width - 14, height - 14, 0xFF241F1A);
@@ -179,15 +145,16 @@ public final class TransitFlightScreen extends net.minecraft.client.gui.screens.
         }
     }
 
-    private void drawDimensionLabel(GuiGraphics graphics, Component label, int centerX, int y, int maxWidth) {
-        label = ellipsize(label, Math.max(8, maxWidth - 20));
+    private static void drawDimensionLabel(GuiGraphics graphics, Component label, int centerX, int y,
+                                           int maxWidth, net.minecraft.client.gui.Font font) {
+        label = ellipsize(label, Math.max(8, maxWidth - 20), font);
         int half = font.width(label) / 2 + 10;
         graphics.fill(centerX - half, y - 3, centerX + half, y + 15, 0xC01B2027);
         graphics.fill(centerX - half, y - 3, centerX + half, y - 2, 0xFF9D7540);
         graphics.drawCenteredString(font, label, centerX, y + 1, 0xFFFFE9B6);
     }
 
-    private void drawRouteTrack(GuiGraphics graphics, int left, int right, int y) {
+    private static void drawRouteTrack(GuiGraphics graphics, int left, int right, int y) {
         graphics.fill(left, y - 5, right, y + 6, 0xB0181C23);
         graphics.fill(left, y - 1, right, y + 2, 0xFF6C593E);
         graphics.fill(left + 1, y, right - 1, y + 1, 0xFFBBC2C0);
@@ -200,20 +167,13 @@ public final class TransitFlightScreen extends net.minecraft.client.gui.screens.
         graphics.fill(right - 4, y - 4, right + 5, y + 5, 0xFFCAA164);
     }
 
-    private void drawRouteProgress(GuiGraphics graphics, int left, int orbX, int y, int color) {
+    private static void drawRouteProgress(GuiGraphics graphics, int left, int orbX, int y, int color) {
         if (orbX <= left) return;
         graphics.fill(left, y - 2, orbX, y + 3, 0xA0000000 | color);
     }
 
-    private static double arcCoordinate(int start, int firstControl, int secondControl, int end, double t) {
-        double inverse = 1 - t;
-        return inverse * inverse * inverse * start
-            + 3 * inverse * inverse * t * firstControl
-            + 3 * inverse * t * t * secondControl + t * t * t * end;
-    }
-
-    private void drawProgressTrail(GuiGraphics graphics, int left, int right, int y,
-                                   double progress, int orbColor) {
+    private static void drawProgressTrail(GuiGraphics graphics, int left, int right, int y,
+                                          double progress, int orbColor) {
         if (progress <= 0) return;
         int orbX = left + (int) ((right - left) * progress);
         int trailLeft = Math.max(left, orbX - Math.max(3, (right - left) * 9 / 100));
@@ -225,7 +185,8 @@ public final class TransitFlightScreen extends net.minecraft.client.gui.screens.
         }
     }
 
-    private void drawChunkReadout(GuiGraphics graphics, int centerX, int y) {
+    private static void drawChunkReadout(GuiGraphics graphics, int centerX, int y,
+                                         net.minecraft.client.gui.Font font) {
         Component readout = TransitSequence.arrivalReady()
             ? Component.translatable("dispatch.dimensionworks_transfer.transition_landing_ready")
             : Component.translatable("dispatch.dimensionworks_transfer.transition_chunks",
@@ -233,9 +194,9 @@ public final class TransitFlightScreen extends net.minecraft.client.gui.screens.
         graphics.drawCenteredString(font, readout, centerX, y, 0xFFB8C8D2);
     }
 
-    private void drawDimension(GuiGraphics graphics, ResourceLocation dimension,
-                               int x, int y, int imageWidth, int imageHeight,
-                               int accent, double progress, boolean target) {
+    private static void drawDimension(GuiGraphics graphics, ResourceLocation dimension,
+                                      int x, int y, int imageWidth, int imageHeight,
+                                      int accent, double progress, boolean target) {
         ResourceLocation texture = textureFor(dimension);
         int frame = target ? accent : 0x8D9BA6;
         graphics.fill(x - 3, y - 3, x + imageWidth + 3, y + imageHeight + 3, 0xFF000000 | frame);
@@ -248,7 +209,7 @@ public final class TransitFlightScreen extends net.minecraft.client.gui.screens.
         }
     }
 
-    private ResourceLocation textureFor(ResourceLocation dimension) {
+    private static ResourceLocation textureFor(ResourceLocation dimension) {
         if (dimension == null) return destinationTexture("overworld");
         String name = switch (dimension.toString()) {
             case "minecraft:the_nether" -> "nether";
@@ -262,12 +223,12 @@ public final class TransitFlightScreen extends net.minecraft.client.gui.screens.
         return destinationTexture("other");
     }
 
-    private ResourceLocation destinationTexture(String name) {
+    private static ResourceLocation destinationTexture(String name) {
         return ResourceLocation.fromNamespaceAndPath("dimensionworks_transfer",
             "textures/gui/destinations/" + name + ".png");
     }
 
-    private Component dimensionName(ResourceLocation dimension) {
+    private static Component dimensionName(ResourceLocation dimension) {
         if (dimension == null) return Component.translatable("screen.dimensionworks_transfer.dispatch");
         String key = "dimension.dimensionworks_transfer." + dimension.getNamespace() + "." + dimension.getPath();
         return net.minecraft.client.resources.language.I18n.exists(key)
@@ -275,7 +236,7 @@ public final class TransitFlightScreen extends net.minecraft.client.gui.screens.
             : Component.literal(dimension.getPath().replace('_', ' '));
     }
 
-    private Component ellipsize(Component value, int maxWidth) {
+    private static Component ellipsize(Component value, int maxWidth, net.minecraft.client.gui.Font font) {
         String text = value.getString();
         while (!text.isEmpty() && font.width(text + "…") > maxWidth) {
             text = text.substring(0, text.length() - 1);
