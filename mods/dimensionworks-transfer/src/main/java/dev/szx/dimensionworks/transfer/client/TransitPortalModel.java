@@ -17,12 +17,12 @@ import net.minecraft.resources.ResourceLocation;
 
 /** Runtime adaptation of the editable Blockbench transit portal model. */
 final class TransitPortalModel extends EntityModel<TransitPortalVisualEntity> {
+    static final float APERTURE_RADIUS_BLOCKS = 60 / 16.0f;
     static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(
         WDTransfer.MOD_ID, "textures/entity/transit_portal.png");
     static final ModelLayerLocation LAYER = new ModelLayerLocation(
         ResourceLocation.fromNamespaceAndPath(WDTransfer.MOD_ID, "transit_portal"), "main");
 
-    private final ModelPart aperture;
     private final ModelPart stator;
     private final ModelPart rotor;
     private final ModelPart iris;
@@ -30,7 +30,6 @@ final class TransitPortalModel extends EntityModel<TransitPortalVisualEntity> {
 
     TransitPortalModel(ModelPart root) {
         super(RenderType::entityCutoutNoCull);
-        aperture = root.getChild("aperture");
         stator = root.getChild("stator");
         rotor = root.getChild("rotor");
         iris = root.getChild("iris");
@@ -40,18 +39,13 @@ final class TransitPortalModel extends EntityModel<TransitPortalVisualEntity> {
     static LayerDefinition createBodyLayer() {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
-        PartDefinition aperture = root.addOrReplaceChild("aperture", CubeListBuilder.create(), PartPose.ZERO);
         PartDefinition stator = root.addOrReplaceChild("stator", CubeListBuilder.create(), PartPose.ZERO);
         PartDefinition rotor = root.addOrReplaceChild("rotor", CubeListBuilder.create(), PartPose.ZERO);
         PartDefinition iris = root.addOrReplaceChild("iris", CubeListBuilder.create(), PartPose.ZERO);
         PartDefinition conduits = root.addOrReplaceChild("conduits", CubeListBuilder.create(), PartPose.ZERO);
 
-        // The Blockbench surface uses box UV so both sides show the same round rift aperture.
-        aperture.addOrReplaceChild("rift_surface",
-            CubeListBuilder.create().texOffs(0, 0).addBox(-110, -110, -1, 220, 220, 2), PartPose.ZERO);
-
         // Fixed outer structure: 20 armored arcs, a 16-piece inner rail, radial braces, and service housings.
-        addRing(stator, "outer_arc", 20, 146, 49, 20, 24, 0, 0, 256, 0);
+        addRing(stator, "outer_arc", 20, 146, 49, 20, 24, 0, 0, 0, 256);
         addRing(stator, "inner_rail", 16, 121, 50, 9, 16, 1, 0.5, 64, 320);
         for (int i = 0; i < 8; i++) {
             double angle = Math.PI * 2 * i / 8.0;
@@ -112,27 +106,34 @@ final class TransitPortalModel extends EntityModel<TransitPortalVisualEntity> {
     void animate(long elapsedMillis) {
         rotor.zRot = elapsedMillis * 0.00046f;
         iris.zRot = -elapsedMillis * 0.00094f;
-        aperture.zRot = elapsedMillis * 0.0007f;
     }
 
     void renderStator(PoseStack pose, VertexConsumer vertices, int packedLight, int packedOverlay) {
-        stator.render(pose, vertices, packedLight, packedOverlay, 0xFFFFFFFF);
+        renderStator(pose, vertices, packedLight, packedOverlay, 0xFFFFFFFF);
+    }
+
+    void renderStator(PoseStack pose, VertexConsumer vertices, int packedLight, int packedOverlay, int color) {
+        stator.render(pose, vertices, packedLight, packedOverlay, color);
     }
 
     void renderRotor(PoseStack pose, VertexConsumer vertices, int packedLight, int packedOverlay) {
-        rotor.render(pose, vertices, packedLight, packedOverlay, 0xFFFFFFFF);
+        renderRotor(pose, vertices, packedLight, packedOverlay, 0xFFFFFFFF);
+    }
+
+    void renderRotor(PoseStack pose, VertexConsumer vertices, int packedLight, int packedOverlay, int color) {
+        rotor.render(pose, vertices, packedLight, packedOverlay, color);
     }
 
     void renderIris(PoseStack pose, VertexConsumer vertices, int packedLight, int packedOverlay) {
-        iris.render(pose, vertices, packedLight, packedOverlay, 0xFFFFFFFF);
+        renderIris(pose, vertices, packedLight, packedOverlay, 0xFFFFFFFF);
+    }
+
+    void renderIris(PoseStack pose, VertexConsumer vertices, int packedLight, int packedOverlay, int color) {
+        iris.render(pose, vertices, packedLight, packedOverlay, color);
     }
 
     void renderConduits(PoseStack pose, VertexConsumer vertices, int packedLight, int packedOverlay) {
         conduits.render(pose, vertices, packedLight, packedOverlay, 0xFFFFFFFF);
-    }
-
-    void renderAperture(PoseStack pose, VertexConsumer vertices, int packedLight, int packedOverlay) {
-        aperture.render(pose, vertices, packedLight, packedOverlay, 0xFFFFFFFF);
     }
 
     @Override
@@ -142,7 +143,6 @@ final class TransitPortalModel extends EntityModel<TransitPortalVisualEntity> {
     @Override
     public void renderToBuffer(PoseStack pose, VertexConsumer vertices,
                                int packedLight, int packedOverlay, int color) {
-        renderAperture(pose, vertices, packedLight, packedOverlay);
         renderStator(pose, vertices, packedLight, packedOverlay);
         renderRotor(pose, vertices, packedLight, packedOverlay);
         renderIris(pose, vertices, packedLight, packedOverlay);

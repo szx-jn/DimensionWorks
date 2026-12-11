@@ -9,8 +9,8 @@ public final class FlightMotion {
     public static final int ASCENT = 42;
     public static final int ASCENT_END = CHARGE + ASCENT;
     public static final int DEPARTURE = ASCENT_END + 4;
-    public static final int DESCENT = 42;
-    public static final int SETTLE = 16;
+    public static final int DESCENT = 60;
+    public static final int SETTLE = 30;
     public static final double HEIGHT = 192;
 
     public static final double ASCENT_TARGET_Y = 200;
@@ -23,8 +23,13 @@ public final class FlightMotion {
     public static final long PORTAL_OPEN_MILLIS = 900;
     public static final long PORTAL_ENTRY_START_MILLIS = 1_250;
     public static final long PORTAL_ENTRY_MILLIS = 600;
-    public static final long SPACE_RUPTURE_MILLIS = 650;
-    public static final long SPACE_RUPTURE_START_MILLIS = PORTAL_ENTRY_START_MILLIS + PORTAL_ENTRY_MILLIS;
+    public static final long CAMERA_ENTER_START_MILLIS = PORTAL_ENTRY_START_MILLIS + PORTAL_ENTRY_MILLIS;
+    public static final long CAMERA_ENTER_MILLIS = 900;
+    public static final long LOADING_BACKGROUND_FADE_START_MILLIS = CAMERA_ENTER_START_MILLIS + CAMERA_ENTER_MILLIS;
+    public static final long LOADING_BACKGROUND_FADE_MILLIS = 600;
+    public static final long LOADING_CONTENT_FADE_START_MILLIS =
+        LOADING_BACKGROUND_FADE_START_MILLIS + LOADING_BACKGROUND_FADE_MILLIS;
+    public static final long LOADING_CONTENT_FADE_MILLIS = 400;
     public static final long PRELOAD_PAGE_VISIBLE_MILLIS = 180;
 
     private FlightMotion() {}
@@ -80,13 +85,23 @@ public final class FlightMotion {
         return smooth(progress(topElapsedMillis - PORTAL_ENTRY_START_MILLIS, PORTAL_ENTRY_MILLIS));
     }
 
-    public static double spaceRuptureProgress(long topElapsedMillis) {
-        return smooth(progress(topElapsedMillis - SPACE_RUPTURE_START_MILLIS, SPACE_RUPTURE_MILLIS));
+    public static double cameraEnterProgress(long topElapsedMillis) {
+        return smooth(progress(topElapsedMillis - CAMERA_ENTER_START_MILLIS, CAMERA_ENTER_MILLIS));
     }
 
-    /** Duration from reaching Y=200 through the completed spatial-tear transition. */
+    public static double loadingBackgroundProgress(long topElapsedMillis) {
+        return smooth(progress(topElapsedMillis - LOADING_BACKGROUND_FADE_START_MILLIS,
+            LOADING_BACKGROUND_FADE_MILLIS));
+    }
+
+    public static double loadingContentProgress(long topElapsedMillis) {
+        return smooth(progress(topElapsedMillis - LOADING_CONTENT_FADE_START_MILLIS,
+            LOADING_CONTENT_FADE_MILLIS));
+    }
+
+    /** Duration from reaching Y=200 until the camera enters the portal and the loading page is visible. */
     public static long topSequenceDurationMillis() {
-        return SPACE_RUPTURE_START_MILLIS + SPACE_RUPTURE_MILLIS;
+        return LOADING_CONTENT_FADE_START_MILLIS + LOADING_CONTENT_FADE_MILLIS;
     }
 
     public static double smooth(double fraction) {
@@ -95,6 +110,11 @@ public final class FlightMotion {
 
     public static double accelerate(double fraction) {
         return fraction * fraction * fraction;
+    }
+
+    public static double descentHeight(double landingTick) {
+        double remaining = 1 - progress(landingTick, DESCENT);
+        return HEIGHT * remaining * remaining * remaining;
     }
 
     public static double fadeToBlack(double tick, int end) {

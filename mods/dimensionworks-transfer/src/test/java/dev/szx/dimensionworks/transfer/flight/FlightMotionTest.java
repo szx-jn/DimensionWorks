@@ -30,12 +30,15 @@ final class FlightMotionTest {
 
         double previousDescent = FlightMotion.HEIGHT;
         for (int tick = 1; tick <= FlightMotion.DESCENT; tick++) {
-            double height = FlightMotion.HEIGHT * (1 - FlightMotion.accelerate(
-                FlightMotion.progress(tick, FlightMotion.DESCENT)));
+            double height = FlightMotion.descentHeight(tick);
             assertTrue(height < previousDescent);
             previousDescent = height;
         }
         assertEquals(0, previousDescent);
+        assertEquals(FlightMotion.HEIGHT, FlightMotion.descentHeight(0));
+        assertEquals(0, FlightMotion.descentHeight(FlightMotion.DESCENT));
+        assertTrue(FlightMotion.descentHeight(FlightMotion.DESCENT - 5)
+            < FlightMotion.HEIGHT * 0.01, "The orb must ease into the ground during its final five ticks");
     }
 
     @Test
@@ -79,7 +82,7 @@ final class FlightMotionTest {
     }
 
     @Test
-    void topCameraPortalEntryAndRuptureProgressAdvanceInOrder() {
+    void portalEntryCameraDollyAndLoadingPageFadeAdvanceInOrder() {
         assertEquals(0, FlightMotion.cameraPullProgress(0), 1.0e-9);
         assertTrue(FlightMotion.cameraPullProgress(500) > 0);
         assertEquals(1, FlightMotion.cameraPullProgress(FlightMotion.CAMERA_PULL_MILLIS), 1.0e-9);
@@ -94,28 +97,53 @@ final class FlightMotionTest {
         assertEquals(1, FlightMotion.portalEntryProgress(
             FlightMotion.PORTAL_ENTRY_START_MILLIS + FlightMotion.PORTAL_ENTRY_MILLIS), 1.0e-9);
 
-        assertEquals(0, FlightMotion.spaceRuptureProgress(FlightMotion.SPACE_RUPTURE_START_MILLIS), 1.0e-9);
-        assertTrue(FlightMotion.spaceRuptureProgress(FlightMotion.SPACE_RUPTURE_START_MILLIS + 325) > 0);
-        assertEquals(1, FlightMotion.spaceRuptureProgress(FlightMotion.topSequenceDurationMillis()), 1.0e-9);
-        assertEquals(2_500, FlightMotion.topSequenceDurationMillis());
+        assertEquals(0, FlightMotion.cameraEnterProgress(FlightMotion.CAMERA_ENTER_START_MILLIS), 1.0e-9);
+        assertTrue(FlightMotion.cameraEnterProgress(FlightMotion.CAMERA_ENTER_START_MILLIS + 450) > 0);
+        assertEquals(1, FlightMotion.cameraEnterProgress(
+            FlightMotion.CAMERA_ENTER_START_MILLIS + FlightMotion.CAMERA_ENTER_MILLIS), 1.0e-9);
+
+        assertEquals(0, FlightMotion.loadingBackgroundProgress(
+            FlightMotion.LOADING_BACKGROUND_FADE_START_MILLIS), 1.0e-9);
+        assertEquals(1, FlightMotion.cameraEnterProgress(
+            FlightMotion.LOADING_BACKGROUND_FADE_START_MILLIS), 1.0e-9,
+            "The portal must fill the view before fading into its loading background");
+        assertTrue(FlightMotion.loadingBackgroundProgress(
+            FlightMotion.LOADING_BACKGROUND_FADE_START_MILLIS + 300) > 0);
+        assertEquals(1, FlightMotion.loadingBackgroundProgress(
+            FlightMotion.LOADING_BACKGROUND_FADE_START_MILLIS + FlightMotion.LOADING_BACKGROUND_FADE_MILLIS), 1.0e-9);
+
+        assertEquals(0, FlightMotion.loadingContentProgress(
+            FlightMotion.LOADING_CONTENT_FADE_START_MILLIS), 1.0e-9);
+        assertTrue(FlightMotion.loadingContentProgress(
+            FlightMotion.LOADING_CONTENT_FADE_START_MILLIS + 200) > 0);
+        assertEquals(1, FlightMotion.loadingContentProgress(FlightMotion.topSequenceDurationMillis()), 1.0e-9);
+        assertEquals(3_750, FlightMotion.topSequenceDurationMillis());
 
         double previousCamera = 0;
         double previousPortal = 0;
         double previousEntry = 0;
-        double previousRupture = 0;
+        double previousCameraEntry = 0;
+        double previousBackground = 0;
+        double previousContent = 0;
         for (long elapsed = 0; elapsed <= FlightMotion.topSequenceDurationMillis(); elapsed += 25) {
             double camera = FlightMotion.cameraPullProgress(elapsed);
             double portal = FlightMotion.portalOpenProgress(elapsed);
             double entry = FlightMotion.portalEntryProgress(elapsed);
-            double rupture = FlightMotion.spaceRuptureProgress(elapsed);
+            double cameraEntry = FlightMotion.cameraEnterProgress(elapsed);
+            double background = FlightMotion.loadingBackgroundProgress(elapsed);
+            double content = FlightMotion.loadingContentProgress(elapsed);
             assertTrue(camera >= previousCamera);
             assertTrue(portal >= previousPortal);
             assertTrue(entry >= previousEntry);
-            assertTrue(rupture >= previousRupture);
+            assertTrue(cameraEntry >= previousCameraEntry);
+            assertTrue(background >= previousBackground);
+            assertTrue(content >= previousContent);
             previousCamera = camera;
             previousPortal = portal;
             previousEntry = entry;
-            previousRupture = rupture;
+            previousCameraEntry = cameraEntry;
+            previousBackground = background;
+            previousContent = content;
         }
     }
 }

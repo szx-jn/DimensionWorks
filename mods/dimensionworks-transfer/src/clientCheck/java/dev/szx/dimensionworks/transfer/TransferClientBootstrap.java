@@ -17,7 +17,8 @@ public final class TransferClientBootstrap {
         }
         if (!started && client.screen instanceof net.minecraft.client.gui.screens.TitleScreen && client.getOverlay() == null) {
             started = true; client.options.renderDistance().set(2); client.options.simulationDistance().set(5);
-            client.options.framerateLimit().set(30); client.options.pauseOnLostFocus = false;
+            client.options.framerateLimit().set(Boolean.getBoolean("dimensionworks.transferCinematicDemo") ? 60 : 30);
+            client.options.pauseOnLostFocus = false;
             var settings = new net.minecraft.world.level.LevelSettings("DW Transfer Check", net.minecraft.world.level.GameType.CREATIVE, false,
                 net.minecraft.world.Difficulty.PEACEFUL, true, new net.minecraft.world.level.GameRules(), net.minecraft.world.level.WorldDataConfiguration.DEFAULT);
             client.createWorldOpenFlows().createFreshLevel("dw-transfer-check-" + System.currentTimeMillis(), settings,
