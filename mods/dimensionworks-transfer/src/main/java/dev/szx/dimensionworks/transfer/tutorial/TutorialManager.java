@@ -30,9 +30,13 @@ public final class TutorialManager {
 
     /** Starts the tutorial exactly once after stage two has been permanently recorded. */
     public static void check(ServerPlayer player) {
+        if (player.tickCount % 20 != 0) {
+            return;
+        }
+
         TutorialSavedData savedData = TutorialSavedData.get(player);
         CompoundTag state = savedData.get(player.getUUID());
-        if (state != null || player.tickCount % 20 != 0) {
+        if (state != null) {
             return;
         }
 
@@ -63,10 +67,6 @@ public final class TutorialManager {
         }
         player.setDeltaMovement(0, 0, 0);
         player.fallDistance = 0;
-
-        if (player.tickCount % 40 == 0) {
-            TransferNetwork.tutorial(player, true);
-        }
 
         double x = state.getDouble("X");
         double y = state.getDouble("Y");

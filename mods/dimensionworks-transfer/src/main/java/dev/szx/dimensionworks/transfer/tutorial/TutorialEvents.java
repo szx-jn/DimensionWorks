@@ -1,9 +1,11 @@
 package dev.szx.dimensionworks.transfer.tutorial;
 
 import dev.szx.dimensionworks.transfer.WDTransfer;
+import dev.szx.dimensionworks.transfer.network.TransferNetwork;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
@@ -14,6 +16,13 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 @EventBusSubscriber(modid = WDTransfer.MOD_ID)
 public final class TutorialEvents {
     private TutorialEvents() {
+    }
+
+    @SubscribeEvent
+    public static void onPlayerLogin(PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            TransferNetwork.tutorial(player, TutorialManager.locked(player));
+        }
     }
 
     @SubscribeEvent
