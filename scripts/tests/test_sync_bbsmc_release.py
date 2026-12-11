@@ -312,9 +312,13 @@ class BbsmcSyncTest(unittest.TestCase):
             self.assertIn("BBSMC OK", self.run_sync())
         missing_names = set(self.files) - {file["filename"] for file in existing["files"]}
         self.assertEqual(upload.call_count, len(missing_names))
+        ordered_missing = sorted(
+            (name for name in self.files if name in missing_names),
+            key=lambda name: len(self.files[name]),
+        )
         self.assertEqual(
             [call.args[1] for call in upload.call_args_list],
-            [{name: self.files[name]} for name in sorted(missing_names, key=lambda name: len(self.files[name]))],
+            [{name: self.files[name]} for name in ordered_missing],
         )
         for call in upload.call_args_list:
             self.assertEqual(call.args[0], self.metadata)
