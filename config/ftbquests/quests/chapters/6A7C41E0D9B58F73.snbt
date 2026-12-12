@@ -23,7 +23,7 @@
 		{
 			hide_dependency_lines: false
 			id: "234CFA93B72985F2"
-			subtitle: "搅拌机负责重建富铁黏液和钕材料"
+			subtitle: "用 Create 搅拌与压制维持富铁黏液和钕材料的循环供料"
 			tasks: [{
 				id: "02A3178CC235C703"
 				item: "create:mechanical_mixer"
@@ -51,7 +51,7 @@
 			hide_dependency_lines: false
 			id: "5976954DE868CF91"
 			optional: true
-			subtitle: "让极性残渣重新进入生产链（预览：极性冶炼塔启用后可用）"
+			subtitle: "收集极性残渣并通过 Create 备链回收磁场样本"
 			tasks: [{
 				count: 4L
 				id: "4F350E46B0C7C432"
@@ -79,7 +79,7 @@
 		{
 			hide_dependency_lines: false
 			id: "4BA0E2FD853B28CE"
-			subtitle: "压力机负责石灰岩、树脂和星树果"
+			subtitle: "用 Create 搅拌与压制组织石灰岩、树脂和星树果供料"
 			tasks: [{
 				id: "6C5D8EEA79F0D06C"
 				item: "create:mechanical_press"
@@ -107,7 +107,7 @@
 			hide_dependency_lines: false
 			id: "1CE0CDB1EC966A6F"
 			optional: true
-			subtitle: "让原生残渣补回三项生态材料（预览：原生质生物反应器启用后可用）"
+			subtitle: "收集原生残渣并通过 Create 备链回收生态材料"
 			tasks: [{
 				count: 4L
 				id: "3D5AF765FC6EEA27"
@@ -135,7 +135,7 @@
 		{
 			hide_dependency_lines: false
 			id: "15CE18E51D8CD9F6"
-			subtitle: "粉碎轮负责铀精炼，酸液从毒化海抽取"
+			subtitle: "用 Create 粉碎轮与搅拌工序处理铀样本和酸液"
 			tasks: [{
 				id: "5A58FF0A8441B4D6"
 				item: "create:crushing_wheel"
@@ -163,7 +163,7 @@
 			hide_dependency_lines: false
 			id: "601E390F43936C8C"
 			optional: true
-			subtitle: "让衰变残渣补回辐射与核素材料（预览：同位素衰变炉启用后可用）"
+			subtitle: "收集衰变残渣并通过 Create 备链回收辐射与核素材料"
 			tasks: [{
 				count: 4L
 				id: "2B240BEC3687555B"
@@ -274,7 +274,7 @@
 			hide_dependency_lines: false
 			id: "153C3C055D6CA58C"
 			optional: true
-			subtitle: "让暗相残渣补回粪岩、骨粉和暗布（预览：暗相谐振器启用后可用）"
+			subtitle: "收集暗相残渣并通过 Create 备链回收本地样本"
 			tasks: [{
 				count: 4L
 				id: "66D48E0F24CC5292"
@@ -302,7 +302,7 @@
 		{
 			hide_dependency_lines: false
 			id: "272914221E3664BE"
-			subtitle: "注液器负责紫色苏打，压力机负责糖晶"
+			subtitle: "用 Create 搅拌与压制组织紫色苏打和糖晶原料"
 			tasks: [{
 				id: "5B44B004C3577B8D"
 				item: "create:spout"
@@ -330,7 +330,7 @@
 			hide_dependency_lines: false
 			id: "425C2ECB8F9B9D59"
 			optional: true
-			subtitle: "让糖晶残渣补回糖、干燥海带和苏打（预览：糖晶析出器启用后可用）"
+			subtitle: "收集糖晶残渣并通过 Create 备链回收本地原料"
 			tasks: [{
 				count: 4L
 				id: "23C4924210AF5DC1"

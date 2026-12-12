@@ -1,0 +1,40 @@
+{
+  "type": "create:mixing",
+  "ingredients": [
+    {
+      "item": "alexscaves:acidic_radrock"
+    },
+    {
+      "item": "alexscaves:acidic_radrock"
+    },
+    {
+      "item": "alexscaves:acidic_radrock"
+    },
+    {
+      "item": "alexscaves:acidic_radrock"
+    },
+    {
+      "item": "alexscaves:uranium_shard"
+    },
+    {
+      "item": "alexscaves:uranium_shard"
+    },
+    {
+      "item": "alexscaves:sulfur_dust"
+    },
+    {
+      "item": "alexscaves:sulfur_dust"
+    }
+  ],
+  "results": [
+    {
+      "id": "create:crushed_raw_uranium",
+      "count": 1
+    },
+    {
+      "id": "dimensionworks_cave_factory:radionuclide_slurry",
+      "amount": 250
+    }
+  ],
+  "heat_requirement": "heated"
+}

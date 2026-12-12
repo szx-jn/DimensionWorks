@@ -21,7 +21,7 @@ public final class TutorialEvents {
     @SubscribeEvent
     public static void onPlayerLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
-            TransferNetwork.tutorial(player, TutorialManager.locked(player));
+            TutorialManager.sync(player);
         }
     }
 

@@ -1,0 +1,32 @@
+{
+  "type": "create:mixing",
+  "ingredients": [
+    {
+      "item": "alexscaves:energized_galena_neutral"
+    },
+    {
+      "item": "alexscaves:energized_galena_neutral"
+    },
+    {
+      "item": "alexscaves:scrap_metal_plate"
+    },
+    {
+      "item": "alexscaves:scrap_metal_plate"
+    }
+  ],
+  "results": [
+    {
+      "id": "alexscaves:raw_scarlet_neodymium",
+      "count": 1
+    },
+    {
+      "id": "alexscaves:raw_azure_neodymium",
+      "count": 1
+    },
+    {
+      "id": "dimensionworks_cave_factory:polarized_flux",
+      "amount": 250
+    }
+  ],
+  "heat_requirement": "heated"
+}

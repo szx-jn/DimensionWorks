@@ -22,6 +22,9 @@ import top.theillusivec4.curios.api.type.capability.ICurio;
 
 /** NeoForge and Curios event bridge for Gear Heart behaviour and tooltips. */
 public final class GearHeartForgeEvents {
+    private static final ResourceLocation GEAR_HEART_EQUIPPED_ADVANCEMENT =
+        ResourceLocation.fromNamespaceAndPath("dimensionworks_rpm_limit", "gear_heart_equipped");
+    private static final String GEAR_HEART_EQUIPPED_CRITERION = "gear_heart_equipped";
 
     private static final String[] CURSE_KEYS = {
         "tooltip.kubejs.gear_heart.curse.rotation_speed",
@@ -62,7 +65,20 @@ public final class GearHeartForgeEvents {
         if (server == null) {
             return;
         }
-        server.execute(() -> GearHeartEffects.ensureGearHeartSlots(player));
+        server.execute(() -> {
+            GearHeartEffects.ensureGearHeartSlots(player);
+            if (!GearHeartEffects.hasEquippedHeart(player)) {
+                return;
+            }
+
+            var advancement = server.getAdvancements().get(GEAR_HEART_EQUIPPED_ADVANCEMENT);
+            if (advancement == null) {
+                throw new IllegalStateException(
+                    "Missing Gear Heart starter advancement " + GEAR_HEART_EQUIPPED_ADVANCEMENT
+                );
+            }
+            player.getAdvancements().award(advancement, GEAR_HEART_EQUIPPED_CRITERION);
+        });
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
@@ -157,12 +173,6 @@ public final class GearHeartForgeEvents {
                 player.displayClientMessage(
                     Component.translatable("message.kubejs.gear_heart.repair.success"), true
                 );
-                if (repairBit == GearHeartState.CREATE_CAPACITY) {
-                    player.displayClientMessage(Component.translatable(
-                        "message.kubejs.gear_heart.stage_two_relay_title").withStyle(ChatFormatting.GOLD), false);
-                    player.displayClientMessage(Component.translatable(
-                        "message.kubejs.gear_heart.stage_two_relay_lore").withStyle(ChatFormatting.GRAY), false);
-                }
             }
             case ALREADY_REPAIRED -> player.displayClientMessage(
                 Component.translatable("message.kubejs.gear_heart.repair.already_repaired"), true

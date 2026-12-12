@@ -41,3 +41,11 @@ StartupEvents.registry('item', event => {
       .texture(`kubejs:item/gear_heart_repair_fragment_${index}`)
   }
 })
+
+StartupEvents.registry('item', event => {
+  event.create('end_phase_lattice')
+    .displayName(Text.translate('item.kubejs.end_phase_lattice'))
+    .tooltip(Text.translate('item.kubejs.end_phase_lattice.tooltip'))
+    .maxStackSize(16)
+    .texture('kubejs:item/end_phase_lattice')
+})

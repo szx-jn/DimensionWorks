@@ -1,0 +1,175 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "7477CF3033BC2F52"
+	group: "BB4FCFD6681C970D"
+	icon: "dimensionworks_cave_factory:polarity_matrix"
+	id: "7477CF3033BC2F52"
+	order_index: 0
+	images: [
+		{
+			alpha: 104
+			height: 32.0d
+			id: "D981F65BF4A4A231"
+			image: "kubejs:textures/gui/quests/dimension_atlas.png"
+			order: -20
+			position_locked: true
+			rotation: 0.0d
+			width: 12.0d
+			x: -2.0d
+			y: -4.0d
+		}
+	]
+	quest_links: [ ]
+	quests: [
+		{
+			dependencies: ["8E1C4BA4D5D33391"]
+			description: ["从暮色森林采集炽热血液、钢叶和北极毛皮；用 Create 加热混合、动力锯切割，再将铁木弹簧部署、注蜜与反复压制，完成弹跳封带。它既升级现有移动打包器，也作为第五芯片的弹性密封件。"]
+			id: "C8F3D181D6410909"
+			tasks: [{
+				id: "2A68C82CFD1E4F67"
+				item: "kubejs:bounce_tape"
+				type: "item"
+			}]
+			title: "暮色：弹性密封产线"
+			x: 0.0d
+			y: -3.0d
+		}
+		{
+			dependencies: ["8E1C4BA4D5D33391"]
+			description: ["在 Create 加热搅拌盆中处理充能方铅岩与两种钕原矿，或处理充能方铅岩与废金属板，取得极化流体；累计 1000 mB 后继续在搅拌盆中制成极性基质。配方使用真实物品与流体输入，不依赖维度专用机器。"]
+			id: "78B3AE9CA6F65985"
+			tasks: [{
+				id: "3709BF3431E80458"
+				item: "dimensionworks_cave_factory:polarity_matrix"
+				type: "item"
+			}]
+			title: "磁场：极性稳态"
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["8E1C4BA4D5D33391"]
+			description: ["在 Create 加热搅拌盆中组合星树果、南洋杉树脂与石灰岩，取得原生质原浆；累计 1000 mB 后加工成原生基质。"]
+			id: "3641F69A51EF98C3"
+			tasks: [{
+				id: "97F3C2E7EB5D5550"
+				item: "dimensionworks_cave_factory:genesis_matrix"
+				type: "item"
+			}]
+			title: "原始：生态培育"
+			x: 0.0d
+			y: 3.0d
+		}
+		{
+			dependencies: ["8E1C4BA4D5D33391"]
+			description: ["在 Create 加热搅拌盆中处理酸化辐射岩、硫粉与铀晶碎片，取得核素浆液；累计 1000 mB 后加工成衰变基质。"]
+			id: "36894015B904E83C"
+			tasks: [{
+				id: "C962BF7FD059DDB8"
+				item: "dimensionworks_cave_factory:decay_matrix"
+				type: "item"
+			}]
+			title: "毒化：核素闭环"
+			x: 0.0d
+			y: 6.0d
+		}
+		{
+			dependencies: ["8E1C4BA4D5D33391"]
+			description: ["在 Create 加热搅拌盆中处理渊海石、生物荧光质与海雪，回收珍珠或重骨、海玻璃副产物，并将渊压卤液送入后续基质配方。"]
+			id: "E555B2413B81D350"
+			tasks: [{
+				id: "FEF3E65D7B650D42"
+				item: "dimensionworks_cave_factory:pressure_matrix"
+				type: "item"
+			}]
+			title: "渊海：压力萃取"
+			x: 0.0d
+			y: 9.0d
+		}
+		{
+			dependencies: ["8E1C4BA4D5D33391"]
+			description: ["在 Create 加热搅拌盆中处理纯粹黑暗、暗布与秽岩，取得暗相凝液；累计 1000 mB 后制成暗相基质，并将来源残渣回收到本地供料链。"]
+			id: "723024829B6A4C55"
+			tasks: [{
+				id: "61312BD919ADBB6F"
+				item: "dimensionworks_cave_factory:umbral_matrix"
+				type: "item"
+			}]
+			title: "异寂：暗相回收"
+			x: 0.0d
+			y: 12.0d
+		}
+		{
+			dependencies: ["8E1C4BA4D5D33391"]
+			description: ["在 Create 加热搅拌盆中组合冰糖、明胶与紫色苏打，管理糖果副产物、过饱和糖液和后续糖晶基质产物，避免工作盆输出堵塞。"]
+			id: "EB480B782132A2FB"
+			tasks: [{
+				id: "DFEF230579C6BF6B"
+				item: "dimensionworks_cave_factory:crystal_matrix"
+				type: "item"
+			}]
+			title: "糖果：溶解与析晶"
+			x: 0.0d
+			y: 15.0d
+		}
+		{
+			dependencies: ["328F8A40F4E27C24"]
+			description: ["让通常从下界取得的烈焰粉参与 Mekanism 酸气化学与 Create 加热混合，将多种金属预合金化。该混合料同时用于下界合金碎片链和第七芯片；配方不锁定加工维度，也不要求击败 Boss。"]
+			id: "5F7D13E684C20A96"
+			tasks: [{
+				id: "B25F8E249D6D47C1"
+				item: "kubejs:mixed_metal"
+				type: "item"
+			}]
+			title: "下界：热化学预合金"
+			x: 0.0d
+			y: 18.0d
+		}
+		{
+			dependencies: ["328F8A40F4E27C24"]
+			description: ["将原版末地石、AE2 末影粉和高压结晶送入 Create 加热搅拌，制成原版末地相位晶格并交给终产物装配。配方不锁定加工维度，不使用龙息、龙蛋或 Boss 战利品；它与自定义目的地 the end 无关。"]
+			id: "4C2D92417F558B73"
+			tasks: [{
+				id: "EF268DAA750D183C"
+				item: "kubejs:end_phase_lattice"
+				type: "item"
+			}]
+			title: "原版末地：相位晶格"
+			x: 0.0d
+			y: 21.0d
+		}
+		{
+			dependencies: ["78B3AE9CA6F65985", "3641F69A51EF98C3", "36894015B904E83C", "E555B2413B81D350", "723024829B6A4C55", "EB480B782132A2FB"]
+			description: ["六种洞穴钥匙与本包高压结晶在 Create 机械合成器中汇流，装配棱彩深渊钥匙。"]
+			id: "D8D67A3ABC4FF3A2"
+			tasks: [{
+				id: "A4A7D55BEBAB0E40"
+				item: "alex_caves_dimensions:prismatic_depths_key"
+				type: "item"
+			}, {
+				dimension: "alex_caves_dimensions:prismatic_depths"
+				id: "C1A948A070DF6B2E"
+				type: "dimension"
+			}]
+			title: "棱彩：六域汇流"
+			x: 0.0d
+			y: 24.0d
+		}
+		{
+			dependencies: ["89245EAF3B93C070", "D8D67A3ABC4FF3A2"]
+			description: ["打开个人领地发运终端，查看专用目标卡片 `the end`。本任务只记录你看见当前占位信号；不代表自定义维度或 Boss 已实现，也不会把原版 `minecraft:the_end` 当作终点。"]
+			optional: true
+			id: "D3B1E0EB9826807A"
+			tasks: [{
+				id: "9F7A56D78A291DB8"
+				title: "我已在终端查看 the end 占位信号"
+				type: "checkmark"
+			}]
+			title: "the end：信号待解析"
+			x: 0.0d
+			y: 27.0d
+		}
+	]
+	title: "维度工序"
+}

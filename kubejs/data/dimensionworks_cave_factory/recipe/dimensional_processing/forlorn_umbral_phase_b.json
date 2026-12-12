@@ -1,0 +1,37 @@
+{
+  "type": "create:mixing",
+  "ingredients": [
+    {
+      "item": "alexscaves:dark_tatters"
+    },
+    {
+      "item": "alexscaves:dark_tatters"
+    },
+    {
+      "item": "alexscaves:dark_tatters"
+    },
+    {
+      "item": "alexscaves:dark_tatters"
+    },
+    {
+      "item": "alexscaves:thornwood_log"
+    },
+    {
+      "item": "alexscaves:thornwood_log"
+    },
+    {
+      "item": "alexscaves:coprolith"
+    }
+  ],
+  "results": [
+    {
+      "id": "alexscaves:pure_darkness",
+      "count": 1
+    },
+    {
+      "id": "dimensionworks_cave_factory:umbral_condensate",
+      "amount": 250
+    }
+  ],
+  "heat_requirement": "heated"
+}

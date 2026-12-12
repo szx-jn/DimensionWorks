@@ -1,0 +1,40 @@
+{
+  "type": "create:mixing",
+  "ingredients": [
+    {
+      "item": "alexscaves:tree_star"
+    },
+    {
+      "item": "alexscaves:tree_star"
+    },
+    {
+      "item": "alexscaves:tree_star"
+    },
+    {
+      "item": "alexscaves:tree_star"
+    },
+    {
+      "item": "alexscaves:pewen_sap"
+    },
+    {
+      "item": "alexscaves:pewen_sap"
+    },
+    {
+      "item": "alexscaves:limestone"
+    },
+    {
+      "item": "alexscaves:limestone"
+    }
+  ],
+  "results": [
+    {
+      "id": "alexscaves:pewen_planks",
+      "count": 2
+    },
+    {
+      "id": "dimensionworks_cave_factory:primordial_protoplasm",
+      "amount": 250
+    }
+  ],
+  "heat_requirement": "heated"
+}

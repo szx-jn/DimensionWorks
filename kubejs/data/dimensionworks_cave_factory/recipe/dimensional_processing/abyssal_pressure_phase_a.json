@@ -1,0 +1,40 @@
+{
+  "type": "create:mixing",
+  "ingredients": [
+    {
+      "item": "alexscaves:abyssmarine"
+    },
+    {
+      "item": "alexscaves:abyssmarine"
+    },
+    {
+      "item": "alexscaves:abyssmarine"
+    },
+    {
+      "item": "alexscaves:abyssmarine"
+    },
+    {
+      "item": "alexscaves:bioluminesscence"
+    },
+    {
+      "item": "alexscaves:bioluminesscence"
+    },
+    {
+      "item": "alexscaves:marine_snow"
+    },
+    {
+      "item": "alexscaves:marine_snow"
+    }
+  ],
+  "results": [
+    {
+      "id": "alexscaves:pearl",
+      "count": 1
+    },
+    {
+      "id": "dimensionworks_cave_factory:abyssal_brine",
+      "amount": 250
+    }
+  ],
+  "heat_requirement": "heated"
+}

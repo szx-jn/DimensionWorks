@@ -19,6 +19,9 @@ public final class TransferClientPayloads {
         DispatchScreen.tutorial(packet.locked());
         TutorialOverlay.setLocked(packet.locked());
     }
+    public static void tutorialPresentation(TransferNetwork.TutorialPresentationState packet) {
+        TutorialOverlay.setPresentation(packet.stage());
+    }
     public static void chainRide(TransferNetwork.ChainRide packet) {
         ChainConveyorRidingHandler.embark(packet.pos(), packet.position(), packet.connection());
     }

@@ -1,0 +1,18 @@
+{
+  "type": "create:mixing",
+  "ingredients": [
+    {
+      "type": "neoforge:single",
+      "fluid": "dimensionworks_cave_factory:umbral_condensate",
+      "amount": 1000,
+      "nbt": {}
+    }
+  ],
+  "results": [
+    {
+      "id": "dimensionworks_cave_factory:umbral_matrix",
+      "count": 1
+    }
+  ],
+  "heat_requirement": "heated"
+}

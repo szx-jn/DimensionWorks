@@ -30,6 +30,13 @@ public final class TransferNetwork {
         });
         registrar.playToClient(OpenDispatch.TYPE, OpenDispatch.CODEC, (packet,context)->TransferClientPayloads.open(packet));
         registrar.playToClient(TutorialState.TYPE, TutorialState.CODEC, (packet,context)->TransferClientPayloads.tutorial(packet));
+        registrar.playToClient(TutorialPresentationState.TYPE, TutorialPresentationState.CODEC,
+            (packet, context) -> TransferClientPayloads.tutorialPresentation(packet));
+        registrar.playToServer(TutorialPresentationComplete.TYPE, TutorialPresentationComplete.CODEC, (packet, context) -> {
+            if (context.player() instanceof ServerPlayer player) {
+                TransferServices.networkRouter().onTutorialPresentationComplete(player);
+            }
+        });
         registrar.playToClient(ChainRide.TYPE, ChainRide.CODEC, (packet,context)->TransferClientPayloads.chainRide(packet));
         registrar.playToClient(CloseDispatchScreen.TYPE, CloseDispatchScreen.CODEC, (packet,context)->TransferClientPayloads.close());
         registrar.playToServer(FlightFinished.TYPE, FlightFinished.CODEC, (packet, context) -> {
@@ -72,6 +79,12 @@ public final class TransferNetwork {
         PacketDistributor.sendToPlayer(player,new CancelCinematic());
     }
     public static void tutorial(ServerPlayer player,boolean locked){PacketDistributor.sendToPlayer(player,new TutorialState(locked));}
+    public static void tutorialPresentation(ServerPlayer player,int stage) {
+        PacketDistributor.sendToPlayer(player,new TutorialPresentationState(stage));
+    }
+    public static void completeTutorialPresentation() {
+        PacketDistributor.sendToServer(new TutorialPresentationComplete());
+    }
     public static void chainRide(ServerPlayer player,BlockPos pos,float position,BlockPos connection){PacketDistributor.sendToPlayer(player,new ChainRide(pos,position,connection));}
     public static void closeScreen(ServerPlayer player){PacketDistributor.sendToPlayer(player,new CloseDispatchScreen());}
 
@@ -98,6 +111,18 @@ public final class TransferNetwork {
         public static final Type<TutorialState> TYPE=TransferNetwork.type("tutorial_state");
         public static final StreamCodec<RegistryFriendlyByteBuf,TutorialState> CODEC=StreamCodec.of((buf,p)->buf.writeBoolean(p.locked),buf->new TutorialState(buf.readBoolean()));
         @Override public Type<TutorialState> type(){return TYPE;}
+    }
+    public record TutorialPresentationState(int stage) implements CustomPacketPayload {
+        public static final Type<TutorialPresentationState> TYPE=TransferNetwork.type("tutorial_presentation");
+        public static final StreamCodec<RegistryFriendlyByteBuf,TutorialPresentationState> CODEC=StreamCodec.of(
+            (buf,p)->buf.writeVarInt(p.stage),buf->new TutorialPresentationState(buf.readVarInt()));
+        @Override public Type<TutorialPresentationState> type(){return TYPE;}
+    }
+    public record TutorialPresentationComplete() implements CustomPacketPayload {
+        public static final Type<TutorialPresentationComplete> TYPE=TransferNetwork.type("tutorial_presentation_complete");
+        public static final StreamCodec<RegistryFriendlyByteBuf,TutorialPresentationComplete> CODEC =
+            StreamCodec.unit(new TutorialPresentationComplete());
+        @Override public Type<TutorialPresentationComplete> type(){return TYPE;}
     }
     public record ChainRide(BlockPos pos,float position,BlockPos connection) implements CustomPacketPayload {
         public static final Type<ChainRide> TYPE=TransferNetwork.type("chain_ride");

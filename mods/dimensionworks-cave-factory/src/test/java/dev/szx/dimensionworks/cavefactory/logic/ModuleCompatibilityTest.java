@@ -19,12 +19,6 @@ class ModuleCompatibilityTest {
     }
 
     @Test
-    void pressureBufferScalesOnlyApplicableCapacity() {
-        assertEquals(5_000, MachineTuning.scaleFluidCapacity(4_000, true));
-        assertEquals(4_000, MachineTuning.scaleFluidCapacity(4_000, false));
-    }
-
-    @Test
     void phaseConverterRequiresMappedRecipeCapability() {
         assertTrue(ModuleCompatibility.supportsMechanismProcessing(
             FactoryModule.PHASE_CONVERTER, MachineCapability.MAPPED_RECIPES

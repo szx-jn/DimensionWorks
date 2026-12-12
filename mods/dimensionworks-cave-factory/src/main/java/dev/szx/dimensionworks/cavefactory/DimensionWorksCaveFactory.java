@@ -1,18 +1,13 @@
 package dev.szx.dimensionworks.cavefactory;
 
-import dev.szx.dimensionworks.cavefactory.registry.CFBlockEntities;
-import dev.szx.dimensionworks.cavefactory.registry.CFBlocks;
 import dev.szx.dimensionworks.cavefactory.registry.CFFluids;
 import dev.szx.dimensionworks.cavefactory.registry.CFItems;
-import dev.szx.dimensionworks.cavefactory.registry.CFMenus;
 import dev.szx.dimensionworks.cavefactory.registry.CFRecipes;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.fluids.FluidType;
@@ -50,10 +45,6 @@ public final class DimensionWorksCaveFactory {
             DeferredRegister.create(net.minecraft.core.registries.BuiltInRegistries.BLOCK, MOD_ID);
         public static final DeferredRegister<net.minecraft.world.item.Item> ITEMS =
             DeferredRegister.create(net.minecraft.core.registries.BuiltInRegistries.ITEM, MOD_ID);
-        public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
-            DeferredRegister.create(net.minecraft.core.registries.Registries.BLOCK_ENTITY_TYPE, MOD_ID);
-        public static final DeferredRegister<MenuType<?>> MENUS =
-            DeferredRegister.create(net.minecraft.core.registries.Registries.MENU, MOD_ID);
         public static final DeferredRegister<RecipeType<?>> RECIPE_TYPES =
             DeferredRegister.create(net.minecraft.core.registries.Registries.RECIPE_TYPE, MOD_ID);
         public static final DeferredRegister<RecipeSerializer<?>> RECIPE_SERIALIZERS =
@@ -69,16 +60,11 @@ public final class DimensionWorksCaveFactory {
 
         public static void register(IEventBus bus) {
             CFFluids.register();
-            CFBlocks.register();
-            CFBlockEntities.register();
             CFItems.register();
-            CFMenus.register();
             CFRecipes.register();
 
             BLOCKS.register(bus);
             ITEMS.register(bus);
-            BLOCK_ENTITIES.register(bus);
-            MENUS.register(bus);
             RECIPE_TYPES.register(bus);
             RECIPE_SERIALIZERS.register(bus);
             FLUID_TYPES.register(bus);

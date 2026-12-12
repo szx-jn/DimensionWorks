@@ -48,6 +48,6 @@ public enum FactoryModule {
     }
 
     public boolean implementedThisMilestone() {
-        return this == PRESSURE_BUFFER || this == PHASE_CONVERTER;
+        return this == PHASE_CONVERTER;
     }
 }

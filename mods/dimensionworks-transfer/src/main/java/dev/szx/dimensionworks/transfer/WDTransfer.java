@@ -45,6 +45,11 @@ public final class WDTransfer {
                 public void onDispatchClosed(ServerPlayer player) {
                     DispatchController.close(player);
                 }
+
+                @Override
+                public void onTutorialPresentationComplete(ServerPlayer player) {
+                    TutorialManager.completePresentation(player);
+                }
             }
         ));
         modEventBus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent event) ->

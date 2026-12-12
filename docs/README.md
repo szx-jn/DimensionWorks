@@ -49,13 +49,14 @@
 
 - [`gameplay/industrial-assessment.md`](gameplay/industrial-assessment.md)：以高中化学课程标准为参考的工业能力考核体系、任务设计规则与绕过审查
 - [`gameplay/parcel-dimension-dispatch.md`](gameplay/parcel-dimension-dispatch.md)：CMP 玩家打包、个人物流领地发运终端与开放维度旅行流程
+- [`gameplay/gear-heart-mainline.md`](gameplay/gear-heart-mainline.md)：七阶段齿轮之心重构主线、维度加工职责、工业模组分工、任务验收与首次维度钥匙演出
 
 - [`dimensions.md`](dimensions.md)：六维洞穴的长期工业职责
 - [`resources.md`](resources.md)：洞穴资源与效果流体生态
 - [`logistics.md`](logistics.md)：跨维物品与流体接口
 - [`performance.md`](performance.md)：工厂结构与运行成本约束
 - [`localization.md`](localization.md)：客户端简体中文覆盖范围、术语规则与校验流程
-- [`superpowers/specs/2026-09-27-dimension-cave-factories-design.md`](superpowers/specs/2026-09-27-dimension-cave-factories-design.md)：六维洞穴工厂总设计与渊海首版实现范围
+- [`superpowers/specs/2026-09-27-dimension-cave-factories-design.md`](superpowers/specs/2026-09-27-dimension-cave-factories-design.md)：已撤销的六维洞穴工厂历史提案（不可作为当前实现规格）
 - [`superpowers/specs/2026-09-27-cave-self-propagation-design.md`](superpowers/specs/2026-09-27-cave-self-propagation-design.md)：六维基础产物的 Create 自增殖主链与残渣备链
 - [`superpowers/specs/2026-10-13-gear-heart-industrial-quotas-design.md`](superpowers/specs/2026-10-13-gear-heart-industrial-quotas-design.md)：齿轮之心七阶段工业瓶颈、修复祝福与跨模组额度边界
 

@@ -1,0 +1,40 @@
+{
+  "type": "create:mixing",
+  "ingredients": [
+    {
+      "item": "alexscaves:rock_candy_white"
+    },
+    {
+      "item": "alexscaves:rock_candy_white"
+    },
+    {
+      "item": "alexscaves:gelatin_pink"
+    },
+    {
+      "item": "alexscaves:gelatin_pink"
+    },
+    {
+      "item": "alexscaves:gelatin_pink"
+    },
+    {
+      "item": "alexscaves:gelatin_pink"
+    },
+    {
+      "type": "neoforge:single",
+      "fluid": "alexscaves:purple_soda",
+      "amount": 250,
+      "nbt": {}
+    }
+  ],
+  "results": [
+    {
+      "id": "alexscaves:rock_candy_white",
+      "count": 1
+    },
+    {
+      "id": "dimensionworks_cave_factory:supersaturated_syrup",
+      "amount": 250
+    }
+  ],
+  "heat_requirement": "heated"
+}

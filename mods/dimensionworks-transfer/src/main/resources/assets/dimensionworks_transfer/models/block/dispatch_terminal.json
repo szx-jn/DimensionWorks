@@ -2,14 +2,12 @@
   "format_version": "26.3",
   "credit": "Made with Blockbench",
   "textures": {
-    "particle": "dimensionworks_transfer:block/dispatch_terminal_frame",
-    "0": "dimensionworks_transfer:block/dispatch_terminal_frame",
-    "1": "dimensionworks_transfer:block/dispatch_terminal_brass",
-    "2": "dimensionworks_transfer:block/dispatch_terminal_signal"
+    "blockbench_dispatch_terminal_gate": "dimensionworks_transfer:block/blockbench_dispatch_terminal_gate",
+    "particle": "dimensionworks_transfer:block/blockbench_dispatch_terminal_gate"
   },
   "elements": [
     {
-      "name": "薄底座",
+      "name": "landing_pad__base_plinth",
       "from": [
         0,
         0,
@@ -25,60 +23,405 @@
           "uv": [
             0,
             0,
-            16,
-            2
+            8,
+            8
           ],
-          "texture": "#0"
+          "texture": "#blockbench_dispatch_terminal_gate"
         },
         "east": {
           "uv": [
             0,
             0,
-            16,
-            2
+            8,
+            8
           ],
-          "texture": "#0"
+          "texture": "#blockbench_dispatch_terminal_gate"
         },
         "south": {
           "uv": [
             0,
             0,
-            16,
-            2
+            8,
+            8
           ],
-          "texture": "#0"
+          "texture": "#blockbench_dispatch_terminal_gate"
         },
         "west": {
           "uv": [
             0,
             0,
-            16,
-            2
+            8,
+            8
           ],
-          "texture": "#0"
+          "texture": "#blockbench_dispatch_terminal_gate"
         },
         "up": {
           "uv": [
             0,
             0,
-            16,
-            16
+            8,
+            8
           ],
-          "texture": "#0"
+          "texture": "#blockbench_dispatch_terminal_gate"
         },
         "down": {
           "uv": [
             0,
             0,
-            16,
-            16
+            8,
+            8
           ],
-          "texture": "#0"
+          "texture": "#blockbench_dispatch_terminal_gate"
         }
       }
     },
     {
-      "name": "左舱壁",
+      "name": "landing_pad__center_contact",
+      "from": [
+        3,
+        2,
+        3
+      ],
+      "to": [
+        13,
+        2.5,
+        13
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8,
+            0,
+            16,
+            8
+          ],
+          "texture": "#blockbench_dispatch_terminal_gate"
+        },
+        "east": {
+          "uv": [
+            8,
+            0,
+            16,
+            8
+          ],
+          "texture": "#blockbench_dispatch_terminal_gate"
+        },
+        "south": {
+          "uv": [
+            8,
+            0,
+            16,
+            8
+          ],
+          "texture": "#blockbench_dispatch_terminal_gate"
+        },
+        "west": {
+          "uv": [
+            8,
+            0,
+            16,
+            8
+          ],
+          "texture": "#blockbench_dispatch_terminal_gate"
+        },
+        "up": {
+          "uv": [
+            8,
+            0,
+            16,
+            8
+          ],
+          "texture": "#blockbench_dispatch_terminal_gate"
+        },
+        "down": {
+          "uv": [
+            8,
+            0,
+            16,
+            8
+          ],
+          "texture": "#blockbench_dispatch_terminal_gate"
+        }
+      }
+    },
+    {
+      "name": "landing_pad__mark_left",
+      "from": [
+        2,
+        2.1,
+        5
+      ],
+      "to": [
+        2.5,
+        2.35,
+        11
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8,
+            8,
+            16,
+            16
+          ],
+          "texture": "#blockbench_dispatch_terminal_gate"
+        },
+        "east": {
+          "uv": [
+            8,
+            8,
+            16,
+            16
+          ],
+          "texture": "#blockbench_dispatch_terminal_gate"
+        },
+        "south": {
+          "uv": [
+            8,
+            8,
+            16,
+            16
+          ],
+          "texture": "#blockbench_dispatch_terminal_gate"
+        },
+        "west": {
+          "uv": [
+            8,
+            8,
+            16,
+            16
+          ],
+          "texture": "#blockbench_dispatch_terminal_gate"
+        },
+        "up": {
+          "uv": [
+            8,
+            8,
+            16,
+            16
+          ],
+          "texture": "#blockbench_dispatch_terminal_gate"
+        },
+        "down": {
+          "uv": [
+            8,
+            8,
+            16,
+            16
+          ],
+          "texture": "#blockbench_dispatch_terminal_gate"
+        }
+      }
+    },
+    {
+      "name": "landing_pad__mark_right",
+      "from": [
+        13.5,
+        2.1,
+        5
+      ],
+      "to": [
+        14,
+        2.35,
+        11
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8,
+            8,
+            16,
+            16
+          ],
+          "texture": "#blockbench_dispatch_terminal_gate"
+        },
+        "east": {
+          "uv": [
+            8,
+            8,
+            16,
+            16
+          ],
+          "texture": "#blockbench_dispatch_terminal_gate"
+        },
+        "south": {
+          "uv": [
+            8,
+            8,
+            16,
+            16
+          ],
+          "texture": "#blockbench_dispatch_terminal_gate"
+        },
+        "west": {
+          "uv": [
+            8,
+            8,
+            16,
+            16
+          ],
+          "texture": "#blockbench_dispatch_terminal_gate"
+        },
+        "up": {
+          "uv": [
+            8,
+            8,
+            16,
+            16
+          ],
+          "texture": "#blockbench_dispatch_terminal_gate"
+        },
+        "down": {
+          "uv": [
+            8,
+            8,
+            16,
+            16
+          ],
+          "texture": "#blockbench_dispatch_terminal_gate"
+        }
+      }
+    },
+    {
+      "name": "landing_pad__mark_front",
+      "from": [
+        5,
+        2.1,
+        2
+      ],
+      "to": [
+        11,
+        2.35,
+        2.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8,
+            8,
+            16,
+            16
+          ],
+          "texture": "#blockbench_dispatch_terminal_gate"
+        },
+        "east": {
+          "uv": [
+            8,
+            8,
+            16,
+            16
+          ],
+          "texture": "#blockbench_dispatch_terminal_gate"
+        },
+        "south": {
+          "uv": [
+            8,
+            8,
+            16,
+            16
+          ],
+          "texture": "#blockbench_dispatch_terminal_gate"
+        },
+        "west": {
+          "uv": [
+            8,
+            8,
+            16,
+            16
+          ],
+          "texture": "#blockbench_dispatch_terminal_gate"
+        },
+        "up": {
+          "uv": [
+            8,
+            8,
+            16,
+            16
+          ],
+          "texture": "#blockbench_dispatch_terminal_gate"
+        },
+        "down": {
+          "uv": [
+            8,
+            8,
+            16,
+            16
+          ],
+          "texture": "#blockbench_dispatch_terminal_gate"
+        }
+      }
+    },
+    {
+      "name": "landing_pad__mark_back",
+      "from": [
+        5,
+        2.1,
+        13.5
+      ],
+      "to": [
+        11,
+        2.35,
+        14
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8,
+            8,
+            16,
+            16
+          ],
+          "texture": "#blockbench_dispatch_terminal_gate"
+        },
+        "east": {
+          "uv": [
+            8,
+            8,
+            16,
+            16
+          ],
+          "texture": "#blockbench_dispatch_terminal_gate"
+        },
+        "south": {
+          "uv": [
+            8,
+            8,
+            16,
+            16
+          ],
+          "texture": "#blockbench_dispatch_terminal_gate"
+        },
+        "west": {
+          "uv": [
+            8,
+            8,
+            16,
+            16
+          ],
+          "texture": "#blockbench_dispatch_terminal_gate"
+        },
+        "up": {
+          "uv": [
+            8,
+            8,
+            16,
+            16
+          ],
+          "texture": "#blockbench_dispatch_terminal_gate"
+        },
+        "down": {
+          "uv": [
+            8,
+            8,
+            16,
+            16
+          ],
+          "texture": "#blockbench_dispatch_terminal_gate"
+        }
+      }
+    },
+    {
+      "name": "gate_frame__post_front_left",
       "from": [
         1,
         2,
@@ -87,67 +430,67 @@
       "to": [
         3,
         12,
-        15
+        3
       ],
       "faces": {
         "north": {
           "uv": [
+            8,
             0,
-            0,
-            2,
-            10
+            16,
+            8
           ],
-          "texture": "#0"
+          "texture": "#blockbench_dispatch_terminal_gate"
         },
         "east": {
           "uv": [
+            8,
             0,
-            0,
-            14,
-            10
+            16,
+            8
           ],
-          "texture": "#0"
+          "texture": "#blockbench_dispatch_terminal_gate"
         },
         "south": {
           "uv": [
+            8,
             0,
-            0,
-            2,
-            10
+            16,
+            8
           ],
-          "texture": "#0"
+          "texture": "#blockbench_dispatch_terminal_gate"
         },
         "west": {
           "uv": [
+            8,
             0,
-            0,
-            14,
-            10
+            16,
+            8
           ],
-          "texture": "#0"
+          "texture": "#blockbench_dispatch_terminal_gate"
         },
         "up": {
           "uv": [
+            8,
             0,
-            0,
-            2,
-            14
+            16,
+            8
           ],
-          "texture": "#0"
+          "texture": "#blockbench_dispatch_terminal_gate"
         },
         "down": {
           "uv": [
+            8,
             0,
-            0,
-            2,
-            14
+            16,
+            8
           ],
-          "texture": "#0"
+          "texture": "#blockbench_dispatch_terminal_gate"
         }
       }
     },
     {
-      "name": "右舱壁",
+      "name": "gate_frame__post_front_right",
       "from": [
         13,
         2,
@@ -156,140 +499,278 @@
       "to": [
         15,
         12,
-        15
+        3
       ],
       "faces": {
         "north": {
           "uv": [
+            8,
             0,
-            0,
-            2,
-            10
+            16,
+            8
           ],
-          "texture": "#0"
+          "texture": "#blockbench_dispatch_terminal_gate"
         },
         "east": {
           "uv": [
+            8,
             0,
-            0,
-            14,
-            10
+            16,
+            8
           ],
-          "texture": "#0"
+          "texture": "#blockbench_dispatch_terminal_gate"
         },
         "south": {
           "uv": [
+            8,
             0,
-            0,
-            2,
-            10
+            16,
+            8
           ],
-          "texture": "#0"
+          "texture": "#blockbench_dispatch_terminal_gate"
         },
         "west": {
           "uv": [
+            8,
             0,
-            0,
-            14,
-            10
+            16,
+            8
           ],
-          "texture": "#0"
+          "texture": "#blockbench_dispatch_terminal_gate"
         },
         "up": {
           "uv": [
+            8,
             0,
-            0,
-            2,
-            14
+            16,
+            8
           ],
-          "texture": "#0"
+          "texture": "#blockbench_dispatch_terminal_gate"
         },
         "down": {
           "uv": [
+            8,
             0,
-            0,
-            2,
-            14
+            16,
+            8
           ],
-          "texture": "#0"
+          "texture": "#blockbench_dispatch_terminal_gate"
         }
       }
     },
     {
-      "name": "后舱壁",
+      "name": "gate_frame__post_back_left",
       "from": [
-        3,
+        1,
         2,
         13
       ],
       "to": [
-        13,
+        3,
         12,
         15
       ],
       "faces": {
         "north": {
           "uv": [
+            8,
             0,
-            0,
-            10,
-            10
+            16,
+            8
           ],
-          "texture": "#0"
+          "texture": "#blockbench_dispatch_terminal_gate"
+        },
+        "east": {
+          "uv": [
+            8,
+            0,
+            16,
+            8
+          ],
+          "texture": "#blockbench_dispatch_terminal_gate"
+        },
+        "south": {
+          "uv": [
+            8,
+            0,
+            16,
+            8
+          ],
+          "texture": "#blockbench_dispatch_terminal_gate"
+        },
+        "west": {
+          "uv": [
+            8,
+            0,
+            16,
+            8
+          ],
+          "texture": "#blockbench_dispatch_terminal_gate"
+        },
+        "up": {
+          "uv": [
+            8,
+            0,
+            16,
+            8
+          ],
+          "texture": "#blockbench_dispatch_terminal_gate"
+        },
+        "down": {
+          "uv": [
+            8,
+            0,
+            16,
+            8
+          ],
+          "texture": "#blockbench_dispatch_terminal_gate"
+        }
+      }
+    },
+    {
+      "name": "gate_frame__post_back_right",
+      "from": [
+        13,
+        2,
+        13
+      ],
+      "to": [
+        15,
+        12,
+        15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8,
+            0,
+            16,
+            8
+          ],
+          "texture": "#blockbench_dispatch_terminal_gate"
+        },
+        "east": {
+          "uv": [
+            8,
+            0,
+            16,
+            8
+          ],
+          "texture": "#blockbench_dispatch_terminal_gate"
+        },
+        "south": {
+          "uv": [
+            8,
+            0,
+            16,
+            8
+          ],
+          "texture": "#blockbench_dispatch_terminal_gate"
+        },
+        "west": {
+          "uv": [
+            8,
+            0,
+            16,
+            8
+          ],
+          "texture": "#blockbench_dispatch_terminal_gate"
+        },
+        "up": {
+          "uv": [
+            8,
+            0,
+            16,
+            8
+          ],
+          "texture": "#blockbench_dispatch_terminal_gate"
+        },
+        "down": {
+          "uv": [
+            8,
+            0,
+            16,
+            8
+          ],
+          "texture": "#blockbench_dispatch_terminal_gate"
+        }
+      }
+    },
+    {
+      "name": "gate_frame__lintel_front",
+      "from": [
+        1,
+        12,
+        1
+      ],
+      "to": [
+        15,
+        14,
+        3
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ],
+          "texture": "#blockbench_dispatch_terminal_gate"
         },
         "east": {
           "uv": [
             0,
             0,
-            2,
-            10
+            8,
+            8
           ],
-          "texture": "#0"
+          "texture": "#blockbench_dispatch_terminal_gate"
         },
         "south": {
           "uv": [
             0,
             0,
-            10,
-            10
+            8,
+            8
           ],
-          "texture": "#0"
+          "texture": "#blockbench_dispatch_terminal_gate"
         },
         "west": {
           "uv": [
             0,
             0,
-            2,
-            10
+            8,
+            8
           ],
-          "texture": "#0"
+          "texture": "#blockbench_dispatch_terminal_gate"
         },
         "up": {
           "uv": [
             0,
             0,
-            10,
-            2
+            8,
+            8
           ],
-          "texture": "#0"
+          "texture": "#blockbench_dispatch_terminal_gate"
         },
         "down": {
           "uv": [
             0,
             0,
-            10,
-            2
+            8,
+            8
           ],
-          "texture": "#0"
+          "texture": "#blockbench_dispatch_terminal_gate"
         }
       }
     },
     {
-      "name": "舱顶",
+      "name": "gate_frame__lintel_back",
       "from": [
         1,
         12,
-        1
+        13
       ],
       "to": [
         15,
@@ -301,818 +782,471 @@
           "uv": [
             0,
             0,
-            14,
-            2
+            8,
+            8
           ],
-          "texture": "#0"
+          "texture": "#blockbench_dispatch_terminal_gate"
         },
         "east": {
           "uv": [
             0,
             0,
-            14,
-            2
+            8,
+            8
           ],
-          "texture": "#0"
+          "texture": "#blockbench_dispatch_terminal_gate"
         },
         "south": {
           "uv": [
             0,
             0,
-            14,
-            2
+            8,
+            8
           ],
-          "texture": "#0"
+          "texture": "#blockbench_dispatch_terminal_gate"
         },
         "west": {
           "uv": [
             0,
             0,
-            14,
-            2
+            8,
+            8
           ],
-          "texture": "#0"
+          "texture": "#blockbench_dispatch_terminal_gate"
         },
         "up": {
           "uv": [
             0,
             0,
-            14,
-            14
+            8,
+            8
           ],
-          "texture": "#0"
+          "texture": "#blockbench_dispatch_terminal_gate"
         },
         "down": {
           "uv": [
             0,
             0,
-            14,
-            14
+            8,
+            8
           ],
-          "texture": "#0"
+          "texture": "#blockbench_dispatch_terminal_gate"
         }
       }
     },
     {
-      "name": "发射座",
+      "name": "gate_frame__lintel_left",
+      "from": [
+        1,
+        12,
+        3
+      ],
+      "to": [
+        3,
+        14,
+        13
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ],
+          "texture": "#blockbench_dispatch_terminal_gate"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ],
+          "texture": "#blockbench_dispatch_terminal_gate"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ],
+          "texture": "#blockbench_dispatch_terminal_gate"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ],
+          "texture": "#blockbench_dispatch_terminal_gate"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ],
+          "texture": "#blockbench_dispatch_terminal_gate"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ],
+          "texture": "#blockbench_dispatch_terminal_gate"
+        }
+      }
+    },
+    {
+      "name": "gate_frame__lintel_right",
+      "from": [
+        13,
+        12,
+        3
+      ],
+      "to": [
+        15,
+        14,
+        13
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ],
+          "texture": "#blockbench_dispatch_terminal_gate"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ],
+          "texture": "#blockbench_dispatch_terminal_gate"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ],
+          "texture": "#blockbench_dispatch_terminal_gate"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ],
+          "texture": "#blockbench_dispatch_terminal_gate"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ],
+          "texture": "#blockbench_dispatch_terminal_gate"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ],
+          "texture": "#blockbench_dispatch_terminal_gate"
+        }
+      }
+    },
+    {
+      "name": "beacon_mast__mast_core_lower",
+      "from": [
+        6,
+        14,
+        6
+      ],
+      "to": [
+        10,
+        17,
+        10
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8,
+            8,
+            16,
+            16
+          ],
+          "texture": "#blockbench_dispatch_terminal_gate"
+        },
+        "east": {
+          "uv": [
+            8,
+            8,
+            16,
+            16
+          ],
+          "texture": "#blockbench_dispatch_terminal_gate"
+        },
+        "south": {
+          "uv": [
+            8,
+            8,
+            16,
+            16
+          ],
+          "texture": "#blockbench_dispatch_terminal_gate"
+        },
+        "west": {
+          "uv": [
+            8,
+            8,
+            16,
+            16
+          ],
+          "texture": "#blockbench_dispatch_terminal_gate"
+        },
+        "up": {
+          "uv": [
+            8,
+            8,
+            16,
+            16
+          ],
+          "texture": "#blockbench_dispatch_terminal_gate"
+        },
+        "down": {
+          "uv": [
+            8,
+            8,
+            16,
+            16
+          ],
+          "texture": "#blockbench_dispatch_terminal_gate"
+        }
+      }
+    },
+    {
+      "name": "beacon_mast__mast_collar",
       "from": [
         5,
-        14,
+        17,
         5
       ],
       "to": [
         11,
-        16,
+        18,
         11
       ],
       "faces": {
         "north": {
           "uv": [
             0,
-            0,
-            6,
-            2
+            8,
+            8,
+            16
           ],
-          "texture": "#0"
+          "texture": "#blockbench_dispatch_terminal_gate"
         },
         "east": {
           "uv": [
-            0,
-            0,
-            6,
-            2
-          ],
-          "texture": "#0"
-        },
-        "south": {
-          "uv": [
-            0,
-            0,
-            6,
-            2
-          ],
-          "texture": "#0"
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            6,
-            2
-          ],
-          "texture": "#0"
-        },
-        "up": {
-          "uv": [
-            0,
-            0,
-            6,
-            6
-          ],
-          "texture": "#0"
-        },
-        "down": {
-          "uv": [
-            0,
-            0,
-            6,
-            6
-          ],
-          "texture": "#0"
-        }
-      }
-    },
-    {
-      "name": "天线桅杆",
-      "from": [
-        7,
-        16,
-        7
-      ],
-      "to": [
-        9,
-        22,
-        9
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            0,
-            0,
-            2,
-            6
-          ],
-          "texture": "#0"
-        },
-        "east": {
-          "uv": [
-            0,
-            0,
-            2,
-            6
-          ],
-          "texture": "#0"
-        },
-        "south": {
-          "uv": [
-            0,
-            0,
-            2,
-            6
-          ],
-          "texture": "#0"
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            2,
-            6
-          ],
-          "texture": "#0"
-        },
-        "up": {
-          "uv": [
-            0,
-            0,
-            2,
-            2
-          ],
-          "texture": "#0"
-        },
-        "down": {
-          "uv": [
-            0,
-            0,
-            2,
-            2
-          ],
-          "texture": "#0"
-        }
-      }
-    },
-    {
-      "name": "接收托盘",
-      "from": [
-        4,
-        2,
-        3
-      ],
-      "to": [
-        12,
-        2.5,
-        12
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            0,
             0,
             8,
-            0.5
+            8,
+            16
           ],
-          "texture": "#0"
-        },
-        "east": {
-          "uv": [
-            0,
-            0,
-            9,
-            0.5
-          ],
-          "texture": "#0"
+          "texture": "#blockbench_dispatch_terminal_gate"
         },
         "south": {
           "uv": [
             0,
-            0,
             8,
-            0.5
+            8,
+            16
           ],
-          "texture": "#0"
+          "texture": "#blockbench_dispatch_terminal_gate"
         },
         "west": {
           "uv": [
             0,
-            0,
-            9,
-            0.5
+            8,
+            8,
+            16
           ],
-          "texture": "#0"
+          "texture": "#blockbench_dispatch_terminal_gate"
         },
         "up": {
           "uv": [
-            0,
             0,
             8,
-            9
+            8,
+            16
           ],
-          "texture": "#0"
+          "texture": "#blockbench_dispatch_terminal_gate"
         },
         "down": {
           "uv": [
-            0,
             0,
             8,
-            9
+            8,
+            16
           ],
-          "texture": "#0"
+          "texture": "#blockbench_dispatch_terminal_gate"
         }
       }
     },
     {
-      "name": "左进件导边",
-      "from": [
-        2,
-        2,
-        0.5
-      ],
-      "to": [
-        3.5,
-        11,
-        1.5
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            0,
-            0,
-            1.5,
-            9
-          ],
-          "texture": "#1"
-        },
-        "east": {
-          "uv": [
-            0,
-            0,
-            1,
-            9
-          ],
-          "texture": "#1"
-        },
-        "south": {
-          "uv": [
-            0,
-            0,
-            1.5,
-            9
-          ],
-          "texture": "#1"
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            1,
-            9
-          ],
-          "texture": "#1"
-        },
-        "up": {
-          "uv": [
-            0,
-            0,
-            1.5,
-            1
-          ],
-          "texture": "#1"
-        },
-        "down": {
-          "uv": [
-            0,
-            0,
-            1.5,
-            1
-          ],
-          "texture": "#1"
-        }
-      }
-    },
-    {
-      "name": "右进件导边",
-      "from": [
-        12.5,
-        2,
-        0.5
-      ],
-      "to": [
-        14,
-        11,
-        1.5
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            0,
-            0,
-            1.5,
-            9
-          ],
-          "texture": "#1"
-        },
-        "east": {
-          "uv": [
-            0,
-            0,
-            1,
-            9
-          ],
-          "texture": "#1"
-        },
-        "south": {
-          "uv": [
-            0,
-            0,
-            1.5,
-            9
-          ],
-          "texture": "#1"
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            1,
-            9
-          ],
-          "texture": "#1"
-        },
-        "up": {
-          "uv": [
-            0,
-            0,
-            1.5,
-            1
-          ],
-          "texture": "#1"
-        },
-        "down": {
-          "uv": [
-            0,
-            0,
-            1.5,
-            1
-          ],
-          "texture": "#1"
-        }
-      }
-    },
-    {
-      "name": "天线线圈",
+      "name": "beacon_mast__mast_core_upper",
       "from": [
         6,
-        17,
+        18,
         6
       ],
       "to": [
         10,
-        19,
+        20,
         10
       ],
       "faces": {
         "north": {
           "uv": [
-            0,
-            0,
-            4,
-            2
-          ],
-          "texture": "#1"
-        },
-        "east": {
-          "uv": [
-            0,
-            0,
-            4,
-            2
-          ],
-          "texture": "#1"
-        },
-        "south": {
-          "uv": [
-            0,
-            0,
-            4,
-            2
-          ],
-          "texture": "#1"
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            4,
-            2
-          ],
-          "texture": "#1"
-        },
-        "up": {
-          "uv": [
-            0,
-            0,
-            4,
-            4
-          ],
-          "texture": "#1"
-        },
-        "down": {
-          "uv": [
-            0,
-            0,
-            4,
-            4
-          ],
-          "texture": "#1"
-        }
-      }
-    },
-    {
-      "name": "发射翼横杆",
-      "from": [
-        4,
-        21,
-        7
-      ],
-      "to": [
-        12,
-        22,
-        9
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            0,
-            0,
             8,
-            1
-          ],
-          "texture": "#1"
-        },
-        "east": {
-          "uv": [
-            0,
-            0,
-            2,
-            1
-          ],
-          "texture": "#1"
-        },
-        "south": {
-          "uv": [
-            0,
-            0,
             8,
-            1
+            16,
+            16
           ],
-          "texture": "#1"
+          "texture": "#blockbench_dispatch_terminal_gate"
         },
-        "west": {
+        "east": {
           "uv": [
-            0,
-            0,
-            2,
-            1
-          ],
-          "texture": "#1"
-        },
-        "up": {
-          "uv": [
-            0,
-            0,
             8,
-            2
-          ],
-          "texture": "#1"
-        },
-        "down": {
-          "uv": [
-            0,
-            0,
             8,
-            2
+            16,
+            16
           ],
-          "texture": "#1"
+          "texture": "#blockbench_dispatch_terminal_gate"
+        },
+        "south": {
+          "uv": [
+            8,
+            8,
+            16,
+            16
+          ],
+          "texture": "#blockbench_dispatch_terminal_gate"
+        },
+        "west": {
+          "uv": [
+            8,
+            8,
+            16,
+            16
+          ],
+          "texture": "#blockbench_dispatch_terminal_gate"
+        },
+        "up": {
+          "uv": [
+            8,
+            8,
+            16,
+            16
+          ],
+          "texture": "#blockbench_dispatch_terminal_gate"
+        },
+        "down": {
+          "uv": [
+            8,
+            8,
+            16,
+            16
+          ],
+          "texture": "#blockbench_dispatch_terminal_gate"
         }
       }
     },
     {
-      "name": "左发射叉",
+      "name": "beacon_mast__beacon_cap",
       "from": [
-        4,
-        22,
-        7
+        5.5,
+        20,
+        5.5
       ],
       "to": [
-        5,
-        24,
-        9
+        10.5,
+        23,
+        10.5
       ],
       "faces": {
         "north": {
           "uv": [
-            0,
-            0,
-            1,
-            2
+            8,
+            8,
+            16,
+            16
           ],
-          "texture": "#1"
+          "texture": "#blockbench_dispatch_terminal_gate"
         },
         "east": {
           "uv": [
-            0,
-            0,
-            2,
-            2
+            8,
+            8,
+            16,
+            16
           ],
-          "texture": "#1"
+          "texture": "#blockbench_dispatch_terminal_gate"
         },
         "south": {
           "uv": [
-            0,
-            0,
-            1,
-            2
+            8,
+            8,
+            16,
+            16
           ],
-          "texture": "#1"
+          "texture": "#blockbench_dispatch_terminal_gate"
         },
         "west": {
           "uv": [
-            0,
-            0,
-            2,
-            2
+            8,
+            8,
+            16,
+            16
           ],
-          "texture": "#1"
+          "texture": "#blockbench_dispatch_terminal_gate"
         },
         "up": {
           "uv": [
-            0,
-            0,
-            1,
-            2
+            8,
+            8,
+            16,
+            16
           ],
-          "texture": "#1"
+          "texture": "#blockbench_dispatch_terminal_gate"
         },
         "down": {
           "uv": [
-            0,
-            0,
-            1,
-            2
+            8,
+            8,
+            16,
+            16
           ],
-          "texture": "#1"
-        }
-      }
-    },
-    {
-      "name": "右发射叉",
-      "from": [
-        11,
-        22,
-        7
-      ],
-      "to": [
-        12,
-        24,
-        9
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            0,
-            0,
-            1,
-            2
-          ],
-          "texture": "#1"
-        },
-        "east": {
-          "uv": [
-            0,
-            0,
-            2,
-            2
-          ],
-          "texture": "#1"
-        },
-        "south": {
-          "uv": [
-            0,
-            0,
-            1,
-            2
-          ],
-          "texture": "#1"
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            2,
-            2
-          ],
-          "texture": "#1"
-        },
-        "up": {
-          "uv": [
-            0,
-            0,
-            1,
-            2
-          ],
-          "texture": "#1"
-        },
-        "down": {
-          "uv": [
-            0,
-            0,
-            1,
-            2
-          ],
-          "texture": "#1"
-        }
-      }
-    },
-    {
-      "name": "天线发射晶体",
-      "from": [
-        7,
-        22,
-        7
-      ],
-      "to": [
-        9,
-        24,
-        9
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            0,
-            0,
-            2,
-            2
-          ],
-          "texture": "#2"
-        },
-        "east": {
-          "uv": [
-            0,
-            0,
-            2,
-            2
-          ],
-          "texture": "#2"
-        },
-        "south": {
-          "uv": [
-            0,
-            0,
-            2,
-            2
-          ],
-          "texture": "#2"
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            2,
-            2
-          ],
-          "texture": "#2"
-        },
-        "up": {
-          "uv": [
-            0,
-            0,
-            2,
-            2
-          ],
-          "texture": "#2"
-        },
-        "down": {
-          "uv": [
-            0,
-            0,
-            2,
-            2
-          ],
-          "texture": "#2"
-        }
-      }
-    },
-    {
-      "name": "进件口状态灯",
-      "from": [
-        5,
-        11.75,
-        0.75
-      ],
-      "to": [
-        11,
-        12.75,
-        1.25
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            0,
-            0,
-            6,
-            1
-          ],
-          "texture": "#2"
-        },
-        "east": {
-          "uv": [
-            0,
-            0,
-            0.5,
-            1
-          ],
-          "texture": "#2"
-        },
-        "south": {
-          "uv": [
-            0,
-            0,
-            6,
-            1
-          ],
-          "texture": "#2"
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            0.5,
-            1
-          ],
-          "texture": "#2"
-        },
-        "up": {
-          "uv": [
-            0,
-            0,
-            6,
-            0.5
-          ],
-          "texture": "#2"
-        },
-        "down": {
-          "uv": [
-            0,
-            0,
-            6,
-            0.5
-          ],
-          "texture": "#2"
+          "texture": "#blockbench_dispatch_terminal_gate"
         }
       }
     }
-  ],
-  "parent": "minecraft:block/block",
-  "ambientocclusion": false
+  ]
 }

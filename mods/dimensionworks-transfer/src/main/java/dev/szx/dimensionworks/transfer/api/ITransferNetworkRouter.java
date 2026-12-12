@@ -11,4 +11,6 @@ public interface ITransferNetworkRouter {
 
     void onDispatchClosed(ServerPlayer player);
 
+    void onTutorialPresentationComplete(ServerPlayer player);
+
 }

@@ -2,11 +2,6 @@ package dev.szx.dimensionworks.transfer;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import de.theidler.create_mobile_packages.items.mobile_packager.PackedPlayerState;
-import dev.szx.dimensionworks.cavefactory.blockentity.FactoryMachineBlockEntity;
-import dev.szx.dimensionworks.cavefactory.client.FactoryMachineScreen;
-import dev.szx.dimensionworks.cavefactory.logic.MachineType;
-import dev.szx.dimensionworks.cavefactory.menu.FactoryMachineMenu;
-import dev.szx.dimensionworks.cavefactory.registry.CFBlocks;
 import dev.szx.dimensionworks.magicegg.client.MagicEggScreen;
 import dev.szx.dimensionworks.mekstress.blockentity.MemoryDriveBlockEntity;
 import dev.szx.dimensionworks.mekstress.client.CloudDiskScreen;
@@ -60,7 +55,7 @@ import net.neoforged.neoforge.client.event.ScreenEvent;
 @EventBusSubscriber(modid = WDTransfer.MOD_ID, value = Dist.CLIENT)
 public final class CustomGuiClientCheck {
     private static final String[] SCREENS = {"dispatch", "caves", "topology", "controller", "memory-drive",
-        "cloud-disk", "transport", "magic-egg", "version-gate", "factory"};
+        "cloud-disk", "transport", "magic-egg", "version-gate"};
     private static int stage, ticks, backgrounds;
     private static long started;
     private static CompletableFuture<Void> work;
@@ -100,7 +95,7 @@ public final class CustomGuiClientCheck {
             }
             return;
         }
-        if (stage == 20) {
+        if (stage == SCREENS.length * 2) {
             traveller = mc.player.getUUID(); stage = 100; ticks = 0;
             server(mc, player -> {
                 try { DispatchLevel.getOrLoad(player.server, WDKeys.TRANSFER_LEVEL); }
@@ -142,7 +137,7 @@ public final class CustomGuiClientCheck {
                 stage = 109;
             }
         } else if (stage == 109) {
-            WDTransfer.LOGGER.info("CUSTOM_GUI_CLIENT_CHECK_PASS: ten screens; Esc close, re-entry, successful dispatch, inventory/source preservation");
+            WDTransfer.LOGGER.info("CUSTOM_GUI_CLIENT_CHECK_PASS: nine screens; Esc close, re-entry, successful dispatch, inventory/source preservation");
             stage = 120; mc.stop();
         }
     }
@@ -175,12 +170,6 @@ public final class CustomGuiClientCheck {
             case 7 -> MagicEggScreen.open(UUID.randomUUID(), List.of("minecraft:speed", "minecraft:poison", "minecraft:levitation"), false, List.of());
             case 8 -> mc.setScreen(new VersionMismatchScreen(new VersionCheck(VersionCheck.Status.TOO_OLD,
                 PackVersion.parse("0.3.52"), PackVersion.parse("0.4.0"), "")));
-            case 9 -> {
-                var block = CFBlocks.controller(MachineType.MAGNETIC).get();
-                var machine = (FactoryMachineBlockEntity) block.newBlockEntity(BlockPos.ZERO, block.defaultBlockState());
-                machine.setLevel(mc.level);
-                mc.setScreen(new FactoryMachineScreen(new FactoryMachineMenu(0, inv, machine), inv, title));
-            }
             default -> throw new AssertionError(index);
         }
     }

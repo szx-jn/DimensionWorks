@@ -1,13 +1,11 @@
 package dev.szx.dimensionworks.cavefactory.client;
 
 import dev.szx.dimensionworks.cavefactory.DimensionWorksCaveFactory;
-import dev.szx.dimensionworks.cavefactory.registry.CFMenus;
-import net.createmod.ponder.foundation.PonderIndex;
+import dev.szx.dimensionworks.cavefactory.logic.FactoryDimension;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 
 import java.util.Map;
 
@@ -32,20 +30,13 @@ public final class CaveFactoryClientEvents {
     private CaveFactoryClientEvents() {}
 
     @SubscribeEvent
-    public static void clientSetup(FMLClientSetupEvent event) {
-        event.enqueueWork(() -> PonderIndex.addPlugin(new CaveFactoryPonderPlugin()));
-    }    @SubscribeEvent
     public static void registerFluidExtensions(net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent event) {
-        for (var machine : dev.szx.dimensionworks.cavefactory.logic.MachineType.values()) {
+        for (var dimension : FactoryDimension.values()) {
             event.registerFluidType(new net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions() {
                 @Override public ResourceLocation getStillTexture() { return ResourceLocation.withDefaultNamespace("block/water_still"); }
                 @Override public ResourceLocation getFlowingTexture() { return ResourceLocation.withDefaultNamespace("block/water_flow"); }
-                @Override public int getTintColor() { return dev.szx.dimensionworks.cavefactory.registry.CFFluids.colorFor(machine); }
-            }, dev.szx.dimensionworks.cavefactory.registry.CFFluids.get(machine).type().get());
+                @Override public int getTintColor() { return dev.szx.dimensionworks.cavefactory.registry.CFFluids.colorFor(dimension); }
+            }, dev.szx.dimensionworks.cavefactory.registry.CFFluids.get(dimension).type().get());
         }
     }
-    @SubscribeEvent public static void registerScreens(net.neoforged.neoforge.client.event.RegisterMenuScreensEvent event) {
-        event.register(CFMenus.factoryMachine(), FactoryMachineScreen::new);
-    }
-
 }

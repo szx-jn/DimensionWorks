@@ -1,0 +1,46 @@
+{
+  "type": "create:mixing",
+  "ingredients": [
+    {
+      "item": "alexscaves:radrock"
+    },
+    {
+      "item": "alexscaves:radrock"
+    },
+    {
+      "item": "alexscaves:radrock"
+    },
+    {
+      "item": "alexscaves:radrock"
+    },
+    {
+      "item": "alexscaves:uranium_shard"
+    },
+    {
+      "item": "alexscaves:uranium_shard"
+    },
+    {
+      "item": "alexscaves:sulfur_dust"
+    },
+    {
+      "item": "alexscaves:sulfur_dust"
+    },
+    {
+      "type": "neoforge:single",
+      "fluid": "alexscaves:acid",
+      "amount": 250,
+      "nbt": {}
+    }
+  ],
+  "results": [
+    {
+      "id": "alexscaves:uranium_shard",
+      "count": 1
+    },
+    {
+      "id": "dimensionworks_cave_factory:radionuclide_slurry",
+      "amount": 250
+    }
+  ],
+  "heat_requirement": "heated"
+}

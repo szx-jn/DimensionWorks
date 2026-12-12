@@ -5,7 +5,6 @@ import dev.szx.dimensionworks.cavefactory.api.IFluidAmpoule;
 import dev.szx.dimensionworks.cavefactory.CaveFactoryConfig;
 import dev.szx.dimensionworks.cavefactory.logic.AmpouleState;
 import dev.szx.dimensionworks.cavefactory.logic.FactoryDimension;
-import dev.szx.dimensionworks.cavefactory.logic.MachineType;
 import dev.szx.dimensionworks.cavefactory.registry.CFDataComponents;
 import dev.szx.dimensionworks.cavefactory.registry.CFFluids;
 import dev.szx.dimensionworks.cavefactory.registry.CFItems;
@@ -104,9 +103,9 @@ public class FluidAmpouleItem extends Item implements IFluidAmpoule {
 
     public ItemStack residueFor(AmpouleState state) {
         String residue = state.originDimension();
-        for (MachineType machine : MachineType.values()) {
-            if (machine.dimension().dimensionId().equals(residue)) {
-                return new ItemStack(CFItems.residue(machine).get());
+        for (FactoryDimension dimension : FactoryDimension.values()) {
+            if (dimension.dimensionId().equals(residue)) {
+                return new ItemStack(CFItems.residue(dimension).get());
             }
         }
         return ItemStack.EMPTY;

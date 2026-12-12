@@ -1,11 +1,11 @@
 {
   "variants": {
     "axis=x": {
-      "model": "create:block/rotation_speed_controller/block",
+      "model": "dimensionworks_rpm_limit:block/advanced_speed_controller",
       "y": 90
     },
     "axis=z": {
-      "model": "create:block/rotation_speed_controller/block"
+      "model": "dimensionworks_rpm_limit:block/advanced_speed_controller"
     }
   }
 }

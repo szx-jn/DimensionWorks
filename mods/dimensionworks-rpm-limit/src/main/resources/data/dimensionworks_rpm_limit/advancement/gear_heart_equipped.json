@@ -1,0 +1,22 @@
+{
+  "display": {
+    "icon": {
+      "id": "kubejs:gear_heart"
+    },
+    "title": {
+      "translate": "advancement.dimensionworks_rpm_limit.gear_heart_equipped.title"
+    },
+    "description": {
+      "translate": "advancement.dimensionworks_rpm_limit.gear_heart_equipped.description"
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "gear_heart_equipped": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

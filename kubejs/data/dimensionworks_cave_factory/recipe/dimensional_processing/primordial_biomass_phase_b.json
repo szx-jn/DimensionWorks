@@ -1,0 +1,40 @@
+{
+  "type": "create:mixing",
+  "ingredients": [
+    {
+      "item": "alexscaves:tree_star"
+    },
+    {
+      "item": "alexscaves:tree_star"
+    },
+    {
+      "item": "alexscaves:pewen_sap"
+    },
+    {
+      "item": "alexscaves:pewen_sap"
+    },
+    {
+      "item": "alexscaves:pewen_sap"
+    },
+    {
+      "item": "alexscaves:pewen_sap"
+    },
+    {
+      "item": "minecraft:bone_meal"
+    },
+    {
+      "item": "minecraft:bone_meal"
+    }
+  ],
+  "results": [
+    {
+      "id": "alexscaves:tree_star",
+      "count": 1
+    },
+    {
+      "id": "dimensionworks_cave_factory:primordial_protoplasm",
+      "amount": 250
+    }
+  ],
+  "heat_requirement": "heated"
+}

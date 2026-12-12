@@ -21,8 +21,7 @@ sourceSets.test {
     compileClasspath += sourceSets.main.compileClasspath
     runtimeClasspath += sourceSets.main.runtimeClasspath + sourceSets.main.compileClasspath
 }
-
-ext.gameTestCount = project.hasProperty('crystalCheck') ? 17 : 12
+ext.gameTestCount = project.hasProperty('crystalCheck') ? 8 : 3
 apply from: rootProject.file('gradle/neoforge-gametest.gradle')
 
 // 按需验证实际 KubeJS 熔融材料脚本与客户端图集；这些检查类不会进入模组 JAR。
@@ -59,7 +58,7 @@ if (project.hasProperty('crystalCheck')) {
         from rootProject.file('kubejs/startup_scripts/molten_metals.js')
         into 'run-crystal-check/kubejs/startup_scripts'
     }
-    tasks.register('prepareFactoryDataCheck', Copy) {
+    tasks.register('prepareFactoryDataCheck', Sync) {
         from rootProject.file('kubejs/data/dimensionworks_cave_factory')
         into 'run-gametest/kubejs/data/dimensionworks_cave_factory'
     }
@@ -70,43 +69,6 @@ if (project.hasProperty('crystalCheck')) {
             def log = file('run-crystal-check/logs/latest.log').getText('UTF-8')
             if (!log.contains('SHARED CREATIVE TAB CHECK PASSED:') || !log.contains('CRYSTALLIZED FLUID CHECK PASSED:')) {
                 throw new GradleException('Actual crystallized fluid and shared creative tab checks did not complete')
-            }
-        }
-    }
-}
-
-if (project.hasProperty('caveServerDir')) {
-    if (!project.hasProperty('crystalCheck')) throw new GradleException('caveServerDir requires -PcrystalCheck')
-    def checkDirectory = file(project.property('caveServerDir'))
-    neoForge.runs {
-        caveServerCheck {
-            server()
-            sourceSet = sourceSets.crystalCheck
-            gameDirectory = checkDirectory
-            systemProperty 'dimensionworks.verifyCaveServer', 'true'
-            systemProperty 'dimensionworks.verifyCaveReload', project.hasProperty('caveReloadOnly').toString()
-            jvmArguments.addAll('-Xmx2G', '-XX:ActiveProcessorCount=2')
-            programArgument '--nogui'
-        }
-    }
-    def requireIsolatedWorld = {
-        def marker = new File(checkDirectory, 'dimensionworks-cave-check.marker')
-        if (!marker.isFile() || marker.getText('UTF-8').trim() != 'isolated-cave-check') {
-            throw new GradleException('Cave checks require an explicitly marked isolated world directory')
-        }
-    }
-    tasks.register('prepareCaveServerCheck', Copy) {
-        doFirst { requireIsolatedWorld() }
-        from(rootProject.file('kubejs/startup_scripts/molten_metals.js')) { into 'kubejs/startup_scripts' }
-        from(rootProject.file('kubejs/data/dimensionworks_cave_factory')) { into 'kubejs/data/dimensionworks_cave_factory' }
-        into checkDirectory
-    }
-    tasks.named('runCaveServerCheck') {
-        dependsOn 'prepareCaveServerCheck'
-        doFirst { requireIsolatedWorld() }
-        doLast {
-            if (!new File(checkDirectory, 'logs/latest.log').getText('UTF-8').contains(project.hasProperty('caveReloadOnly') ? 'CAVE RELOAD CHECK PASSED:' : 'CAVE SERVER CHECK PASSED:')) {
-                throw new GradleException('Actual cave server checks did not complete')
             }
         }
     }

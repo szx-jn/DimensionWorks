@@ -1,42 +1,1733 @@
 {
-  "parent": "minecraft:block/block",
+  "format_version": "26.3",
+  "credit": "Made with Blockbench",
   "textures": {
-    "particle": "dimensionworks_mek_stress:block/memory_drive_ddr3_side",
-    "front": "dimensionworks_mek_stress:block/memory_drive_ddr3_front",
-    "side": "dimensionworks_mek_stress:block/memory_drive_ddr3_side",
-    "top": "dimensionworks_mek_stress:block/memory_drive_ddr3_top",
-    "bottom": "dimensionworks_mek_stress:block/memory_drive_ddr3_bottom"
+    "blockbench_memory_drive_ddr3": "dimensionworks_mek_stress:block/blockbench_memory_drive_ddr3",
+    "particle": "dimensionworks_mek_stress:block/blockbench_memory_drive_ddr3"
   },
   "elements": [
     {
+      "name": "static_frame__left_rail",
       "from": [
-        0,
+        1,
+        1,
+        2
+      ],
+      "to": [
+        3,
+        15,
+        14
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        }
+      }
+    },
+    {
+      "name": "static_frame__right_rail",
+      "from": [
+        13,
+        1,
+        2
+      ],
+      "to": [
+        15,
+        15,
+        14
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        }
+      }
+    },
+    {
+      "name": "static_frame__front_top_rail",
+      "from": [
+        3,
+        14,
+        0
+      ],
+      "to": [
+        13,
+        16,
+        3
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            8,
+            8,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "east": {
+          "uv": [
+            0,
+            8,
+            8,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "south": {
+          "uv": [
+            0,
+            8,
+            8,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "west": {
+          "uv": [
+            0,
+            8,
+            8,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "up": {
+          "uv": [
+            0,
+            8,
+            8,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "down": {
+          "uv": [
+            0,
+            8,
+            8,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        }
+      }
+    },
+    {
+      "name": "static_frame__front_bottom_rail",
+      "from": [
+        3,
         0,
         0
       ],
       "to": [
-        16,
+        13,
+        2,
+        3
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            8,
+            8,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "east": {
+          "uv": [
+            0,
+            8,
+            8,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "south": {
+          "uv": [
+            0,
+            8,
+            8,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "west": {
+          "uv": [
+            0,
+            8,
+            8,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "up": {
+          "uv": [
+            0,
+            8,
+            8,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "down": {
+          "uv": [
+            0,
+            8,
+            8,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        }
+      }
+    },
+    {
+      "name": "static_frame__rear_top_rail",
+      "from": [
+        3,
+        14,
+        13
+      ],
+      "to": [
+        13,
         16,
         16
       ],
       "faces": {
         "north": {
-          "texture": "#front"
-        },
-        "south": {
-          "texture": "#side"
+          "uv": [
+            8,
+            0,
+            16,
+            8
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
         },
         "east": {
-          "texture": "#side"
+          "uv": [
+            8,
+            0,
+            16,
+            8
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "south": {
+          "uv": [
+            8,
+            0,
+            16,
+            8
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
         },
         "west": {
-          "texture": "#side"
+          "uv": [
+            8,
+            0,
+            16,
+            8
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
         },
         "up": {
-          "texture": "#top"
+          "uv": [
+            8,
+            0,
+            16,
+            8
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
         },
         "down": {
-          "texture": "#bottom"
+          "uv": [
+            8,
+            0,
+            16,
+            8
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        }
+      }
+    },
+    {
+      "name": "static_frame__rear_bottom_rail",
+      "from": [
+        3,
+        0,
+        13
+      ],
+      "to": [
+        13,
+        2,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8,
+            0,
+            16,
+            8
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "east": {
+          "uv": [
+            8,
+            0,
+            16,
+            8
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "south": {
+          "uv": [
+            8,
+            0,
+            16,
+            8
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "west": {
+          "uv": [
+            8,
+            0,
+            16,
+            8
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "up": {
+          "uv": [
+            8,
+            0,
+            16,
+            8
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "down": {
+          "uv": [
+            8,
+            0,
+            16,
+            8
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        }
+      }
+    },
+    {
+      "name": "static_frame__backplane_left",
+      "from": [
+        3,
+        2,
+        14
+      ],
+      "to": [
+        7,
+        14,
+        15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        }
+      }
+    },
+    {
+      "name": "static_frame__backplane_right",
+      "from": [
+        9,
+        2,
+        14
+      ],
+      "to": [
+        13,
+        14,
+        15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        }
+      }
+    },
+    {
+      "name": "card_guide_left__guide",
+      "from": [
+        3,
+        2,
+        3
+      ],
+      "to": [
+        4,
+        14,
+        12
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8,
+            0,
+            16,
+            8
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "east": {
+          "uv": [
+            8,
+            0,
+            16,
+            8
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "south": {
+          "uv": [
+            8,
+            0,
+            16,
+            8
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "west": {
+          "uv": [
+            8,
+            0,
+            16,
+            8
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "up": {
+          "uv": [
+            8,
+            0,
+            16,
+            8
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "down": {
+          "uv": [
+            8,
+            0,
+            16,
+            8
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        }
+      }
+    },
+    {
+      "name": "card_guide_right__guide",
+      "from": [
+        12,
+        2,
+        3
+      ],
+      "to": [
+        13,
+        14,
+        12
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8,
+            0,
+            16,
+            8
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "east": {
+          "uv": [
+            8,
+            0,
+            16,
+            8
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "south": {
+          "uv": [
+            8,
+            0,
+            16,
+            8
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "west": {
+          "uv": [
+            8,
+            0,
+            16,
+            8
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "up": {
+          "uv": [
+            8,
+            0,
+            16,
+            8
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "down": {
+          "uv": [
+            8,
+            0,
+            16,
+            8
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        }
+      }
+    },
+    {
+      "name": "network_backplane__connector_left",
+      "from": [
+        0,
+        7,
+        14
+      ],
+      "to": [
+        3,
+        9,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8,
+            8,
+            16,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "east": {
+          "uv": [
+            8,
+            8,
+            16,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "south": {
+          "uv": [
+            8,
+            8,
+            16,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "west": {
+          "uv": [
+            8,
+            8,
+            16,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "up": {
+          "uv": [
+            8,
+            8,
+            16,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "down": {
+          "uv": [
+            8,
+            8,
+            16,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        }
+      }
+    },
+    {
+      "name": "network_backplane__connector_right",
+      "from": [
+        13,
+        7,
+        14
+      ],
+      "to": [
+        16,
+        9,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8,
+            8,
+            16,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "east": {
+          "uv": [
+            8,
+            8,
+            16,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "south": {
+          "uv": [
+            8,
+            8,
+            16,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "west": {
+          "uv": [
+            8,
+            8,
+            16,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "up": {
+          "uv": [
+            8,
+            8,
+            16,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "down": {
+          "uv": [
+            8,
+            8,
+            16,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        }
+      }
+    },
+    {
+      "name": "network_backplane__bus",
+      "from": [
+        4,
+        7,
+        13
+      ],
+      "to": [
+        12,
+        9,
+        14
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            8,
+            8,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "east": {
+          "uv": [
+            0,
+            8,
+            8,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "south": {
+          "uv": [
+            0,
+            8,
+            8,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "west": {
+          "uv": [
+            0,
+            8,
+            8,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "up": {
+          "uv": [
+            0,
+            8,
+            8,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "down": {
+          "uv": [
+            0,
+            8,
+            8,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        }
+      }
+    },
+    {
+      "name": "card_bank_1__caddy_shell",
+      "from": [
+        4,
+        3,
+        3
+      ],
+      "to": [
+        12,
+        5.786666666666667,
+        10
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        }
+      }
+    },
+    {
+      "name": "card_bank_1__front_lip",
+      "from": [
+        4,
+        3,
+        1.5
+      ],
+      "to": [
+        12,
+        5.786666666666667,
+        2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            8,
+            8,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "east": {
+          "uv": [
+            0,
+            8,
+            8,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "south": {
+          "uv": [
+            0,
+            8,
+            8,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "west": {
+          "uv": [
+            0,
+            8,
+            8,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "up": {
+          "uv": [
+            0,
+            8,
+            8,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "down": {
+          "uv": [
+            0,
+            8,
+            8,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        }
+      }
+    },
+    {
+      "name": "card_bank_1__eject_button",
+      "from": [
+        7.2,
+        4.1433333333333335,
+        1
+      ],
+      "to": [
+        8.8,
+        4.6433333333333335,
+        1.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8,
+            8,
+            16,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "east": {
+          "uv": [
+            8,
+            8,
+            16,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "south": {
+          "uv": [
+            8,
+            8,
+            16,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "west": {
+          "uv": [
+            8,
+            8,
+            16,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "up": {
+          "uv": [
+            8,
+            8,
+            16,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "down": {
+          "uv": [
+            8,
+            8,
+            16,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        }
+      }
+    },
+    {
+      "name": "card_bank_1__card_window",
+      "from": [
+        5,
+        3.18,
+        0.8
+      ],
+      "to": [
+        11,
+        5.606666666666667,
+        1
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8,
+            8,
+            16,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "east": {
+          "uv": [
+            0,
+            8,
+            8,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "south": {
+          "uv": [
+            0,
+            8,
+            8,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "west": {
+          "uv": [
+            0,
+            8,
+            8,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "up": {
+          "uv": [
+            0,
+            8,
+            8,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "down": {
+          "uv": [
+            0,
+            8,
+            8,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        }
+      }
+    },
+    {
+      "name": "card_bank_2__caddy_shell",
+      "from": [
+        4,
+        6.1066666666666665,
+        3
+      ],
+      "to": [
+        12,
+        8.893333333333333,
+        10
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        }
+      }
+    },
+    {
+      "name": "card_bank_2__front_lip",
+      "from": [
+        4,
+        6.1066666666666665,
+        1.5
+      ],
+      "to": [
+        12,
+        8.893333333333333,
+        2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            8,
+            8,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "east": {
+          "uv": [
+            0,
+            8,
+            8,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "south": {
+          "uv": [
+            0,
+            8,
+            8,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "west": {
+          "uv": [
+            0,
+            8,
+            8,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "up": {
+          "uv": [
+            0,
+            8,
+            8,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "down": {
+          "uv": [
+            0,
+            8,
+            8,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        }
+      }
+    },
+    {
+      "name": "card_bank_2__eject_button",
+      "from": [
+        7.2,
+        7.25,
+        1
+      ],
+      "to": [
+        8.8,
+        7.75,
+        1.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8,
+            8,
+            16,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "east": {
+          "uv": [
+            8,
+            8,
+            16,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "south": {
+          "uv": [
+            8,
+            8,
+            16,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "west": {
+          "uv": [
+            8,
+            8,
+            16,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "up": {
+          "uv": [
+            8,
+            8,
+            16,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "down": {
+          "uv": [
+            8,
+            8,
+            16,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        }
+      }
+    },
+    {
+      "name": "card_bank_2__card_window",
+      "from": [
+        5,
+        6.286666666666666,
+        0.8
+      ],
+      "to": [
+        11,
+        8.713333333333333,
+        1
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8,
+            8,
+            16,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "east": {
+          "uv": [
+            0,
+            8,
+            8,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "south": {
+          "uv": [
+            0,
+            8,
+            8,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "west": {
+          "uv": [
+            0,
+            8,
+            8,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "up": {
+          "uv": [
+            0,
+            8,
+            8,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "down": {
+          "uv": [
+            0,
+            8,
+            8,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        }
+      }
+    },
+    {
+      "name": "card_bank_3__caddy_shell",
+      "from": [
+        4,
+        9.213333333333333,
+        3
+      ],
+      "to": [
+        12,
+        12,
+        10
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        }
+      }
+    },
+    {
+      "name": "card_bank_3__front_lip",
+      "from": [
+        4,
+        9.213333333333333,
+        1.5
+      ],
+      "to": [
+        12,
+        12,
+        2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            8,
+            8,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "east": {
+          "uv": [
+            0,
+            8,
+            8,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "south": {
+          "uv": [
+            0,
+            8,
+            8,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "west": {
+          "uv": [
+            0,
+            8,
+            8,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "up": {
+          "uv": [
+            0,
+            8,
+            8,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "down": {
+          "uv": [
+            0,
+            8,
+            8,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        }
+      }
+    },
+    {
+      "name": "card_bank_3__eject_button",
+      "from": [
+        7.2,
+        10.356666666666666,
+        1
+      ],
+      "to": [
+        8.8,
+        10.856666666666666,
+        1.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8,
+            8,
+            16,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "east": {
+          "uv": [
+            8,
+            8,
+            16,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "south": {
+          "uv": [
+            8,
+            8,
+            16,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "west": {
+          "uv": [
+            8,
+            8,
+            16,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "up": {
+          "uv": [
+            8,
+            8,
+            16,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "down": {
+          "uv": [
+            8,
+            8,
+            16,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        }
+      }
+    },
+    {
+      "name": "card_bank_3__card_window",
+      "from": [
+        5,
+        9.393333333333333,
+        0.8
+      ],
+      "to": [
+        11,
+        11.82,
+        1
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8,
+            8,
+            16,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "east": {
+          "uv": [
+            0,
+            8,
+            8,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "south": {
+          "uv": [
+            0,
+            8,
+            8,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "west": {
+          "uv": [
+            0,
+            8,
+            8,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "up": {
+          "uv": [
+            0,
+            8,
+            8,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
+        },
+        "down": {
+          "uv": [
+            0,
+            8,
+            8,
+            16
+          ],
+          "texture": "#blockbench_memory_drive_ddr3"
         }
       }
     }

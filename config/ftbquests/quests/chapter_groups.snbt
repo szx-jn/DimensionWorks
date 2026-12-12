@@ -1,3 +1,6 @@
 {
-	chapter_groups: [{ id: "7548F9E1983F8BC3", title: "机械动力" }]
+	chapter_groups: [
+		{ id: "BB4FCFD6681C970D", title: "齿轮之心主线" }
+		{ id: "7548F9E1983F8BC3", title: "机械动力" }
+	]
 }

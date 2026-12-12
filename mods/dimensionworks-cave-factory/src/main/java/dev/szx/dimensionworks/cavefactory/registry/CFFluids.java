@@ -1,7 +1,7 @@
 package dev.szx.dimensionworks.cavefactory.registry;
 
 import dev.szx.dimensionworks.cavefactory.DimensionWorksCaveFactory;
-import dev.szx.dimensionworks.cavefactory.logic.MachineType;
+import dev.szx.dimensionworks.cavefactory.logic.FactoryDimension;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -14,14 +14,14 @@ import java.util.Map;
 
 public final class CFFluids {
     public record FluidEntry(
-        MachineType machine,
+        FactoryDimension dimension,
         DeferredHolder<FluidType, FluidType> type,
         DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Source> still,
         DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Flowing> flowing,
         DeferredHolder<net.minecraft.world.level.block.Block, LiquidBlock> block
     ) {}
 
-    private static final Map<MachineType, FluidEntry> BY_MACHINE = new EnumMap<>(MachineType.class);
+    private static final Map<FactoryDimension, FluidEntry> BY_DIMENSION = new EnumMap<>(FactoryDimension.class);
     private static boolean registered;
 
     private CFFluids() {}
@@ -31,20 +31,20 @@ public final class CFFluids {
             return;
         }
         registered = true;
-        for (MachineType machine : MachineType.values()) {
-            registerFluid(machine, colorFor(machine));
+        for (FactoryDimension dimension : FactoryDimension.values()) {
+            registerFluid(dimension);
         }
     }
 
-    public static FluidEntry get(MachineType machine) {
-        return BY_MACHINE.get(machine);
+    public static FluidEntry get(FactoryDimension dimension) {
+        return BY_DIMENSION.get(dimension);
     }
 
     public static boolean isFactoryFluid(net.neoforged.neoforge.fluids.FluidStack stack) {
         if (stack.isEmpty()) {
             return false;
         }
-        for (FluidEntry entry : BY_MACHINE.values()) {
+        for (FluidEntry entry : BY_DIMENSION.values()) {
             if (stack.getFluid() == entry.still().get() || stack.getFluid() == entry.flowing().get()) {
                 return true;
             }
@@ -52,8 +52,8 @@ public final class CFFluids {
         return false;
     }
 
-    private static void registerFluid(MachineType machine, int color) {
-        String id = machine.fluidId();
+    private static void registerFluid(FactoryDimension dimension) {
+        String id = dimension.fluidId();
         DeferredHolder<FluidType, FluidType> type = DimensionWorksCaveFactory.CFRegistry.FLUID_TYPES.register(
             id,
             () -> new FluidType(FluidType.Properties.create()
@@ -65,13 +65,13 @@ public final class CFFluids {
         DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Source> still =
             DimensionWorksCaveFactory.CFRegistry.FLUIDS.register(
                 id,
-                () -> new BaseFlowingFluid.Source(properties(machine))
+                () -> new BaseFlowingFluid.Source(properties(dimension))
             );
 
         DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Flowing> flowing =
             DimensionWorksCaveFactory.CFRegistry.FLUIDS.register(
                 id + "_flowing",
-                () -> new BaseFlowingFluid.Flowing(properties(machine))
+                () -> new BaseFlowingFluid.Flowing(properties(dimension))
             );
 
         DeferredHolder<net.minecraft.world.level.block.Block, LiquidBlock> block =
@@ -80,25 +80,18 @@ public final class CFFluids {
                 () -> new LiquidBlock(still.get(), BlockBehaviour.Properties.ofFullCopy(Blocks.WATER).noLootTable())
             );
 
-        BY_MACHINE.put(machine, new FluidEntry(machine, type, still, flowing, block));
+        BY_DIMENSION.put(dimension, new FluidEntry(dimension, type, still, flowing, block));
     }
 
-    private static BaseFlowingFluid.Properties properties(MachineType machine) {
+    private static BaseFlowingFluid.Properties properties(FactoryDimension dimension) {
         return new BaseFlowingFluid.Properties(
-            () -> BY_MACHINE.get(machine).type().get(),
-            () -> BY_MACHINE.get(machine).still().get(),
-            () -> BY_MACHINE.get(machine).flowing().get()
-        ).block(() -> BY_MACHINE.get(machine).block().get());
+            () -> BY_DIMENSION.get(dimension).type().get(),
+            () -> BY_DIMENSION.get(dimension).still().get(),
+            () -> BY_DIMENSION.get(dimension).flowing().get()
+        ).block(() -> BY_DIMENSION.get(dimension).block().get());
     }
 
-    public static int colorFor(MachineType machine) {
-        return switch (machine) {
-            case MAGNETIC -> 0xFFE85D5D;
-            case PRIMORDIAL -> 0xFF6FAE4B;
-            case TOXIC -> 0xFF9EDB43;
-            case ABYSSAL -> 0xFF2B8CB8;
-            case FORLORN -> 0xFF6D4A8C;
-            case CANDY -> 0xFFF07AB4;
-        };
+    public static int colorFor(FactoryDimension dimension) {
+        return dimension.fluidColor();
     }
 }

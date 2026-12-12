@@ -1,5 +1,6 @@
 package dev.szx.dimensionworks.cavefactory;
 
+import com.simibubi.create.AllRecipeTypes;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -112,17 +113,35 @@ public final class CrystallizedFluidGameTests {
     }
 
     @GameTest(template = "empty_9x9x9")
-    public static void authoredFactoryRecipesLoadWithOriginalOutputs(GameTestHelper helper) {
+    public static void dimensionalProcessingLoadsAsCreateMixing(GameTestHelper helper) {
         var manager = helper.getLevel().getRecipeManager();
-        var types = dev.szx.dimensionworks.cavefactory.registry.CFRecipes.class;
-        var stabilizations = manager.getAllRecipesFor(dev.szx.dimensionworks.cavefactory.registry.CFRecipes.FLUID_STABILIZATION_TYPE.get());
-        helper.assertTrue(stabilizations.size() == 6, "Six authored stabilization recipes must load");
-        for (var holder : stabilizations) helper.assertTrue(holder.value().inputAmount() == 1000 && holder.value().result().getCount() == 1, "Original 4:1 stabilization output changed");
-        helper.assertTrue(manager.getAllRecipesFor(dev.szx.dimensionworks.cavefactory.registry.CFRecipes.CAVE_PROCESSING_TYPE.get()).size() == 2, "Both abyssal phase recipes must load");
-        helper.assertTrue(manager.getAllRecipesFor(dev.szx.dimensionworks.cavefactory.registry.CFRecipes.MODULE_RECIPE_RULE_TYPE.get()).size() == 1, "Original module mapping must load");
-        for (String item : java.util.List.of("phase_converter", "pressure_buffer", "abyssal_pressure_tower", "fluid_stabilizer", "factory_casing", "fluid_ampoule", "factory_port")) {
-            helper.assertTrue(manager.byKey(ResourceLocation.fromNamespaceAndPath("dimensionworks_cave_factory", "survival/" + item)).isPresent(), "Survival crafting recipe missing: " + item);
+        List<String> recipes = List.of(
+            "abyssal_pressure_phase_a", "abyssal_pressure_phase_b",
+            "candy_crystal_phase_a", "candy_crystal_phase_b",
+            "forlorn_umbral_phase_a", "forlorn_umbral_phase_b",
+            "magnetic_polarity_phase_a", "magnetic_polarity_phase_b",
+            "primordial_biomass_phase_a", "primordial_biomass_phase_b",
+            "toxic_decay_phase_a", "toxic_decay_phase_b",
+            "crystal_matrix", "decay_matrix", "genesis_matrix",
+            "polarity_matrix", "pressure_matrix", "umbral_matrix"
+        );
+        for (String recipePath : recipes) {
+            var holder = manager.byKey(ResourceLocation.fromNamespaceAndPath(
+                "dimensionworks_cave_factory", "dimensional_processing/" + recipePath));
+            helper.assertTrue(holder.isPresent(), "Dimensional Create recipe did not load: " + recipePath);
+            helper.assertTrue(holder.get().value().getType() == AllRecipeTypes.MIXING.getType(),
+                "Dimensional recipe is not native Create mixing: " + recipePath);
         }
+        for (String block : List.of("factory_casing", "factory_port", "fluid_stabilizer",
+            "polarity_smelter", "primordial_bioreactor", "isotope_decay_furnace",
+            "abyssal_pressure_tower", "umbral_resonator", "candy_crystallizer")) {
+            helper.assertTrue(manager.byKey(ResourceLocation.fromNamespaceAndPath(
+                "dimensionworks_cave_factory", "survival/" + block)).isEmpty(),
+                "Obsolete factory block recipe remains: " + block);
+        }
+        helper.assertTrue(manager.getAllRecipesFor(
+            dev.szx.dimensionworks.cavefactory.registry.CFRecipes.MODULE_RECIPE_RULE_TYPE.get()).size() == 1,
+            "Create module mapping did not load");
         helper.succeed();
     }
 

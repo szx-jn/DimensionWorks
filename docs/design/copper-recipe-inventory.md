@@ -579,7 +579,6 @@
 | `dimensionworks_cave_factory:self_propagation/basic_minerals/tin/mechanical_growth` | `create:compacting` | 粗锡 (mekanism:raw_tin) + 圆石 (minecraft:cobblestone) + 圆石 (minecraft:cobblestone) + 沙砾 (minecraft:gravel) + 铜锭 (minecraft:copper_ingot) → 2 × 粗锡 (mekanism:raw_tin) | ；KubeJS脚本定义 |
 | `dimensionworks_cave_factory:self_propagation/basic_minerals/osmium/mekanism_combining` | `mekanism:combining` | 粗锇 (mekanism:raw_osmium) + 2 × 黄铜锭 (create:brass_ingot) → 2 × 粗锇 (mekanism:raw_osmium) | ；KubeJS脚本定义 |
 | `dimensionworks_cave_factory:self_propagation/basic_minerals/zinc/mekanism_combining` | `mekanism:combining` | 粗锌 (create:raw_zinc) + 2 × 黄铜锭 (create:brass_ingot) → 2 × 粗锌 (create:raw_zinc) | ；KubeJS脚本定义 |
-| `dimensionworks_cave_factory:survival/factory_casing` | `minecraft:crafting_shaped` | 4 × 工业铁块 (create:industrial_iron_block) + 4 × 黄铜机壳 (create:brass_casing) + 传动杆 (create:shaft) → 8 × 工厂机壳 (dimensionworks_cave_factory:factory_casing) | ；静态启用 |
 
 ### farmersdelight
 

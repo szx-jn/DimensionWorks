@@ -1,4 +1,6 @@
 {
+  "advancement.dimensionworks_rpm_limit.gear_heart_equipped.title": "A Pulse in the Inventory",
+  "advancement.dimensionworks_rpm_limit.gear_heart_equipped.description": "The damaged Gear Heart has synchronized with its bearer.",
   "create.gui.stressometer.overspeed_batch": "Overspeed batch x%s",
   "create.gui.stressometer.network_rpm_limit": "Network RPM limit: %s RPM",
   "block.dimensionworks_rpm_limit.advanced_speed_controller": "Advanced Rotation Speed Controller",

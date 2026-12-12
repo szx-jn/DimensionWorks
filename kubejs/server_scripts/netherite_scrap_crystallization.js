@@ -8,6 +8,7 @@ ServerEvents.recipes(event => {
     [
       Fluid.of('mekanism:sulfuric_acid', 250),
       Fluid.of('mekanism:sulfur_dioxide', 250),
+      'minecraft:blaze_powder',
       'minecraft:iron_ingot',
       'minecraft:gold_ingot',
       'minecraft:copper_ingot',

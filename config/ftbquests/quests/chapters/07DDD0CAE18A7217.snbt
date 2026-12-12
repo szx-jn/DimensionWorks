@@ -2,14 +2,30 @@
 	default_hide_dependency_lines: false
 	default_quest_shape: ""
 	filename: "07DDD0CAE18A7217"
-	group: ""
+	group: "BB4FCFD6681C970D"
 	icon: "kubejs:gear_heart_enchanted"
 	id: "07DDD0CAE18A7217"
 	order_index: 1
+	images: [
+		{
+			alpha: 95
+			height: 5.25d
+			id: "D8C16F67D7700F3B"
+			image: "kubejs:textures/gui/quests/gear_heart_route.png"
+			order: -20
+			position_locked: true
+			rotation: 0.0d
+			width: 18.0d
+			x: -1.0d
+			y: -2.0d
+		}
+	]
 	quest_links: [ ]
 	quests: [
 		{
 			id: "40917E4DCDE7F6E5"
+			description: ["你并未得到解释，只是在出生时带着一颗持续搏动的破损核心。档案里没有天地异变的结论；先从能看见的机器、物料和限制开始。"]
+			title: "异响随身"
 			rewards: [{
 				id: "4674506C79D3DB79"
 				type: "xp_levels"
@@ -18,8 +34,9 @@
 			subtitle: "伴随着你诞生这个世界"
 			tasks: [{
 				id: "19A5AAF6786B4DA0"
-				item: "kubejs:gear_heart"
-				type: "item"
+				advancement: "dimensionworks_rpm_limit:gear_heart_equipped"
+				criterion: "gear_heart_equipped"
+				type: "advancement"
 			}]
 			x: 0.0d
 			y: 0.0d
@@ -28,6 +45,7 @@
 			dependencies: ["40917E4DCDE7F6E5"]
 			hide_dependency_lines: false
 			id: "C405363F17B9E624"
+			description: ["用六种金属样本和逐步执行的机械工序，让停摆的转子重新建立连续脉冲。最终芯片必须来自序列装配线，而不是直接手工合成。"]
 				subtitle: "初始转速上限 256 RPM；重构后 1,682 RPM，攻击力 1.14×，最大生命值 +1.5 颗心"
 			tasks: [{
 				id: "5BE1924C8B650807"
@@ -42,6 +60,7 @@
 			dependencies: ["C405363F17B9E624"]
 			hide_dependency_lines: false
 			id: "8E1C4BA4D5D33391"
+			description: ["先将中压结晶、精密机构、控制电路与铁/黄铜板在 Create 压制盆中复合。应力缓冲回路恢复后，齿轮之心重新识别旧中继环；首次钥匙演出会说明它是检修凭证，环体锚定在 Y=200 相位层。"]
 				subtitle: "解除 Create 容量额度；转速上限 3,109 RPM，攻击力 1.29×，最大生命值 +3 颗心"
 			tasks: [{
 				id: "062074DDA749C95D"
@@ -53,9 +72,10 @@
 			y: 0.0d
 		}
 		{
-			dependencies: ["8E1C4BA4D5D33391"]
+			dependencies: ["8E1C4BA4D5D33391", "78B3AE9CA6F65985"]
 			hide_dependency_lines: false
 			id: "755C22E10F4965B3"
+			description: ["使用 Create 加热搅拌配方处理磁场样本并产出极化流体，再加工成极性基质并送入 Mekanism 富集工序。任务检查基质物品，不代表系统测量了整条产线的长期吞吐。"]
 				subtitle: "解除矿物处理次数额度；转速上限 4,535 RPM，攻击力 1.43×，最大生命值 +4.5 颗心"
 			tasks: [{
 				id: "5B04C74795E0C209"
@@ -67,9 +87,10 @@
 			y: 0.0d
 		}
 		{
-			dependencies: ["755C22E10F4965B3"]
+			dependencies: ["755C22E10F4965B3", "3641F69A51EF98C3", "36894015B904E83C"]
 			hide_dependency_lines: false
 			id: "DF25F0301998CAA9"
+			description: ["把原始生态生物质与毒化核素残渣工序纳入同一张可调度计划。AE2 负责计划和供料，Create 负责大型机械装配；各自基础操作不是本阶段的考核目标。"]
 				subtitle: "解除 AE2 自动合成并发额度；转速上限 5,961 RPM，攻击力 1.57×，最大生命值 +6 颗心"
 			tasks: [{
 				id: "1F7D253008B0A3FF"
@@ -81,9 +102,10 @@
 			y: 0.0d
 		}
 		{
-			dependencies: ["DF25F0301998CAA9"]
+			dependencies: ["DF25F0301998CAA9", "E555B2413B81D350", "723024829B6A4C55", "C8F3D181D6410909"]
 			hide_dependency_lines: false
 			id: "A565E569C5BD20F6"
+			description: ["让渊压萃取、暗相凝练和暮色弹跳封带跨越物料、流体与动力边界，并接入个人物流网络。中转领地是发运空间，不是离线生产区。"]
 				subtitle: "跨工序额度提高到 128 件/秒；转速上限 7,387 RPM，攻击力 1.71×，最大生命值 +7.5 颗心"
 			tasks: [{
 				id: "8C303BA45C85A140"
@@ -95,9 +117,10 @@
 			y: 0.0d
 		}
 		{
-			dependencies: ["A565E569C5BD20F6"]
+			dependencies: ["A565E569C5BD20F6", "EB480B782132A2FB"]
 			hide_dependency_lines: false
 			id: "328F8A40F4E27C24"
+			description: ["把糖晶基质接进已有 ME 与 Mek 供能链。有效设计应在已加载区块内分配机器、输入缓存和输出缓存；不得依赖区块加载器或后台扫描。"]
 				subtitle: "活跃机器额度提高到 64 台；转速上限 8,814 RPM，攻击力 1.86×，最大生命值 +9 颗心"
 			tasks: [{
 				id: "ABB6D2C279CD0038"
@@ -109,9 +132,10 @@
 			y: 0.0d
 		}
 		{
-			dependencies: ["328F8A40F4E27C24"]
+			dependencies: ["328F8A40F4E27C24", "D8D67A3ABC4FF3A2", "78B3AE9CA6F65985", "3641F69A51EF98C3", "36894015B904E83C", "E555B2413B81D350", "723024829B6A4C55", "EB480B782132A2FB", "5F7D13E684C20A96", "4C2D92417F558B73"]
 			hide_dependency_lines: false
 			id: "F3B1FB5F0660503A"
+			description: ["先完成六把洞穴钥匙在棱彩深渊的汇流校准，再用五乘五机械合成汇总六种洞穴稳定基质、下界热化学混合料、末界相位晶格、AE2 处理器、DDR3 记忆介质、Mekanism 原子合金和 Draconic Evolution 反应堆部件。配方不要求任何 Boss 掉落。"]
 				subtitle: "全链释限；转速上限 10,240 RPM，攻击力 2×，最大生命值 20 颗心，交互距离 +10 格，急迫 V，夜视 I"
 			tasks: [{
 				id: "9075638FD7367C89"

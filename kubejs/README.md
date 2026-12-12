@@ -60,6 +60,7 @@
 `kubejs:gear_heart` 本身就是带工业瓶颈的物品，不需要手动设置 `CustomModelData`；物品说明会直接列出当前七条工业瓶颈，已破除项在原位置改为绿色效果。
 `kubejs:gear_heart_enchanted` 为全链齿轮之心。`kubejs:gear_heart_repair_fragment_1` 至 `_7` 对应七个固定配方，
 右键已装备的齿轮之心必须按 1 到 7 的顺序使用重构芯片；每次重构同时线性提升 RPM 与攻击力，并增加最大生命值（前六次每次 +1.5 颗心，最后一次 +1 颗心）。
+`kubejs:end_phase_lattice` 由末地石、AE2 末影粉和高压结晶加热混合，用于第七芯片；`server_scripts/prismatic_depths_key.js` 将棱彩深渊钥匙改为六洞穴钥匙、高压结晶与岩浆膏的 Create 机械合成。配方、维度职责、任务依赖和最终占位终点说明见[齿轮之心重构主线](../docs/gameplay/gear-heart-mainline.md)。任务只要求合成 Prismatic 钥匙并实际进入该维度；自定义 `the end` 与其 Boss 尚未实现。
 
 `data/curios/` 新增专属 `gear_heart` 槽，只接受齿轮之心；装备后由 RPM Limit 模组拦截
 手动取下并设为死亡保留。齿轮之心不可摘除，初始提供交互距离 +3 格、急迫 II、夜视 I；每次重构使交互距离再增加 1 格（满级 +10），急迫在第 2、4、7 次重构分别提升至 III、IV、V，夜视始终为 I。攻击力与最大生命值按七阶段重构成长。
@@ -71,12 +72,12 @@
 
 ## 洞穴维度工厂数据
 
-`data/dimensionworks_cave_factory/recipe/survival/` 提供渊海端生存获得链；`recipe/cave_processing/`、`recipe/fluid_stabilization/` 和 `recipe/module_recipe_rule/` 分别承载签名机加工、稳定化与机制模块映射。
+`data/dimensionworks_cave_factory/recipe/dimensional_processing/` 使用 Create 原生 `create:mixing` 配方处理六维样本、产出特征流体并将流体转成稳定基质；`recipe/module_recipe_rule/` 映射 Create 相位转换模块的增产配方。
 `data/ae2/recipe/network/cells/` 把渊压基质接入 128³ 空间存储元件配方。
 
 ## 洞穴基础产物自增殖
 
-`server_scripts/cave_self_propagation.js` 为六维共 18 项基础产物各提供一条 Create 主链和一条残渣备链，不依赖洞穴工厂签名机。
+`server_scripts/cave_self_propagation.js` 为六维共 18 项基础产物各提供一条 Create 主链和一条残渣备链，不依赖自制维度加工方块。
 
 - 主链：`dimensionworks_cave_factory:self_propagation/<dimension>/<target>_primary`
 - 备链：`dimensionworks_cave_factory:self_propagation/<dimension>/<target>_recovery`

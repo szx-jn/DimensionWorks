@@ -1,4 +1,6 @@
 {
+  "advancement.dimensionworks_rpm_limit.gear_heart_equipped.title": "随身的脉搏",
+  "advancement.dimensionworks_rpm_limit.gear_heart_equipped.description": "破损的齿轮之心已与持有者同步。",
   "create.gui.stressometer.overspeed_batch": "超速并行 ×%s",
   "create.gui.stressometer.network_rpm_limit": "网络 RPM 上限：%s RPM",
   "block.dimensionworks_rpm_limit.advanced_speed_controller": "高级转速控制器",
