@@ -23,6 +23,7 @@ import net.neoforged.fml.common.Mod;
 public final class ElasticParcelClient {
     private static ElasticCharge charge = new ElasticCharge();
     private static boolean pressed;
+    private static boolean fullChargeAcknowledged;
     private static Player localPlayer;
     private static ClientLevel level;
 
@@ -41,7 +42,12 @@ public final class ElasticParcelClient {
         mc.player.setDeltaMovement(velocity);
     }
 
-    private static void reset() { charge = new ElasticCharge(); pressed = false; }
+    private static void reset() { charge = new ElasticCharge(); pressed = false; fullChargeAcknowledged = false; }
+
+    public static void chargeFull(UUID uuid) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player != null && mc.player.getUUID().equals(uuid)) fullChargeAcknowledged = true;
+    }
 
     @SubscribeEvent
     public static void tick(net.neoforged.neoforge.client.event.ClientTickEvent.Post event) {
@@ -63,6 +69,7 @@ public final class ElasticParcelClient {
             ElasticNetwork.sendInput(down, mc.player.getXRot(), mc.player.getYRot(), false);
             charge.input(down);
             pressed = down;
+            if (!down) fullChargeAcknowledged = false;
         }
         charge.tick(ElasticParcelState.canCharge(mc.player));
     }
@@ -73,7 +80,9 @@ public final class ElasticParcelClient {
         if (!event.getName().equals(VanillaGuiLayers.HOTBAR) || mc.player == null
             || !ElasticParcelState.isElastic(mc.player) || charge.ticks() == 0) return;
         var g = event.getGuiGraphics();
-        ParcelChargeHud.renderElastic(g, charge.ticks() + event.getPartialTick().getGameTimeDeltaPartialTick(false),
+        float age = charge.ticks() + event.getPartialTick().getGameTimeDeltaPartialTick(false);
+        age = fullChargeAcknowledged ? ElasticCharge.FULL_TICKS : Math.min(age, ElasticCharge.FULL_TICKS - 1);
+        ParcelChargeHud.renderElastic(g, age,
             Math.max(mc.gui.leftHeight, mc.gui.rightHeight));
     }
 

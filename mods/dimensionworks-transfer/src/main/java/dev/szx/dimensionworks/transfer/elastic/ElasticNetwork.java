@@ -13,7 +13,7 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 public final class ElasticNetwork {
     private ElasticNetwork() {}
     public static void register(RegisterPayloadHandlersEvent event) {
-        var registrar=event.registrar("4");
+        var registrar=event.registrar("7");
         registrar.playToServer(Input.TYPE,Input.CODEC,(packet,context)->{
             if(context.player() instanceof ServerPlayer player) {
                 if(packet.cancel)ElasticParcelState.resetCharge(player);
@@ -22,6 +22,8 @@ public final class ElasticNetwork {
         });
         registrar.playToClient(State.TYPE,State.CODEC,(packet,context)->dev.szx.dimensionworks.transfer.client.ElasticParcelClient.receive(packet.id,packet.uuid,packet.elastic));
         registrar.playToClient(Launch.TYPE,Launch.CODEC,(packet,context)->dev.szx.dimensionworks.transfer.client.ElasticParcelClient.launch(packet.uuid,packet.velocity));
+        registrar.playToClient(ChargeFull.TYPE, ChargeFull.CODEC,
+            (packet, context) -> dev.szx.dimensionworks.transfer.client.ElasticParcelClient.chargeFull(packet.uuid));
         registrar.playToServer(ChooseSuperJump.TYPE, ChooseSuperJump.CODEC, (packet, context) -> {
             if (context.player() instanceof ServerPlayer player) SelfDeliveryController.chooseSuperJump(player);
         });
@@ -42,14 +44,21 @@ public final class ElasticNetwork {
             (packet, context) -> dev.szx.dimensionworks.transfer.client.SelfDeliveryClient.loading(packet));
         registrar.playToClient(SelfDeliveryArrival.TYPE, SelfDeliveryArrival.CODEC,
             (packet, context) -> dev.szx.dimensionworks.transfer.client.SelfDeliveryClient.arrival(packet));
+        registrar.playToClient(SelfDeliveryPosition.TYPE, SelfDeliveryPosition.CODEC,
+            (packet, context) -> dev.szx.dimensionworks.transfer.client.SelfDeliveryClient.trackingPosition(packet.position));
+        registrar.playToClient(SelfDeliveryImpact.TYPE, SelfDeliveryImpact.CODEC,
+            (packet, context) -> dev.szx.dimensionworks.transfer.client.SelfDeliveryClient.impact(packet.position));
         registrar.playToClient(SelfDeliveryFinish.TYPE, SelfDeliveryFinish.CODEC,
-            (packet, context) -> dev.szx.dimensionworks.transfer.client.SelfDeliveryClient.finish());
+            (packet, context) -> dev.szx.dimensionworks.transfer.client.SelfDeliveryClient.finish(packet.firstPerson));
     }
     public static void sync(ServerPlayer player){PacketDistributor.sendToPlayersTrackingEntityAndSelf(player,snapshot(player));}
     public static void syncTo(ServerPlayer player,ServerPlayer observer){PacketDistributor.sendToPlayer(observer,snapshot(player));}
     private static State snapshot(ServerPlayer player){return new State(player.getId(),player.getUUID(),ElasticParcelState.isElastic(player));}
     public static void sendInput(boolean down,float pitch,float yaw,boolean cancel){PacketDistributor.sendToServer(new Input(down,pitch,yaw,cancel));}
     public static void launch(ServerPlayer player){PacketDistributor.sendToPlayer(player,new Launch(player.getUUID(),player.getDeltaMovement()));}
+    public static void chargeFull(ServerPlayer player) {
+        PacketDistributor.sendToPlayer(player, new ChargeFull(player.getUUID()));
+    }
     public static void openChoice(ServerPlayer player, java.util.List<SelfTarget> targets) {
         PacketDistributor.sendToPlayer(player, new OpenSelfChoice(targets));
     }
@@ -65,8 +74,17 @@ public final class ElasticNetwork {
         PacketDistributor.sendToPlayer(player,
             new SelfDeliveryArrival(target.getUUID(), target.getGameProfile().getName()));
     }
+    public static void trackingPosition(ServerPlayer player) {
+        PacketDistributor.sendToPlayer(player, new SelfDeliveryPosition(player.position()));
+    }
     public static void finish(ServerPlayer player) {
-        PacketDistributor.sendToPlayer(player, new SelfDeliveryFinish());
+        PacketDistributor.sendToPlayer(player, new SelfDeliveryFinish(false));
+    }
+    public static void finishArrival(ServerPlayer player) {
+        PacketDistributor.sendToPlayer(player, new SelfDeliveryFinish(true));
+    }
+    public static void impact(ServerPlayer player, Vec3 position) {
+        PacketDistributor.sendToPlayer(player, new SelfDeliveryImpact(position));
     }
     public static void chooseSuperJump() { PacketDistributor.sendToServer(new ChooseSuperJump()); }
     public static void chooseTarget(java.util.UUID target) {
@@ -105,6 +123,13 @@ public final class ElasticNetwork {
             buffer.writeDouble(velocity.y);
             buffer.writeDouble(velocity.z);
         }
+    }
+
+    public record ChargeFull(UUID uuid) implements CustomPacketPayload {
+        public static final Type<ChargeFull> TYPE=TransferNetwork.type("elastic_charge_full");
+        public static final StreamCodec<RegistryFriendlyByteBuf,ChargeFull> CODEC=StreamCodec.of(
+            (buf,p)->buf.writeUUID(p.uuid),buf->new ChargeFull(buf.readUUID()));
+        @Override public Type<ChargeFull> type(){return TYPE;}
     }
 
     public record SelfTarget(UUID uuid, String name) {
@@ -192,9 +217,26 @@ public final class ElasticNetwork {
         public SelfDeliveryArrival(FriendlyByteBuf buffer) { this(buffer.readUUID(), buffer.readUtf(64)); }
     }
 
-    public record SelfDeliveryFinish() implements CustomPacketPayload {
+    public record SelfDeliveryFinish(boolean firstPerson) implements CustomPacketPayload {
         public static final Type<SelfDeliveryFinish> TYPE=TransferNetwork.type("self_delivery_finish");
-        public static final StreamCodec<RegistryFriendlyByteBuf,SelfDeliveryFinish> CODEC=StreamCodec.of((buf,p)->{},buf->new SelfDeliveryFinish());
+        public static final StreamCodec<RegistryFriendlyByteBuf,SelfDeliveryFinish> CODEC=StreamCodec.of(
+            (buf,p)->buf.writeBoolean(p.firstPerson),buf->new SelfDeliveryFinish(buf.readBoolean()));
         @Override public Type<SelfDeliveryFinish> type(){return TYPE;}
+    }
+
+    public record SelfDeliveryPosition(Vec3 position) implements CustomPacketPayload {
+        public static final Type<SelfDeliveryPosition> TYPE=TransferNetwork.type("self_delivery_position");
+        public static final StreamCodec<RegistryFriendlyByteBuf,SelfDeliveryPosition> CODEC=StreamCodec.of((buf,p)->{
+            buf.writeDouble(p.position.x); buf.writeDouble(p.position.y); buf.writeDouble(p.position.z);
+        },buf->new SelfDeliveryPosition(new Vec3(buf.readDouble(),buf.readDouble(),buf.readDouble())));
+        @Override public Type<SelfDeliveryPosition> type(){return TYPE;}
+    }
+
+    public record SelfDeliveryImpact(Vec3 position) implements CustomPacketPayload {
+        public static final Type<SelfDeliveryImpact> TYPE=TransferNetwork.type("self_delivery_impact");
+        public static final StreamCodec<RegistryFriendlyByteBuf,SelfDeliveryImpact> CODEC=StreamCodec.of((buf,p)->{
+            buf.writeDouble(p.position.x); buf.writeDouble(p.position.y); buf.writeDouble(p.position.z);
+        },buf->new SelfDeliveryImpact(new Vec3(buf.readDouble(),buf.readDouble(),buf.readDouble())));
+        @Override public Type<SelfDeliveryImpact> type(){return TYPE;}
     }
 }

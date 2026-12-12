@@ -124,4 +124,44 @@ public class UnpackFireworksGameTests {
             throw new AssertionError(e);
         }
     }
+
+    @GameTest(template = "empty", timeoutTicks = 50)
+    public static void selfDeliveryUnpackBurstEndsWithImpactWindow(GameTestHelper h) {
+        var observerPackets = new RecordingConnection();
+        var traveler = player(h, new RecordingConnection());
+        var observer = player(h, observerPackets);
+        var online = onlinePlayers(h.getLevel().getServer().getPlayerList());
+        traveler.setPos(Vec3.atCenterOf(h.absolutePos(new BlockPos(2, 2, 2))).add(0, 1000, 0));
+        observer.setPos(traveler.position());
+        online.put(traveler.getUUID(), traveler);
+        h.getLevel().players().add(observer);
+        Runnable cleanup = () -> {
+            UnpackFireworks.cancel(traveler.getUUID());
+            online.remove(traveler.getUUID());
+            h.getLevel().players().remove(observer);
+            traveler.serverLevel().removePlayerImmediately(traveler, Entity.RemovalReason.DISCARDED);
+            observer.discard();
+        };
+        try {
+            Class.forName("de.theidler.create_mobile_packages.items.mobile_packager.PackedPlayerState")
+                .getMethod("setPacked", ServerPlayer.class, boolean.class, boolean.class)
+                .invoke(null, traveler, true, false);
+            h.assertTrue(PlayerParcel.unpack(traveler), "Real CMP unpack must start the shared effect");
+            UnpackFireworks.limitDuration(traveler.getUUID(), 24);
+            later(h, 26, () -> {
+                h.assertTrue(observerPackets.particles.size() == 180,
+                    "The impact window should include five bursts through tick 20");
+            }, cleanup);
+            later(h, 32, () -> {
+                try {
+                    h.assertTrue(observerPackets.particles.size() == 180,
+                        "No unpack fireworks should continue after the impact window");
+                    h.succeed();
+                } finally { cleanup.run(); }
+            }, cleanup);
+        } catch (ReflectiveOperationException | RuntimeException | Error e) {
+            cleanup.run();
+            throw new AssertionError(e);
+        }
+    }
 }

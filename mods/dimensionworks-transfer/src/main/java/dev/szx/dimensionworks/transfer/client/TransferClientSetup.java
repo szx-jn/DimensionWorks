@@ -8,12 +8,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.neoforge.client.event.RegisterDimensionSpecialEffectsEvent;
 import net.neoforged.neoforge.client.event.RegisterDimensionTransitionScreenEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
-import net.neoforged.neoforge.client.event.RegisterShadersEvent;
 import net.minecraft.client.gui.screens.ReceivingLevelScreen;
-import net.minecraft.client.renderer.ShaderInstance;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import net.minecraft.resources.ResourceLocation;
-import java.io.IOException;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.Mod;
 
@@ -36,13 +31,6 @@ public final class TransferClientSetup {
     @SubscribeEvent
     public static void registerTransitPortalRenderer(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(TransitPortalEntityTypes.PORTAL.get(), TransitPortalRenderer::new);
-    }
-
-    @SubscribeEvent
-    public static void registerTransitApertureShader(RegisterShadersEvent event) throws IOException {
-        event.registerShader(new ShaderInstance(event.getResourceProvider(),
-            ResourceLocation.fromNamespaceAndPath(WDTransfer.MOD_ID, "transit_aperture"),
-            DefaultVertexFormat.POSITION_TEX_COLOR), TransitPortalRenderer::apertureShaderLoaded);
     }
 
     @SubscribeEvent

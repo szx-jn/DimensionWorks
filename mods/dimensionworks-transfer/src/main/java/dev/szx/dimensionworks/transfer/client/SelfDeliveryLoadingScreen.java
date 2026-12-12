@@ -1,5 +1,6 @@
 package dev.szx.dimensionworks.transfer.client;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import dev.szx.dimensionworks.transfer.elastic.SelfDeliveryMotion;
 import dev.szx.dimensionworks.transfer.flight.LoadingProgressAnimation;
 import java.util.function.BooleanSupplier;
@@ -8,9 +9,12 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.ReceivingLevelScreen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 
-/** Same receiving-screen lifecycle as dimensional transit, with a player parcel route. */
+/** Parcel-themed receiving screen with matching player portraits and a front-view parcel marker. */
 final class SelfDeliveryLoadingScreen extends ReceivingLevelScreen {
+    private static final ResourceLocation PACKAGE_FACE = ResourceLocation.fromNamespaceAndPath(
+        "create", "textures/item/package/cardboard.png");
     private final LoadingProgressAnimation progress = new LoadingProgressAnimation();
     private final long openedAt = Util.getMillis();
     private boolean arrivalRequested;
@@ -30,105 +34,146 @@ final class SelfDeliveryLoadingScreen extends ReceivingLevelScreen {
             arrivalRequested = true;
             SelfDeliveryClient.requestArrival();
         }
-        if (now - openedAt > 90_000) {
-            SelfDeliveryClient.cancel();
-        }
+        if (now - openedAt > 90_000) SelfDeliveryClient.cancel();
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        Minecraft client = Minecraft.getInstance();
         long now = Util.getMillis();
-        int width = graphics.guiWidth();
-        int height = graphics.guiHeight();
-        int centerY = height / 2;
+        int width = g.guiWidth();
+        int height = g.guiHeight();
         double amount = progress.progress(now);
-        int accent = SelfDeliveryMotion.COLOR;
-        graphics.fill(0, 0, width, height, 0xFF050A0B);
-        drawStars(graphics, now, width, height);
-        graphics.fill(10, 10, width - 10, height - 10, 0xFF3A2A1B);
-        graphics.fill(13, 13, width - 13, height - 13, 0xFFBD965A);
-        graphics.fill(15, 15, width - 15, height - 15, 0xFF090F10);
-        graphics.fill(18, 18, width - 18, height - 18, 0xC6141E18);
+        int centerX = width / 2;
+        int centerY = height / 2;
+        int cardSize = Math.min(94, Math.max(52, width / 9));
+        int cardHeight = cardSize + 30;
+        int leftCenter = width / 4;
+        int rightCenter = width * 3 / 4;
+        int cardTop = centerY - cardHeight / 2;
 
-        int size = Math.min(90, Math.max(48, width / 10));
-        int imageHeight = size + 14;
-        int left = Math.max(size / 2 + 30, width / 5);
-        int right = Math.min(width - size / 2 - 30, width * 4 / 5);
-        int top = centerY - imageHeight / 2;
-        int leftX = left - size / 2;
-        int rightX = right - size / 2;
+        drawSpace(g, now, width, height);
+        ParcelUiDrawing.plate(g, 10, 10, width - 20, height - 20);
+        drawHeader(g, width);
 
-        drawFrame(graphics, leftX, top, size, imageHeight, 0xFF7EAF5D);
-        renderPackage(graphics, leftX, top + 8, size - 12, 0);
-        graphics.drawCenteredString(Minecraft.getInstance().font,
-            Component.translatable("screen.dimensionworks_transfer.self_delivery.you"),
-            left, top + imageHeight + 7, 0xFFE4F0D9);
+        drawCardFrame(g, leftCenter, cardTop, cardSize, cardHeight, 0xFF91C86F);
+        int faceSize = cardSize - 20;
+        int faceX = leftCenter - faceSize / 2;
+        int faceY = cardTop + 9;
+        g.fill(faceX - 3, faceY - 3, faceX + faceSize + 3, faceY + faceSize + 3, 0xFF080C0A);
+        if (client.player != null) {
+            SelfDeliveryChoiceScreen.drawPlayerFace(g, client.player.getUUID(), faceX, faceY, faceSize);
+        } else {
+            g.fill(faceX, faceY, faceX + faceSize, faceY + faceSize, 0xFF263429);
+        }
+        Component playerName = client.player == null ? ParcelUiDrawing.text("you")
+            : Component.literal(client.player.getGameProfile().getName());
+        ParcelUiDrawing.centered(g, client.font, playerName, leftCenter,
+            cardTop + cardHeight - 17, ParcelUiDrawing.PAPER);
 
-        drawFrame(graphics, rightX, top, size, imageHeight, accent);
+        drawCardFrame(g, rightCenter, cardTop, cardSize, cardHeight, SelfDeliveryMotion.COLOR);
+        int rightFaceX = rightCenter - faceSize / 2;
+        g.fill(rightFaceX - 3, faceY - 3, rightFaceX + faceSize + 3, faceY + faceSize + 3, 0xFF080C0A);
         if (SelfDeliveryClient.target() != null) {
-            SelfDeliveryChoiceScreen.drawPlayerFace(graphics, SelfDeliveryClient.target(),
-                rightX + 6, top + 6, size - 12);
+            SelfDeliveryChoiceScreen.drawPlayerFace(g, SelfDeliveryClient.target(), rightFaceX, faceY, faceSize);
+        } else {
+            g.fill(rightFaceX, faceY, rightFaceX + faceSize, faceY + faceSize, 0xFF263429);
         }
-        graphics.drawCenteredString(Minecraft.getInstance().font,
+        ParcelUiDrawing.centered(g, client.font,
             SelfDeliveryClient.targetName().isEmpty()
-                ? Component.translatable("screen.dimensionworks_transfer.self_delivery.destination")
+                ? ParcelUiDrawing.text("destination")
                 : Component.literal(SelfDeliveryClient.targetName()),
-            right, top + imageHeight + 7, 0xFFE4F0D9);
+            rightCenter, cardTop + cardHeight - 17, ParcelUiDrawing.PAPER);
 
-        int titleY = Math.max(28, top - 38);
-        graphics.drawCenteredString(Minecraft.getInstance().font,
-            Component.translatable("screen.dimensionworks_transfer.self_delivery.in_transit"),
-            width / 2, titleY, 0xFFE7FFCF);
-        graphics.fill(width / 2 - 92, titleY + 13, width / 2 + 92, titleY + 14, 0xFF8BAF5A);
-
-        int railLeft = left + size / 2 + 8;
-        int railRight = right - size / 2 - 8;
-        int railY = centerY + 3;
-        graphics.fill(railLeft, railY - 5, railRight, railY + 6, 0xB018211C);
-        graphics.fill(railLeft, railY - 1, railRight, railY + 2, 0xFF4B6046);
-        graphics.fill(railLeft, railY, railLeft + (int) ((railRight - railLeft) * amount),
-            railY + 1, 0xFFB8E88F);
-        int orbX = railLeft + (int) ((railRight - railLeft) * amount);
-        renderPackage(graphics, orbX - 14, railY - 14, 28, (float) (now * .06));
-        graphics.drawCenteredString(Minecraft.getInstance().font,
-            Component.translatable("screen.dimensionworks_transfer.self_delivery.progress",
-                (int) (amount * 100), SelfDeliveryClient.loadedChunks()),
-            width / 2, centerY + imageHeight / 2 + 26, 0xFFC9D8C1);
-        graphics.drawCenteredString(Minecraft.getInstance().font,
-            Component.translatable("dimension.dimensionworks_transfer." + dimensionName(
-                SelfDeliveryClient.targetDimension())),
-            width / 2, centerY + imageHeight / 2 + 42, 0xFF8F9E89);
+        drawRoute(g, now, width, centerY, leftCenter, rightCenter, cardSize, amount);
+        drawStatus(g, width, centerY, cardHeight, amount);
+        g.flush();
     }
 
-    private static void renderPackage(GuiGraphics graphics, int x, int y, int size, float rotation) {
-        var client = Minecraft.getInstance();
-        if (client.player == null) return;
-        var pose = graphics.pose();
-        pose.pushPose();
-        pose.translate(x + size / 2f, y + size / 2f, 120);
-        pose.mulPose(com.mojang.math.Axis.XP.rotationDegrees(-20));
-        pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(28 + rotation));
-        pose.scale(size * .75f, size * .75f, size * .75f);
-        SelfDeliveryClient.renderElasticPackage(client.player, pose, net.minecraft.world.phys.Vec3.ZERO,
-            net.minecraft.world.phys.Vec3.ZERO, rotation, 1, graphics.bufferSource());
-        pose.popPose();
+    private void drawHeader(GuiGraphics g, int width) {
+        var font = Minecraft.getInstance().font;
+        ParcelUiDrawing.tag(g, font, ParcelUiDrawing.text("route_label"), 30, 24, ParcelUiDrawing.GREEN);
+        ParcelUiDrawing.centered(g, font,
+            ParcelUiDrawing.text("in_transit"), width / 2, 28, ParcelUiDrawing.PAPER);
+        int middle = width / 2;
+        g.fill(middle - 100, 44, middle - 34, 45, 0xFF7C6547);
+        g.fill(middle - 30, 44, middle + 30, 46, SelfDeliveryMotion.COLOR);
+        g.fill(middle + 34, 44, middle + 100, 45, 0xFF7C6547);
+        g.fill(middle - 2, 42, middle + 2, 48, ParcelUiDrawing.PAPER);
     }
 
-    private static void drawFrame(GuiGraphics graphics, int x, int y, int width, int height, int accent) {
-        graphics.fill(x - 4, y - 4, x + width + 4, y + height + 4, 0xFF020403);
-        graphics.fill(x - 2, y - 2, x + width + 2, y + height + 2, accent);
-        graphics.fill(x, y, x + width, y + height, 0xFF111A15);
-    }
-
-    private static void drawStars(GuiGraphics graphics, long time, int width, int height) {
-        for (int i = 0; i < 54; i++) {
-            int seed = i * 0x45D9F3B;
-            int x = Math.floorMod(seed ^ seed >>> 13, Math.max(1, width - 40)) + 20;
-            int y = Math.floorMod(seed * 31 ^ seed >>> 7, Math.max(1, height - 40)) + 20;
-            int alpha = 35 + (int) (Math.floorMod(time / 180 + i * 13L, 5) * 14);
-            graphics.fill(x, y, x + (i % 9 == 0 ? 2 : 1), y + (i % 9 == 0 ? 2 : 1),
-                alpha << 24 | 0xBEE9B0);
+    private void drawRoute(GuiGraphics g, long now, int width, int centerY,
+                           int leftCenter, int rightCenter, int cardSize, double amount) {
+        int left = leftCenter + cardSize / 2 + 10;
+        int right = rightCenter - cardSize / 2 - 10;
+        int railY = centerY + 1;
+        g.fill(left, railY - 4, right, railY + 6, 0xFF0A100D);
+        g.fill(left + 1, railY - 2, right - 1, railY + 4, 0xFF253326);
+        g.fill(left + 2, railY, right - 2, railY + 2, 0xFF4D6345);
+        int filledRight = left + 2 + (int) ((right - left - 4) * amount);
+        if (filledRight > left + 2) {
+            g.fill(left + 2, railY, filledRight, railY + 2, 0xFF9FDA6B);
+            g.fill(left + 2, railY - 1, filledRight, railY, 0xFFE0F7B1);
         }
+
+        float pulse = .6f + .4f * (float) Math.sin(now * .006);
+        int orbX = left + (int) ((right - left) * amount);
+        int orbSize = Math.max(34, Math.min(48, cardSize / 2));
+        int glow = (int) (30 + 40 * pulse);
+        g.fill(orbX - orbSize / 2 - 7, railY - orbSize / 2 - 7,
+            orbX + orbSize / 2 + 7, railY + orbSize / 2 + 7, (glow << 24) | 0x79CF59);
+        drawElasticPackageFace(g, orbX - orbSize / 2, railY - orbSize / 2, orbSize);
+        g.fill(left - 2, railY - 7, left + 2, railY + 9, 0xFF9AC26C);
+        g.fill(right - 2, railY - 7, right + 2, railY + 9, amount >= 1 ? ParcelUiDrawing.GREEN : 0xFF816A4A);
+    }
+
+    private static void drawElasticPackageFace(GuiGraphics g, int x, int y, int size) {
+        g.fill(x - 2, y - 2, x + size + 2, y + size + 2, 0xFF080D0A);
+        g.fill(x - 1, y - 1, x + size + 1, y + size + 1, 0xFF78985A);
+        g.fill(x, y, x + size, y + size, 0xFF263A27);
+        RenderSystem.setShaderColor(.58f, 1.15f, .42f, 1f);
+        try {
+            // This is the actual north-face UV used by Create's 12x12 cardboard package model.
+            g.blit(PACKAGE_FACE, x + 1, y + 1, size - 2, size - 2,
+                36f, 25f, 12, 12, 64, 64);
+        } finally {
+            RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
+        }
+    }
+
+    private void drawStatus(GuiGraphics g, int width, int centerY, int cardHeight, double amount) {
+        var font = Minecraft.getInstance().font;
+        int infoY = centerY + cardHeight / 2 + 13;
+        var status = ParcelUiDrawing.text("progress", (int) (amount * 100), SelfDeliveryClient.loadedChunks());
+        ParcelUiDrawing.centered(g, font, status, width / 2, infoY, ParcelUiDrawing.PAPER);
+        var dimension = Component.translatable("dimension.dimensionworks_transfer."
+            + dimensionName(SelfDeliveryClient.targetDimension()));
+        ParcelUiDrawing.centered(g, font, dimension, width / 2, infoY + 14, ParcelUiDrawing.MUTED);
+        var hint = ParcelUiDrawing.text("arrival_hint");
+        ParcelUiDrawing.centered(g, font, hint, width / 2, infoY + 30, 0xFF798575);
+    }
+
+    private static void drawCardFrame(GuiGraphics g, int center, int top, int size, int height, int accent) {
+        int x = center - size / 2;
+        ParcelUiDrawing.inset(g, x, top, size, height, true, true);
+        g.fill(x + 8, top + height - 23, x + size - 8, top + height - 22, accent);
+        for (int i = 0; i < 3; i++) {
+            g.fill(x + 10 + i * 5, top + height - 20, x + 12 + i * 5, top + height - 19, accent);
+        }
+    }
+
+    private static void drawSpace(GuiGraphics g, long now, int width, int height) {
+        g.fill(0, 0, width, height, 0xFF070B0C);
+        for (int i = 0; i < 72; i++) {
+            int seed = i * 0x45D9F3B;
+            int x = Math.floorMod(seed ^ seed >>> 13, Math.max(1, width - 24)) + 12;
+            int y = Math.floorMod(seed * 31 ^ seed >>> 7, Math.max(1, height - 24)) + 12;
+            int alpha = 35 + (int) (Math.floorMod(now / 220 + i * 7L, 5) * 15);
+            int color = alpha << 24 | (i % 6 == 0 ? 0xA7DDF0 : 0xBEE9B0);
+            g.fill(x, y, x + (i % 12 == 0 ? 2 : 1), y + (i % 12 == 0 ? 2 : 1), color);
+        }
+        int band = (int) (now / 28 % Math.max(1, width));
+        g.fill(band, height - 13, band + 18, height - 12, 0x4579CF59);
     }
 
     private static String dimensionName(net.minecraft.resources.ResourceLocation dimension) {

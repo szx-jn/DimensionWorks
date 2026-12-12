@@ -3,16 +3,12 @@ package dev.szx.dimensionworks.transfer.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.VertexFormat;
 import dev.szx.dimensionworks.transfer.flight.FlightMotion;
 import dev.szx.dimensionworks.transfer.flight.TransitPortalVisualEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.RenderStateShard;
-import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -20,15 +16,8 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.FastColor;
 import net.minecraft.world.phys.Vec3;
 
-import java.util.Objects;
-
 /** Entity renderer for the client-local, model-layer based transit portal. */
 final class TransitPortalRenderer extends EntityRenderer<TransitPortalVisualEntity> {
-    private static volatile ShaderInstance apertureShader;
-    private static final RenderStateShard.ShaderStateShard APERTURE_SHADER_STATE =
-        new RenderStateShard.ShaderStateShard(() -> Objects.requireNonNull(apertureShader,
-            "Transit aperture shader has not been registered"));
-    private static final RenderType APERTURE_RENDER_TYPE = createApertureRenderType();
     private final TransitPortalModel model;
 
     TransitPortalRenderer(EntityRendererProvider.Context context) {
@@ -65,32 +54,14 @@ final class TransitPortalRenderer extends EntityRenderer<TransitPortalVisualEnti
         model.renderStator(pose, glow, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, glowColor);
         model.renderRotor(pose, glow, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, glowColor);
         model.renderIris(pose, glow, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, glowColor);
-        drawAperture(buffers.getBuffer(APERTURE_RENDER_TYPE), pose, entity, partialTick, scale);
+        drawAperture(buffers.getBuffer(RenderType.entityTranslucent(TransitBackground.TEXTURE)), pose,
+            entity, partialTick, scale);
         pose.popPose();
     }
 
     static float visualScale() {
         double pulse = 0.975 + Math.sin(TransitSequence.topElapsedMillis() * 0.0042) * 0.025;
         return (float) (TransitSequence.portalOpenProgress() * pulse * 1.2);
-    }
-
-    static void apertureShaderLoaded(ShaderInstance shader) {
-        apertureShader = shader;
-    }
-
-    private static RenderType createApertureRenderType() {
-        RenderType.CompositeState state = RenderType.CompositeState.builder()
-            .setShaderState(APERTURE_SHADER_STATE)
-            .setTextureState(new RenderStateShard.TextureStateShard(TransitBackground.TEXTURE, false, false))
-            .setTransparencyState(RenderStateShard.TRANSLUCENT_TRANSPARENCY)
-            .setDepthTestState(RenderStateShard.LEQUAL_DEPTH_TEST)
-            .setCullState(RenderStateShard.NO_CULL)
-            .setLightmapState(RenderStateShard.NO_LIGHTMAP)
-            .setOverlayState(RenderStateShard.NO_OVERLAY)
-            .setWriteMaskState(RenderStateShard.COLOR_WRITE)
-            .createCompositeState(false);
-        return RenderType.create("dimensionworks_transfer_aperture", DefaultVertexFormat.POSITION_TEX_COLOR,
-            VertexFormat.Mode.QUADS, 256, false, true, state);
     }
 
     private static void drawAperture(VertexConsumer surface, PoseStack pose,

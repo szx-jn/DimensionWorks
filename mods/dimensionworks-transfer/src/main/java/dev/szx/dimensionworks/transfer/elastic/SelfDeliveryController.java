@@ -6,6 +6,7 @@ import dev.szx.dimensionworks.transfer.compat.PlayerParcel;
 import dev.szx.dimensionworks.transfer.delivery.ParcelDeliveryController;
 import dev.szx.dimensionworks.transfer.dispatch.DispatchController;
 import dev.szx.dimensionworks.transfer.flight.ParcelFlight;
+import dev.szx.dimensionworks.transfer.handler.UnpackFireworks;
 import dev.szx.dimensionworks.transfer.returnpoint.ReturnPoint;
 import java.util.HashMap;
 import java.util.List;
@@ -31,6 +32,7 @@ public final class SelfDeliveryController {
     private static final String RETURN_TAG = "dimensionworks_self_delivery_return";
     private static final int CHOICE_TIMEOUT = 600;
     private static final int DEPARTURE_TICKS = SelfDeliveryMotion.DEPARTURE_MILLIS / 50;
+    private static final int IMPACT_TICKS = SelfDeliveryMotion.IMPACT_MILLIS / 50;
     private static final int FLIGHT_TIMEOUT = 1_200;
     private static final Map<UUID, Choice> CHOICES = new HashMap<>();
     private static final Map<UUID, Flight> FLIGHTS = new HashMap<>();
@@ -104,7 +106,7 @@ public final class SelfDeliveryController {
     public static void cancelSelection(ServerPlayer player) {
         CHOICES.remove(player.getUUID());
         Flight flight = FLIGHTS.get(player.getUUID());
-        if (flight != null) abort(player, flight);
+        if (flight != null && flight.phase != Phase.IMPACT) abort(player, flight);
     }
 
     public static void arrivalReady(ServerPlayer player) {
@@ -139,7 +141,10 @@ public final class SelfDeliveryController {
 
     @SubscribeEvent
     public static void tick(ServerTickEvent.Post event) {
-        MinecraftServer server = event.getServer();
+        tick(event.getServer());
+    }
+
+    public static void tick(MinecraftServer server) {
         for (var entry : List.copyOf(CHOICES.entrySet())) {
             if (server.getTickCount() < entry.getValue().expiresAt) continue;
             CHOICES.remove(entry.getKey());
@@ -151,6 +156,11 @@ public final class SelfDeliveryController {
             if (player == null) continue;
             Flight flight = FLIGHTS.get(entry.getKey());
             if (flight == null) continue;
+            if (flight.phase == Phase.IMPACT) {
+                hold(player, flight.anchor, flight.yaw, 0);
+                if (server.getTickCount() - flight.startedAt >= IMPACT_TICKS) complete(player);
+                continue;
+            }
             if (!validSender(player) || server.getTickCount() - flight.startedAt > FLIGHT_TIMEOUT) {
                 abort(player, flight);
                 continue;
@@ -169,20 +179,50 @@ public final class SelfDeliveryController {
             } else if (flight.phase == Phase.LOADING) {
                 hold(player, flight.anchor, target.getYRot(), -60);
                 if (flight.arrivalRequested) beginApproach(player, flight);
-            } else {
-                int age = server.getTickCount() - flight.startedAt;
-                double progress = age / (double) SelfDeliveryMotion.ARRIVAL_TICKS;
-                Vec3 start = SelfDeliveryMotion.arrivalStart(target.position(), target.getYRot());
-                Vec3 arrival = target.position().subtract(Vec3.directionFromRotation(0, target.getYRot()).scale(1.25));
-                Vec3 position = SelfDeliveryMotion.arrival(start, arrival, progress);
-                if (!clearPosition(target.serverLevel(), player, position)) {
+            } else if (flight.phase == Phase.ARRIVAL) {
+                if (player.serverLevel() != target.serverLevel()) {
                     abort(player, flight);
                     continue;
                 }
-                hold(player, position, target.getYRot(), (float) (-60 * (1 - SelfDeliveryMotion.smooth(progress))));
-                if (progress >= 1) complete(player);
+                int age = server.getTickCount() - flight.startedAt;
+                Vec3 goal = SelfDeliveryMotion.arrivalGoal(target.position(), target.getYRot());
+                Vec3 position = SelfDeliveryMotion.trackArrival(player.position(), goal, age);
+                Vec3 movement = position.subtract(player.position());
+                boolean contact = SelfDeliveryMotion.packageTouchesRecipient(
+                    player.getBoundingBox().move(movement), target.getBoundingBox());
+                boolean clear = contact
+                    ? clearContactMovement(player, movement, target)
+                    : clearMovement(player, movement);
+                if (!clear) {
+                    abort(player, flight);
+                    continue;
+                }
+                float yaw = movement.horizontalDistanceSqr() > 1e-8
+                    ? (float) Math.toDegrees(Math.atan2(-movement.x, movement.z)) : player.getYRot();
+                float pitch = movement.lengthSqr() > 1e-8
+                    ? (float) -Math.toDegrees(Math.asin(movement.y / movement.length())) : player.getXRot();
+                hold(player, position, yaw, pitch);
+                if (contact) {
+                    beginImpact(player, flight, position, yaw);
+                } else {
+                    ElasticNetwork.trackingPosition(player);
+                }
             }
         }
+    }
+
+    private static void beginImpact(ServerPlayer player, Flight flight, Vec3 position, float yaw) {
+        if (!PlayerParcel.unpack(player)) {
+            abort(player, flight);
+            return;
+        }
+        UnpackFireworks.limitDuration(player.getUUID(), IMPACT_TICKS);
+        player.getPersistentData().remove(RETURN_TAG);
+        hold(player, position, yaw, 0);
+        Flight impact = flight.withImpact(position, player.server.getTickCount(), yaw);
+        FLIGHTS.put(player.getUUID(), impact);
+        ElasticNetwork.trackingPosition(player);
+        ElasticNetwork.impact(player, position);
     }
 
     private static void beginLoading(ServerPlayer player, ServerPlayer target, Flight flight) {
@@ -223,6 +263,22 @@ public final class SelfDeliveryController {
             && level.noCollision(player, player.getBoundingBox().move(position.subtract(player.position())));
     }
 
+    private static boolean clearMovement(ServerPlayer player, Vec3 movement) {
+        ServerLevel level = player.serverLevel();
+        BlockPos next = BlockPos.containing(player.position().add(movement));
+        return level.hasChunkAt(next) && level.getWorldBorder().isWithinBounds(next)
+            && level.noCollision(player, player.getBoundingBox().expandTowards(movement));
+    }
+
+    private static boolean clearContactMovement(ServerPlayer player, Vec3 movement, ServerPlayer target) {
+        ServerLevel level = player.serverLevel();
+        BlockPos next = BlockPos.containing(player.position().add(movement));
+        var swept = player.getBoundingBox().expandTowards(movement);
+        return level.hasChunkAt(next) && level.getWorldBorder().isWithinBounds(next)
+            && level.noBlockCollision(player, swept)
+            && level.getEntities(player, swept, entity -> entity != target && entity.canBeCollidedWith()).isEmpty();
+    }
+
     private static boolean chunksReady(ServerLevel level, BlockPos center) {
         int centerX = center.getX() >> 4;
         int centerZ = center.getZ() >> 4;
@@ -250,10 +306,11 @@ public final class SelfDeliveryController {
     private static void complete(ServerPlayer player) {
         FLIGHTS.remove(player.getUUID());
         player.getPersistentData().remove(RETURN_TAG);
+        player.connection.teleport(player.getX(), player.getY(), player.getZ(), player.getYRot(), 0);
         player.setDeltaMovement(Vec3.ZERO);
         player.setXRot(0);
         player.resetFallDistance();
-        ElasticNetwork.finish(player);
+        ElasticNetwork.finishArrival(player);
     }
 
     private static void abort(ServerPlayer player, Flight flight) {
@@ -281,7 +338,7 @@ public final class SelfDeliveryController {
         if (event.getEntity() instanceof ServerPlayer player) {
             CHOICES.remove(player.getUUID());
             Flight flight = FLIGHTS.remove(player.getUUID());
-            if (flight != null && player.isAlive()) restore(player, flight.origin);
+            if (flight != null && flight.phase != Phase.IMPACT && player.isAlive()) restore(player, flight.origin);
         }
     }
 
@@ -303,7 +360,7 @@ public final class SelfDeliveryController {
     public static void stopped(ServerStoppingEvent event) {
         for (ServerPlayer player : List.copyOf(event.getServer().getPlayerList().getPlayers())) {
             Flight flight = FLIGHTS.remove(player.getUUID());
-            if (flight != null && player.isAlive()) restore(player, flight.origin);
+            if (flight != null && flight.phase != Phase.IMPACT && player.isAlive()) restore(player, flight.origin);
         }
         CHOICES.clear();
         FLIGHTS.clear();
@@ -317,7 +374,7 @@ public final class SelfDeliveryController {
         ElasticNetwork.finish(player);
     }
 
-    private enum Phase { DEPARTURE, LOADING, ARRIVAL }
+    private enum Phase { DEPARTURE, LOADING, ARRIVAL, IMPACT }
     private record Choice(float pitch, float yaw, int expiresAt) {}
     private record Flight(UUID target, ReturnPoint origin, Vec3 anchor, Phase phase, int startedAt,
                           float yaw, boolean arrivalRequested) {
@@ -326,6 +383,9 @@ public final class SelfDeliveryController {
         }
         private Flight withPhase(Phase next, int started, float nextYaw) {
             return new Flight(target, origin, anchor, next, started, nextYaw);
+        }
+        private Flight withImpact(Vec3 position, int started, float impactYaw) {
+            return new Flight(target, origin, position, Phase.IMPACT, started, impactYaw);
         }
         private Flight withArrivalRequested() {
             return new Flight(target, origin, anchor, phase, startedAt, yaw, true);

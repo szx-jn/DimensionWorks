@@ -26,7 +26,7 @@ sourceSets.test {
     runtimeClasspath += sourceSets.main.runtimeClasspath
 }
 ext.gameTestCount = project.hasProperty('alexDispatchCheck') ? 68 : project.hasProperty('elasticRecipeCheck') ? 60 : 57
-ext.gameTestCount += 1
+ext.gameTestCount += 2
 def gameTestNamespaces = ['dimensionworks_transfer', 'dimensionworks_elastic', 'dimensionworks_cardboard']
 if (project.hasProperty('cardboardStorageCheck')) {
     dependencies {

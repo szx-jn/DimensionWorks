@@ -42,13 +42,17 @@ final class ParcelChargeHud {
         int height = graphics.guiHeight();
         int bottomOffset = Math.max(HOTBAR_HEIGHT + HOTBAR_GAP, statusStackHeight - 10 + 3);
         if (width < 120 || height < bottomOffset + 2 * GAUGE_HALF_HEIGHT) return;
-        float power = Mth.clamp(age / dev.szx.dimensionworks.transfer.elastic.ElasticCharge.FULL_TICKS, 0, 1);
+        float power = Mth.clamp(age / dev.szx.dimensionworks.transfer.elastic.ElasticCharge.POWER_TICKS, 0, 1);
+        float surge = Mth.clamp((age - dev.szx.dimensionworks.transfer.elastic.ElasticCharge.POWER_TICKS)
+            / (dev.szx.dimensionworks.transfer.elastic.ElasticCharge.FULL_TICKS
+                - dev.szx.dimensionworks.transfer.elastic.ElasticCharge.POWER_TICKS), 0, 1);
         var buffers = graphics.bufferSource();
         RenderType layer = RenderType.guiOverlay();
         VertexConsumer vertices = buffers.getBuffer(layer);
-        drawOverflow(graphics, vertices, width, height, power * .76f, age, true);
+        if (surge > 0) drawElasticSurge(graphics, vertices, width,
+            height - bottomOffset - GAUGE_HALF_HEIGHT, Math.min(68, width * .23f), surge, age);
         drawGauge(new Mesh(vertices, graphics.pose().last().pose()), width,
-            height - bottomOffset - GAUGE_HALF_HEIGHT, power, 0, age, true);
+            height - bottomOffset - GAUGE_HALF_HEIGHT, power, surge, age, true);
         buffers.endBatch(layer);
     }
 
@@ -65,8 +69,9 @@ final class ParcelChargeHud {
 
         mesh.bevel(left - 2, right + 2, y, 9, 8, 0xB0150D13, 0x8010070B);
         if (surge > 0 || elastic && power > 0) {
+            float energy = elastic ? Math.max(power * .42f, surge) : surge;
             int glow = tint(elastic ? 0x79CF59 : 0xFF5934,
-                (elastic ? power : surge) * (.37f + .08f * Mth.sin(age * .24f)));
+                energy * (.37f + .08f * Mth.sin(age * .24f)));
             mesh.bevel(left - 5, right + 5, y, GAUGE_HALF_HEIGHT, 11, glow,
                 elastic ? 0x0D79CF59 : 0x0DFF361F);
         }
@@ -94,7 +99,7 @@ final class ParcelChargeHud {
 
         // The two latches close at distinct thresholds, so progress is legible by silhouette too.
         drawLatch(mesh, joint - 1, y, power >= 1, elastic ? 0xFFDAF6B0 : 0xFFFFDF98);
-        drawLatch(mesh, right - 6, y, overcharged || elastic && power >= 1,
+        drawLatch(mesh, right - 6, y, overcharged,
             elastic ? 0xFF9CF074 : 0xFFFFAE84);
         mesh.diamond(left + 9, y, 5, 4.5f, elastic ? 0xFF9BCB6C : 0xFFF0BB82,
             elastic ? 0xFF365B39 : 0xFF694444);
@@ -136,6 +141,75 @@ final class ParcelChargeHud {
                 drawEdge(mesh, 0, span, depth, surge * wave, age, edge * 2.3f, elastic);
             }
             poses.popPose();
+        }
+    }
+
+    /** Three nested channels sit around the gauge instead of covering the world view. */
+    private static void drawElasticSurge(GuiGraphics graphics, VertexConsumer vertices, int width, float centerY,
+                                         float halfWidth, float surge, float age) {
+        float strength = smooth(surge);
+        float pulse = .82f + .18f * Mth.sin(age * .31f);
+        float centerX = width * .5f;
+        float radiusX = halfWidth + 8 + 3 * Mth.sin(age * .17f);
+        float radiusY = 14 + 3 * Mth.sin(age * .21f);
+        float length = 6 + 10 * strength;
+        var mesh = new Mesh(vertices, graphics.pose().last().pose());
+        int points = 32;
+        for (int ring = 0; ring < 3; ring++) {
+            float rotation = age * (.009f + ring * .004f) * (ring == 1 ? -1 : 1);
+            for (int point = 0; point < points; point++) {
+                double angle = Math.PI * 2 * point / points + rotation;
+                float wobble = Mth.sin((float) angle * 5 + age * .13f + ring) * 2.2f;
+                float x = centerX + (float) Math.cos(angle) * (radiusX + wobble - ring * 3);
+                float y = centerY + (float) Math.sin(angle) * (radiusY + wobble * .42f - ring * 2);
+                float tangentX = (float) -Math.sin(angle);
+                float tangentY = (float) Math.cos(angle);
+                float normalX = (float) Math.cos(angle);
+                float normalY = (float) Math.sin(angle);
+                float widthAlong = 1.2f + strength * 1.1f;
+                float pulseLength = length * (.54f + .46f * Mth.sin(age * .11f + point * .72f + ring));
+                float alpha = strength * pulse * (ring == 0 ? .24f : ring == 1 ? .38f : .56f);
+                int core = tint(ring == 1 ? 0xB9F8A1 : 0x79CF59, alpha);
+                int rim = tint(0xDFFFCB, alpha * .42f);
+                float endX = x + normalX * pulseLength;
+                float endY = y + normalY * pulseLength;
+                mesh.quad(x - tangentX * widthAlong, y - tangentY * widthAlong,
+                    x + tangentX * widthAlong, y + tangentY * widthAlong,
+                    endX + tangentX * .12f, endY + tangentY * .12f,
+                    endX - tangentX * .12f, endY - tangentY * .12f,
+                    rim, core, core, rim);
+                if ((point + ring) % 4 == 0) {
+                    float spark = Mth.sin(age * .2f + point + ring * 3) * .5f + .5f;
+                    mesh.diamond(x + normalX * pulseLength * .58f, y + normalY * pulseLength * .58f,
+                        .8f + spark * 1.6f, 2 + spark * 2.4f,
+                        tint(0xF0FFD8, alpha * (0.35f + .65f * spark)),
+                        tint(0x86E66C, alpha * .4f));
+                }
+            }
+        }
+        drawElasticGaugeCorners(mesh, centerX, centerY, halfWidth, strength, age);
+    }
+
+    private static void drawElasticGaugeCorners(Mesh mesh, float centerX, float centerY, float halfWidth,
+                                                float strength, float age) {
+        int color = tint(0xA8EC82, strength * (.34f + .16f * Mth.sin(age * .27f)));
+        int bright = tint(0xECFFD4, strength * (.32f + .2f * Mth.sin(age * .27f + 1.2f)));
+        for (int corner = 0; corner < 4; corner++) {
+            float sx = (corner & 1) == 0 ? -1 : 1;
+            float sy = (corner & 2) == 0 ? -1 : 1;
+            float x = centerX + sx * (halfWidth + 9);
+            float y = centerY + sy * 13;
+            mesh.quad(x, y, x - sx * 10, y, x - sx * 10, y + sy * 1.5f, x, y + sy * 1.5f,
+                bright, color);
+            mesh.quad(x, y, x, y - sy * 7, x - sx * 1.5f, y - sy * 7, x - sx * 1.5f, y,
+                bright, color);
+            for (int mark = 0; mark < 3; mark++) {
+                float phase = age * .1f + mark * 1.6f + corner * 2.1f;
+                float offset = 3 + mark * 4;
+                float alpha = strength * (.18f + .24f * (.5f + .5f * Mth.sin(phase)));
+                mesh.diamond(x + sx * offset, y + sy * offset, 1.2f, 2.4f,
+                    tint(0xEDFFD7, alpha), tint(0x74C654, alpha * .55f));
+            }
         }
     }
 

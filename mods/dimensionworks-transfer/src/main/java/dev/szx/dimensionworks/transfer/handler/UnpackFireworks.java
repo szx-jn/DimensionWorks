@@ -66,6 +66,12 @@ public final class UnpackFireworks {
         ACTIVE.remove(playerId);
     }
 
+    public static void limitDuration(UUID playerId, int maximumTicks) {
+        Active active = ACTIVE.get(playerId);
+        if (active == null) return;
+        ACTIVE.put(playerId, active.withEndTick(Math.min(active.endTick(), active.startTick() + maximumTicks)));
+    }
+
     public static void clear() {
         ACTIVE.clear();
     }
@@ -132,6 +138,9 @@ public final class UnpackFireworks {
 
     private record Active(ServerLevel level, Vec3 center, long startTick, long endTick, long nextBurstTick) {
         private Active withNextBurst(long nextBurstTick) {
+            return new Active(level, center, startTick, endTick, nextBurstTick);
+        }
+        private Active withEndTick(long endTick) {
             return new Active(level, center, startTick, endTick, nextBurstTick);
         }
     }

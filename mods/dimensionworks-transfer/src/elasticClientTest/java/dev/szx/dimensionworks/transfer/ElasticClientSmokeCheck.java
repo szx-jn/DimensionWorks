@@ -21,6 +21,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.neoforge.client.event.RenderPlayerEvent;
+import org.lwjgl.glfw.GLFW;
 
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -36,6 +37,7 @@ public final class ElasticClientSmokeCheck {
     private static double peakLaunchSpeed;
     private static long started;
     private static boolean startupCaptured;
+    private static boolean choiceSelected;
 
     @SubscribeEvent(receiveCanceled = true, priority = EventPriority.LOWEST)
     public static void rendered(RenderPlayerEvent.Pre event) {
@@ -98,17 +100,28 @@ public final class ElasticClientSmokeCheck {
             ticks++;
             if (ticks == 25) screenshot(mc,"partial-charge.png");
             // Hold past the cap so client prediction cannot release one server tick early.
-            if (ticks >= 60 && goldHud(mc)) {
+            if (ticks >= 65 && fullElasticHud(mc)) {
                 screenshot(mc,"full-charge.png");
                 if(renders==0)throw new AssertionError("Packed-player rendering never ran");
                 releasePosition=mc.player.position();
                 mc.player.setXRot(-30);
                 mc.options.keyShift.setDown(false);
-                stage=3;ticks=0;
+                stage=3;ticks=0;choiceSelected=false;
             }
-            if(ticks>120)throw new AssertionError("Full charge never became gold in the rendered HUD");
+            if(ticks>130)throw new AssertionError("Full charge never appeared in the rendered HUD");
         } else if (stage == 3) {
-            if (++ticks==8) {
+            ticks++;
+            if(!choiceSelected) {
+                if(mc.screen!=null&&mc.screen.getClass().getSimpleName().equals("SelfDeliveryChoiceScreen")) {
+                    if(!mc.screen.keyPressed(GLFW.GLFW_KEY_ENTER,0,0))
+                        throw new AssertionError("Super Jump choice did not accept keyboard activation");
+                    choiceSelected=true;ticks=0;
+                } else if(ticks>40) {
+                    throw new AssertionError("A full 60-tick charge did not open the action choice");
+                }
+                return;
+            }
+            if (ticks==8) {
                 if (Math.abs(peakLaunchSpeed - 18.5625) > 1e-5)
                     throw new AssertionError("Client did not receive the full launch velocity before movement: " + peakLaunchSpeed);
                 if(mc.player.position().distanceTo(releasePosition)<2 || mc.player.getY()<=releasePosition.y+.2)
@@ -137,14 +150,32 @@ public final class ElasticClientSmokeCheck {
         } catch(java.io.IOException e) { throw new AssertionError(e); }
     }
 
-    private static boolean goldHud(Minecraft mc) {
-        int left=mc.getWindow().getGuiScaledWidth()/2-62;
-        int y=mc.getWindow().getGuiScaledHeight()-22-20-3;
+    private static boolean fullElasticHud(Minecraft mc) {
+        int guiWidth=mc.getWindow().getGuiScaledWidth();
+        int guiHeight=mc.getWindow().getGuiScaledHeight();
         double scale=mc.getWindow().getGuiScale();
+        int guiLeft=guiWidth/2-68;
+        int first=guiLeft+18;
+        float stride=(106f/9);
+        int centerY=(int)(guiHeight-22-20-11);
         try(NativeImage image=Screenshot.takeScreenshot(mc.getMainRenderTarget())) {
-            for(int segment=0;segment<3;segment++) {
-                int color=image.getPixelRGBA((int)((left+segment*42+20)*scale),(int)(y*scale));
-                if(color!=0xFF5BD4FF)return false;
+            for(int cell=0;cell<9;cell++) {
+                int sampleX=(int)((first+cell*stride
+                    +(cell==8?10:(stride-2)/2+1))*scale);
+                boolean lit=false;
+                for(int dy=-2;dy<=2&&!lit;dy++) {
+                    for(int dx=cell==8?0:-2;dx<=(cell==8?0:2);dx++) {
+                        int color=image.getPixelRGBA(sampleX+dx,(int)(centerY*scale)+dy);
+                        int red=color&0xFF;
+                        int green=(color>>>8)&0xFF;
+                        int blue=(color>>>16)&0xFF;
+                        if(green>red*1.15&&green>blue*.82) {
+                            lit=true;
+                            break;
+                        }
+                    }
+                }
+                if(!lit)return false;
             }
             return true;
         }

@@ -185,21 +185,27 @@ public final class ElasticParcelGameTests {
     }
 
     @GameTest(template="empty")
-    public static void serverChargeCapsAndLaunchesAlongLookDirection(GameTestHelper h) {
+    public static void serverChargeFillsBothStagesAndLaunchesAlongLookDirection(GameTestHelper h) {
         var p=player(h);
         try {
             pack(p); p.setOnGround(true);
             ElasticParcelState.input(p,true,-30,90);
-            for(int i=0;i<40;i++) ElasticParcelState.tick(p);
+            for(int i=0;i<60;i++) ElasticParcelState.tick(p);
             ElasticParcelState.input(p,false,-30,90);
-            checkVec(h,p.getDeltaMovement(),Vec3.directionFromRotation(-30,90).scale(18.5625),"Two-second full launch must use look pitch and yaw with five times the previous full strength");
+            checkVec(h,p.getDeltaMovement(),Vec3.directionFromRotation(-30,90).scale(18.5625),"Full three-second launch must use look pitch and yaw with five times the original strength");
             p.setDeltaMovement(Vec3.ZERO); p.setOnGround(true);
             ElasticParcelState.input(p,false,-30,90);
             checkVec(h,p.getDeltaMovement(),Vec3.ZERO,"Repeated release must not launch again");
             ElasticParcelState.input(p,true,0,0);
             for(int i=0;i<20;i++) ElasticParcelState.tick(p);
             ElasticParcelState.input(p,false,0,0);
-            checkVec(h,p.getDeltaMovement(),Vec3.directionFromRotation(0,0).scale(1.4708333333333334),"Partial charge must retain its previous strength");
+            checkVec(h,p.getDeltaMovement(),Vec3.directionFromRotation(0,0).scale(2.03125),"First-stage full charge must retain the original 3.7125 strength");
+            p.setDeltaMovement(Vec3.ZERO); p.setOnGround(true);
+            ElasticParcelState.input(p,true,0,0);
+            for(int i=0;i<59;i++) ElasticParcelState.tick(p);
+            ElasticParcelState.input(p,false,0,0);
+            checkVec(h,p.getDeltaMovement(),Vec3.directionFromRotation(0,0).scale(11.1375),
+                "A released second-stage charge must reach three times normal strength at tick 59");
             h.succeed();
         } finally { close(p); }
     }

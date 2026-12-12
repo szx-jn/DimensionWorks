@@ -66,7 +66,7 @@ public final class ElasticParcelState {
             Vec3 direction = Vec3.directionFromRotation(net.minecraft.util.Mth.clamp(pitch, -90, 90), yaw);
             player.setDeltaMovement(direction.scale(ElasticCharge.speed(released)));
             player.setOnGround(false);
-            if (released == ElasticCharge.FULL_TICKS) ElasticNetwork.launch(player);
+            if (released >= ElasticCharge.POWER_TICKS) ElasticNetwork.launch(player);
             else player.connection.send(new ClientboundSetEntityMotionPacket(player));
         }
     }
@@ -77,7 +77,7 @@ public final class ElasticParcelState {
             return;
         }
         ElasticCharge charge = CHARGES.get(player.getUUID());
-        if (charge != null) charge.tick(canCharge(player));
+        if (charge != null && charge.tick(canCharge(player))) ElasticNetwork.chargeFull(player);
     }
 
     public static void resetCharge(Player player) { CHARGES.remove(player.getUUID()); }
