@@ -1,1252 +1,232 @@
 {
-  "format_version": "26.3",
-  "credit": "Made with Blockbench",
-  "textures": {
-    "blockbench_dispatch_terminal_gate": "dimensionworks_transfer:block/blockbench_dispatch_terminal_gate",
-    "particle": "dimensionworks_transfer:block/blockbench_dispatch_terminal_gate"
-  },
-  "elements": [
-    {
-      "name": "landing_pad__base_plinth",
-      "from": [
-        0,
-        0,
-        0
-      ],
-      "to": [
-        16,
-        2,
-        16
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "east": {
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "south": {
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "up": {
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "down": {
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        }
-      }
-    },
-    {
-      "name": "landing_pad__center_contact",
-      "from": [
-        3,
-        2,
-        3
-      ],
-      "to": [
-        13,
-        2.5,
-        13
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            8,
-            0,
-            16,
-            8
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "east": {
-          "uv": [
-            8,
-            0,
-            16,
-            8
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "south": {
-          "uv": [
-            8,
-            0,
-            16,
-            8
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "west": {
-          "uv": [
-            8,
-            0,
-            16,
-            8
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "up": {
-          "uv": [
-            8,
-            0,
-            16,
-            8
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "down": {
-          "uv": [
-            8,
-            0,
-            16,
-            8
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        }
-      }
-    },
-    {
-      "name": "landing_pad__mark_left",
-      "from": [
-        2,
-        2.1,
-        5
-      ],
-      "to": [
-        2.5,
-        2.35,
-        11
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            8,
-            8,
-            16,
-            16
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "east": {
-          "uv": [
-            8,
-            8,
-            16,
-            16
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "south": {
-          "uv": [
-            8,
-            8,
-            16,
-            16
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "west": {
-          "uv": [
-            8,
-            8,
-            16,
-            16
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "up": {
-          "uv": [
-            8,
-            8,
-            16,
-            16
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "down": {
-          "uv": [
-            8,
-            8,
-            16,
-            16
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        }
-      }
-    },
-    {
-      "name": "landing_pad__mark_right",
-      "from": [
-        13.5,
-        2.1,
-        5
-      ],
-      "to": [
-        14,
-        2.35,
-        11
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            8,
-            8,
-            16,
-            16
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "east": {
-          "uv": [
-            8,
-            8,
-            16,
-            16
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "south": {
-          "uv": [
-            8,
-            8,
-            16,
-            16
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "west": {
-          "uv": [
-            8,
-            8,
-            16,
-            16
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "up": {
-          "uv": [
-            8,
-            8,
-            16,
-            16
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "down": {
-          "uv": [
-            8,
-            8,
-            16,
-            16
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        }
-      }
-    },
-    {
-      "name": "landing_pad__mark_front",
-      "from": [
-        5,
-        2.1,
-        2
-      ],
-      "to": [
-        11,
-        2.35,
-        2.5
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            8,
-            8,
-            16,
-            16
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "east": {
-          "uv": [
-            8,
-            8,
-            16,
-            16
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "south": {
-          "uv": [
-            8,
-            8,
-            16,
-            16
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "west": {
-          "uv": [
-            8,
-            8,
-            16,
-            16
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "up": {
-          "uv": [
-            8,
-            8,
-            16,
-            16
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "down": {
-          "uv": [
-            8,
-            8,
-            16,
-            16
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        }
-      }
-    },
-    {
-      "name": "landing_pad__mark_back",
-      "from": [
-        5,
-        2.1,
-        13.5
-      ],
-      "to": [
-        11,
-        2.35,
-        14
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            8,
-            8,
-            16,
-            16
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "east": {
-          "uv": [
-            8,
-            8,
-            16,
-            16
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "south": {
-          "uv": [
-            8,
-            8,
-            16,
-            16
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "west": {
-          "uv": [
-            8,
-            8,
-            16,
-            16
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "up": {
-          "uv": [
-            8,
-            8,
-            16,
-            16
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "down": {
-          "uv": [
-            8,
-            8,
-            16,
-            16
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        }
-      }
-    },
-    {
-      "name": "gate_frame__post_front_left",
-      "from": [
-        1,
-        2,
-        1
-      ],
-      "to": [
-        3,
-        12,
-        3
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            8,
-            0,
-            16,
-            8
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "east": {
-          "uv": [
-            8,
-            0,
-            16,
-            8
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "south": {
-          "uv": [
-            8,
-            0,
-            16,
-            8
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "west": {
-          "uv": [
-            8,
-            0,
-            16,
-            8
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "up": {
-          "uv": [
-            8,
-            0,
-            16,
-            8
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "down": {
-          "uv": [
-            8,
-            0,
-            16,
-            8
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        }
-      }
-    },
-    {
-      "name": "gate_frame__post_front_right",
-      "from": [
-        13,
-        2,
-        1
-      ],
-      "to": [
-        15,
-        12,
-        3
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            8,
-            0,
-            16,
-            8
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "east": {
-          "uv": [
-            8,
-            0,
-            16,
-            8
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "south": {
-          "uv": [
-            8,
-            0,
-            16,
-            8
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "west": {
-          "uv": [
-            8,
-            0,
-            16,
-            8
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "up": {
-          "uv": [
-            8,
-            0,
-            16,
-            8
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "down": {
-          "uv": [
-            8,
-            0,
-            16,
-            8
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        }
-      }
-    },
-    {
-      "name": "gate_frame__post_back_left",
-      "from": [
-        1,
-        2,
-        13
-      ],
-      "to": [
-        3,
-        12,
-        15
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            8,
-            0,
-            16,
-            8
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "east": {
-          "uv": [
-            8,
-            0,
-            16,
-            8
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "south": {
-          "uv": [
-            8,
-            0,
-            16,
-            8
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "west": {
-          "uv": [
-            8,
-            0,
-            16,
-            8
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "up": {
-          "uv": [
-            8,
-            0,
-            16,
-            8
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "down": {
-          "uv": [
-            8,
-            0,
-            16,
-            8
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        }
-      }
-    },
-    {
-      "name": "gate_frame__post_back_right",
-      "from": [
-        13,
-        2,
-        13
-      ],
-      "to": [
-        15,
-        12,
-        15
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            8,
-            0,
-            16,
-            8
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "east": {
-          "uv": [
-            8,
-            0,
-            16,
-            8
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "south": {
-          "uv": [
-            8,
-            0,
-            16,
-            8
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "west": {
-          "uv": [
-            8,
-            0,
-            16,
-            8
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "up": {
-          "uv": [
-            8,
-            0,
-            16,
-            8
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "down": {
-          "uv": [
-            8,
-            0,
-            16,
-            8
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        }
-      }
-    },
-    {
-      "name": "gate_frame__lintel_front",
-      "from": [
-        1,
-        12,
-        1
-      ],
-      "to": [
-        15,
-        14,
-        3
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "east": {
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "south": {
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "up": {
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "down": {
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        }
-      }
-    },
-    {
-      "name": "gate_frame__lintel_back",
-      "from": [
-        1,
-        12,
-        13
-      ],
-      "to": [
-        15,
-        14,
-        15
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "east": {
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "south": {
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "up": {
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "down": {
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        }
-      }
-    },
-    {
-      "name": "gate_frame__lintel_left",
-      "from": [
-        1,
-        12,
-        3
-      ],
-      "to": [
-        3,
-        14,
-        13
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "east": {
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "south": {
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "up": {
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "down": {
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        }
-      }
-    },
-    {
-      "name": "gate_frame__lintel_right",
-      "from": [
-        13,
-        12,
-        3
-      ],
-      "to": [
-        15,
-        14,
-        13
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "east": {
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "south": {
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "up": {
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "down": {
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        }
-      }
-    },
-    {
-      "name": "beacon_mast__mast_core_lower",
-      "from": [
-        6,
-        14,
-        6
-      ],
-      "to": [
-        10,
-        17,
-        10
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            8,
-            8,
-            16,
-            16
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "east": {
-          "uv": [
-            8,
-            8,
-            16,
-            16
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "south": {
-          "uv": [
-            8,
-            8,
-            16,
-            16
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "west": {
-          "uv": [
-            8,
-            8,
-            16,
-            16
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "up": {
-          "uv": [
-            8,
-            8,
-            16,
-            16
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "down": {
-          "uv": [
-            8,
-            8,
-            16,
-            16
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        }
-      }
-    },
-    {
-      "name": "beacon_mast__mast_collar",
-      "from": [
-        5,
-        17,
-        5
-      ],
-      "to": [
-        11,
-        18,
-        11
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            0,
-            8,
-            8,
-            16
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "east": {
-          "uv": [
-            0,
-            8,
-            8,
-            16
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "south": {
-          "uv": [
-            0,
-            8,
-            8,
-            16
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "west": {
-          "uv": [
-            0,
-            8,
-            8,
-            16
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "up": {
-          "uv": [
-            0,
-            8,
-            8,
-            16
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "down": {
-          "uv": [
-            0,
-            8,
-            8,
-            16
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        }
-      }
-    },
-    {
-      "name": "beacon_mast__mast_core_upper",
-      "from": [
-        6,
-        18,
-        6
-      ],
-      "to": [
-        10,
-        20,
-        10
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            8,
-            8,
-            16,
-            16
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "east": {
-          "uv": [
-            8,
-            8,
-            16,
-            16
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "south": {
-          "uv": [
-            8,
-            8,
-            16,
-            16
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "west": {
-          "uv": [
-            8,
-            8,
-            16,
-            16
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "up": {
-          "uv": [
-            8,
-            8,
-            16,
-            16
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "down": {
-          "uv": [
-            8,
-            8,
-            16,
-            16
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        }
-      }
-    },
-    {
-      "name": "beacon_mast__beacon_cap",
-      "from": [
-        5.5,
-        20,
-        5.5
-      ],
-      "to": [
-        10.5,
-        23,
-        10.5
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            8,
-            8,
-            16,
-            16
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "east": {
-          "uv": [
-            8,
-            8,
-            16,
-            16
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "south": {
-          "uv": [
-            8,
-            8,
-            16,
-            16
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "west": {
-          "uv": [
-            8,
-            8,
-            16,
-            16
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "up": {
-          "uv": [
-            8,
-            8,
-            16,
-            16
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        },
-        "down": {
-          "uv": [
-            8,
-            8,
-            16,
-            16
-          ],
-          "texture": "#blockbench_dispatch_terminal_gate"
-        }
-      }
-    }
-  ]
+	"format_version": "26.3",
+	"credit": "Made with Blockbench",
+	"textures": {
+		"1": "dimensionworks_transfer:block/machine_steel",
+		"2": "dimensionworks_transfer:block/machine_brass",
+		"3": "dimensionworks_transfer:block/machine_signal",
+		"particle": "dimensionworks_transfer:block/machine_steel"
+	},
+	"elements": [
+		{
+			"name": "plinth_graphite",
+			"from": [1, 0, 1],
+			"to": [15, 2, 15],
+			"faces": {
+				"north": {"uv": [0, 0, 14, 2], "texture": "#1"},
+				"east": {"uv": [0, 0, 14, 2], "texture": "#1"},
+				"south": {"uv": [0, 0, 14, 2], "texture": "#1"},
+				"west": {"uv": [0, 0, 14, 2], "texture": "#1"},
+				"up": {"uv": [0, 0, 14, 14], "texture": "#1"},
+				"down": {"uv": [0, 0, 14, 14], "texture": "#1"}
+			}
+		},
+		{
+			"name": "arrival_track",
+			"from": [7, 2, 2],
+			"to": [9, 2.5, 8],
+			"faces": {
+				"north": {"uv": [0, 0, 2, 0.5], "texture": "#3"},
+				"east": {"uv": [0, 0, 6, 0.5], "texture": "#3"},
+				"south": {"uv": [0, 0, 2, 0.5], "texture": "#3"},
+				"west": {"uv": [0, 0, 6, 0.5], "texture": "#3"},
+				"up": {"uv": [0, 0, 2, 6], "texture": "#3"},
+				"down": {"uv": [0, 0, 2, 6], "texture": "#3"}
+			}
+		},
+		{
+			"name": "arrival_arrow_left",
+			"from": [5, 2, 7],
+			"to": [8, 2.5, 10],
+			"rotation": {"angle": 45, "axis": "y", "origin": [8, 2, 8]},
+			"faces": {
+				"north": {"uv": [0, 0, 3, 0.5], "texture": "#3"},
+				"east": {"uv": [0, 0, 3, 0.5], "texture": "#3"},
+				"south": {"uv": [0, 0, 3, 0.5], "texture": "#3"},
+				"west": {"uv": [0, 0, 3, 0.5], "texture": "#3"},
+				"up": {"uv": [0, 0, 3, 3], "texture": "#3"},
+				"down": {"uv": [0, 0, 3, 3], "texture": "#3"}
+			}
+		},
+		{
+			"name": "arrival_arrow_right",
+			"from": [8, 2, 7],
+			"to": [11, 2.5, 10],
+			"rotation": {"angle": -45, "axis": "y", "origin": [8, 2, 8]},
+			"faces": {
+				"north": {"uv": [0, 0, 3, 0.5], "texture": "#3"},
+				"east": {"uv": [0, 0, 3, 0.5], "texture": "#3"},
+				"south": {"uv": [0, 0, 3, 0.5], "texture": "#3"},
+				"west": {"uv": [0, 0, 3, 0.5], "texture": "#3"},
+				"up": {"uv": [0, 0, 3, 3], "texture": "#3"},
+				"down": {"uv": [0, 0, 3, 3], "texture": "#3"}
+			}
+		},
+		{
+			"name": "gate_left_upright",
+			"from": [1, 2, 5],
+			"to": [4, 12, 12],
+			"faces": {
+				"north": {"uv": [0, 0, 3, 10], "texture": "#1"},
+				"east": {"uv": [0, 0, 7, 10], "texture": "#1"},
+				"south": {"uv": [0, 0, 3, 10], "texture": "#1"},
+				"west": {"uv": [0, 0, 7, 10], "texture": "#1"},
+				"up": {"uv": [0, 0, 3, 7], "texture": "#1"},
+				"down": {"uv": [0, 0, 3, 7], "texture": "#1"}
+			}
+		},
+		{
+			"name": "gate_right_upright",
+			"from": [12, 2, 5],
+			"to": [15, 12, 12],
+			"faces": {
+				"north": {"uv": [0, 0, 3, 10], "texture": "#1"},
+				"east": {"uv": [0, 0, 7, 10], "texture": "#1"},
+				"south": {"uv": [0, 0, 3, 10], "texture": "#1"},
+				"west": {"uv": [0, 0, 7, 10], "texture": "#1"},
+				"up": {"uv": [0, 0, 3, 7], "texture": "#1"},
+				"down": {"uv": [0, 0, 3, 7], "texture": "#1"}
+			}
+		},
+		{
+			"name": "gate_header",
+			"from": [2, 11, 5],
+			"to": [14, 13, 12],
+			"faces": {
+				"north": {"uv": [0, 0, 12, 2], "texture": "#1"},
+				"east": {"uv": [0, 0, 7, 2], "texture": "#1"},
+				"south": {"uv": [0, 0, 12, 2], "texture": "#1"},
+				"west": {"uv": [0, 0, 7, 2], "texture": "#1"},
+				"up": {"uv": [0, 0, 12, 7], "texture": "#1"},
+				"down": {"uv": [0, 0, 12, 7], "texture": "#1"}
+			}
+		},
+		{
+			"name": "rear_guide_beam",
+			"from": [2, 2, 13],
+			"to": [14, 4, 15],
+			"faces": {
+				"north": {"uv": [0, 0, 12, 2], "texture": "#1"},
+				"east": {"uv": [0, 0, 2, 2], "texture": "#1"},
+				"south": {"uv": [0, 0, 12, 2], "texture": "#1"},
+				"west": {"uv": [0, 0, 2, 2], "texture": "#1"},
+				"up": {"uv": [0, 0, 12, 2], "texture": "#1"},
+				"down": {"uv": [0, 0, 12, 2], "texture": "#1"}
+			}
+		},
+		{
+			"name": "left_field_coil_housing",
+			"from": [2, 5, 4],
+			"to": [4, 10, 5],
+			"faces": {
+				"north": {"uv": [0, 0, 2, 5], "texture": "#2"},
+				"east": {"uv": [0, 0, 1, 5], "texture": "#2"},
+				"south": {"uv": [0, 0, 2, 5], "texture": "#2"},
+				"west": {"uv": [0, 0, 1, 5], "texture": "#2"},
+				"up": {"uv": [0, 0, 2, 1], "texture": "#2"},
+				"down": {"uv": [0, 0, 2, 1], "texture": "#2"}
+			}
+		},
+		{
+			"name": "right_field_coil_housing",
+			"from": [12, 5, 4],
+			"to": [14, 10, 5],
+			"faces": {
+				"north": {"uv": [0, 0, 2, 5], "texture": "#2"},
+				"east": {"uv": [0, 0, 1, 5], "texture": "#2"},
+				"south": {"uv": [0, 0, 2, 5], "texture": "#2"},
+				"west": {"uv": [0, 0, 1, 5], "texture": "#2"},
+				"up": {"uv": [0, 0, 2, 1], "texture": "#2"},
+				"down": {"uv": [0, 0, 2, 1], "texture": "#2"}
+			}
+		},
+		{
+			"name": "beacon_mount",
+			"from": [6, 12, 11],
+			"to": [10, 15, 15],
+			"faces": {
+				"north": {"uv": [0, 0, 4, 3], "texture": "#2"},
+				"east": {"uv": [0, 0, 4, 3], "texture": "#2"},
+				"south": {"uv": [0, 0, 4, 3], "texture": "#2"},
+				"west": {"uv": [0, 0, 4, 3], "texture": "#2"},
+				"up": {"uv": [0, 0, 4, 4], "texture": "#2"},
+				"down": {"uv": [0, 0, 4, 4], "texture": "#2"}
+			}
+		},
+		{
+			"name": "beacon_cap",
+			"from": [6, 19, 11],
+			"to": [10, 20, 15],
+			"faces": {
+				"north": {"uv": [0, 0, 4, 1], "texture": "#2"},
+				"east": {"uv": [0, 0, 4, 1], "texture": "#2"},
+				"south": {"uv": [0, 0, 4, 1], "texture": "#2"},
+				"west": {"uv": [0, 0, 4, 1], "texture": "#2"},
+				"up": {"uv": [0, 0, 4, 4], "texture": "#2"},
+				"down": {"uv": [0, 0, 4, 4], "texture": "#2"}
+			}
+		},
+		{
+			"name": "left_flux_window",
+			"from": [3, 6, 3.7],
+			"to": [4, 9, 4],
+			"faces": {
+				"north": {"uv": [0, 0, 1, 3], "texture": "#3"},
+				"east": {"uv": [0, 0, 0.3, 3], "texture": "#3"},
+				"south": {"uv": [0, 0, 1, 3], "texture": "#3"},
+				"west": {"uv": [0, 0, 0.3, 3], "texture": "#3"},
+				"up": {"uv": [0, 0, 1, 0.3], "texture": "#3"},
+				"down": {"uv": [0, 0, 1, 0.3], "texture": "#3"}
+			}
+		},
+		{
+			"name": "right_flux_window",
+			"from": [12, 6, 3.7],
+			"to": [13, 9, 4],
+			"faces": {
+				"north": {"uv": [0, 0, 1, 3], "texture": "#3"},
+				"east": {"uv": [0, 0, 0.3, 3], "texture": "#3"},
+				"south": {"uv": [0, 0, 1, 3], "texture": "#3"},
+				"west": {"uv": [0, 0, 0.3, 3], "texture": "#3"},
+				"up": {"uv": [0, 0, 1, 0.3], "texture": "#3"},
+				"down": {"uv": [0, 0, 1, 0.3], "texture": "#3"}
+			}
+		},
+		{
+			"name": "beacon_column",
+			"from": [7, 15, 12],
+			"to": [9, 19, 14],
+			"faces": {
+				"north": {"uv": [0, 0, 2, 4], "texture": "#3"},
+				"east": {"uv": [0, 0, 2, 4], "texture": "#3"},
+				"south": {"uv": [0, 0, 2, 4], "texture": "#3"},
+				"west": {"uv": [0, 0, 2, 4], "texture": "#3"},
+				"up": {"uv": [0, 0, 2, 2], "texture": "#3"},
+				"down": {"uv": [0, 0, 2, 2], "texture": "#3"}
+			}
+		}
+	],
+	"groups": [
+		{
+			"name": "landing_pad",
+			"origin": [8, 8, 8],
+			"scope": 0,
+			"color": 0,
+			"children": [0, 1, 2, 3]
+		},
+		{
+			"name": "gate_frame",
+			"origin": [8, 8, 8],
+			"scope": 0,
+			"color": 0,
+			"children": [4, 5, 6, 7, 8, 9, 10, 11]
+		},
+		{
+			"name": "beacon_mast",
+			"origin": [8, 8, 8],
+			"scope": 0,
+			"color": 0,
+			"children": [12, 13, 14]
+		}
+	]
 }
