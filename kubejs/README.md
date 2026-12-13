@@ -49,6 +49,7 @@
 ## 齿轮之心
 
 `startup_scripts/gear_heart.js` 注册两个最高稀有度的齿轮之心和七个独立贴图的修复碎片；`server_scripts/gear_heart_recipes.js` 提供七个固定 ID 配方。
+`startup_scripts/hide_gear_heart_content.js` 与 `client_scripts/hide_gear_heart_content.js` 分别从「维度工坊」创造页签和 JEI 隐藏 `kubejs:gear_heart`、`kubejs:gear_heart_enchanted`；物品注册、任务奖励/检测、装备槽与配方不受影响。
 四张齿轮之心贴图均为 32x32；所有状态都不启用附魔光效。
 
 | 物品 | `CustomModelData` | 状态 |

@@ -9,15 +9,15 @@
 	images: [
 		{
 			alpha: 104
-			height: 32.0d
+			height: 12.0d
 			id: "D981F65BF4A4A231"
 			image: "kubejs:textures/gui/quests/dimension_atlas.png"
 			order: -20
 			position_locked: true
 			rotation: 0.0d
-			width: 12.0d
-			x: -2.0d
-			y: -4.0d
+			width: 8.0d
+			x: -3.0d
+			y: -1.0d
 		}
 	]
 	quest_links: [ ]
@@ -32,8 +32,8 @@
 				type: "item"
 			}]
 			title: "暮色：弹性密封产线"
-			x: 0.0d
-			y: -3.0d
+			x: 4.0d
+			y: 0.0d
 		}
 		{
 			dependencies: ["8E1C4BA4D5D33391"]
@@ -45,7 +45,7 @@
 				type: "item"
 			}]
 			title: "磁场：极性稳态"
-			x: 0.0d
+			x: -2.0d
 			y: 0.0d
 		}
 		{
@@ -59,7 +59,7 @@
 			}]
 			title: "原始：生态培育"
 			x: 0.0d
-			y: 3.0d
+			y: 0.0d
 		}
 		{
 			dependencies: ["8E1C4BA4D5D33391"]
@@ -71,8 +71,8 @@
 				type: "item"
 			}]
 			title: "毒化：核素闭环"
-			x: 0.0d
-			y: 6.0d
+			x: 2.0d
+			y: 0.0d
 		}
 		{
 			dependencies: ["8E1C4BA4D5D33391"]
@@ -84,8 +84,8 @@
 				type: "item"
 			}]
 			title: "渊海：压力萃取"
-			x: 0.0d
-			y: 9.0d
+			x: -2.0d
+			y: 2.0d
 		}
 		{
 			dependencies: ["8E1C4BA4D5D33391"]
@@ -98,7 +98,7 @@
 			}]
 			title: "异寂：暗相回收"
 			x: 0.0d
-			y: 12.0d
+			y: 2.0d
 		}
 		{
 			dependencies: ["8E1C4BA4D5D33391"]
@@ -110,8 +110,8 @@
 				type: "item"
 			}]
 			title: "糖果：溶解与析晶"
-			x: 0.0d
-			y: 15.0d
+			x: 2.0d
+			y: 2.0d
 		}
 		{
 			dependencies: ["328F8A40F4E27C24"]
@@ -123,8 +123,8 @@
 				type: "item"
 			}]
 			title: "下界：热化学预合金"
-			x: 0.0d
-			y: 18.0d
+			x: -1.0d
+			y: 7.0d
 		}
 		{
 			dependencies: ["328F8A40F4E27C24"]
@@ -136,8 +136,8 @@
 				type: "item"
 			}]
 			title: "原版末地：相位晶格"
-			x: 0.0d
-			y: 21.0d
+			x: 1.0d
+			y: 7.0d
 		}
 		{
 			dependencies: ["78B3AE9CA6F65985", "3641F69A51EF98C3", "36894015B904E83C", "E555B2413B81D350", "723024829B6A4C55", "EB480B782132A2FB"]
@@ -154,7 +154,7 @@
 			}]
 			title: "棱彩：六域汇流"
 			x: 0.0d
-			y: 24.0d
+			y: 5.0d
 		}
 		{
 			dependencies: ["89245EAF3B93C070", "D8D67A3ABC4FF3A2"]
@@ -168,7 +168,7 @@
 			}]
 			title: "the end：信号待解析"
 			x: 0.0d
-			y: 27.0d
+			y: 10.0d
 		}
 	]
 	title: "维度工序"

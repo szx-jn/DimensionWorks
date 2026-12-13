@@ -34,5 +34,5 @@ sourceSets.test {
     runtimeClasspath += sourceSets.main.runtimeClasspath + sourceSets.main.compileClasspath
 }
 
-ext.gameTestCount = 19
+ext.gameTestCount = 20
 apply from: rootProject.file('gradle/neoforge-gametest.gradle')

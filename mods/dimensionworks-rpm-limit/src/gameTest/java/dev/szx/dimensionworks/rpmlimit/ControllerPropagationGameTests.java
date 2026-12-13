@@ -11,6 +11,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -18,6 +19,13 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder(DimensionWorksRpmLimit.MOD_ID)
 @PrefixGameTestTemplate(false)
 public final class ControllerPropagationGameTests {
+    @GameTest(template = "empty")
+    public static void advancedControllerUsesTheActivePickaxeTag(GameTestHelper helper) {
+        helper.assertTrue(AdvancedController.BLOCK.get().defaultBlockState().is(BlockTags.MINEABLE_WITH_PICKAXE),
+            "Advanced controller must use the 1.21.1 pickaxe tag");
+        helper.succeed();
+    }
+
     @GameTest(template = "empty", timeoutTicks = 100)
     public static void advancedOverLimitFromCog(GameTestHelper helper) { check(helper, true, true, 1024, 512, 512); }
 

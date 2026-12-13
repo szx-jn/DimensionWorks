@@ -1,6 +1,10 @@
 package dev.szx.dimensionworks.transfer;
 
 import com.mojang.authlib.GameProfile;
+import dev.szx.dimensionworks.transfer.dispatch.DispatchBlocks;
+import dev.szx.dimensionworks.transfer.territory.PlotChunkLoading;
+import dev.szx.dimensionworks.transfer.territory.TerritoryManager;
+import dev.szx.dimensionworks.transfer.territory.TerritorySavedData;
 import dev.szx.dimensionworks.transfer.territory.TransferBlockPolicy;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
@@ -56,6 +60,44 @@ public final class TransferAeBlockGameTests {
 
     private static BlockHitResult hit(BlockPos pos) {
         return new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false);
+    }
+
+    @GameTest(template = "empty")
+    public static void plotEntryRestoresOnlyTheMissingDispatchTerminal(GameTestHelper helper) {
+        var level = transfer(helper);
+        var owner = player(level);
+        var data = TerritorySavedData.get(level.getServer().overworld());
+        var terminal = DispatchBlocks.TERMINAL.get();
+        var center = data.getOrAssign(owner.getUUID()).dispatchTerminal();
+        try {
+            helper.assertTrue(TerritoryManager.prepareTransfer(owner).isPresent(),
+                "A newly claimed plot must have a safe landing");
+            helper.assertTrue(level.getBlockState(center).is(terminal),
+                "A newly claimed plot must have its dispatch terminal");
+            helper.assertTrue(TransferBlockPolicy.forbidden(terminal.defaultBlockState())
+                && !level.setBlockAndUpdate(center.east(), terminal.defaultBlockState())
+                && level.getChunkAt(center).setBlockState(center.east(), terminal.defaultBlockState(), false) == null,
+                "The terminal must not be whitelisted for general construction");
+            data.markComplete(owner.getUUID());
+            level.removeBlock(center, false);
+            helper.assertTrue(level.getBlockState(center).isAir(), "Simulate a completed plot missing its terminal");
+            helper.assertTrue(TerritoryManager.prepareTransfer(owner).isPresent(),
+                "A repaired completed plot must retain its safe landing");
+            helper.assertTrue(level.getBlockState(center).is(terminal), "Re-entry must repair a completed plot");
+            level.setBlockAndUpdate(center, Blocks.BARREL.defaultBlockState());
+            var barrel = (net.minecraft.world.level.block.entity.BarrelBlockEntity) level.getBlockEntity(center);
+            barrel.setItem(0, new ItemStack(Blocks.DIAMOND_BLOCK, 3));
+            helper.assertTrue(TerritoryManager.prepareTransfer(owner).isPresent(),
+                "An obstructed plot must keep its safe landing");
+            helper.assertTrue(level.getBlockState(center).is(Blocks.BARREL)
+                    && level.getBlockEntity(center) == barrel && barrel.getItem(0).getCount() == 3,
+                "Terminal repair must leave a player's occupied block and inventory intact");
+        } finally {
+            PlotChunkLoading.deactivate(owner.getUUID());
+            level.removeBlock(center, false);
+            owner.discard();
+        }
+        helper.succeed();
     }
 
     @GameTest(template = "empty")

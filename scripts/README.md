@@ -24,6 +24,16 @@ python3 scripts/pixelate_gear_heart_textures.py
 
 脚本输出到 `kubejs/assets/kubejs/textures/item/`，并生成 `docs/assets/gear_heart_states_preview.png` 放大预览。
 
+## 更新物质球解包器模型
+
+在拆球台的 Blockbench 源模型和游戏内方块模型中同步更新进料滚轮、压头与回收舱观察窗：
+
+```sh
+python3 scripts/redraw_matter_unpacker_model.py
+```
+
+脚本使用 Python 标准库，可重复运行；Blockbench 文件保留为可编辑源，方块 JSON 提供游戏实际渲染模型。
+
 ## 打包整合包
 
 生成可拖入 Prism Launcher、MultiMC、Modrinth App 或 ATLauncher 的 Modrinth `.mrpack`：

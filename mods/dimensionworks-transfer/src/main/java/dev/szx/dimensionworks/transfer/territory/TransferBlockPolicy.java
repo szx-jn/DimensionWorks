@@ -2,6 +2,7 @@ package dev.szx.dimensionworks.transfer.territory;
 
 import dev.szx.dimensionworks.transfer.WDKeys;
 import dev.szx.dimensionworks.transfer.WDTransfer;
+import dev.szx.dimensionworks.transfer.dispatch.DispatchBlocks;
 import java.util.HashMap;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -62,8 +63,11 @@ public final class TransferBlockPolicy {
     }
 
     public static boolean deniesWrite(Level level, BlockPos pos, BlockState state) {
-        return !level.isClientSide && inTransfer(level) && !level.restoringBlockSnapshots
-            && forbidden(state) && !level.getBlockState(pos).is(state.getBlock());
+        if (level.isClientSide || !inTransfer(level) || level.restoringBlockSnapshots
+            || !forbidden(state) || level.getBlockState(pos).is(state.getBlock())) return false;
+        return !(state.is(DispatchBlocks.TERMINAL.get())
+            && level instanceof net.minecraft.server.level.ServerLevel serverLevel
+            && TerritorySavedData.get(serverLevel.getServer().overworld()).hasDispatchTerminalAt(pos));
     }
 
     /** Read Mekanism's saved original block without mutating or consuming the box. */

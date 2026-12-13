@@ -5,6 +5,7 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -93,6 +94,13 @@ public class TerritorySavedData extends SavedData {
 
     public Territory get(UUID player) {
         return territories.get(player);
+    }
+
+    public boolean hasDispatchTerminalAt(BlockPos pos) {
+        for (Territory territory : territories.values()) {
+            if (territory.dispatchTerminal().equals(pos)) return true;
+        }
+        return false;
     }
 
     public boolean isComplete(UUID player) {

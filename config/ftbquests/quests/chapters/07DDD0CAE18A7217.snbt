@@ -9,15 +9,15 @@
 	images: [
 		{
 			alpha: 95
-			height: 5.25d
+			height: 6.0d
 			id: "D8C16F67D7700F3B"
 			image: "kubejs:textures/gui/quests/gear_heart_route.png"
 			order: -20
 			position_locked: true
 			rotation: 0.0d
-			width: 18.0d
+			width: 6.0d
 			x: -1.0d
-			y: -2.0d
+			y: -1.0d
 		}
 	]
 	quest_links: [ ]
@@ -31,7 +31,7 @@
 				type: "xp_levels"
 				xp_levels: 5
 			}]
-			subtitle: "伴随着你诞生这个世界"
+			subtitle: "随你一同来到这个世界"
 			tasks: [{
 				id: "19A5AAF6786B4DA0"
 				advancement: "dimensionworks_rpm_limit:gear_heart_equipped"
@@ -45,8 +45,8 @@
 			dependencies: ["40917E4DCDE7F6E5"]
 			hide_dependency_lines: false
 			id: "C405363F17B9E624"
-			description: ["用六种金属样本和逐步执行的机械工序，让停摆的转子重新建立连续脉冲。最终芯片必须来自序列装配线，而不是直接手工合成。"]
-				subtitle: "初始转速上限 256 RPM；重构后 1,682 RPM，攻击力 1.14×，最大生命值 +1.5 颗心"
+			description: ["以六种金属结晶为工序标记，逐步重建停摆的转子。完成序列装配，让核心重新建立稳定脉冲。"]
+			subtitle: "转速 256 → 1,682 RPM · 攻击 ×1.14 · 生命 +1.5 心"
 			tasks: [{
 				id: "5BE1924C8B650807"
 				item: "kubejs:gear_heart_repair_fragment_1"
@@ -60,8 +60,8 @@
 			dependencies: ["C405363F17B9E624"]
 			hide_dependency_lines: false
 			id: "8E1C4BA4D5D33391"
-			description: ["先将中压结晶、精密机构、控制电路与铁/黄铜板在 Create 压制盆中复合。应力缓冲回路恢复后，齿轮之心重新识别旧中继环；首次钥匙演出会说明它是检修凭证，环体锚定在 Y=200 相位层。"]
-				subtitle: "解除 Create 容量额度；转速上限 3,109 RPM，攻击力 1.29×，最大生命值 +3 颗心"
+			description: ["用中压结晶、精密机构、控制电路和金属板恢复应力缓冲。核心因此重新识别旧中继环；钥匙是进入中转空间的检修凭证。"]
+			subtitle: "解除 Create 容量限制 · 3,109 RPM · 攻击 ×1.29 · 生命 +3 心"
 			tasks: [{
 				id: "062074DDA749C95D"
 				item: "kubejs:gear_heart_repair_fragment_2"
@@ -75,90 +75,91 @@
 			dependencies: ["8E1C4BA4D5D33391", "78B3AE9CA6F65985"]
 			hide_dependency_lines: false
 			id: "755C22E10F4965B3"
-			description: ["使用 Create 加热搅拌配方处理磁场样本并产出极化流体，再加工成极性基质并送入 Mekanism 富集工序。任务检查基质物品，不代表系统测量了整条产线的长期吞吐。"]
-				subtitle: "解除矿物处理次数额度；转速上限 4,535 RPM，攻击力 1.43×，最大生命值 +4.5 颗心"
+			description: ["将磁场样本转为极化流体，再加工成极性基质并接入 Mekanism 富集工序。"]
+			subtitle: "解除矿物处理限制 · 4,535 RPM · 攻击 ×1.43 · 生命 +4.5 心"
 			tasks: [{
 				id: "5B04C74795E0C209"
 				item: "kubejs:gear_heart_repair_fragment_3"
 				type: "item"
 			}]
 			title: "矿物处理重构芯片"
-			x: 6.0d
-			y: 0.0d
+			x: 4.0d
+			y: 2.0d
 		}
 		{
 			dependencies: ["755C22E10F4965B3", "3641F69A51EF98C3", "36894015B904E83C"]
 			hide_dependency_lines: false
 			id: "DF25F0301998CAA9"
-			description: ["把原始生态生物质与毒化核素残渣工序纳入同一张可调度计划。AE2 负责计划和供料，Create 负责大型机械装配；各自基础操作不是本阶段的考核目标。"]
-				subtitle: "解除 AE2 自动合成并发额度；转速上限 5,961 RPM，攻击力 1.57×，最大生命值 +6 颗心"
+			description: ["把原始生物质与核素残渣工序接入同一生产计划，由 AE2 调度供料、Create 完成机械装配。"]
+			subtitle: "解除 AE2 合成并发限制 · 5,961 RPM · 攻击 ×1.57 · 生命 +6 心"
 			tasks: [{
 				id: "1F7D253008B0A3FF"
 				item: "kubejs:gear_heart_repair_fragment_4"
 				type: "item"
 			}]
 			title: "合成调度重构芯片"
-			x: 8.0d
-			y: 0.0d
+			x: 2.0d
+			y: 2.0d
 		}
 		{
 			dependencies: ["DF25F0301998CAA9", "E555B2413B81D350", "723024829B6A4C55", "C8F3D181D6410909"]
 			hide_dependency_lines: false
 			id: "A565E569C5BD20F6"
-			description: ["让渊压萃取、暗相凝练和暮色弹跳封带跨越物料、流体与动力边界，并接入个人物流网络。中转领地是发运空间，不是离线生产区。"]
-				subtitle: "跨工序额度提高到 128 件/秒；转速上限 7,387 RPM，攻击力 1.71×，最大生命值 +7.5 颗心"
+			description: ["连接渊海萃取、暗相凝练与暮色弹跳封带，让物料、流体和动力汇入同一物流链。"]
+			subtitle: "跨工序额度 128 件/秒 · 7,387 RPM · 攻击 ×1.71 · 生命 +7.5 心"
 			tasks: [{
 				id: "8C303BA45C85A140"
 				item: "kubejs:gear_heart_repair_fragment_5"
 				type: "item"
 			}]
 			title: "跨工序重构芯片"
-			x: 10.0d
-			y: 0.0d
+			x: 0.0d
+			y: 2.0d
 		}
 		{
 			dependencies: ["A565E569C5BD20F6", "EB480B782132A2FB"]
 			hide_dependency_lines: false
 			id: "328F8A40F4E27C24"
-			description: ["把糖晶基质接进已有 ME 与 Mek 供能链。有效设计应在已加载区块内分配机器、输入缓存和输出缓存；不得依赖区块加载器或后台扫描。"]
-				subtitle: "活跃机器额度提高到 64 台；转速上限 8,814 RPM，攻击力 1.86×，最大生命值 +9 颗心"
+			description: ["把糖晶基质接入 ME 与 Mek 供能链，并在已加载区块内安排机器及输入、输出缓存。"]
+			subtitle: "活跃机器额度 64 台 · 8,814 RPM · 攻击 ×1.86 · 生命 +9 心"
 			tasks: [{
 				id: "ABB6D2C279CD0038"
 				item: "kubejs:gear_heart_repair_fragment_6"
 				type: "item"
 			}]
 			title: "机器调度重构芯片"
-			x: 12.0d
-			y: 0.0d
+			x: 0.0d
+			y: 4.0d
 		}
 		{
 			dependencies: ["328F8A40F4E27C24", "D8D67A3ABC4FF3A2", "78B3AE9CA6F65985", "3641F69A51EF98C3", "36894015B904E83C", "E555B2413B81D350", "723024829B6A4C55", "EB480B782132A2FB", "5F7D13E684C20A96", "4C2D92417F558B73"]
 			hide_dependency_lines: false
 			id: "F3B1FB5F0660503A"
-			description: ["先完成六把洞穴钥匙在棱彩深渊的汇流校准，再用五乘五机械合成汇总六种洞穴稳定基质、下界热化学混合料、末界相位晶格、AE2 处理器、DDR3 记忆介质、Mekanism 原子合金和 Draconic Evolution 反应堆部件。配方不要求任何 Boss 掉落。"]
-				subtitle: "全链释限；转速上限 10,240 RPM，攻击力 2×，最大生命值 20 颗心，交互距离 +10 格，急迫 V，夜视 I"
+			description: ["先校准六把洞穴钥匙，再以 5×5 动力合成汇总六种基质、下界预合金、末地相位晶格和 AE2、Mekanism、Draconic Evolution 部件。无需首领掉落。"]
+			subtitle: "全链释限 · 10,240 RPM · 攻击 ×2 · 生命 20 心 · 交互距离 +10 · 急迫 V · 夜视 I"
 			tasks: [{
 				id: "9075638FD7367C89"
 				item: "kubejs:gear_heart_repair_fragment_7"
 				type: "item"
 			}]
 			title: "终产物重构芯片"
-			x: 14.0d
-			y: 0.0d
+			x: 2.0d
+			y: 4.0d
 		}
 		{
 			dependencies: ["F3B1FB5F0660503A"]
 			hide_dependency_lines: false
 			id: "89245EAF3B93C070"
-				subtitle: "转速 10,240 RPM，攻击力 2×，最大生命值 20 颗心，交互距离 +10 格，急迫 V，夜视 I"
+			description: ["七次重构全部完成。破损核心恢复完整，后续工序不再受到齿轮之心的额度限制。"]
+			subtitle: "10,240 RPM · 攻击 ×2 · 生命 20 心 · 交互 +10 · 急迫 V · 夜视 I"
 			tasks: [{
 				id: "82AAA6F8E02EFA5D"
 				item: "kubejs:gear_heart_enchanted"
 				type: "item"
 			}]
 			title: "全链齿轮之心"
-			x: 16.0d
-			y: 0.0d
+			x: 4.0d
+			y: 4.0d
 		}
 	]
 	title: "齿轮之心"

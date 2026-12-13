@@ -4,7 +4,7 @@
 
 拓扑页的图形与文字在 1.21.1 原生背景模糊之后绘制；高级转速控制器由容器基类绘制一次背景，避免重复覆盖面板。跨模块图形回归入口见 Transfer 的 `-PtransferClientCheck=gui`。
 
-在仓库根目录运行 `./gradlew :dimensionworks-rpm-limit:build :dimensionworks-rpm-limit:runGameTestServer --no-daemon`。Create 6.0.10、Curios 9.6.0、Mekanism 10.7.19、AE2 19.2.20 均固定到已核对的发行 JAR；测试源集与夹具不进入生产 JAR。
+在仓库根目录运行 `./gradlew :dimensionworks-rpm-limit:build :dimensionworks-rpm-limit:runGameTestServer --no-daemon`。高级转速控制器使用 1.21.1 的镐采掘标签和单数目录 `data/.../loot_table/blocks/`，挖掘时正确掉落自身。Create 6.0.10、Curios 9.6.0、Mekanism 10.7.19、AE2 19.2.20 均固定到已核对的发行 JAR；测试源集与夹具不进入生产 JAR。
 
 
 

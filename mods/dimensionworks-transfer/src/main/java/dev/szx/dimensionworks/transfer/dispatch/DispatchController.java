@@ -43,14 +43,19 @@ public final class DispatchController {
         return territory.dispatchTerminal();
     }
 
-    public static void ensure(ServerLevel level, BlockPos terminal) {
-        if (!level.getBlockState(terminal).is(DispatchBlocks.TERMINAL.get())) {
-            level.setBlockAndUpdate(terminal, DispatchBlocks.TERMINAL.get().defaultBlockState());
+    public static boolean ensure(ServerLevel level, BlockPos terminal) {
+        var existing = level.getBlockState(terminal);
+        if (existing.is(DispatchBlocks.TERMINAL.get())) return true;
+        if (!existing.isAir()) {
+            WDTransfer.LOGGER.warn("Dispatch terminal spot is occupied in {} at {} by {}",
+                level.dimension().location(), terminal, net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(existing.getBlock()));
+            return false;
         }
+        return level.setBlockAndUpdate(terminal, DispatchBlocks.TERMINAL.get().defaultBlockState());
     }
 
-    public static void ensure(ServerLevel level, Territory territory) {
-        ensure(level, terminal(territory));
+    public static boolean ensure(ServerLevel level, Territory territory) {
+        return ensure(level, terminal(territory));
     }
 
     public static boolean authorized(ServerPlayer player) {
