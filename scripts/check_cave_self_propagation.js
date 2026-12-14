@@ -57,12 +57,10 @@ for (const type of RECIPE_TYPES) {
 const event = { recipes: { create: namespace } }
 const sandbox = {
   console,
-  // KubeJS scripts share this top-level API binding across server scripts.
-  // Record its recipes rather than silently ignoring grinding recipes.
+  // 研磨走同一登记入口，避免将 ID 误写到构建器上而漏检配方。
   DimensionWorksGrinding: {
     register(_event, recipe) {
-      const entry = record(recipe.machine, recipe.outputs, [recipe.input])
-      entry.id = recipe.id
+      return record(recipe.machine, recipe.outputs, [recipe.input]).id(recipe.id)
     }
   },
   ServerEvents: { recipes: (callback) => callback(event) },
@@ -87,11 +85,7 @@ function itemCount(entry) {
 const ids = new Set()
 const inputsByMachine = new Map()
 for (const recipe of recipes) {
-  // Create's crushing/milling adapters may expose native registrations to the
-  // test harness without an ID. Only validate recipes explicitly assigned by
-  // this script; the IDs that matter are the custom self-propagation namespace.
   if (!recipe.id) {
-    if (recipe.type === 'create:crushing' || recipe.type === 'create:milling') continue
     problems.push(`recipe without id: ${recipe.type}`)
     continue
   }
@@ -140,6 +134,12 @@ for (const recipe of recipes) {
       problems.push(`${recipe.id}: consumes ${consumed}x ${expected}, expected 2`)
     }
   }
+}
+
+for (const id of ids) {
+  if (id.startsWith(PREFIX + 'support/')) continue
+  const pair = id.endsWith('_primary') ? id.replace(/_primary$/, '_recovery') : id.replace(/_recovery$/, '_primary')
+  if (id === pair || !ids.has(pair)) problems.push(`${id} 缺少成对的主链或回收链`)
 }
 
 if (problems.length) {
