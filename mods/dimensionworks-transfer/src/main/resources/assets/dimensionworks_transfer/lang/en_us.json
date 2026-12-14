@@ -64,6 +64,7 @@
   "dimension.dimensionworks_transfer.alex_caves_dimensions.abyssal_chasm": "Abyssal Chasm",
   "dimension.dimensionworks_transfer.alex_caves_dimensions.forlorn_hollows": "Forlorn Hollows",
   "dimension.dimensionworks_transfer.alex_caves_dimensions.candy_cavity": "Candy Cavity",
+  "dimension.dimensionworks_transfer.alex_caves_dimensions.prismatic_depths": "Prismatic Depths",
   "dimension.dimensionworks_transfer.dimensionworks_transfer.transit": "Transfer Dimension",
   "message.dimensionworks_transfer.locked": "Use the Dimension Key before entering the transfer dimension.",
   "message.dimensionworks_transfer.no_return": "No saved return point is available.",

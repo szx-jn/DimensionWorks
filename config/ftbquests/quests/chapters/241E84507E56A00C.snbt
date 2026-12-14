@@ -1,0 +1,116 @@
+{
+  "id": "241E84507E56A00C",
+  "filename": "241E84507E56A00C",
+  "group": "7FBB211DCC1A4BC6",
+  "order_index": 3,
+  "icon": {"id":"kubejs:magic_century_egg"},
+  "quest_links": [],
+  "quests": [
+    {
+      "id": "17F9E87544AC59D8",
+      "tags": ["dw_lunch"],
+      "x": 0,
+      "y": 0,
+      "dependencies": ["02180E609375FF13"],
+      "tasks": [{"id":"42AB0C5CAF865D4D","type":"item","item":"minecraft:bread"},{"id":"4C36DE487390F11E","type":"item","item":"minecraft:baked_potato"}],
+      "rewards": [{"id":"1AE369AF2D23B463","type":"item","item":"minecraft:cookie","count":4}]
+    },
+    {
+      "id": "7CFDEDB68D58C3D5",
+      "tags": ["dw_ration"],
+      "x": 2,
+      "y": -2,
+      "dependencies": ["17F9E87544AC59D8"],
+      "tasks": [{"id":"5BC433A38DDE2AF8","type":"item","item":"minecraft:honey_bottle"},{"id":"4656FB875CEF91B1","type":"item","item":"minecraft:sugar"}]
+    },
+    {
+      "id": "64544893192E5190",
+      "tags": ["dw_earliest"],
+      "x": 2,
+      "y": 0,
+      "dependencies": ["17F9E87544AC59D8"],
+      "tasks": [{"id":"3DA009068FA0B7B1","type":"item","item":"minecraft:egg"}]
+    },
+    {
+      "id": "1D4D56BC3D6BDDF0",
+      "tags": ["dw_egg0"],
+      "x": 4,
+      "y": 0,
+      "dependencies": ["64544893192E5190"],
+      "tasks": [{"id":"14AAD11CC72B6DAC","type":"item","item":"kubejs:century_egg_mixture"}]
+    },
+    {
+      "id": "45F3FD3A8DEA4D2E",
+      "tags": ["dw_egg1"],
+      "x": 6,
+      "y": 0,
+      "dependencies": ["1D4D56BC3D6BDDF0"],
+      "tasks": [{"id":"79B7902999C6332E","type":"item","item":"kubejs:century_egg_smelted"}]
+    },
+    {
+      "id": "634D8DBD98785D6E",
+      "tags": ["dw_egg2"],
+      "x": 8,
+      "y": 0,
+      "dependencies": ["45F3FD3A8DEA4D2E"],
+      "tasks": [{"id":"471E714A53FC2E15","type":"item","item":"kubejs:century_egg_washed"}]
+    },
+    {
+      "id": "17E48C78DC987196",
+      "tags": ["dw_egg3"],
+      "x": 10,
+      "y": 0,
+      "dependencies": ["634D8DBD98785D6E"],
+      "tasks": [{"id":"2064C5EDF79F6CD7","type":"item","item":"kubejs:century_egg_pressed"}]
+    },
+    {
+      "id": "0298786A8B43C2AE",
+      "tags": ["dw_egg4"],
+      "x": 12,
+      "y": 0,
+      "dependencies": ["17E48C78DC987196"],
+      "tasks": [{"id":"0A6AB10ED17ADE85","type":"item","item":"kubejs:century_egg_vanilla_enriched"}]
+    },
+    {
+      "id": "1F7E48E9320DBF7F",
+      "tags": ["dw_egg5"],
+      "x": 12,
+      "y": 2,
+      "dependencies": ["0298786A8B43C2AE"],
+      "tasks": [{"id":"5435DEE1B967DF6D","type":"item","item":"kubejs:century_egg_industrial_enriched"}]
+    },
+    {
+      "id": "732B8FE738F5E282",
+      "tags": ["dw_egg6"],
+      "x": 10,
+      "y": 2,
+      "dependencies": ["1F7E48E9320DBF7F"],
+      "tasks": [{"id":"3C50DE7B343D694C","type":"item","item":"kubejs:century_egg_ae_enriched"}]
+    },
+    {
+      "id": "40041A3B0311953E",
+      "tags": ["dw_egg7"],
+      "x": 8,
+      "y": 2,
+      "dependencies": ["732B8FE738F5E282"],
+      "tasks": [{"id":"4725068D5FF48B7A","type":"item","item":"kubejs:century_egg_eco_enriched"}]
+    },
+    {
+      "id": "126CE2C1F0B06987",
+      "tags": ["dw_egg8"],
+      "x": 6,
+      "y": 2,
+      "dependencies": ["40041A3B0311953E"],
+      "tasks": [{"id":"0B2EB80FD2BEB714","type":"item","item":"kubejs:century_egg_eco_components_enriched"}]
+    },
+    {
+      "id": "170B271F9F4F99F4",
+      "tags": ["dw_egg"],
+      "x": 4,
+      "y": 2,
+      "dependencies": ["126CE2C1F0B06987"],
+      "tasks": [{"id":"222FC954494FDB62","type":"item","item":"kubejs:magic_century_egg"}],
+      "rewards": [{"id":"28570503131EA6D7","type":"item","item":"minecraft:cake","count":1}]
+    }
+  ]
+}

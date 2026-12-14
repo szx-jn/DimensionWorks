@@ -17,19 +17,16 @@ ServerEvents.recipes(event => {
     temperature_matching: 'exact'
   }).id('dimensionworks:copper_processing/reduction_with_carbon_monoxide')
 
-  // Chance outputs roll independently per ingot: expected yield is 1.5 dust.
+  // 铜粉可直接烧回锭。增产留给供氧工序，避免简单磨烧循环绕过它。
   DimensionWorksGrinding.register(event, {
     id: 'dimensionworks:copper_processing/dust_from_ingot',
     machine: 'create:crushing',
     input: 'minecraft:copper_ingot',
-    outputs: [
-      { item: 'mekanism:dust_copper', count: 1 },
-      { item: 'mekanism:dust_copper', count: 1, chance: 0.5 }
-    ]
+    outputs: [{ item: 'mekanism:dust_copper', count: 1 }]
   })
 
-  // Four dust now yields one Veridium, preventing the copper loop from multiplying dust.
-  event.recipes.create.mixing('create:veridium', [
+  // 每批需三次注气才能把四份铜粉转为六份氧化铜。
+  event.recipes.create.mixing('3x create:veridium', [
     'mekanism:dust_copper',
     'mekanism:dust_copper',
     'mekanism:dust_copper',

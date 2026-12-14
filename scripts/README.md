@@ -112,7 +112,8 @@ python3 scripts/pack_hook.py --skip-build
 - `json`：`manifest/mods.json`、`manifest/shaderpacks.json`、`kubejs/data`、`kubejs/assets` 与 `config/ftbquests` 下所有 JSON 可解析。
 - `kubejs-syntax`：`node --check` 扫全部 KubeJS 脚本。
 - `self-propagation`：运行 `scripts/check_cave_self_propagation.js`，校验配方 ID 唯一、主链不消耗自身产物、备链恰好吃 2 个本维残渣。
-- `quest-graph`：FTB 任务 ID 唯一、依赖存在、无循环、括号平衡。
+- `quest-graph` 解析 JSON 兼容的 FTB 章节、分组和双语文件，检查有符号长整型 ID、分组与链接目标、节点坐标、依赖环、进度条件和翻译引用。单独静态核对可用 `python3 -B -c 'from scripts.pack_hook import check_quest_graph; r = check_quest_graph(); print(r.detail, *r.log, sep="\n"); raise SystemExit(not r.ok)'`。
+- 配置工作流的 `test_shift.py` 使用 Node 执行 `shift_contract.js`，模拟校表与工艺注册，核对常备件独立用途、退信收支、终装数量和双语物品资源。它不能验证游戏内配方解码和扣料。
 - `recipe-ids`：脚本中的配方 ID 不与数据包文件路径冲突。
 - `in-repo-build`：从仓库根目录执行一次 `gradle build --no-daemon`，使所有自研模组共享根工程的构建脚本，再逐项确认产物 jar 名与清单版本一致。
 - `update-assets`：确认 `update-Windows/` 的 Go 源码完整、版本提示界面调用本地启动器，以及 `LocalUpdaterLauncher` 选择的客户端更新器文件名与发布工作流一致；GitHub Actions 会测试并交叉编译 Windows amd64、Linux amd64、macOS arm64 更新器。

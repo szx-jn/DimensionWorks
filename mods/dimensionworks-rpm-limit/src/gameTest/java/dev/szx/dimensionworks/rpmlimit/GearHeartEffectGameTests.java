@@ -68,6 +68,30 @@ public class GearHeartEffectGameTests {
     private static void near(GameTestHelper helper, double actual, double expected, String message) {
         helper.assertTrue(Math.abs(actual - expected) < 0.00001D, message);
     }
+
+    @GameTest(template="empty")
+    public static void reconstructionRecordsEquippedStages(GameTestHelper h) {
+        var player = equipped(h, new RecordingConnection());
+        try {
+            var record = player.server.getAdvancements().get(GearHeartForgeEvents.RECONSTRUCTION);
+            h.assertTrue(record != null, "缺少重构进度");
+            for (int stage = 0; stage <= GearHeartState.REPAIR_STAGES; stage++) {
+                if (stage > 0) {
+                    h.assertTrue(GearHeartEffects.repairEquippedCurse(player, 1 << (stage - 1))
+                        == GearHeartEffects.RepairResult.REPAIRED, "应能按序重构");
+                }
+                GearHeartForgeEvents.recordReconstruction(player);
+                var progress = player.getAdvancements().getOrStartProgress(record);
+                for (int i = 1; i <= GearHeartState.REPAIR_STAGES; i++) {
+                    h.assertTrue(progress.getCriterion("stage_" + i).isDone() == (i <= stage), "只能记录已达到的阶段");
+                }
+            }
+            player.getAdvancements().revoke(record, "stage_2");
+            GearHeartForgeEvents.recordReconstruction(player);
+            h.assertTrue(player.getAdvancements().getOrStartProgress(record).isDone(), "登录应按全链实物补记历史阶段");
+            h.succeed();
+        } finally { close(player); }
+    }
     @GameTest(template="empty")
     public static void teleportResendsInfiniteEffectsAndReachAfterRespawn(GameTestHelper h) {
         checkTeleportSync(h, false);

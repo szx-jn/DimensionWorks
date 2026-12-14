@@ -1,166 +1,149 @@
 {
-	default_hide_dependency_lines: false
-	default_quest_shape: ""
-	filename: "07DDD0CAE18A7217"
-	group: "BB4FCFD6681C970D"
-	icon: "kubejs:gear_heart_enchanted"
-	id: "07DDD0CAE18A7217"
-	order_index: 1
-	images: [
-		{
-			alpha: 95
-			height: 6.0d
-			id: "D8C16F67D7700F3B"
-			image: "kubejs:textures/gui/quests/gear_heart_route.png"
-			order: -20
-			position_locked: true
-			rotation: 0.0d
-			width: 6.0d
-			x: -1.0d
-			y: -1.0d
-		}
-	]
-	quest_links: [ ]
-	quests: [
-		{
-			id: "40917E4DCDE7F6E5"
-			description: ["你并未得到解释，只是在出生时带着一颗持续搏动的破损核心。档案里没有天地异变的结论；先从能看见的机器、物料和限制开始。"]
-			title: "异响随身"
-			rewards: [{
-				id: "4674506C79D3DB79"
-				type: "xp_levels"
-				xp_levels: 5
-			}]
-			subtitle: "随你一同来到这个世界"
-			tasks: [{
-				id: "19A5AAF6786B4DA0"
-				advancement: "dimensionworks_rpm_limit:gear_heart_equipped"
-				criterion: "gear_heart_equipped"
-				type: "advancement"
-			}]
-			x: 0.0d
-			y: 0.0d
-		}
-		{
-			dependencies: ["40917E4DCDE7F6E5"]
-			hide_dependency_lines: false
-			id: "C405363F17B9E624"
-			description: ["以六种金属结晶为工序标记，逐步重建停摆的转子。完成序列装配，让核心重新建立稳定脉冲。"]
-			subtitle: "转速 256 → 1,682 RPM · 攻击 ×1.14 · 生命 +1.5 心"
-			tasks: [{
-				id: "5BE1924C8B650807"
-				item: "kubejs:gear_heart_repair_fragment_1"
-				type: "item"
-			}]
-			title: "转速重构芯片"
-			x: 2.0d
-			y: 0.0d
-		}
-		{
-			dependencies: ["C405363F17B9E624"]
-			hide_dependency_lines: false
-			id: "8E1C4BA4D5D33391"
-			description: ["用中压结晶、精密机构、控制电路和金属板恢复应力缓冲。核心因此重新识别旧中继环；钥匙是进入中转空间的检修凭证。"]
-			subtitle: "解除 Create 容量限制 · 3,109 RPM · 攻击 ×1.29 · 生命 +3 心"
-			tasks: [{
-				id: "062074DDA749C95D"
-				item: "kubejs:gear_heart_repair_fragment_2"
-				type: "item"
-			}]
-			title: "应力重构芯片"
-			x: 4.0d
-			y: 0.0d
-		}
-		{
-			dependencies: ["8E1C4BA4D5D33391", "78B3AE9CA6F65985"]
-			hide_dependency_lines: false
-			id: "755C22E10F4965B3"
-			description: ["将磁场样本转为极化流体，再加工成极性基质并接入 Mekanism 富集工序。"]
-			subtitle: "解除矿物处理限制 · 4,535 RPM · 攻击 ×1.43 · 生命 +4.5 心"
-			tasks: [{
-				id: "5B04C74795E0C209"
-				item: "kubejs:gear_heart_repair_fragment_3"
-				type: "item"
-			}]
-			title: "矿物处理重构芯片"
-			x: 4.0d
-			y: 2.0d
-		}
-		{
-			dependencies: ["755C22E10F4965B3", "3641F69A51EF98C3", "36894015B904E83C"]
-			hide_dependency_lines: false
-			id: "DF25F0301998CAA9"
-			description: ["把原始生物质与核素残渣工序接入同一生产计划，由 AE2 调度供料、Create 完成机械装配。"]
-			subtitle: "解除 AE2 合成并发限制 · 5,961 RPM · 攻击 ×1.57 · 生命 +6 心"
-			tasks: [{
-				id: "1F7D253008B0A3FF"
-				item: "kubejs:gear_heart_repair_fragment_4"
-				type: "item"
-			}]
-			title: "合成调度重构芯片"
-			x: 2.0d
-			y: 2.0d
-		}
-		{
-			dependencies: ["DF25F0301998CAA9", "E555B2413B81D350", "723024829B6A4C55", "C8F3D181D6410909"]
-			hide_dependency_lines: false
-			id: "A565E569C5BD20F6"
-			description: ["连接渊海萃取、暗相凝练与暮色弹跳封带，让物料、流体和动力汇入同一物流链。"]
-			subtitle: "跨工序额度 128 件/秒 · 7,387 RPM · 攻击 ×1.71 · 生命 +7.5 心"
-			tasks: [{
-				id: "8C303BA45C85A140"
-				item: "kubejs:gear_heart_repair_fragment_5"
-				type: "item"
-			}]
-			title: "跨工序重构芯片"
-			x: 0.0d
-			y: 2.0d
-		}
-		{
-			dependencies: ["A565E569C5BD20F6", "EB480B782132A2FB"]
-			hide_dependency_lines: false
-			id: "328F8A40F4E27C24"
-			description: ["把糖晶基质接入 ME 与 Mek 供能链，并在已加载区块内安排机器及输入、输出缓存。"]
-			subtitle: "活跃机器额度 64 台 · 8,814 RPM · 攻击 ×1.86 · 生命 +9 心"
-			tasks: [{
-				id: "ABB6D2C279CD0038"
-				item: "kubejs:gear_heart_repair_fragment_6"
-				type: "item"
-			}]
-			title: "机器调度重构芯片"
-			x: 0.0d
-			y: 4.0d
-		}
-		{
-			dependencies: ["328F8A40F4E27C24", "D8D67A3ABC4FF3A2", "78B3AE9CA6F65985", "3641F69A51EF98C3", "36894015B904E83C", "E555B2413B81D350", "723024829B6A4C55", "EB480B782132A2FB", "5F7D13E684C20A96", "4C2D92417F558B73"]
-			hide_dependency_lines: false
-			id: "F3B1FB5F0660503A"
-			description: ["先校准六把洞穴钥匙，再以 5×5 动力合成汇总六种基质、下界预合金、末地相位晶格和 AE2、Mekanism、Draconic Evolution 部件。无需首领掉落。"]
-			subtitle: "全链释限 · 10,240 RPM · 攻击 ×2 · 生命 20 心 · 交互距离 +10 · 急迫 V · 夜视 I"
-			tasks: [{
-				id: "9075638FD7367C89"
-				item: "kubejs:gear_heart_repair_fragment_7"
-				type: "item"
-			}]
-			title: "终产物重构芯片"
-			x: 2.0d
-			y: 4.0d
-		}
-		{
-			dependencies: ["F3B1FB5F0660503A"]
-			hide_dependency_lines: false
-			id: "89245EAF3B93C070"
-			description: ["七次重构全部完成。破损核心恢复完整，后续工序不再受到齿轮之心的额度限制。"]
-			subtitle: "10,240 RPM · 攻击 ×2 · 生命 20 心 · 交互 +10 · 急迫 V · 夜视 I"
-			tasks: [{
-				id: "82AAA6F8E02EFA5D"
-				item: "kubejs:gear_heart_enchanted"
-				type: "item"
-			}]
-			title: "全链齿轮之心"
-			x: 4.0d
-			y: 4.0d
-		}
-	]
-	title: "齿轮之心"
+  "id": "07DDD0CAE18A7217",
+  "filename": "07DDD0CAE18A7217",
+  "group": "3B4FCFD6681C970D",
+  "order_index": 1,
+  "icon": {"id":"kubejs:gear_heart_enchanted"},
+  "images": [
+    {
+      "alpha": 95,
+      "height": 6,
+      "id": "58C16F67D7700F3B",
+      "image": "kubejs:textures/gui/quests/gear_heart_route.png",
+      "order": -20,
+      "position_locked": true,
+      "rotation": 0,
+      "width": 6,
+      "x": -1,
+      "y": -1
+    }
+  ],
+  "quest_links": [
+    {
+      "id": "6C3A5B56134B56A5",
+      "linked_quest": "350EBE7F6202A911",
+      "x": 2,
+      "y": -2
+    },
+    {
+      "id": "5FFDA0B9B3D6A137",
+      "linked_quest": "6C1EEC3825B28A30",
+      "x": 4,
+      "y": -2
+    },
+    {
+      "id": "71DE5A308C221226",
+      "linked_quest": "3354CEFA3283174A",
+      "x": 6,
+      "y": 2
+    },
+    {
+      "id": "3749E968873D0BE8",
+      "linked_quest": "54569684B4754F13",
+      "x": 2,
+      "y": 1
+    },
+    {
+      "id": "3662C9AE778762B8",
+      "linked_quest": "5DBE5EE89F7B3DAF",
+      "x": -2,
+      "y": 2
+    },
+    {
+      "id": "0208649CD986A655",
+      "linked_quest": "5A34B5D64C5521D7",
+      "x": 0,
+      "y": 6
+    },
+    {
+      "id": "2F63310F747BFD65",
+      "linked_quest": "4A4058A048EFEB1E",
+      "x": 2,
+      "y": 6
+    }
+  ],
+  "quests": [
+    {
+      "id": "40917E4DCDE7F6E5",
+      "rewards": [{"id":"4674506C79D3DB79","type":"xp_levels","xp_levels":5}],
+      "tasks": [{"id":"19A5AAF6786B4DA0","advancement":"dimensionworks_rpm_limit:gear_heart_equipped","criterion":"gear_heart_equipped","type":"advancement"}],
+      "x": 0,
+      "y": 0,
+      "tags": ["dw_pulse"],
+      "icon": {"id":"kubejs:gear_heart"}
+    },
+    {
+      "dependencies": ["40917E4DCDE7F6E5","350EBE7F6202A911"],
+      "id": "4405363F17B9E624",
+      "tasks": [{"id":"5BE1924C8B650807","type":"advancement","advancement":"dimensionworks_rpm_limit:reconstruction","criterion":"stage_1"}],
+      "x": 2,
+      "y": 0,
+      "tags": ["dw_beat1"],
+      "icon": {"id":"kubejs:gear_heart_repair_fragment_1"}
+    },
+    {
+      "dependencies": ["4405363F17B9E624","6C1EEC3825B28A30"],
+      "id": "0E1C4BA4D5D33391",
+      "tasks": [{"id":"062074DDA749C95D","type":"advancement","advancement":"dimensionworks_rpm_limit:reconstruction","criterion":"stage_2"}],
+      "x": 4,
+      "y": 0,
+      "tags": ["dw_beat2"],
+      "icon": {"id":"kubejs:gear_heart_repair_fragment_2"}
+    },
+    {
+      "dependencies": ["0E1C4BA4D5D33391","3354CEFA3283174A"],
+      "id": "755C22E10F4965B3",
+      "tasks": [{"id":"5B04C74795E0C209","type":"advancement","advancement":"dimensionworks_rpm_limit:reconstruction","criterion":"stage_3"}],
+      "x": 4,
+      "y": 2,
+      "tags": ["dw_beat3"],
+      "icon": {"id":"kubejs:gear_heart_repair_fragment_3"}
+    },
+    {
+      "dependencies": ["755C22E10F4965B3","54569684B4754F13"],
+      "id": "5F25F0301998CAA9",
+      "tasks": [{"id":"1F7D253008B0A3FF","type":"advancement","advancement":"dimensionworks_rpm_limit:reconstruction","criterion":"stage_4"}],
+      "x": 2,
+      "y": 2,
+      "tags": ["dw_beat4"],
+      "icon": {"id":"kubejs:gear_heart_repair_fragment_4"}
+    },
+    {
+      "dependencies": ["5F25F0301998CAA9","5DBE5EE89F7B3DAF"],
+      "id": "2565E569C5BD20F6",
+      "tasks": [{"id":"0C303BA45C85A140","type":"advancement","advancement":"dimensionworks_rpm_limit:reconstruction","criterion":"stage_5"}],
+      "x": 0,
+      "y": 2,
+      "tags": ["dw_beat5"],
+      "icon": {"id":"kubejs:gear_heart_repair_fragment_5"}
+    },
+    {
+      "dependencies": ["2565E569C5BD20F6","5A34B5D64C5521D7"],
+      "id": "328F8A40F4E27C24",
+      "tasks": [{"id":"2BB6D2C279CD0038","type":"advancement","advancement":"dimensionworks_rpm_limit:reconstruction","criterion":"stage_6"}],
+      "x": 0,
+      "y": 4,
+      "tags": ["dw_beat6"],
+      "icon": {"id":"kubejs:gear_heart_repair_fragment_6"}
+    },
+    {
+      "dependencies": ["328F8A40F4E27C24","4A4058A048EFEB1E"],
+      "id": "73B1FB5F0660503A",
+      "tasks": [{"id":"1075638FD7367C89","type":"advancement","advancement":"dimensionworks_rpm_limit:reconstruction","criterion":"stage_7"}],
+      "x": 2,
+      "y": 4,
+      "tags": ["dw_beat7"],
+      "icon": {"id":"kubejs:gear_heart_repair_fragment_7"}
+    },
+    {
+      "dependencies": ["73B1FB5F0660503A"],
+      "id": "09245EAF3B93C070",
+      "tasks": [{"id":"02AAA6F8E02EFA5D","type":"advancement","advancement":"dimensionworks_rpm_limit:reconstruction"}],
+      "x": 4,
+      "y": 4,
+      "tags": ["dw_whole"],
+      "icon": {"id":"kubejs:gear_heart_enchanted"},
+      "rewards": [{"id":"09639344EE0F50AF","type":"xp_levels","xp_levels":7}]
+    }
+  ]
 }

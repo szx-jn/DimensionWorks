@@ -1,135 +1,20 @@
-// DimensionWorks seeded mineral propagation.
-// Iron now uses a serial Create -> Mekanism line; the other mineral lines remain provisional.
-// Generic residues and residue-recovery recipes are not used.
+// 物料表同时描述压制和结合两种补矿方式。磁选列是含回种在内的整批产量。
 const BASIC_MINERAL_RECIPES = 'dimensionworks_cave_factory:self_propagation/basic_minerals/'
-
 const BASIC_MINERAL_LINES = [
-  {
-    "item": "minecraft:raw_iron",
-    "path": "iron",
-    "pressingInput": "mekanism:dust_iron",
-    "mekanismCarrier": "mekanism:dust_iron",
-    "mekanismCarrierCount": 1
-  },
-  {
-    "item": "create:raw_zinc",
-    "path": "zinc",
-    "compactingInputs": [
-      "2x minecraft:cobblestone",
-      "minecraft:quartz"
-    ],
-    "mekanismCarrier": "create:brass_ingot",
-    "mekanismCarrierCount": 2
-  },
-  {
-    "item": "minecraft:raw_gold",
-    "path": "gold",
-    "compactingInputs": [
-      "2x minecraft:netherrack",
-      "minecraft:quartz"
-    ],
-    "mekanismCarrier": "minecraft:blaze_powder",
-    "mekanismCarrierCount": 3
-  },
-  {
-    "item": "minecraft:lapis_lazuli",
-    "path": "lapis",
-    "compactingInputs": [
-      "minecraft:clay_ball",
-      "minecraft:bone_meal",
-      "minecraft:gravel"
-    ],
-    "mekanismCarrier": "minecraft:clay_ball",
-    "mekanismCarrierCount": 2
-  },
-  {
-    "item": "minecraft:quartz",
-    "path": "quartz",
-    "compactingInputs": [
-      "2x minecraft:netherrack",
-      "minecraft:soul_sand"
-    ],
-    "mekanismCarrier": "minecraft:soul_sand",
-    "mekanismCarrierCount": 2
-  },
-  {
-    "item": "minecraft:amethyst_shard",
-    "path": "amethyst",
-    "compactingInputs": [
-      "2x minecraft:calcite",
-      "2x minecraft:quartz"
-    ],
-    "mekanismCarrier": "minecraft:glowstone_dust",
-    "mekanismCarrierCount": 2
-  },
-  {
-    "item": "mekanism:raw_tin",
-    "path": "tin",
-    "compactingInputs": [
-      "2x minecraft:cobblestone",
-      "minecraft:gravel",
-      "minecraft:copper_ingot"
-    ],
-    "mekanismCarrier": "minecraft:deepslate",
-    "mekanismCarrierCount": 2
-  },
-  {
-    "item": "mekanism:raw_lead",
-    "path": "lead",
-    "compactingInputs": [
-      "2x minecraft:gravel",
-      "minecraft:flint",
-      "minecraft:iron_ingot"
-    ],
-    "mekanismCarrier": "minecraft:flint",
-    "mekanismCarrierCount": 2
-  },
-  {
-    "item": "mekanism:raw_osmium",
-    "path": "osmium",
-    "compactingInputs": [
-      "2x minecraft:deepslate",
-      "minecraft:iron_ingot",
-      "minecraft:quartz"
-    ],
-    "mekanismCarrier": "create:brass_ingot",
-    "mekanismCarrierCount": 2
-  },
-  {
-    "item": "mekanism:fluorite_gem",
-    "path": "fluorite",
-    "compactingInputs": [
-      "2x minecraft:basalt",
-      "minecraft:calcite",
-      "minecraft:glowstone_dust"
-    ],
-    "mekanismCarrier": "minecraft:lapis_lazuli",
-    "mekanismCarrierCount": 2
-  }
+  {"path":"iron", "item":"minecraft:raw_iron", "pressingInput":"mekanism:dust_iron", "mekanismCarrier":"mekanism:dust_iron", "mekanismCarrierCount":2},
+  {"path":"zinc", "item":"create:raw_zinc", "compactingInputs":["minecraft:cobblestone"], "mekanismCarrier":"kubejs:ore_binder", "mekanismCarrierCount":2, "magnetic":7},
+  {"path":"gold", "item":"minecraft:raw_gold", "compactingInputs":["minecraft:netherrack","minecraft:soul_sand"], "mekanismCarrier":"kubejs:basalt_grit", "mekanismCarrierCount":3},
+  {"path":"lapis", "item":"minecraft:lapis_lazuli", "compactingInputs":["minecraft:clay_ball"], "mekanismCarrier":"kubejs:growth_salt", "mekanismCarrierCount":2},
+  {"path":"quartz", "item":"minecraft:quartz", "compactingInputs":["minecraft:soul_sand"], "mekanismCarrier":"kubejs:basalt_grit", "mekanismCarrierCount":2},
+  {"path":"amethyst", "item":"minecraft:amethyst_shard", "compactingInputs":["minecraft:calcite"], "mekanismCarrier":"kubejs:growth_salt", "mekanismCarrierCount":2},
+  {"path":"tin", "item":"mekanism:raw_tin", "compactingInputs":["minecraft:gravel"], "mekanismCarrier":"kubejs:ore_binder", "mekanismCarrierCount":2, "magnetic":7},
+  {"path":"lead", "item":"mekanism:raw_lead", "compactingInputs":["minecraft:flint","minecraft:gravel"], "mekanismCarrier":"kubejs:ore_binder", "mekanismCarrierCount":2},
+  {"path":"osmium", "item":"mekanism:raw_osmium", "compactingInputs":["minecraft:deepslate","minecraft:iron_nugget"], "mekanismCarrier":"kubejs:basalt_grit", "mekanismCarrierCount":3, "magnetic":5},
+  {"path":"fluorite", "item":"mekanism:fluorite_gem", "compactingInputs":["minecraft:calcite","minecraft:glowstone_dust"], "mekanismCarrier":"kubejs:growth_salt", "mekanismCarrierCount":3}
 ]
 
-function mineralRecipe(recipe, path) {
-  return recipe.id(BASIC_MINERAL_RECIPES + path)
-}
-
-// Create processing ingredients are consumed per ingredient entry, not by "2x item"
-// strings. Expand counts before registering the recipe so displayed and real costs match.
-function expandMineralIngredients(inputs) {
-  const expanded = []
-  inputs.forEach(entry => {
-    const match = typeof entry === 'string' ? /^(\d+)x (.+)$/.exec(entry) : null
-    if (match) {
-      for (let index = 0; index < Number(match[1]); index++) expanded.push(match[2])
-    } else {
-      expanded.push(entry)
-    }
-  })
-  return expanded
-}
-
 ServerEvents.recipes(event => {
-  // Raw iron already has a native Create Crushing Wheels recipe. Use the Millstone
-  // adapter for this extra probabilistic iron-dust recipe to avoid duplicate wheel recipes.
+  // 两块粗铁保底四粉，取一粉压片、两粉结合，额外掉落全部外供。
   DimensionWorksGrinding.register(event, {
     id: BASIC_MINERAL_RECIPES + 'iron/dust_from_raw_iron',
     machine: 'create:milling',
@@ -140,38 +25,25 @@ ServerEvents.recipes(event => {
     ]
   })
 
+  let count = 1
   BASIC_MINERAL_LINES.forEach(mineral => {
     const item = mineral.item
-    const recipePath = mineral.path + '/'
-    const isIronLine = mineral.path === 'iron'
-
-    // Iron uses a real Mechanical Press recipe: one iron dust becomes an intermediate.
-    // The iron dust is consumed again by the Mekanism Combiner, so both costs are explicit.
-    // Other minerals retain their provisional Create Compacting recipes for now.
-    if (isIronLine) {
-      const pressingRecipe = event.recipes.create.pressing(
-        'kubejs:iron_concentrate',
-        mineral.pressingInput
-      )
-      mineralRecipe(pressingRecipe, recipePath + 'mechanical_growth')
-    } else {
-      const compactingRecipe = event.recipes.create.compacting(
-        '2x ' + item,
-        expandMineralIngredients([item].concat(mineral.compactingInputs))
-      )
-      mineralRecipe(compactingRecipe, recipePath + 'mechanical_growth')
+    const recipePath = BASIC_MINERAL_RECIPES + mineral.path + '/'
+    const pressed = mineral.pressingInput ? 'kubejs:iron_concentrate' : item
+    const growth = mineral.pressingInput
+      ? event.recipes.create.pressing(pressed, mineral.pressingInput)
+      : event.recipes.create.compacting('2x ' + item, [item, mineral.mekanismCarrier].concat(mineral.compactingInputs))
+    growth.id(recipePath + 'mechanical_growth')
+    event.recipes.mekanism.combining(
+      '2x ' + item, pressed, mineral.mekanismCarrierCount + 'x ' + mineral.mekanismCarrier
+    ).id(recipePath + 'mekanism_combining')
+    count += 2
+    if (mineral.magnetic) {
+      event.recipes.create.mixing(mineral.magnetic + 'x ' + item, [
+        item, 'kubejs:magnetic_mesh', 'minecraft:gravel', 'minecraft:gravel', Fluid.of('minecraft:water', 500)
+      ]).id(recipePath + 'magnetic_sorting')
+      count++
     }
-
-    // Iron: pressed iron dust + another iron dust -> 2 raw iron.
-    // Other target lines retain their existing provisional standalone Combiner recipes.
-    const combiningInput = isIronLine ? 'kubejs:iron_concentrate' : item
-    const combiningRecipe = event.recipes.mekanism.combining(
-      '2x ' + item,
-      combiningInput,
-      mineral.mekanismCarrierCount + 'x ' + mineral.mekanismCarrier
-    )
-    mineralRecipe(combiningRecipe, recipePath + 'mekanism_combining')
   })
-
-  console.info('[DimensionWorks] BASIC_MINERAL_RECIPES_REGISTERED targets=' + BASIC_MINERAL_LINES.length + ' recipes=' + (BASIC_MINERAL_LINES.length * 2 + 1))
+  console.info('[DimensionWorks] BASIC_MINERAL_RECIPES_REGISTERED targets=' + BASIC_MINERAL_LINES.length + ' recipes=' + count)
 })
