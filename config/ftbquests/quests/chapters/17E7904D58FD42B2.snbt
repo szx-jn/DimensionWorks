@@ -1,0 +1,161 @@
+{
+  "id": "17E7904D58FD42B2",
+  "filename": "17E7904D58FD42B2",
+  "group": "7FBB211DCC1A4BC6",
+  "order_index": 5,
+  "icon": {"id":"minecraft:wheat"},
+  "quest_links": [],
+  "quests": [
+    {
+      "id": "6DA01E69AE416833",
+      "tags": ["dw_gravel"],
+      "x": 0,
+      "y": 0,
+      "dependencies": ["3A9007F5D62E7557"],
+      "tasks": [{"id":"02C27CA555C1119E","type":"item","item":"minecraft:gravel"},{"id":"3FCE012AC2A27CE4","type":"item","item":"minecraft:flint"},{"id":"3E42EABB8E93FB37","type":"item","item":"minecraft:clay_ball"}]
+    },
+    {
+      "id": "0041D22EC3C7B902",
+      "tags": ["dw_lava"],
+      "x": 2,
+      "y": 0,
+      "dependencies": ["6DA01E69AE416833"],
+      "tasks": [{"id":"754B1522EC278D8F","type":"item","item":"minecraft:pointed_dripstone"},{"id":"6E5914997BAFBAF9","type":"item","item":"minecraft:cauldron"}]
+    },
+    {
+      "id": "4F2C40923E1B98C0",
+      "tags": ["dw_geology"],
+      "x": 4,
+      "y": 0,
+      "dependencies": ["0041D22EC3C7B902"],
+      "tasks": [{"id":"38328E0A8E5891AF","type":"item","item":"minecraft:basalt","count":4},{"id":"5BD6353FFFB01E7A","type":"item","item":"minecraft:deepslate","count":4}]
+    },
+    {
+      "id": "7DB61BF879A88FCA",
+      "tags": ["dw_fallback"],
+      "x": 6,
+      "y": 0,
+      "dependencies": ["4F2C40923E1B98C0"],
+      "tasks": [{"id":"5C51AE54DE9E0CBC","type":"item","item":"minecraft:netherrack","count":4}]
+    },
+    {
+      "id": "1EB5C9E0C2BE434F",
+      "tags": ["dw_renewOil"],
+      "x": 8,
+      "y": 0,
+      "dependencies": ["7DB61BF879A88FCA"],
+      "tasks": [{"id":"68724230F81196B0","type":"item","item":"minecraft:charcoal","count":2},{"id":"7B30ECB61E8F33E5","type":"item","item":"minecraft:dried_kelp"},{"id":"3870C163446DFD11","type":"item","item":"minecraft:wheat_seeds"},{"id":"3BC87E23F2D859A2","type":"item","item":"minecraft:clay_ball"}]
+    },
+    {
+      "id": "0E7AB2DF70777B80",
+      "tags": ["dw_redBatch"],
+      "x": 10,
+      "y": 0,
+      "dependencies": ["1EB5C9E0C2BE434F"],
+      "tasks": [{"id":"17AEC6F6446E1BD5","type":"item","item":"minecraft:redstone","count":4}],
+      "rewards": [{"id":"446E6CD2F024400F","type":"xp_levels","xp_levels":3}]
+    },
+    {
+      "id": "48CFF5574F29FC48",
+      "tags": ["dw_electrolyse"],
+      "x": 0,
+      "y": 3,
+      "dependencies": ["0E7AB2DF70777B80"],
+      "tasks": [{"id":"285DEFFF46937B55","type":"item","item":"create:blaze_cake"}]
+    },
+    {
+      "id": "46BC6E4AF44A64E3",
+      "tags": ["dw_fuelCoal"],
+      "x": 2,
+      "y": 3,
+      "dependencies": ["48CFF5574F29FC48"],
+      "tasks": [{"id":"659580651AF47CD1","type":"item","item":"minecraft:coal","count":2}]
+    },
+    {
+      "id": "5F11547B5CD27318",
+      "tags": ["dw_oreCopper"],
+      "x": 4,
+      "y": 3,
+      "dependencies": ["46BC6E4AF44A64E3"],
+      "tasks": [{"id":"5168430129A7BB4E","type":"item","item":"minecraft:prismarine_shard","count":4},{"id":"677EC6729953835F","type":"item","item":"create:veridium","count":2}],
+      "rewards": [{"id":"62B4C805302A7E94","type":"xp_levels","xp_levels":3}]
+    },
+    {
+      "id": "32C270FD0EAEAD5B",
+      "tags": ["dw_fuel"],
+      "x": 6,
+      "y": 3,
+      "dependencies": ["5F11547B5CD27318"],
+      "tasks": [{"id":"3800D4B6CE91D48E","type":"advancement","advancement":"dimensionworks:shift_orders","criterion":"fuel"}],
+      "icon": {"id":"minecraft:clock"},
+      "rewards": [{"id":"18595BAF94F58F70","type":"xp_levels","xp_levels":2}],
+      "shape": "hexagon"
+    },
+    {
+      "id": "28D20395E92F0E7E",
+      "tags": ["dw_harvester"],
+      "x": 0,
+      "y": 6,
+      "dependencies": ["3A9007F5D62E7557"],
+      "tasks": [{"id":"5F1AFAD49DA45DE9","type":"item","item":"minecraft:dried_kelp","count":6},{"id":"4F8A46306ECB2B26","type":"item","item":"minecraft:bone_meal","count":4},{"id":"5F16D56DFA4BD2EE","type":"item","item":"minecraft:sugar","count":4}]
+    },
+    {
+      "id": "26598DCF6D294B0A",
+      "tags": ["dw_textiles"],
+      "x": 2,
+      "y": 6,
+      "dependencies": ["28D20395E92F0E7E"],
+      "tasks": [{"id":"69D4AD51E216AD40","type":"item","item":"minecraft:string","count":3},{"id":"396A7F877EBA448E","type":"item","item":"minecraft:slime_ball","count":3},{"id":"1B0481167ACB8F32","type":"item","item":"minecraft:cobweb","count":2}]
+    },
+    {
+      "id": "0E12E3703F1599AE",
+      "tags": ["dw_blackwool"],
+      "x": 4,
+      "y": 6,
+      "dependencies": ["26598DCF6D294B0A"],
+      "tasks": [{"id":"1BBED7C3E1E5249E","type":"item","item":"minecraft:black_wool"},{"id":"07A25BB0D72BA337","type":"item","item":"alexscaves:shadow_silk","count":2}]
+    },
+    {
+      "id": "1205693A8BD4D035",
+      "tags": ["dw_branching"],
+      "x": 6,
+      "y": 6,
+      "dependencies": ["0E12E3703F1599AE"],
+      "tasks": [{"id":"6186CB52D947C20B","type":"item","item":"alexscaves:thornwood_branch","count":4},{"id":"23B8F8C393AAD365","type":"item","item":"alexscaves:fertilizer","count":2}],
+      "rewards": [{"id":"19670DC9BAF440D0","type":"xp_levels","xp_levels":3}]
+    },
+    {
+      "id": "48DA8304779CBA3A",
+      "tags": ["dw_orchard"],
+      "x": 0,
+      "y": 9,
+      "dependencies": ["25EB4F5B9F74619D"],
+      "tasks": [{"id":"2FF790136B8AA7F6","type":"item","item":"twilightforest:torchberries","count":4},{"id":"1D033A8C7358A326","type":"item","item":"twilightforest:liveroot","count":4}]
+    },
+    {
+      "id": "0EB39C815A14A544",
+      "tags": ["dw_foundryStock"],
+      "x": 2,
+      "y": 9,
+      "dependencies": ["48DA8304779CBA3A"],
+      "tasks": [{"id":"1E54C960D02E59D1","type":"item","item":"twilightforest:ironwood_ingot"},{"id":"2012591011C5BDBD","type":"item","item":"twilightforest:steeleaf_ingot","count":3}]
+    },
+    {
+      "id": "7372C5860E7FCD27",
+      "tags": ["dw_furStock"],
+      "x": 4,
+      "y": 9,
+      "dependencies": ["0EB39C815A14A544"],
+      "tasks": [{"id":"25DD760106BBD451","type":"item","item":"twilightforest:arctic_fur","count":3}]
+    },
+    {
+      "id": "1E23716C7FAFB115",
+      "tags": ["dw_bloodStock"],
+      "x": 6,
+      "y": 9,
+      "dependencies": ["7372C5860E7FCD27"],
+      "tasks": [{"id":"1C9F32ADD320A121","type":"item","item":"twilightforest:fiery_blood","count":2}],
+      "rewards": [{"id":"1C20BA93B469354B","type":"xp_levels","xp_levels":3}]
+    }
+  ]
+}

@@ -171,4 +171,5 @@ public final class AlexDispatchGameTests {
     @GameTest(template = TEMPLATE, timeoutTicks = 600) public static void abyssalArrival(GameTestHelper h) throws Exception { arrive(h, AlexCavesDestination.ABYSSAL); }
     @GameTest(template = TEMPLATE, timeoutTicks = 600) public static void forlornArrival(GameTestHelper h) throws Exception { arrive(h, AlexCavesDestination.FORLORN); }
     @GameTest(template = TEMPLATE, timeoutTicks = 600) public static void candyArrival(GameTestHelper h) throws Exception { arrive(h, AlexCavesDestination.CANDY); }
+    @GameTest(template = TEMPLATE, timeoutTicks = 600) public static void prismaticArrival(GameTestHelper h) throws Exception { arrive(h, AlexCavesDestination.PRISMATIC); }
 }

@@ -1,0 +1,121 @@
+{
+  "id": "2416675F1367C177",
+  "filename": "2416675F1367C177",
+  "group": "7FBB211DCC1A4BC6",
+  "order_index": 1,
+  "icon": {"id":"kubejs:crude_sulfur"},
+  "quest_links": [],
+  "quests": [
+    {
+      "id": "0BAFECAC777D21F1",
+      "tags": ["dw_oxide"],
+      "x": 0,
+      "y": 0,
+      "dependencies": ["3A9007F5D62E7557"],
+      "tasks": [{"id":"36AAFD33E717E6D8","type":"item","item":"minecraft:raw_copper"}]
+    },
+    {
+      "id": "0A91541512EFCFCF",
+      "tags": ["dw_dust"],
+      "x": 2,
+      "y": 0,
+      "dependencies": ["0BAFECAC777D21F1"],
+      "tasks": [{"id":"2409626A83AC7F2B","type":"item","item":"mekanism:dust_copper","count":4}]
+    },
+    {
+      "id": "1A941364F787929A",
+      "tags": ["dw_rock"],
+      "x": 4,
+      "y": 0,
+      "dependencies": ["0A91541512EFCFCF"],
+      "tasks": [{"id":"0F40E4163328BBA0","type":"item","item":"create:veridium"}]
+    },
+    {
+      "id": "780E6799859FD096",
+      "tags": ["dw_pressureDrop"],
+      "x": 6,
+      "y": 0,
+      "dependencies": ["1A941364F787929A"],
+      "tasks": [{"id":"7B95AFF9CBFB7937","type":"item","item":"minecraft:raw_copper","count":2}]
+    },
+    {
+      "id": "62DABF1FB5E36C6F",
+      "tags": ["dw_returnGas"],
+      "x": 6,
+      "y": -2,
+      "dependencies": ["0BAFECAC777D21F1"],
+      "tasks": [{"id":"4D36AE1837179380","type":"item","item":"minecraft:copper_ingot"}]
+    },
+    {
+      "id": "3666051CC05E0556",
+      "tags": ["dw_copper"],
+      "x": 8,
+      "y": 0,
+      "dependencies": ["780E6799859FD096","62DABF1FB5E36C6F"],
+      "tasks": [{"id":"7E3DE5FEED5A2FFA","type":"advancement","advancement":"dimensionworks:shift_orders","criterion":"copper"}],
+      "icon": {"id":"minecraft:clock"},
+      "rewards": [{"id":"2851519E499080E6","type":"xp_levels","xp_levels":2}],
+      "shape": "hexagon"
+    },
+    {
+      "id": "6B5593563133022C",
+      "tags": ["dw_ember"],
+      "x": 0,
+      "y": 3,
+      "dependencies": ["3A9007F5D62E7557"],
+      "tasks": [{"id":"2AAFC91C55256F9D","type":"item","item":"minecraft:netherrack"}]
+    },
+    {
+      "id": "1F613801419ADCF9",
+      "tags": ["dw_flour"],
+      "x": 2,
+      "y": 3,
+      "dependencies": ["6B5593563133022C"],
+      "tasks": [{"id":"6115FC63E3C2FF4A","type":"item","item":"create:cinder_flour","count":4}]
+    },
+    {
+      "id": "311380E7128EB982",
+      "tags": ["dw_safety"],
+      "x": 4,
+      "y": 2,
+      "dependencies": ["1F613801419ADCF9"],
+      "tasks": [{"id":"7DB2A2B450C5B820","type":"item","item":"minecraft:netherrack","count":2},{"id":"7F1BD5B9276C6069","type":"item","item":"create:cinder_flour","count":4}]
+    },
+    {
+      "id": "2C7273287647E02D",
+      "tags": ["dw_crude"],
+      "x": 4,
+      "y": 4,
+      "dependencies": ["1F613801419ADCF9"],
+      "tasks": [{"id":"489396E65E154D03","type":"item","item":"kubejs:crude_sulfur"}]
+    },
+    {
+      "id": "12FA79F1D5BC958D",
+      "tags": ["dw_powder"],
+      "x": 6,
+      "y": 3,
+      "dependencies": ["2C7273287647E02D","311380E7128EB982"],
+      "tasks": [{"id":"3A27D0A4DE108C53","type":"item","item":"mekanism:dust_sulfur"}]
+    },
+    {
+      "id": "092750B417BB864C",
+      "tags": ["dw_sulfur"],
+      "x": 8,
+      "y": 3,
+      "dependencies": ["12FA79F1D5BC958D"],
+      "tasks": [{"id":"761BEF8487B7445B","type":"advancement","advancement":"dimensionworks:shift_orders","criterion":"sulfur"}],
+      "icon": {"id":"minecraft:clock"},
+      "rewards": [{"id":"75D89FE94A74E7C6","type":"xp_levels","xp_levels":2}],
+      "shape": "hexagon"
+    },
+    {
+      "id": "5978D0BC1B607B08",
+      "tags": ["dw_alloyBonus"],
+      "x": 10,
+      "y": 2,
+      "dependencies": ["092750B417BB864C","3666051CC05E0556","5F7D13E684C20A96"],
+      "tasks": [{"id":"48943E4B80DEA925","type":"item","item":"minecraft:netherite_scrap","count":2}],
+      "rewards": [{"id":"54025527342C9051","type":"xp_levels","xp_levels":4}]
+    }
+  ]
+}

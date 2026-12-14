@@ -2,6 +2,7 @@ package dev.szx.dimensionworks.transfer.dispatch;
 
 import dev.szx.dimensionworks.transfer.network.TransferNetwork;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -20,9 +21,8 @@ public final class DispatchScreen extends Screen {
     private static final ResourceLocation END = texture("end");
     private static final ResourceLocation TWILIGHT = texture("twilight");
     private static final ResourceLocation ALEX = texture("alexscaves");
-    private static final List<ResourceLocation> ALEX_ROUTES = List.of(
-        dim("magnetic_caves"), dim("primordial_caves"), dim("toxic_caves"),
-        dim("abyssal_chasm"), dim("forlorn_hollows"), dim("candy_cavity"));
+    private static final List<ResourceLocation> ALEX_ROUTES = Arrays.stream(AlexCavesDestination.values())
+        .map(route -> route.key().location()).toList();
     private final BlockPos terminal;
     private final List<ResourceLocation> dimensions;
     private static volatile boolean tutorialLocked;
@@ -39,10 +39,6 @@ public final class DispatchScreen extends Screen {
     private static ResourceLocation texture(String name) {
         return ResourceLocation.fromNamespaceAndPath("dimensionworks_transfer",
             "textures/gui/destinations/" + name + ".png");
-    }
-
-    private static ResourceLocation dim(String path) {
-        return ResourceLocation.fromNamespaceAndPath("alex_caves_dimensions", path);
     }
 
     public static void open(BlockPos terminal, List<ResourceLocation> dimensions) {
@@ -89,13 +85,16 @@ public final class DispatchScreen extends Screen {
 
     private List<Card> destinationCards() {
         List<ResourceLocation> routes = switch (category) {
-            case "alex" -> dimensions.stream().filter(ALEX_ROUTES::contains).toList();
+            case "alex" -> ALEX_ROUTES.stream().filter(dimensions::contains).toList();
             default -> List.of();
         };
         List<Card> result = new ArrayList<>();
         for (ResourceLocation route : routes) {
+            // 棱彩深渊汇集六种洞穴地貌，沿用洞穴总览图。
+            ResourceLocation image = route.equals(AlexCavesDestination.PRISMATIC.key().location())
+                ? ALEX : texture(route.getPath());
             result.add(new Card(route.toString(), dimensionName(route), dimensionSubtitle(route),
-                landingHint(route), texture(route.getPath()), route, accent(route), null));
+                landingHint(route), image, route, accent(route), null));
         }
         return List.copyOf(result);
     }

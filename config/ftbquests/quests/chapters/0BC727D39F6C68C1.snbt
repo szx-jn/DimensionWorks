@@ -1,108 +1,142 @@
 {
-	default_hide_dependency_lines: false
-	default_quest_shape: ""
-	filename: "0BC727D39F6C68C1"
-	group: "7548F9E1983F8BC3"
-	icon: "create:package_frogport"
-	id: "0BC727D39F6C68C1"
-	order_index: 2
-	quest_links: [ ]
-	quests: [
-		{
-			id: "6E0E648E283DA53E"
-			tasks: [{
-				id: "400A70520D1A0353"
-				item: "create:package_frogport"
-				type: "item"
-			}]
-			x: 0.0d
-			y: 0.0d
-		}
-		{
-			id: "6780FCDC215D07FA"
-			subtitle: "仓库必备小蜜蜂！"
-			tasks: [{
-				id: "1F13A0280578AD4C"
-				item: "create_mobile_packages:robo_bee"
-				type: "item"
-			}]
-			x: 2.5d
-			y: 0.0d
-		}
-		{
-			id: "7FAE2A35273F38EC"
-			tasks: [{
-				id: "0590A86D47D89763"
-				item: "create:packager"
-				type: "item"
-			}]
-			x: 2.5d
-			y: -2.5d
-		}
-		{
-			hide_dependency_lines: false
-			id: "07C5F05033E1FE4F"
-			subtitle: "需要一只猫对其右键（猫要训服）"
-			tasks: [{
-				id: "4C442A9430579B38"
-				item: "laowu:transport_suit"
-				type: "item"
-			}]
-			x: 5.0d
-			y: 0.0d
-		}
-		{
-			dependencies: ["6780FCDC215D07FA"]
-			description: [
-				"该物流不同于蛙港，其功能如：向玩家传输物品所有非常适合建造仓库。"
-				"例"
-			]
-			hide_dependency_lines: false
-			id: "324AB66F9ABB2E0A"
-			tasks: [{
-				id: "11B305AE4CB90029"
-				item: "create_mobile_packages:bee_port"
-				type: "item"
-			}]
-			x: 2.5d
-			y: 2.0d
-		}
-		{
-			dependencies: ["6E0E648E283DA53E"]
-			hide_dependency_lines: false
-			id: "18CE316E5EA9D7C2"
-			tasks: [{
-				id: "34FAEA2669060B5B"
-				item: "create:chain_conveyor"
-				type: "item"
-			}]
-			x: 0.0d
-			y: 2.0d
-		}
-		{
-			dependencies: ["07C5F05033E1FE4F"]
-			description: ["需要在坐垫下方放置打包机坐垫需要一只物流职业的猫（需要训服）,蹲下右键猫背上的箱子更改猫咪物流为你想要的名字（需要两个猫咪物流名字一样，但必须更改哪怕是两个1）两个名字相同的物流猫咪会弹射起步交换位置从而自动输入打包机存入"]
-			hide_dependency_lines: false
-			id: "45341285627842E2"
-			tasks: [{
-				id: "650F15FBBE4554D9"
-				item: "create:red_seat"
-				type: "item"
-			}]
-			x: 5.0d
-			y: 2.0d
-		}
-		{
-			id: "58FB3E2019AD5D59"
-			subtitle: "此工具经过甲级战犯皮蛋的魔改目前已处于跳出三界之外不在五行之中除了玩家什么都能打包"
-			tasks: [{
-				id: "51E7C047176B5E7A"
-				item: "create_mobile_packages:mobile_packager"
-				type: "item"
-			}]
-			x: 5.0d
-			y: -2.5d
-		}
-	]
-	title: "物流"
+  "id": "0BC727D39F6C68C1",
+  "filename": "0BC727D39F6C68C1",
+  "group": "7FBB211DCC1A4BC6",
+  "order_index": 0,
+  "icon": {"id":"create_mobile_packages:mobile_packager"},
+  "quest_links": [
+    {
+      "id": "2B7636BAFA0B37BE",
+      "linked_quest": "582A06F8EFC4FD67",
+      "x": -2,
+      "y": 2
+    },
+    {
+      "id": "17F7DC5316FA0AE0",
+      "linked_quest": "5807472E00D797A9",
+      "x": 6,
+      "y": 2
+    }
+  ],
+  "quests": [
+    {
+      "id": "6E0E648E283DA53E",
+      "tasks": [{"id":"400A70520D1A0353","item":"create:package_frogport","type":"item"}],
+      "x": 2,
+      "y": 0,
+      "tags": ["dw_port"],
+      "dependencies": ["7FAE2A35273F38EC"]
+    },
+    {
+      "id": "6780FCDC215D07FA",
+      "tasks": [{"id":"1F13A0280578AD4C","item":"minecraft:paper","type":"item"}],
+      "x": 0,
+      "y": 2,
+      "tags": ["dw_pilot"],
+      "dependencies": ["582A06F8EFC4FD67"]
+    },
+    {
+      "id": "7FAE2A35273F38EC",
+      "tasks": [{"id":"0590A86D47D89763","item":"create:packager","type":"item"}],
+      "x": 0,
+      "y": 0,
+      "tags": ["dw_wrap"],
+      "dependencies": ["3A9007F5D62E7557"]
+    },
+    {
+      "id": "07C5F05033E1FE4F",
+      "tasks": [{"id":"4C442A9430579B38","item":"laowu:transport_suit","type":"item"}],
+      "x": 0,
+      "y": 4,
+      "tags": ["dw_carrier"],
+      "dependencies": ["7FAE2A35273F38EC"]
+    },
+    {
+      "id": "324AB66F9ABB2E0A",
+      "tasks": [{"id":"11B305AE4CB90029","item":"minecraft:barrel","type":"item"}],
+      "x": 2,
+      "y": 2,
+      "tags": ["dw_tagged"],
+      "dependencies": ["6780FCDC215D07FA"]
+    },
+    {
+      "id": "18CE316E5EA9D7C2",
+      "tasks": [{"id":"34FAEA2669060B5B","item":"create:chain_conveyor","type":"item"}],
+      "x": 4,
+      "y": 0,
+      "tags": ["dw_chain"],
+      "dependencies": ["6E0E648E283DA53E"]
+    },
+    {
+      "id": "45341285627842E2",
+      "tasks": [{"id":"650F15FBBE4554D9","item":"create:red_seat","type":"item"}],
+      "x": 2,
+      "y": 4,
+      "tags": ["dw_seat"],
+      "dependencies": ["07C5F05033E1FE4F"]
+    },
+    {
+      "id": "58FB3E2019AD5D59",
+      "tasks": [{"id":"51E7C047176B5E7A","item":"create_mobile_packages:mobile_packager","type":"item"}],
+      "x": 4,
+      "y": 2,
+      "tags": ["dw_mobile"],
+      "dependencies": ["324AB66F9ABB2E0A"]
+    },
+    {
+      "id": "6C3D3A5794177705",
+      "tags": ["dw_endpoints"],
+      "x": 6,
+      "y": 0,
+      "dependencies": ["18CE316E5EA9D7C2"],
+      "tasks": [{"id":"74185CA5F7BDD364","type":"item","item":"dimensionworks_mek_stress:cross_dimension_transmitter_tier1"}]
+    },
+    {
+      "id": "446988E1986AF381",
+      "tags": ["dw_relay"],
+      "x": 8,
+      "y": 0,
+      "dependencies": ["6C3D3A5794177705"],
+      "tasks": [{"id":"29D5FBE84C1F996D","type":"advancement","advancement":"dimensionworks:shift_orders","criterion":"relay"}],
+      "icon": {"id":"minecraft:clock"},
+      "rewards": [{"id":"0C8E83B2EBE31C06","type":"xp_levels","xp_levels":2}],
+      "shape": "hexagon"
+    },
+    {
+      "id": "16FD51976A7714EA",
+      "tags": ["dw_unpack"],
+      "x": 8,
+      "y": 2,
+      "dependencies": ["446988E1986AF381"],
+      "tasks": [{"id":"389FC1C5DFB37349","type":"item","item":"dimensionworks_mek_stress:matter_ball_unpacker"}],
+      "rewards": [{"id":"4AC6B69F4826B11D","type":"item","item":"minecraft:name_tag","count":1}]
+    },
+    {
+      "id": "61A962954F43976D",
+      "tags": ["dw_depart"],
+      "x": 6,
+      "y": 4,
+      "dependencies": ["58FB3E2019AD5D59"],
+      "tasks": [{"id":"720AEDDAFE7F699A","type":"dimension","dimension":"minecraft:the_nether"}],
+      "icon": {"id":"minecraft:netherrack"}
+    },
+    {
+      "id": "766B02BDE552423D",
+      "tags": ["dw_longway"],
+      "x": 8,
+      "y": 4,
+      "dependencies": ["61A962954F43976D"],
+      "tasks": [{"id":"4E3936D6F17F1940","type":"dimension","dimension":"minecraft:the_end"}],
+      "icon": {"id":"minecraft:end_stone"}
+    },
+    {
+      "id": "05286B8D5D1AC1BB",
+      "tags": ["dw_postcard"],
+      "x": 10,
+      "y": 4,
+      "dependencies": ["766B02BDE552423D","16FD51976A7714EA"],
+      "tasks": [{"id":"621240F5E21F17DB","type":"dimension","dimension":"minecraft:overworld"},{"id":"2FBEE7399E1A2D71","type":"item","item":"minecraft:end_stone"},{"id":"51DC3A7667564305","type":"item","item":"minecraft:netherrack"}],
+      "rewards": [{"id":"1A0DD6EDC2420F1F","type":"xp_levels","xp_levels":3}]
+    }
+  ]
 }

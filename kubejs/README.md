@@ -66,7 +66,9 @@
 `data/curios/` 新增专属 `gear_heart` 槽，只接受齿轮之心；装备后由 RPM Limit 模组拦截
 手动取下并设为死亡保留。齿轮之心不可摘除，初始提供交互距离 +3 格、急迫 II、夜视 I；每次重构使交互距离再增加 1 格（满级 +10），急迫在第 2、4、7 次重构分别提升至 III、IV、V，夜视始终为 I。攻击力与最大生命值按七阶段重构成长。
 
-初始上限为 32 RPM，七次修复依次使用固定档位 512、1,024、2,048、4,096、5,120、8,192、10,240 RPM。第三项立即移除矿物处理次数额度，第四项立即移除 AE2 自动合成并发额度；其他未修复项继续独立生效。物品说明显示当前连续修复阶段及其转速上限，当前玩家上限由 RPM Limit 按连续修复进度计算。
+普通默认上限为 32 RPM，佩戴齿轮之心后从 256 RPM 按连续重构进度线性提升至 10,240 RPM。第三项移除矿物处理次数额度，第四项移除 AE2 自动合成并发额度。登录和装入芯片时，RPM Limit 按装备实物补记 `dimensionworks_rpm_limit:reconstruction` 各阶段。
+
+`server_scripts/shift_orders.js` 与 `data/dimensionworks/advancement/shift_orders.json` 对应任务书的时钟校表。首格决定订单，仅计快捷栏，不扣货。退信仅提示有偏差的物料。更改相位配方须同步核对谜面与最小开机库存。见[交接班](../docs/gameplay/shift-log.md)。
 工业额度运行效果与破除位写入同一模组，详见 `mods/dimensionworks-rpm-limit/README.md`。
 
 贴图生成流程见 `scripts/README.md`。
@@ -92,11 +94,11 @@ Create 的 Mixer、Press、Crushing Wheels、Saw、Deployer、Spout、Fan 等加
 
 本包将原版粗铜（`minecraft:raw_copper`）显示为“氧化铜”，粗铜块显示为“氧化铜块”；英文分别为 Copper Oxide 和 Block of Copper Oxide。语言覆盖位于 `assets/minecraft/lang/`，仅调整显示名称，物品 ID、纹理、标签、默认熔炉和高炉烧制均保留。不新增其他现实铜化合物。铜、黄铜、青铜及相关加工/用途配方盘点见 [铜配方清单](../docs/design/copper-recipe-inventory.md)。
 
-server_scripts/basic_mineral_propagation.js 为基础矿物目标配置 Create 固体压制与 Mekanism 合成路线。压制线要求对应目标的有限样本作为输入。
+`server_scripts/basic_mineral_propagation.js` 管理矿种、压制辅料、结合器倍率与三条磁选线。`server_scripts/industrial_supply.js` 按地层、农业、化学、暮色、精炼分组。`server_scripts/workshop_parts.js` 管理三种母料、六种常备件和批量扩建。新物品由 `startup_scripts/mineral_processing_items.js` 注册，重启后由洞穴工厂统一页签收录。详见[资源生态](../docs/resources.md)。
 
-铜改用 `server_scripts/copper_processing.js`：氧化铜 + 250 GU 一氧化碳在 CCB 反应釜中普通加热得到 1 铜锭 + 250 GU 二氧化碳；铜锭经 Create 粉碎轮产出 1 个保底铜粉和 1 个 50% 概率铜粉（期望 1.5 个）；4 铜粉 + 1 圆石加热搅拌得到 1 辉绿岩；每个辉绿岩经 CCB 气体注入消耗 8,000 GU 氧气、最低 200,000 Pa（2 atm）得到 2 个氧化铜。这样铜粉回路期望为每轮 4 粉投入、3 粉产出，不再自增。旧的铜双路线增殖和原生铜碎块提纯配方移除。默认烧制、高炉烧制及其他未指定铜加工保留。
+`server_scripts/copper_processing.js` 保留 CCB 反应釜还原和氧气注入。每锭磨一粉，四粉和一圆石加热得到三块辉绿岩。每块注入 8,000 GU 氧气，最低绝压 200,000 Pa，产两份氧化铜。无铜种时可用海晶碎片和沉积物，或用磁选网补辉绿岩。
 
-煤炭自增殖配方已移除，仅规划木炭化学合成来源；现已实现木炭制气，后续制煤工序待定。
+煤炭由普通加热的 CCB 反应釜消耗两份木炭、一份黏结剂和 2,000 GU 氢气得到两份。八次电解可配一批注气和八批制煤。
 
 ## 余烬面粉与红石
 

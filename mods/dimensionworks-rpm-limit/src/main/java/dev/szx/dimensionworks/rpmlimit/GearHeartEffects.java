@@ -206,7 +206,7 @@ public final class GearHeartEffects {
         return changed;
     }
 
-    private static Optional<ItemStack> equippedHeart(ServerPlayer player) {
+    static Optional<ItemStack> equippedHeart(ServerPlayer player) {
         Optional<ICuriosItemHandler> maybeInventory = CuriosApi.getCuriosInventory(player);
         if (maybeInventory.isEmpty()) {
             return Optional.empty();

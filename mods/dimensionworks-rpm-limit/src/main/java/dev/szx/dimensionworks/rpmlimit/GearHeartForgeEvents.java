@@ -25,6 +25,8 @@ public final class GearHeartForgeEvents {
     private static final ResourceLocation GEAR_HEART_EQUIPPED_ADVANCEMENT =
         ResourceLocation.fromNamespaceAndPath("dimensionworks_rpm_limit", "gear_heart_equipped");
     private static final String GEAR_HEART_EQUIPPED_CRITERION = "gear_heart_equipped";
+    static final ResourceLocation RECONSTRUCTION =
+        ResourceLocation.fromNamespaceAndPath(DimensionWorksRpmLimit.MOD_ID, "reconstruction");
 
     private static final String[] CURSE_KEYS = {
         "tooltip.kubejs.gear_heart.curse.rotation_speed",
@@ -66,6 +68,7 @@ public final class GearHeartForgeEvents {
             return;
         }
         server.execute(() -> {
+            if (server.getPlayerList().getPlayer(player.getUUID()) != player) return;
             GearHeartEffects.ensureGearHeartSlots(player);
             if (!GearHeartEffects.hasEquippedHeart(player)) {
                 return;
@@ -78,7 +81,23 @@ public final class GearHeartForgeEvents {
                 );
             }
             player.getAdvancements().award(advancement, GEAR_HEART_EQUIPPED_CRITERION);
+            recordReconstruction(player);
         });
+    }
+
+    // 仅在登录和重构成功时补记。FTB 背包扫描看不到饰品槽和已用掉的芯片。
+    static void recordReconstruction(ServerPlayer player) {
+        var heart = GearHeartEffects.equippedHeart(player).orElseThrow();
+        int stage = GearHeartState.isFullyReleased(heart) ? GearHeartState.REPAIR_STAGES
+            : GearHeartState.repairStage(GearHeartState.getRepairedMask(heart));
+        if (stage == 0) return;
+        var record = player.server.getAdvancements().get(RECONSTRUCTION);
+        if (record == null) {
+            throw new IllegalStateException("缺少齿轮之心重构进度 " + RECONSTRUCTION);
+        }
+        for (int i = 1; i <= stage; i++) {
+            player.getAdvancements().award(record, "stage_" + i);
+        }
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
@@ -170,6 +189,7 @@ public final class GearHeartForgeEvents {
                 if (!player.isCreative()) {
                     event.getItemStack().shrink(1);
                 }
+                recordReconstruction(player);
                 player.displayClientMessage(
                     Component.translatable("message.kubejs.gear_heart.repair.success"), true
                 );

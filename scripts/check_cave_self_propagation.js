@@ -85,6 +85,7 @@ function itemCount(entry) {
 }
 
 const ids = new Set()
+const inputsByMachine = new Map()
 for (const recipe of recipes) {
   // Create's crushing/milling adapters may expose native registrations to the
   // test harness without an ID. Only validate recipes explicitly assigned by
@@ -109,6 +110,12 @@ for (const recipe of recipes) {
   const name = parts[parts.length - 1]
   const ingredients = Array.isArray(recipe.ingredients) ? recipe.ingredients : [recipe.ingredients]
   const results = Array.isArray(recipe.results) ? recipe.results : [recipe.results]
+  // 工作盆输入不计顺序。相同机器吃完全相同的料会让其中一个结果无法稳定选中。
+  const signature = JSON.stringify([recipe.type, ingredients.map(value => JSON.stringify(value)).sort()])
+  if (inputsByMachine.has(signature)) {
+    problems.push(`${recipe.id} 与 ${inputsByMachine.get(signature)} 同料冲突`)
+  }
+  inputsByMachine.set(signature, recipe.id)
 
   if (name.endsWith('_primary')) {
     const produced = results.map(itemId).filter(Boolean)
@@ -142,7 +149,7 @@ if (problems.length) {
 }
 
 const primary = recipes.filter((recipe) => typeof recipe.id === 'string' && recipe.id.endsWith('_primary')).length
-const recovery = recipes.filter((recipe) => typeof recipe.id === 'string' && recipe.id.endsWith('_recovery')).length
+const recovery = recipes.filter((recipe) => recipe.id && !recipe.id.startsWith(PREFIX + 'support/') && recipe.id.endsWith('_recovery')).length
 console.log(
   `SELF-PROPAGATION OK: ${recipes.length} recipes (${primary} primary, ${recovery} recovery, ${recipes.length - primary - recovery} support)`
 )

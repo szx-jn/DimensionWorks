@@ -1,86 +1,100 @@
 {
-	default_hide_dependency_lines: false
-	default_quest_shape: ""
-	filename: "2AD308811F7ABBF7"
-	group: ""
-	id: "2AD308811F7ABBF7"
-	order_index: 0
-	quest_links: [ ]
-	quests: [
-		{
-			id: "02180E609375FF13"
-			subtitle: "打勾即为生效"
-			tasks: [{
-				id: "5AD23A0CD56F7142"
-				title: "123"
-				type: "checkmark"
-			}]
-			title: "皮蛋是给"
-			x: 0.0d
-			y: 0.0d
-		}
-		{
-			dependencies: ["02180E609375FF13"]
-			hide_dependency_lines: false
-			id: "340A2B50B4DF5775"
-			rewards: [{
-				id: "0B250A7D0D8684E5"
-				item: "create:wrench"
-				type: "item"
-			}]
-			subtitle: "甲级战犯皮蛋曾经说过不送扳手的机械动力整合包不是一个好整合包"
-			tasks: [{
-				id: "7040FF5E377E4B80"
-				title: "哟吼吼吼吼"
-				type: "checkmark"
-			}]
-			x: 0.0d
-			y: -2.0d
-		}
-		{
-			id: "74D1A86A3C0BFF88"
-			rewards: [{
-				count: 5
-				id: "4407D1963701FCFE"
-				item: "kaleidoscope_nether:forgetfulness_soup"
-				type: "item"
-			}]
-			subtitle: "标题可能会有误导性无需理会"
-			tasks: [{
-				id: "5F401516F7B3B2F8"
-				title: "意义不明的副标题"
-				type: "checkmark"
-			}]
-			x: 2.5d
-			y: 0.0d
-		}
-		{
-			dependencies: ["02180E609375FF13"]
-			hide_dependency_lines: false
-			id: "2137F522B49F75CB"
-			rewards: [{
-				id: "1E4DBE98D735BE70"
-				item: {
-					Count: 1
-					id: "sophisticatedbackpacks:backpack"
-					tag: {
-						borderColor: 15961002
-						clothColor: 15961002
-						inventorySlots: 27
-						upgradeSlots: 1
-					}
-				}
-				type: "item"
-			}]
-			subtitle: "甲级战犯皮蛋把粉色染料丢进去了!!!!"
-			tasks: [{
-				id: "6F797AB5C8569503"
-				title: "背包！"
-				type: "checkmark"
-			}]
-			x: -1.5d
-			y: -2.0d
-		}
-	]
-	title: "前情提要"
+  "id": "2AD308811F7ABBF7",
+  "filename": "2AD308811F7ABBF7",
+  "group": "3B4FCFD6681C970D",
+  "order_index": 0,
+  "icon": {"id":"minecraft:clock"},
+  "quest_links": [
+    {
+      "id": "5F97B5C7AA75C1B6",
+      "linked_quest": "40917E4DCDE7F6E5",
+      "x": -2,
+      "y": 0
+    }
+  ],
+  "quests": [
+    {
+      "id": "02180E609375FF13",
+      "tasks": [{"id":"5AD23A0CD56F7142","type":"checkmark"}],
+      "x": 0,
+      "y": 0,
+      "tags": ["dw_wake"],
+      "icon": {"id":"minecraft:paper"}
+    },
+    {
+      "id": "340A2B50B4DF5775",
+      "rewards": [{"id":"0B250A7D0D8684E5","item":"create:wrench","type":"item"}],
+      "tasks": [{"id":"7040FF5E377E4B80","type":"checkmark"}],
+      "x": 2,
+      "y": -1,
+      "tags": ["dw_tool"],
+      "dependencies": ["02180E609375FF13"],
+      "icon": {"id":"create:wrench"}
+    },
+    {
+      "id": "74D1A86A3C0BFF88",
+      "rewards": [{"count":5,"id":"4407D1963701FCFE","item":"kaleidoscope_nether:forgetfulness_soup","type":"item"}],
+      "tasks": [{"id":"5F401516F7B3B2F8","type":"checkmark"}],
+      "x": 0,
+      "y": 2,
+      "tags": ["dw_soup"],
+      "dependencies": ["02180E609375FF13"],
+      "icon": {"id":"minecraft:bowl"},
+      "optional": true
+    },
+    {
+      "id": "2137F522B49F75CB",
+      "rewards": [{"id":"1E4DBE98D735BE70","item":"sophisticatedbackpacks:backpack","type":"item"}],
+      "tasks": [{"id":"6F797AB5C8569503","type":"checkmark"}],
+      "x": 2,
+      "y": 1,
+      "tags": ["dw_bag"],
+      "dependencies": ["02180E609375FF13"],
+      "icon": {"id":"sophisticatedbackpacks:backpack"}
+    },
+    {
+      "id": "23F26478308B5A21",
+      "tags": ["dw_paper"],
+      "x": 4,
+      "y": 0,
+      "dependencies": ["02180E609375FF13"],
+      "tasks": [{"id":"33F18B9224E0CCC0","type":"item","item":"minecraft:paper"}],
+      "rewards": [{"id":"3372213079A7104E","type":"item","item":"minecraft:clock","count":1}]
+    },
+    {
+      "id": "286D4396F4F8D553",
+      "tags": ["dw_watch"],
+      "x": 6,
+      "y": 0,
+      "dependencies": ["23F26478308B5A21"],
+      "tasks": [{"id":"4FF0199E4CF26F6B","type":"item","item":"minecraft:clock"}]
+    },
+    {
+      "id": "769296EF0B80E864",
+      "tags": ["dw_ironLot"],
+      "x": 6,
+      "y": -2,
+      "dependencies": ["23F26478308B5A21"],
+      "tasks": [{"id":"02294FC1E1BF2BD1","type":"item","item":"create:iron_sheet","count":2}]
+    },
+    {
+      "id": "32DDAC866036A8E6",
+      "tags": ["dw_cuLot"],
+      "x": 6,
+      "y": 2,
+      "dependencies": ["23F26478308B5A21"],
+      "tasks": [{"id":"385633F6D9C5E08B","type":"item","item":"create:copper_sheet"}]
+    },
+    {
+      "id": "3A9007F5D62E7557",
+      "tags": ["dw_trial"],
+      "x": 8,
+      "y": 0,
+      "dependencies": ["286D4396F4F8D553","769296EF0B80E864","32DDAC866036A8E6"],
+      "tasks": [{"id":"47D544C2BA378E11","type":"advancement","advancement":"dimensionworks:shift_orders","criterion":"trial"}],
+      "icon": {"id":"minecraft:clock"},
+      "rewards": [{"id":"20B1F0169C4A551D","type":"xp_levels","xp_levels":2}],
+      "shape": "hexagon"
+    }
+  ]
 }

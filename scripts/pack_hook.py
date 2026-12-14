@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import re
 import shutil
@@ -359,56 +360,123 @@ def has_dependency_cycle(graph: dict[str, set[str]]) -> bool:
     return False
 
 
+def quest_document(path: Path) -> dict:
+    # 仓库内的章节、分组和语言文件只使用 SNBT 与 JSON 的公共子集。
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        raise ValueError(f"{path.name}: {error}") from error
+    if not isinstance(data, dict):
+        raise ValueError(f"{path.name}: 根节点必须是对象")
+    return data
+
+
+def quest_entries(parent: dict, field_name: str, *, required: bool = False) -> list[dict]:
+    entries = parent.get(field_name, [])
+    if not isinstance(entries, list) or not all(isinstance(entry, dict) for entry in entries):
+        raise ValueError(f"{field_name} 必须是对象列表")
+    if required and not entries:
+        raise ValueError(f"{parent.get('id', '')} 缺少 {field_name}")
+    return entries
+
+
 def check_quest_graph() -> CheckResult:
-    if not QUEST_CHAPTER_DIR.is_dir():
-        return CheckResult("quest-graph", True, "no quests")
-    problems: list[str] = []
+    directory = QUEST_CHAPTER_DIR.parent
     chapters = sorted(QUEST_CHAPTER_DIR.glob("*.snbt"))
+    if not chapters:
+        return CheckResult("quest-graph", False, "缺少任务章节", [str(QUEST_CHAPTER_DIR)])
+    problems: list[str] = []
+    kinds: dict[str, str] = {}
     quests: dict[str, set[str]] = {}
-    seen: dict[str, str] = {}
+    links: dict[str, str] = {}
+    criteria: dict[str, dict] = {}
 
-    for path in chapters:
-        text = path.read_text(encoding="utf-8")
-        depth = 0
-        for char in text:
-            if char in "{[":
-                depth += 1
-            elif char in "}]":
-                depth -= 1
-            if depth < 0:
-                problems.append(f"{path.name}: unbalanced brackets")
-                break
-        if depth != 0:
-            problems.append(f"{path.name}: unbalanced brackets (depth {depth})")
-        for raw_id in re.findall(r'^\s+id: "([0-9A-Fa-f]+)"', text, re.MULTILINE):
-            origin = seen.get(raw_id)
-            if origin:
-                problems.append(f"{path.name}: duplicate quest/task id {raw_id} (also in {origin})")
-            else:
-                seen[raw_id] = path.name
-        for block in text.split("\n\t\t{")[1:]:
-            id_match = re.search(r'^\s*id: "([0-9A-Fa-f]+)"', block, re.MULTILINE)
-            if not id_match:
-                continue
-            dependency_match = re.search(r"dependencies: \[([^\]]*)\]", block)
-            dependencies = (
-                set(re.findall(r'"([0-9A-Fa-f]+)"', dependency_match.group(1)))
-                if dependency_match
-                else set()
+    def register(entry: dict, kind: str) -> str:
+        # FTB 以有符号 long 解析，越界会随机换号，导致已有存档和前置引用失效。
+        key = entry.get("id")
+        if not isinstance(key, str) or not re.fullmatch(r"[0-7][0-9A-F]{15}", key) or int(key, 16) == 0:
+            raise ValueError(f"{kind} ID 无效 {key!r}")
+        if key in kinds:
+            problems.append(f"{kind} 与 {kinds[key]} 重复使用 ID {key}")
+        kinds[key] = kind
+        return key
+
+    def check_record(task: dict) -> None:
+        name = task.get("advancement", "")
+        if not isinstance(name, str) or not re.fullmatch(r"[a-z0-9_]+:[a-z0-9_/]+", name):
+            raise ValueError(f"{task['id']} 进度名无效 {name!r}")
+        if name not in criteria:
+            namespace, key = name.split(":")
+            base = ROOT / "kubejs/data" if namespace == "dimensionworks" else (
+                ROOT / "mods" / namespace.replace("_", "-") / "src/main/resources/data"
             )
-            quests[id_match.group(1)] = dependencies
+            criteria[name] = quest_document(base / namespace / "advancement" / f"{key}.json")["criteria"]
+        # 不写条件时，FTB 检查整项进度，例如最终的七阶段复核。
+        if task.get("criterion") and task["criterion"] not in criteria[name]:
+            problems.append(f"{task['id']} 引用了不存在的条件 {name} / {task['criterion']}")
 
-    for quest_id, dependencies in quests.items():
-        for dependency in dependencies:
-            if dependency not in quests:
-                problems.append(f"{quest_id}: missing dependency {dependency}")
+    try:
+        path = directory / "chapter_groups.snbt"
+        for group in quest_entries(quest_document(path), "chapter_groups", required=True):
+            register(group, "chapter_group")
+        for path in chapters:
+            chapter = quest_document(path)
+            if register(chapter, "chapter") != path.stem or chapter.get("filename") != path.stem:
+                problems.append(f"{path.name} 章节 ID、文件名不一致")
+            if kinds.get(chapter.get("group")) != "chapter_group":
+                problems.append(f"{path.name} 引用的分组不存在")
+            for image in quest_entries(chapter, "images"):
+                register(image, "chapter_image")
+            nodes = quest_entries(chapter, "quests", required=True)
+            shortcuts = quest_entries(chapter, "quest_links")
+            occupied = set()
+            for node in nodes + shortcuts:
+                point = (node.get("x"), node.get("y"))
+                if not all(type(n) in (int, float) and math.isfinite(n) for n in point):
+                    problems.append(f"{path.name} 坐标无效 {point}")
+                elif point in occupied:
+                    problems.append(f"{path.name} 节点重叠 {point}")
+                else:
+                    occupied.add(point)
+            for shortcut in shortcuts:
+                links[register(shortcut, "quest_link")] = shortcut["linked_quest"]
+            for quest in nodes:
+                key = register(quest, "quest")
+                deps = quest.get("dependencies", [])
+                if not isinstance(deps, list) or not all(isinstance(dep, str) for dep in deps):
+                    raise ValueError(f"{key} 前置必须是 ID 列表")
+                quests[key] = set(deps)
+                for task in quest_entries(quest, "tasks", required=True):
+                    register(task, "task")
+                    if task["type"] == "advancement":
+                        check_record(task)
+                for reward in quest_entries(quest, "rewards"):
+                    register(reward, "reward")
 
-    if has_dependency_cycle(quests):
-        problems.append("quest dependency cycle detected")
-
-    return CheckResult(
-        "quest-graph", not problems, f"{len(chapters)} chapters, {len(quests)} quests", problems
-    )
+        required = {f"{kind}.{key}.title" for key, kind in kinds.items() if kind in ("chapter_group", "chapter")}
+        languages = {lang: quest_document(directory / "lang" / f"{lang}.snbt") for lang in ("zh_cn", "en_us")}
+        required.update(*languages.values())
+        for lang, texts in languages.items():
+            for missing in sorted(required - texts.keys()):
+                problems.append(f"{lang} 缺少 {missing}")
+            for key, text in texts.items():
+                kind, target, field_name = key.split(".")
+                lines = text if field_name == "quest_desc" else [text]
+                if kinds.get(target) != kind or field_name not in ("title", "quest_desc", "quest_subtitle"):
+                    problems.append(f"{lang} 翻译引用无效 {key}")
+                if not isinstance(lines, list) or not lines or not all(isinstance(line, str) for line in lines):
+                    problems.append(f"{lang} 文本格式无效 {key}")
+        for key, target in links.items():
+            if target not in quests:
+                problems.append(f"{key} 链接目标不存在 {target}")
+        for key, deps in quests.items():
+            for dependency in sorted(deps - quests.keys()):
+                problems.append(f"{key} 缺少前置任务 {dependency}")
+        if has_dependency_cycle(quests):
+            problems.append("任务依赖成环")
+    except (KeyError, ValueError, TypeError) as error:
+        problems.append(f"{path.name} 任务数据错误 {error}")
+    return CheckResult("quest-graph", not problems, f"{len(chapters)} chapters, {len(quests)} quests", problems)
 
 
 def datapack_recipe_ids() -> dict[str, str]:

@@ -1,0 +1,170 @@
+{
+  "id": "586A98A26D62A786",
+  "filename": "586A98A26D62A786",
+  "group": "7FBB211DCC1A4BC6",
+  "order_index": 4,
+  "icon": {"id":"kubejs:ore_binder"},
+  "quest_links": [
+    {
+      "id": "37514CE25F661FB4",
+      "linked_quest": "3A9007F5D62E7557",
+      "x": -2,
+      "y": 0
+    }
+  ],
+  "quests": [
+    {
+      "id": "01E37494841BD2AD",
+      "tags": ["dw_mill"],
+      "x": 0,
+      "y": 0,
+      "dependencies": ["3A9007F5D62E7557"],
+      "tasks": [{"id":"07D5F0CDF18CACA4","type":"item","item":"mekanism:dust_iron","count":4}]
+    },
+    {
+      "id": "6094EC14435600AB",
+      "tags": ["dw_plate"],
+      "x": 2,
+      "y": 0,
+      "dependencies": ["01E37494841BD2AD"],
+      "tasks": [{"id":"21B5F8EC4DD5DBD6","type":"item","item":"kubejs:iron_concentrate"}]
+    },
+    {
+      "id": "2B2D2E7D89D5B3F1",
+      "tags": ["dw_iron"],
+      "x": 4,
+      "y": 0,
+      "dependencies": ["6094EC14435600AB"],
+      "tasks": [{"id":"568118655C4E9FFB","type":"advancement","advancement":"dimensionworks:shift_orders","criterion":"iron"}],
+      "icon": {"id":"minecraft:clock"},
+      "rewards": [{"id":"42D825E73B43B96E","type":"xp_levels","xp_levels":2}],
+      "shape": "hexagon"
+    },
+    {
+      "id": "6A63663AC758C026",
+      "tags": ["dw_ore_binder"],
+      "x": 0,
+      "y": 3,
+      "dependencies": ["3A9007F5D62E7557"],
+      "tasks": [{"id":"422382A1C56F4C28","type":"item","item":"kubejs:ore_binder"}]
+    },
+    {
+      "id": "5E8929A93B4D4BC7",
+      "tags": ["dw_ore_binder0"],
+      "x": 2,
+      "y": 3,
+      "dependencies": ["6A63663AC758C026"],
+      "tasks": [{"id":"457871E6EDE4B04F","type":"item","item":"create:raw_zinc","count":2}]
+    },
+    {
+      "id": "797BE1B9F2A2EBF6",
+      "tags": ["dw_ore_binder1"],
+      "x": 4,
+      "y": 3,
+      "dependencies": ["6A63663AC758C026"],
+      "tasks": [{"id":"5F8B304E7D5B26EC","type":"item","item":"mekanism:raw_tin","count":2}]
+    },
+    {
+      "id": "0310CDAE42890365",
+      "tags": ["dw_ore_binder2"],
+      "x": 6,
+      "y": 3,
+      "dependencies": ["6A63663AC758C026"],
+      "tasks": [{"id":"25983001D9B38037","type":"item","item":"mekanism:raw_lead","count":2}]
+    },
+    {
+      "id": "659B8DA1F3E8A432",
+      "tags": ["dw_basalt_grit"],
+      "x": 0,
+      "y": 6,
+      "dependencies": ["3A9007F5D62E7557"],
+      "tasks": [{"id":"604E97266ED5D2C8","type":"item","item":"kubejs:basalt_grit"}]
+    },
+    {
+      "id": "2F941C87FD350BE5",
+      "tags": ["dw_basalt_grit0"],
+      "x": 2,
+      "y": 6,
+      "dependencies": ["659B8DA1F3E8A432"],
+      "tasks": [{"id":"205BF10EF125DAAC","type":"item","item":"minecraft:quartz","count":2}]
+    },
+    {
+      "id": "4A93E4DBA7669E64",
+      "tags": ["dw_basalt_grit1"],
+      "x": 4,
+      "y": 6,
+      "dependencies": ["659B8DA1F3E8A432"],
+      "tasks": [{"id":"6CE88D8824FA98B0","type":"item","item":"minecraft:raw_gold","count":2}]
+    },
+    {
+      "id": "4334C2ACF064E310",
+      "tags": ["dw_basalt_grit2"],
+      "x": 6,
+      "y": 6,
+      "dependencies": ["659B8DA1F3E8A432"],
+      "tasks": [{"id":"603163EE068E09FD","type":"item","item":"mekanism:raw_osmium","count":2}]
+    },
+    {
+      "id": "7B6110E17E9F55A7",
+      "tags": ["dw_growth_salt"],
+      "x": 0,
+      "y": 9,
+      "dependencies": ["3A9007F5D62E7557"],
+      "tasks": [{"id":"0AA4F43275BA1735","type":"item","item":"kubejs:growth_salt"}]
+    },
+    {
+      "id": "5B8BC5571EF1AEBB",
+      "tags": ["dw_growth_salt0"],
+      "x": 2,
+      "y": 9,
+      "dependencies": ["7B6110E17E9F55A7"],
+      "tasks": [{"id":"31E07987E3DB0AB3","type":"item","item":"minecraft:lapis_lazuli","count":2}]
+    },
+    {
+      "id": "388CC4C2EE0FBB61",
+      "tags": ["dw_growth_salt1"],
+      "x": 4,
+      "y": 9,
+      "dependencies": ["7B6110E17E9F55A7"],
+      "tasks": [{"id":"36E1EC03BE204C12","type":"item","item":"minecraft:amethyst_shard","count":2}]
+    },
+    {
+      "id": "26B711BBCA71828F",
+      "tags": ["dw_growth_salt2"],
+      "x": 6,
+      "y": 9,
+      "dependencies": ["7B6110E17E9F55A7"],
+      "tasks": [{"id":"0E4ADE355E656072","type":"item","item":"mekanism:fluorite_gem","count":2}]
+    },
+    {
+      "id": "34DA816E5FD6BFCA",
+      "tags": ["dw_separator"],
+      "x": 8,
+      "y": 3,
+      "dependencies": ["78B3AE9CA6F65985","2B2D2E7D89D5B3F1"],
+      "tasks": [{"id":"21A109F083069602","type":"item","item":"kubejs:magnetic_mesh","count":3}]
+    },
+    {
+      "id": "5916F4893A7EF93E",
+      "tags": ["dw_sorting"],
+      "x": 8,
+      "y": 6,
+      "dependencies": ["34DA816E5FD6BFCA"],
+      "tasks": [{"id":"4087D6830DAB257E","type":"advancement","advancement":"dimensionworks:shift_orders","criterion":"sorting"}],
+      "icon": {"id":"minecraft:clock"},
+      "rewards": [{"id":"438CF5EFCF93FB86","type":"xp_levels","xp_levels":2}],
+      "shape": "hexagon"
+    },
+    {
+      "id": "0BAF49CA8ED9ECB9",
+      "tags": ["dw_repair"],
+      "x": 8,
+      "y": 9,
+      "dependencies": ["6555B2413B81D350","723024829B6A4C55","44811B25F77EB645"],
+      "tasks": [{"id":"148FC45E5D4F1500","type":"advancement","advancement":"dimensionworks:shift_orders","criterion":"repair"}],
+      "icon": {"id":"minecraft:clock"},
+      "rewards": [{"id":"52DF14D7E49F63B9","type":"xp_levels","xp_levels":2}],
+      "shape": "hexagon"
+    }
+  ]
+}

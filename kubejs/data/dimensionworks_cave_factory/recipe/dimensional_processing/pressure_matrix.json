@@ -9,6 +9,7 @@
     }
   ],
   "results": [
+    { "id": "dimensionworks_cave_factory:pressure_residue", "count": 1 },
     {
       "id": "dimensionworks_cave_factory:pressure_matrix",
       "count": 1

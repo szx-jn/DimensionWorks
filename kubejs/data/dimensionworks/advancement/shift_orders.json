@@ -1,0 +1,29 @@
+{
+  "criteria": {
+    "iron": {"trigger": "minecraft:impossible"},
+    "sorting": {"trigger": "minecraft:impossible"},
+    "fuel": {"trigger": "minecraft:impossible"},
+    "repair": {"trigger": "minecraft:impossible"},
+    "letter_magnetic": {"trigger": "minecraft:impossible"},
+    "letter_primordial": {"trigger": "minecraft:impossible"},
+    "letter_toxic": {"trigger": "minecraft:impossible"},
+    "letter_abyssal": {"trigger": "minecraft:impossible"},
+    "letter_forlorn": {"trigger": "minecraft:impossible"},
+    "letter_candy": {"trigger": "minecraft:impossible"},
+    "letter_reply": {"trigger": "minecraft:impossible"},
+    "trial": {"trigger": "minecraft:impossible"},
+    "rotor": {"trigger": "minecraft:impossible"},
+    "load": {"trigger": "minecraft:impossible"},
+    "poles": {"trigger": "minecraft:impossible"},
+    "twins": {"trigger": "minecraft:impossible"},
+    "seal": {"trigger": "minecraft:impossible"},
+    "reserve": {"trigger": "minecraft:impossible"},
+    "convergence": {"trigger": "minecraft:impossible"},
+    "copper": {"trigger": "minecraft:impossible"},
+    "sulfur": {"trigger": "minecraft:impossible"},
+    "relay": {"trigger": "minecraft:impossible"},
+    "rush": {"trigger": "minecraft:impossible"},
+    "spare": {"trigger": "minecraft:impossible"},
+    "morning": {"trigger": "minecraft:impossible"}
+  }
+}
