@@ -4,10 +4,10 @@ import {PromoScene} from "./PromoScene";
 export const Promo:React.FC=()=>{const {fps}=useVideoConfig();return <AbsoluteFill>
 <Audio src={staticFile("promo/audio/narration.wav")} volume={1}/>
 <Audio src={staticFile("promo/audio/score.wav")} volume={.8}/>
-<Sequence name="00:00 天地异变" from={0 * fps} durationInFrames={6 * fps} premountFor={fps}><PromoScene shotId={0}/></Sequence>
-<Sequence name="00:06 目光之外" from={6 * fps} durationInFrames={6 * fps} premountFor={fps}><PromoScene shotId={1}/></Sequence>
-<Sequence name="00:12 齿轮坠落" from={12 * fps} durationInFrames={6 * fps} premountFor={fps}><PromoScene shotId={2}/></Sequence>
-<Sequence name="00:18 三万年后" from={18 * fps} durationInFrames={6 * fps} premountFor={fps}><PromoScene shotId={3}/></Sequence>
+<Sequence name="00:00 零号中继站" from={0 * fps} durationInFrames={6 * fps} premountFor={fps}><PromoScene shotId={0}/></Sequence>
+<Sequence name="00:06 末班货件" from={6 * fps} durationInFrames={6 * fps} premountFor={fps}><PromoScene shotId={1}/></Sequence>
+<Sequence name="00:12 奔向天际" from={12 * fps} durationInFrames={6 * fps} premountFor={fps}><PromoScene shotId={2}/></Sequence>
+<Sequence name="00:18 第一场风暴" from={18 * fps} durationInFrames={6 * fps} premountFor={fps}><PromoScene shotId={3}/></Sequence>
 <Sequence name="00:24 维度工序" from={24 * fps} durationInFrames={6 * fps} premountFor={fps}><PromoScene shotId={4}/></Sequence>
 <Sequence name="00:30 力量与代价" from={30 * fps} durationInFrames={6 * fps} premountFor={fps}><PromoScene shotId={5}/></Sequence>
 <Sequence name="00:36 工业的边界" from={36 * fps} durationInFrames={6 * fps} premountFor={fps}><PromoScene shotId={6}/></Sequence>
@@ -50,9 +50,9 @@ export const Promo:React.FC=()=>{const {fps}=useVideoConfig();return <AbsoluteFi
 <Sequence name="04:18 跨维方式有自己的边界" from={258 * fps} durationInFrames={6 * fps} premountFor={fps}><PromoScene shotId={43}/></Sequence>
 <Sequence name="04:24 两秒蓄力，沿视线发射" from={264 * fps} durationInFrames={6 * fps} premountFor={fps}><PromoScene shotId={44}/></Sequence>
 <Sequence name="04:30 竖直带也能运送你" from={270 * fps} durationInFrames={6 * fps} premountFor={fps}><PromoScene shotId={45}/></Sequence>
-<Sequence name="04:36 暮色：两项升级" from={276 * fps} durationInFrames={6 * fps} premountFor={fps}><PromoScene shotId={46}/></Sequence>
-<Sequence name="04:42 一块木头，三个奖杯" from={282 * fps} durationInFrames={6 * fps} premountFor={fps}><PromoScene shotId={47}/></Sequence>
-<Sequence name="04:48 升级后发运至六洞穴" from={288 * fps} durationInFrames={6 * fps} premountFor={fps}><PromoScene shotId={48}/></Sequence>
+<Sequence name="04:36 暮色工艺" from={276 * fps} durationInFrames={6 * fps} premountFor={fps}><PromoScene shotId={46}/></Sequence>
+<Sequence name="04:42 个人发运终端" from={282 * fps} durationInFrames={6 * fps} premountFor={fps}><PromoScene shotId={47}/></Sequence>
+<Sequence name="04:48 发运至六洞穴" from={288 * fps} durationInFrames={6 * fps} premountFor={fps}><PromoScene shotId={48}/></Sequence>
 <Sequence name="04:54 暮色材料汇入十步装配" from={294 * fps} durationInFrames={6 * fps} premountFor={fps}><PromoScene shotId={49}/></Sequence>
 <Sequence name="05:00 工厂之外，同样丰富" from={300 * fps} durationInFrames={6 * fps} premountFor={fps}><PromoScene shotId={50}/></Sequence>
 <Sequence name="05:06 魔法皮蛋：选择效果" from={306 * fps} durationInFrames={6 * fps} premountFor={fps}><PromoScene shotId={51}/></Sequence>

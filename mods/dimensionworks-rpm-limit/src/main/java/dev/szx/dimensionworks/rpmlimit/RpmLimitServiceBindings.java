@@ -53,6 +53,11 @@ public final class RpmLimitServiceBindings {
 
     private static final class DefaultGearHeartProgressService implements IGearHeartProgressService {
         @Override
+        public Fusion fuse(ServerPlayer player) {
+            return GearHeartEffects.fuse(player);
+        }
+
+        @Override
         public int equippedStage(Player player) {
             var inventory = top.theillusivec4.curios.api.CuriosApi.getCuriosInventory(player).orElse(null);
             if (inventory == null) {

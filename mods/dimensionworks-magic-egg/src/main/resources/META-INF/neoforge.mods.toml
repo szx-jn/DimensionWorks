@@ -4,9 +4,9 @@ license="MIT"
 [[mods]]
 modId="dimensionworks_magic_egg"
 version="0.1.0"
-displayName="DimensionWorks Magic Egg"
+displayName="维度工坊：魔法皮蛋"
 authors="szx-jn"
-description='''魔法皮蛋的效果选择界面与持久化选择记录，配合整合包 KubeJS 使用。'''
+description='''魔法皮蛋的效果选择界面与选择记录。'''
 [[dependencies.dimensionworks_magic_egg]]
 modId="neoforge"
 type="required"

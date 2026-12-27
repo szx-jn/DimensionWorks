@@ -7,10 +7,11 @@ apply from: rootProject.file('gradle/neoforge-create.gradle')
 
 repositories { maven { url = 'https://www.cursemaven.com'; content { includeGroup 'curse.maven' } } }
 dependencies {
+    implementation project(':dimensionworks-rpm-limit')
+    runtimeOnly 'maven.modrinth:curios:KJsZIQrT'
     implementation 'maven.modrinth:item-borders:WjErgKWV'
     runtimeOnly 'maven.modrinth:prism-lib:kMcz2lDj'
     implementation 'maven.modrinth:iceberg:IMssx9du'
-    implementation 'maven.modrinth:curios:KJsZIQrT'
     implementation 'curse.maven:the-twilight-forest-227639:7797302'
     implementation 'maven.modrinth:mekanism:5KzzycBT'
     implementation 'maven.modrinth:ae2:7Ac6mXbf'
@@ -25,7 +26,7 @@ sourceSets.test {
     compileClasspath += sourceSets.main.compileClasspath
     runtimeClasspath += sourceSets.main.runtimeClasspath
 }
-ext.gameTestCount = project.hasProperty('alexDispatchCheck') ? 68 : project.hasProperty('elasticRecipeCheck') ? 60 : 57
+ext.gameTestCount = project.hasProperty('alexDispatchCheck') ? 67 : project.hasProperty('elasticRecipeCheck') ? 60 : 57
 ext.gameTestCount += 3
 def gameTestNamespaces = ['dimensionworks_transfer', 'dimensionworks_elastic', 'dimensionworks_cardboard']
 if (project.hasProperty('cardboardStorageCheck')) {
@@ -69,10 +70,6 @@ neoForge.runs.gameTestServer {
     jvmArgument '-XX:ActiveProcessorCount=2'
 }
 
-if (project.hasProperty('transferSnapshot')) {
-    test { systemProperty 'dimensionworks.transferSnapshot', file(project.property('transferSnapshot')).absolutePath }
-}
-
 if (project.hasProperty('transferClientCheck')) {
     def mode = project.property('transferClientCheck').toString()
     def checks = [elastic: ['dimensionworks.elasticClientCheck', 'ELASTIC_CLIENT_CHECK_PASS:'],
@@ -83,18 +80,34 @@ if (project.hasProperty('transferClientCheck')) {
                   selfdelivery: ['dimensionworks.selfDeliveryDemo', 'SELF_DELIVERY_DEMO_LOOP_READY'],
                   slap: ['dimensionworks.parcelSlapClientCheck', 'PARCEL_SLAP_CLIENT_CHECK_PASS:'],
                   transfer: ['dimensionworks.transferTravelClientCheck', 'TRANSFER TRAVEL CLIENT CHECK PASSED:'],
+                  station: ['dimensionworks.stationClientCheck', '零号中继站检查通过'],
                   demo: ['dimensionworks.transferCinematicDemo', 'TRANSFER CINEMATIC DEMO READY:'],
                   gui: ['dimensionworks.guiClientCheck', 'CUSTOM_GUI_CLIENT_CHECK_PASS:']]
     if (!checks.containsKey(mode)) throw new GradleException('Unknown transferClientCheck: ' + mode)
+    if (mode in ['station', 'gui']) {
+        dependencies {
+            runtimeOnly 'maven.modrinth:kubejs:GDXCpKlp'
+            runtimeOnly 'maven.modrinth:rhino:SqkDvOLG'
+        }
+    }
+    if (mode == 'station') {
+        dependencies { runtimeOnly 'maven.modrinth:kubejs-create:1qmcLagN' }
+        tasks.named('runClient') {
+            doFirst {
+                copy {
+                    from rootProject.file('kubejs')
+                    include 'startup_scripts/gear_heart.js', 'data/curios/**', 'assets/kubejs/**'
+                    into project.file('run-client-station/kubejs')
+                }
+            }
+        }
+    }
     if (mode == 'gui') {
         dependencies {
-            implementation project(':dimensionworks-rpm-limit')
             implementation project(':dimensionworks-mek-stress')
             implementation project(':dimensionworks-cave-factory')
             implementation project(':dimensionworks-magic-egg')
             implementation project(':dimensionworks-version-gate')
-            runtimeOnly 'maven.modrinth:kubejs:GDXCpKlp'
-            runtimeOnly 'maven.modrinth:rhino:SqkDvOLG'
         }
     }
     sourceSets.create('clientCheck') {
@@ -111,7 +124,7 @@ if (project.hasProperty('transferClientCheck')) {
             sourceSet = sourceSets.clientCheck
             gameDirectory = project.file('run-client-' + mode)
             systemProperty checks[mode][0], 'true'
-            if (mode == 'demo' && project.hasProperty('transferDemoCapture')) {
+            if (mode in ['demo', 'station'] && project.hasProperty('transferDemoCapture')) {
                 systemProperty 'dimensionworks.transferDemoCapture', 'true'
             }
             jvmArguments.addAll("-Xmx${project.findProperty('transferClientHeap') ?: '2G'}".toString(), '-XX:ActiveProcessorCount=2')

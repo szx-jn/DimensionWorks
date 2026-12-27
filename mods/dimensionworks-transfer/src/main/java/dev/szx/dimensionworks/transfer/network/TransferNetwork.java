@@ -18,7 +18,16 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 public final class TransferNetwork {
     private TransferNetwork() {}
     public static void register(RegisterPayloadHandlersEvent event) {
-        var registrar=event.registrar("8");
+        var registrar=event.registrar("11");
+        registrar.playToServer(StationReady.TYPE, StationReady.CODEC, (packet, context) -> {
+            if (context.player() instanceof ServerPlayer player) TransferServices.networkRouter().onStationReady(player);
+        });
+        registrar.playToClient(StationSignal.TYPE, StationSignal.CODEC,
+            (packet, context) -> TransferClientPayloads.station(packet));
+        registrar.playToClient(CloudFlash.TYPE, CloudFlash.CODEC,
+            (packet, context) -> TransferClientPayloads.flash(packet));
+        registrar.playToClient(StormState.TYPE, StormState.CODEC,
+            (packet, context) -> TransferClientPayloads.storm(packet));
         registrar.playToServer(TransferToggleRequest.TYPE, TransferToggleRequest.CODEC, (packet,context)->{
             if(context.player() instanceof ServerPlayer player)TransferServices.networkRouter().onToggleRequested(player);
         });
@@ -29,7 +38,6 @@ public final class TransferNetwork {
             if(context.player() instanceof ServerPlayer player)TransferServices.networkRouter().onDispatchClosed(player);
         });
         registrar.playToClient(OpenDispatch.TYPE, OpenDispatch.CODEC, (packet,context)->TransferClientPayloads.open(packet));
-        registrar.playToClient(TutorialState.TYPE, TutorialState.CODEC, (packet,context)->TransferClientPayloads.tutorial(packet));
         registrar.playToClient(TutorialPresentationState.TYPE, TutorialPresentationState.CODEC,
             (packet, context) -> TransferClientPayloads.tutorialPresentation(packet));
         registrar.playToServer(TutorialPresentationComplete.TYPE, TutorialPresentationComplete.CODEC, (packet, context) -> {
@@ -55,6 +63,50 @@ public final class TransferNetwork {
         return new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(WDTransfer.MOD_ID,name));
     }
     public static void sendToggleRequest(){PacketDistributor.sendToServer(new TransferToggleRequest());}
+    public static void stationReady() { PacketDistributor.sendToServer(new StationReady()); }
+
+    public record StationReady() implements CustomPacketPayload {
+        public static final Type<StationReady> TYPE = TransferNetwork.type("station_ready");
+        public static final StreamCodec<RegistryFriendlyByteBuf, StationReady> CODEC = StreamCodec.unit(new StationReady());
+        @Override public Type<StationReady> type() { return TYPE; }
+    }
+
+    public enum StationBeat { ARRIVAL, FLIGHT, FIRST_STORM, FAILED }
+
+    public static void station(ServerPlayer player, BlockPos belt, StationBeat beat) {
+        PacketDistributor.sendToPlayer(player, new StationSignal(belt, beat));
+    }
+
+    public record StationSignal(BlockPos belt, StationBeat beat) implements CustomPacketPayload {
+        public static final Type<StationSignal> TYPE = TransferNetwork.type("station_signal");
+        public static final StreamCodec<RegistryFriendlyByteBuf, StationSignal> CODEC = StreamCodec.of(
+            (buf, packet) -> { buf.writeBlockPos(packet.belt()); buf.writeEnum(packet.beat()); },
+            buf -> new StationSignal(buf.readBlockPos(), buf.readEnum(StationBeat.class)));
+        @Override public Type<StationSignal> type() { return TYPE; }
+    }
+
+    public static void flash(ServerPlayer player, BlockPos pos) {
+        PacketDistributor.sendToPlayer(player, new CloudFlash(pos));
+    }
+
+    public record CloudFlash(BlockPos pos) implements CustomPacketPayload {
+        public static final Type<CloudFlash> TYPE = TransferNetwork.type("cloud_flash");
+        public static final StreamCodec<RegistryFriendlyByteBuf, CloudFlash> CODEC = StreamCodec.of(
+            (buf, packet) -> buf.writeBlockPos(packet.pos()), buf -> new CloudFlash(buf.readBlockPos()));
+        @Override public Type<CloudFlash> type() { return TYPE; }
+    }
+
+    public static void storm(ServerPlayer player, BlockPos center, long start, long end) {
+        PacketDistributor.sendToPlayer(player, new StormState(center, start, end));
+    }
+
+    public record StormState(BlockPos center, long start, long end) implements CustomPacketPayload {
+        public static final Type<StormState> TYPE = TransferNetwork.type("rift_storm");
+        public static final StreamCodec<RegistryFriendlyByteBuf, StormState> CODEC = StreamCodec.of(
+            (buf, packet) -> buf.writeBlockPos(packet.center()).writeLong(packet.start()).writeLong(packet.end()),
+            buf -> new StormState(buf.readBlockPos(), buf.readLong(), buf.readLong()));
+        @Override public Type<StormState> type() { return TYPE; }
+    }
     public static void open(ServerPlayer player,BlockPos pos,java.util.List<ResourceLocation> dimensions){
         PacketDistributor.sendToPlayer(player,new OpenDispatch(pos,dimensions));
     }
@@ -78,7 +130,6 @@ public final class TransferNetwork {
     public static void cancelCinematic(ServerPlayer player) {
         PacketDistributor.sendToPlayer(player,new CancelCinematic());
     }
-    public static void tutorial(ServerPlayer player,boolean locked){PacketDistributor.sendToPlayer(player,new TutorialState(locked));}
     public static void tutorialPresentation(ServerPlayer player,int stage) {
         PacketDistributor.sendToPlayer(player,new TutorialPresentationState(stage));
     }
@@ -106,11 +157,6 @@ public final class TransferNetwork {
         public static final Type<ChooseDestination> TYPE=TransferNetwork.type("choose_destination");
         public static final StreamCodec<RegistryFriendlyByteBuf,ChooseDestination> CODEC=StreamCodec.of((buf,p)->{buf.writeBlockPos(p.pos);buf.writeUtf(p.route,64);},buf->new ChooseDestination(buf.readBlockPos(),buf.readUtf(64)));
         @Override public Type<ChooseDestination> type(){return TYPE;}
-    }
-    public record TutorialState(boolean locked) implements CustomPacketPayload {
-        public static final Type<TutorialState> TYPE=TransferNetwork.type("tutorial_state");
-        public static final StreamCodec<RegistryFriendlyByteBuf,TutorialState> CODEC=StreamCodec.of((buf,p)->buf.writeBoolean(p.locked),buf->new TutorialState(buf.readBoolean()));
-        @Override public Type<TutorialState> type(){return TYPE;}
     }
     public record TutorialPresentationState(int stage) implements CustomPacketPayload {
         public static final Type<TutorialPresentationState> TYPE=TransferNetwork.type("tutorial_presentation");

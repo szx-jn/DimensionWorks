@@ -12,6 +12,8 @@ import net.minecraft.world.item.component.CustomData;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -109,13 +111,10 @@ public class CrossDimensionTransportGameTests {
         ItemStack ampoule = new ItemStack(ampouleItem);
         var fluidId = ResourceLocation.parse("dimensionworks_cave_factory:abyssal_brine");
         var brine = net.minecraft.core.registries.BuiltInRegistries.FLUID.get(fluidId);
-        CompoundTag legacyFluid = new CompoundTag();
-        legacyFluid.putString("FluidName", net.minecraft.core.registries.BuiltInRegistries.FLUID.getKey(brine).toString());
-        legacyFluid.putInt("Amount", 250);
-        CompoundTag legacyData = new CompoundTag();
-        legacyData.put("Fluid", legacyFluid);
-        legacyData.putString("OriginDimension", "alex_caves_dimensions:abyssal_chasm");
-        ampoule.set(DataComponents.CUSTOM_DATA, CustomData.of(legacyData));
+        var handler = ampoule.getCapability(Capabilities.FluidHandler.ITEM);
+        helper.assertTrue(handler.fill(new FluidStack(brine, 250), FluidAction.EXECUTE) == 250, "Fill failed");
+        CustomData.update(DataComponents.CUSTOM_DATA, ampoule,
+            data -> data.putString("OriginDimension", "alex_caves_dimensions:abyssal_chasm"));
 
         ChannelStockSavedData stock = new ChannelStockSavedData(helper.getLevel().registryAccess());
         stock.tickChannel(1, helper.getLevel().getGameTime(), 1);

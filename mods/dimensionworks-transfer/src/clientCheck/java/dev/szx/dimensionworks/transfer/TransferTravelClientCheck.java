@@ -1,6 +1,10 @@
 package dev.szx.dimensionworks.transfer;
 
 import dev.szx.dimensionworks.transfer.access.TransferAccess;
+import dev.szx.dimensionworks.transfer.client.TransferKeyMappings;
+import dev.szx.dimensionworks.transfer.client.TutorialOverlay;
+import net.minecraft.client.KeyMapping;
+import com.mojang.blaze3d.platform.InputConstants;
 import dev.szx.dimensionworks.transfer.client.TransitSequence;
 import dev.szx.dimensionworks.transfer.client.TransitFlightScreen;
 import dev.szx.dimensionworks.transfer.compat.PlayerParcel;
@@ -29,6 +33,7 @@ import net.neoforged.neoforge.client.event.ScreenEvent;
 @EventBusSubscriber(modid = WDTransfer.MOD_ID, value = Dist.CLIENT)
 public final class TransferTravelClientCheck {
     private static int stage, ticks;
+    private static int archiveTicks, promptTicks;
     private static final long DEADLINE = System.nanoTime() + java.util.concurrent.TimeUnit.MINUTES.toNanos(2);
     private static volatile ItemStack original;
     private static volatile ReturnPoint source;
@@ -210,8 +215,8 @@ public final class TransferTravelClientCheck {
             var id = client.player.getUUID();
             client.getSingleplayerServer().execute(() -> {
                 var player = client.getSingleplayerServer().getPlayerList().getPlayer(id);
-                var stack = new ItemStack(Items.DIAMOND, 7);
-                stack.set(DataComponents.CUSTOM_NAME, Component.literal("unchanged transfer inventory"));
+                var stack = new ItemStack(Items.FLINT, 7);
+                stack.set(DataComponents.CUSTOM_NAME, Component.literal("中转随身样品"));
                 net.minecraft.world.item.component.CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putLong("snapshot", 987654321234L));
                 original = stack.copy(); player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, stack);
                 player.inventoryMenu.broadcastChanges();
@@ -221,19 +226,39 @@ public final class TransferTravelClientCheck {
         } else if (stage == 2 && ticks >= 20) {
             require(client.level.dimension().equals(Level.OVERWORLD), "Locked native key payload bypassed access");
             stage = 3; ready = false;
+            TransferKeyMappings.OPEN_TRANSFER.setKey(InputConstants.Type.KEYSYM.getOrCreate(org.lwjgl.glfw.GLFW.GLFW_KEY_K));
+            KeyMapping.resetMapping();
             var id = client.player.getUUID();
             client.getSingleplayerServer().execute(() -> {
                 var player = client.getSingleplayerServer().getPlayerList().getPlayer(id);
-                player.addTag(TransferAccess.UNLOCK_TAG);
+                var progress = player.getPersistentData().getCompound(net.minecraft.world.entity.player.Player.PERSISTED_NBT_TAG);
+                progress.putBoolean(TransferAccess.STAGE_TWO, true);
+                player.getPersistentData().put(net.minecraft.world.entity.player.Player.PERSISTED_NBT_TAG, progress);
                 source = new ReturnPoint(player.level().dimension().location(), player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot());
                 ready = true;
             });
         } else if (stage == 3 && ready) {
+            require(!TransitSequence.flightActive(), "Travel started before pressing the bound key");
+            if (TutorialOverlay.isLocked()) {
+                archiveTicks++;
+                if (archiveTicks == 8) {
+                    TransferNetwork.completeTutorialPresentation();
+                    TransferNetwork.sendToggleRequest();
+                }
+                if (archiveTicks % 64 == 32) Screenshot.grab(client.gameDirectory, "archive-" + archiveTicks / 64 + ".png",
+                    client.getMainRenderTarget(), message -> WDTransfer.LOGGER.info("{}", message.getString()));
+            }
+            if (!TutorialOverlay.prompting()) return;
+            require(archiveTicks > 20, "Presentation was skipped");
+            require(ItemStack.matches(client.player.getMainHandItem(), original), "Story changed the main hand");
+            if (++promptTicks == 10) Screenshot.grab(client.gameDirectory, "entry-prompt.png",
+                client.getMainRenderTarget(), message -> WDTransfer.LOGGER.info("{}", message.getString()));
+            if (promptTicks < 20) return;
             entryCompletionBaseline = TransitSequence.successfulFlights();
             entryOrbDescended = false;
             entryOrbReachedGround = false;
             landingStart = null;
-            TransferNetwork.sendToggleRequest(); stage = 4; ticks = 0; ready = false;
+            KeyMapping.click(TransferKeyMappings.OPEN_TRANSFER.getKey()); stage = 4; ticks = 0; ready = false;
         } else if (stage == 4 && client.level.dimension().equals(WDKeys.TRANSFER_LEVEL)) {
             var id = client.player.getUUID();
             if (plot == null) client.getSingleplayerServer().execute(() -> {
@@ -260,6 +285,7 @@ public final class TransferTravelClientCheck {
             require(ItemStack.matches(client.player.getMainHandItem(), original), "Entry changed item count or components");
             require(!packedAtTransfer, "P-key entry must not pack the player");
             WDTransfer.LOGGER.info("TRANSFER CLIENT COVERAGE CHECK PASSED: native key access, unchanged item components and all 25 plot/border chunks");
+            require(!TutorialOverlay.prompting(), "Entry prompt survived arrival");
             stage = 5; ticks = 0;
             client.getSingleplayerServer().execute(() -> {
                 var player = client.getSingleplayerServer().getPlayerList().getPlayer(id);

@@ -1,10 +1,8 @@
 package dev.szx.dimensionworks.transfer.mixin;
 
 import dev.szx.dimensionworks.transfer.tutorial.TutorialManager;
-import dev.szx.dimensionworks.transfer.tutorial.TutorialInputPolicy;
 import dev.szx.dimensionworks.transfer.flight.ParcelFlight;
 import dev.szx.dimensionworks.transfer.dispatch.DispatchController;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.network.protocol.game.ServerboundChatCommandPacket;
 import net.minecraft.network.protocol.game.ServerboundContainerClickPacket;
 import net.minecraft.network.protocol.game.ServerboundContainerButtonClickPacket;
@@ -26,7 +24,6 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(ServerGamePacketListenerImpl.class)
 public abstract class TutorialConnectionMixin {
@@ -36,24 +33,6 @@ public abstract class TutorialConnectionMixin {
     private boolean dimensionworks$inputLocked() {
         return TutorialManager.locked(player) || ParcelFlight.active(player) || DispatchController.docked(player)
             || dev.szx.dimensionworks.transfer.delivery.ParcelDeliveryController.locksMovement(player);
-    }
-
-    @Unique
-    private boolean dimensionworks$useInputLocked(InteractionHand hand) {
-        boolean otherActionLocked = ParcelFlight.active(player) || DispatchController.docked(player)
-            || dev.szx.dimensionworks.transfer.delivery.ParcelDeliveryController.locksMovement(player);
-        boolean dimensionKeyInHand = TutorialManager.isKey(player.getItemInHand(hand));
-        return !TutorialInputPolicy.allowsInputPacket(
-            TutorialManager.locked(player), otherActionLocked, hand, dimensionKeyInHand);
-    }
-
-    @Unique
-    private boolean dimensionworks$entityInteractionLocked() {
-        boolean otherActionLocked = ParcelFlight.active(player) || DispatchController.docked(player)
-            || dev.szx.dimensionworks.transfer.delivery.ParcelDeliveryController.locksMovement(player);
-        boolean dimensionKeyInMainHand = TutorialManager.isKey(player.getMainHandItem());
-        return !TutorialInputPolicy.allowsInputPacket(
-            TutorialManager.locked(player), otherActionLocked, InteractionHand.MAIN_HAND, dimensionKeyInMainHand);
     }
 
     @Inject(method = "handleMovePlayer", at = @At("HEAD"), cancellable = true)
@@ -98,17 +77,17 @@ public abstract class TutorialConnectionMixin {
 
     @Inject(method = "handleUseItemOn", at = @At("HEAD"), cancellable = true)
     private void freezeBlockUse(ServerboundUseItemOnPacket packet, CallbackInfo ci) {
-        if (dimensionworks$useInputLocked(packet.getHand())) ci.cancel();
+        if (dimensionworks$inputLocked()) ci.cancel();
     }
 
     @Inject(method = "handleUseItem", at = @At("HEAD"), cancellable = true)
     private void freezeItemUse(ServerboundUseItemPacket packet, CallbackInfo ci) {
-        if (dimensionworks$useInputLocked(packet.getHand())) ci.cancel();
+        if (dimensionworks$inputLocked()) ci.cancel();
     }
 
     @Inject(method = "handleInteract", at = @At("HEAD"), cancellable = true)
     private void freezeEntityUse(ServerboundInteractPacket packet, CallbackInfo ci) {
-        if (dimensionworks$entityInteractionLocked()) ci.cancel();
+        if (dimensionworks$inputLocked()) ci.cancel();
     }
 
     @Inject(method = "handlePlayerCommand", at = @At("HEAD"), cancellable = true)

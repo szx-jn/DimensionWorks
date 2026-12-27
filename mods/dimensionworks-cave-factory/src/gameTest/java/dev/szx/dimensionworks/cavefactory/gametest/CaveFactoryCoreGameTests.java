@@ -19,7 +19,6 @@ import dev.szx.dimensionworks.cavefactory.registry.CFItems;
 import io.netty.buffer.Unpooled;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
@@ -82,43 +81,25 @@ public final class CaveFactoryCoreGameTests {
     }
 
     @GameTest(template = "empty_9x9x9")
-    public static void legacyAmpoulePayloadRemainsReadable(GameTestHelper h) {
+    public static void partialDrainPreservesFluidComponentsAndOrigin(GameTestHelper h) {
         var registries = h.getLevel().registryAccess();
         var brine = CFFluids.get(FactoryDimension.ABYSSAL).still().get();
-        CompoundTag legacyFluid = new CompoundTag();
-        legacyFluid.putString("FluidName", BuiltInRegistries.FLUID.getKey(brine).toString());
-        legacyFluid.putInt("Amount", 200);
+        FluidStack fluid = new FluidStack(brine, 200);
         CompoundTag fluidTag = new CompoundTag();
-        fluidTag.putString("legacy_component", "retained");
-        legacyFluid.put("Tag", fluidTag);
-
-        CompoundTag legacyData = new CompoundTag();
-        legacyData.put("Fluid", legacyFluid);
-        legacyData.putString(FluidAmpouleItem.ORIGIN_KEY, FactoryDimension.ABYSSAL.dimensionId());
-        legacyData.putLong(FluidAmpouleItem.EXPIRY_KEY, 500L);
-        legacyData.putString("note", "preserve");
+        fluidTag.putString("batch", "retained");
+        fluid.set(DataComponents.CUSTOM_DATA, CustomData.of(fluidTag));
         ItemStack stack = new ItemStack(CFItems.FLUID_AMPOULE.get());
-        stack.set(DataComponents.CUSTOM_DATA, CustomData.of(legacyData));
+        var handler = stack.getCapability(Capabilities.FluidHandler.ITEM);
+        h.assertTrue(handler.fill(fluid, FluidAction.EXECUTE) == 200, "Fill failed");
+        FluidAmpouleItem.setOrigin(stack, FactoryDimension.ABYSSAL);
+        h.assertTrue(handler.drain(50, FluidAction.EXECUTE).getAmount() == 50, "Partial drain failed");
         ItemStack loaded = ItemStack.parse(registries, stack.save(registries)).orElseThrow();
 
         FluidStack restored = FluidAmpouleItem.storedFluid(loaded);
-        h.assertTrue(restored.is(brine) && restored.getAmount() == 200, "Legacy fluid payload was lost");
-        h.assertTrue(restored.get(DataComponents.CUSTOM_DATA).copyTag().getString("legacy_component").equals("retained"),
-            "Legacy fluid components were lost");
-        h.assertTrue(AmpouleExpiry.isFilled(loaded), "Ampoule API rejected the legacy payload");
-        var expired = AmpouleExpiry.settle(loaded, 500L);
-        h.assertTrue(expired.expired()
-            && expired.residue().is(CFItems.residue(FactoryDimension.ABYSSAL).get()),
-            "Legacy expiry lost its source residue");
-
-        var handler = new FluidAmpouleItem.AmpouleFluidHandler(loaded);
-        h.assertTrue(handler.drain(50, FluidAction.EXECUTE).getAmount() == 50, "Legacy fluid could not be drained");
-        CompoundTag migrated = loaded.get(DataComponents.CUSTOM_DATA).copyTag();
-        h.assertTrue(!migrated.contains(FluidAmpouleItem.FLUID_KEY)
-            && migrated.getString("note").equals("preserve")
-            && migrated.getString(FluidAmpouleItem.ORIGIN_KEY).equals(FactoryDimension.ABYSSAL.dimensionId()),
-            "Migrating the fluid removed unrelated data");
-        h.assertTrue(FluidAmpouleItem.storedFluid(loaded).getAmount() == 150, "Partial drain did not persist");
+        h.assertTrue(FluidStack.isSameFluidSameComponents(fluid, restored) && restored.getAmount() == 150,
+            "Partial drain lost fluid components or stored the wrong quantity");
+        h.assertTrue(loaded.get(DataComponents.CUSTOM_DATA).copyTag().getString(FluidAmpouleItem.ORIGIN_KEY)
+            .equals(FactoryDimension.ABYSSAL.dimensionId()), "Partial drain removed the origin");
         h.succeed();
     }
 

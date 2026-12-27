@@ -4,12 +4,12 @@
 
 KubeJS 脚本统一放在 `kubejs/`。
 
-## 生成维度钥匙贴图
+## 生成齿轮之心档案图层
 
-使用 Python 标准库重新生成 `kubejs:dimension_key` 的 16x16 RGBA 贴图：
+使用 Pillow 绘制工坊、传送带、包裹和中继环，并从常态齿轮之心贴图生成演出素材：
 
 ```sh
-python3 scripts/generate_dimension_key_texture.py
+python3 scripts/draw_transfer_archive.py
 ```
 
 ## 生成齿轮之心与修复碎片贴图
@@ -192,13 +192,9 @@ GITHUB_REPOSITORY=szx-jn/DimensionWorks BBSMC_PROJECT_ID=doVGSZq0 \
 python3 -m unittest discover -s scripts/tests -p 'test_sync_bbsmc_release.py' -v
 ```
 
-## CI 固定 Create 编译依赖
+## 发运与风暴素材
 
-`prepare_create_build_repository.py` 仅允许在 GitHub Actions 中执行。Create Maven 站点证书过期时，从清单固定的 Modrinth Create 6.0.8 原包读取编译依赖；校验固定 SHA-512 和内嵌库版本，将 Flywheel、Ponder、Registrate、MixinExtras 原始 jar 及去掉内嵌依赖的 Create 编译 jar 放入运行器临时 Maven 仓库，并以 Gradle init 脚本限定这些固定坐标的来源。
-
-该步骤不编译或修改第三方 Java 类，保留所需编译依赖，不改变整合包分发的 Create 原包，不关闭 HTTPS 验证。升级清单中的 Create 版本时必须同步审查此脚本的版本与哈希。普通模组构建、独立客户端验证、正式发布共同使用该准备步骤。
-
-`python3 scripts/draw_dispatch_terminal_assets.py` 生成中转发运终端的完整六面模型、不透明 16×16 PNG 材质、暮色升级卡图标，以及六个 Alex 洞穴的 108×82 像素插画和总览图。只使用 Python 标准库；GUI 按实际卡片尺寸缩放整张图像。
+`python3 scripts/draw_dispatch_terminal_assets.py` 生成中转发运终端的完整六面模型、16×16 材质，以及六个洞穴的 108×82 像素插画和总览图。`python3 scripts/draw_storm_front.py` 使用 Pillow 绘制裂隙风暴的云墙、低云和云内闪电。
 
 
 ## 固定源码 fork 构建

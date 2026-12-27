@@ -2,6 +2,7 @@ package dev.szx.dimensionworks.rpmlimit;
 
 import dev.szx.dimensionworks.rpmlimit.quota.FixedIntervalTokenBucket;
 import dev.szx.dimensionworks.rpmlimit.quota.GearHeartQuotaType;
+import dev.szx.dimensionworks.rpmlimit.api.IGearHeartProgressService.Fusion;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -176,7 +177,20 @@ public final class GearHeartEffects {
         return RepairResult.NO_TARGET;
     }
 
-    public static boolean ensureGearHeartSlots(ServerPlayer player) {
+    static Fusion fuse(ServerPlayer player) {
+        var id = ResourceLocation.fromNamespaceAndPath(DimensionWorksRpmLimit.MOD_ID, "gear_heart_equipped");
+        var advancement = player.server.getAdvancements().get(id);
+        if (advancement == null) throw new IllegalStateException("缺少齿轮之心进度：" + id);
+        if (hasEquippedHeart(player)) return Fusion.ALREADY_FUSED;
+        if (player.getAdvancements().getOrStartProgress(advancement).isDone() || !ensureGearHeartSlots(player)) {
+            return Fusion.UNAVAILABLE;
+        }
+        player.getAdvancements().award(advancement, "gear_heart_equipped");
+        tickPlayer(player);
+        return Fusion.EQUIPPED;
+    }
+
+    static boolean ensureGearHeartSlots(ServerPlayer player) {
         Optional<ICuriosItemHandler> maybeInventory = CuriosApi.getCuriosInventory(player);
         if (maybeInventory.isEmpty()) {
             return false;

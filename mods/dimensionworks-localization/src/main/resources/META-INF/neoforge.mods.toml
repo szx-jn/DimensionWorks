@@ -5,9 +5,9 @@ license="MIT"
 [[mods]]
 modId="dimensionworks_localization"
 version="0.1.12"
-displayName="DimensionWorks 简体中文汉化"
+displayName="维度工坊：简体中文汉化"
 authors="szx-jn"
-description='''DimensionWorks 客户端简体中文覆盖，含 Iris 光影选项翻译。'''
+description='''客户端简体中文覆盖，含光影选项翻译。'''
 
 [[dependencies.dimensionworks_localization]]
 modId="neoforge"

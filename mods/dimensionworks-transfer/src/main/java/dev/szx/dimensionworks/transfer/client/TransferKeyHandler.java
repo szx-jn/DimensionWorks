@@ -6,7 +6,6 @@ import net.minecraft.client.Minecraft;
 import net.neoforged.api.distmarker.Dist;
 
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.Mod;
 
 /** Sends a dedicated server request when the configurable key is pressed. */
 @net.neoforged.fml.common.EventBusSubscriber(modid = WDTransfer.MOD_ID, value = Dist.CLIENT)
@@ -16,15 +15,10 @@ public final class TransferKeyHandler {
 
     @SubscribeEvent
     public static void onClientTick(net.neoforged.neoforge.client.event.ClientTickEvent.Post event) {
-
-
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.player == null || minecraft.screen != null) {
-            return;
-        }
-
         while (TransferKeyMappings.OPEN_TRANSFER.consumeClick()) {
-            TransferNetwork.sendToggleRequest();
+            if (minecraft.player != null && minecraft.screen == null && !TutorialOverlay.isLocked()
+                    && !TransitSequence.flightActive()) TransferNetwork.sendToggleRequest();
         }
     }
 }

@@ -362,14 +362,14 @@ func TestReadStateRejectsTampering(t *testing.T) {
 	if err := os.MkdirAll(updateRoot, 0700); err != nil { t.Fatal(err) }
 	key := bytes.Repeat([]byte{0x5a}, 32)
 	if err := os.WriteFile(filepath.Join(updateRoot, "state.key"), key, 0600); err != nil { t.Fatal(err) }
-	data := manifestBytes("client", "0.2.1", "v0.2.0", nil)
+	data := manifestBytes("client", "0.4.1", "v0.4.0", nil)
 	statePath := filepath.Join(updateRoot, "state.tsv")
 	if err := os.WriteFile(statePath, data, 0600); err != nil { t.Fatal(err) }
 	mac := hmac.New(sha256.New, key)
 	_, _ = mac.Write(data)
 	if err := os.WriteFile(statePath+".hmac", []byte(hex.EncodeToString(mac.Sum(nil))+"\n"), 0600); err != nil { t.Fatal(err) }
 	if _, err := readState(root, statePath, "client"); err != nil { t.Fatalf("valid signed state rejected: %v", err) }
-	if err := os.WriteFile(statePath, manifestBytes("client", "0.2.2", "v0.2.1", nil), 0600); err != nil { t.Fatal(err) }
+	if err := os.WriteFile(statePath, manifestBytes("client", "0.4.2", "v0.4.1", nil), 0600); err != nil { t.Fatal(err) }
 	if _, err := readState(root, statePath, "client"); err == nil || !strings.Contains(err.Error(), "签名校验失败") {
 		t.Fatalf("tampered state must be rejected: %v", err)
 	}
@@ -380,7 +380,7 @@ func TestReadStateRejectsUnsignedManifest(t *testing.T) {
 	updateRoot := filepath.Join(root, ".dimensionworks-update")
 	if err := os.MkdirAll(updateRoot, 0700); err != nil { t.Fatal(err) }
 	statePath := filepath.Join(updateRoot, "state.tsv")
-	if err := os.WriteFile(statePath, manifestBytes("client", "0.2.1", "v0.2.0", nil), 0600); err != nil { t.Fatal(err) }
+	if err := os.WriteFile(statePath, manifestBytes("client", "0.4.1", "v0.4.0", nil), 0600); err != nil { t.Fatal(err) }
 	if _, err := readState(root, statePath, "client"); err == nil || !strings.Contains(err.Error(), "缺少签名") {
 		t.Fatalf("unsigned state must be rejected: %v", err)
 	}
@@ -403,7 +403,7 @@ func TestFirstUpdateBacksUpPreviouslyUntrackedTargets(t *testing.T) {
 	target := filepath.Join(root, filepath.FromSlash(rel))
 	if err := os.MkdirAll(filepath.Dir(target), 0755); err != nil { t.Fatal(err) }
 	if err := os.WriteFile(target, []byte("user-owned-settings"), 0644); err != nil { t.Fatal(err) }
-	current, err := parseManifest(manifestBytes("client", "0.0.0", "v0.0.0", nil), "client")
+	current, err := parseManifest(manifestBytes("client", "0.4.0", "v0.4.0", nil), "client")
 	if err != nil { t.Fatal(err) }
 	selected := []Entry{{Action: "archive", Path: rel, Algorithm: "sha256", Value: sha256Text("new-pack-default"), Source: rel}}
 	backupDir, err := backupModifiedFiles(root, updateRoot, current, selected, true)
@@ -674,7 +674,7 @@ func TestDownloadVerifiedRejectsDigestMismatchAfterDownload(t *testing.T) {
 }
 
 func TestParseManifestValidClientAndServer(t *testing.T) {
-	client := manifestBytes("client", "0.1.39", "v0.1.38", []Entry{
+	client := manifestBytes("client", "0.4.39", "v0.4.38", []Entry{
 		{Action: "archive", Path: "config/example.cfg", Algorithm: "sha256", Value: sha256Text("x"), Source: "overrides/config/example.cfg"},
 		{Action: "remote", Path: "mods/example.jar", Algorithm: "sha512", Value: strings.Repeat("a", 128), Source: "https://example.com/example.jar"},
 	})
@@ -682,11 +682,11 @@ func TestParseManifestValidClientAndServer(t *testing.T) {
 	if err != nil {
 		t.Fatalf("parse valid client manifest: %v", err)
 	}
-	if parsed.Version != "0.1.39" || parsed.Release != "v0.1.39" || len(parsed.Entries) != 2 {
+	if parsed.Version != "0.4.39" || parsed.Release != "v0.4.39" || len(parsed.Entries) != 2 {
 		t.Fatalf("unexpected manifest: %#v", parsed)
 	}
 
-	server := manifestBytes("server", "0.1.39", "v0.1.38", []Entry{
+	server := manifestBytes("server", "0.4.39", "v0.4.38", []Entry{
 		{Action: "archive", Path: "mods/example.jar", Algorithm: "sha256", Value: sha256Text("x"), Source: "mods/example.jar"},
 	})
 	if _, err := parseManifest(server, "server"); err != nil {
@@ -695,7 +695,7 @@ func TestParseManifestValidClientAndServer(t *testing.T) {
 }
 
 func TestParseManifestRejectsUnsafeAndMalformedData(t *testing.T) {
-	valid := manifestBytes("server", "0.1.39", "v0.1.38", []Entry{
+	valid := manifestBytes("server", "0.4.39", "v0.4.38", []Entry{
 		{Action: "archive", Path: "mods/example.jar", Algorithm: "sha256", Value: sha256Text("x"), Source: "mods/example.jar"},
 	})
 	cases := map[string][]byte{
@@ -819,7 +819,7 @@ func TestBackupModifiedFilesBeforeOverwrite(t *testing.T) {
 	if err := os.MkdirAll(filepath.Dir(path), 0755); err != nil { t.Fatal(err) }
 	if err := os.WriteFile(path, []byte("user-patched-content"), 0644); err != nil { t.Fatal(err) }
 	previous := Entry{Action: "archive", Path: rel, Algorithm: "sha256", Value: sha256Text("original-content"), Source: rel}
-	current, err := parseManifest(manifestBytes("client", "0.2.3", "v0.2.2", []Entry{previous}), "client")
+	current, err := parseManifest(manifestBytes("client", "0.4.3", "v0.4.2", []Entry{previous}), "client")
 	if err != nil { t.Fatal(err) }
 	selected := []Entry{{Action: "archive", Path: rel, Algorithm: "sha256", Value: sha256Text("new-release-content"), Source: rel}}
 	backupDir, err := backupModifiedFiles(root, updateRoot, current, selected, false)
@@ -838,9 +838,9 @@ func TestSelectChangesPreservesModifiedManagedFileOnRemoval(t *testing.T) {
 	if err := os.MkdirAll(filepath.Dir(path), 0755); err != nil { t.Fatal(err) }
 	if err := os.WriteFile(path, []byte("user-modified"), 0644); err != nil { t.Fatal(err) }
 	old := Entry{Action: "archive", Path: "mods/locally-modified.jar", Algorithm: "sha256", Value: sha256Text("original-pack-file"), Source: "mods/locally-modified.jar"}
-	current, err := parseManifest(manifestBytes("client", "0.2.3", "v0.2.2", []Entry{old}), "client")
+	current, err := parseManifest(manifestBytes("client", "0.4.3", "v0.4.2", []Entry{old}), "client")
 	if err != nil { t.Fatal(err) }
-	target, err := parseManifest(manifestBytes("client", "0.2.4", "v0.2.3", nil), "client")
+	target, err := parseManifest(manifestBytes("client", "0.4.4", "v0.4.3", nil), "client")
 	if err != nil { t.Fatal(err) }
 	_, deleted, err := selectChanges(root, "client", current, target)
 	if err != nil { t.Fatal(err) }
@@ -864,11 +864,11 @@ func TestSelectChangesPreservesUnchangedUserModifiedClientConfig(t *testing.T) {
 		t.Fatal(err)
 	}
 	targetEntry := Entry{Action: "archive", Path: "config/custom.cfg", Algorithm: "sha256", Value: sha256Text("pack-version"), Source: "overrides/config/custom.cfg"}
-	current, err := parseManifest(manifestBytes("client", "0.1.38", "v0.1.37", []Entry{targetEntry}), "client")
+	current, err := parseManifest(manifestBytes("client", "0.4.38", "v0.4.37", []Entry{targetEntry}), "client")
 	if err != nil {
 		t.Fatal(err)
 	}
-	target, err := parseManifest(manifestBytes("client", "0.1.39", "v0.1.38", []Entry{targetEntry}), "client")
+	target, err := parseManifest(manifestBytes("client", "0.4.39", "v0.4.38", []Entry{targetEntry}), "client")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -930,11 +930,11 @@ func TestSelectChangesRestoresAndBacksUpPackUILayout(t *testing.T) {
 func TestSelectChangesRestoresDeletedManagedFile(t *testing.T) {
 	root := t.TempDir()
 	entry := Entry{Action: "archive", Path: "mods/managed.jar", Algorithm: "sha256", Value: sha256Text("pack"), Source: "mods/managed.jar"}
-	current, err := parseManifest(manifestBytes("client", "0.2.3", "v0.2.3", []Entry{entry}), "client")
+	current, err := parseManifest(manifestBytes("client", "0.4.3", "v0.4.3", []Entry{entry}), "client")
 	if err != nil {
 		t.Fatal(err)
 	}
-	target, err := parseManifest(manifestBytes("client", "0.2.3", "v0.2.3", []Entry{entry}), "client")
+	target, err := parseManifest(manifestBytes("client", "0.4.3", "v0.4.3", []Entry{entry}), "client")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -955,11 +955,11 @@ func TestSelectChangesPreservesExistingServerRuntimeConfig(t *testing.T) {
 	}
 	old := Entry{Action: "archive", Path: "server.properties", Algorithm: "sha256", Value: sha256Text("old default"), Source: "server.properties"}
 	targetEntry := Entry{Action: "archive", Path: "server.properties", Algorithm: "sha256", Value: sha256Text("new default"), Source: "server.properties"}
-	current, err := parseManifest(manifestBytes("server", "0.1.38", "v0.1.37", []Entry{old}), "server")
+	current, err := parseManifest(manifestBytes("server", "0.4.38", "v0.4.37", []Entry{old}), "server")
 	if err != nil {
 		t.Fatal(err)
 	}
-	target, err := parseManifest(manifestBytes("server", "0.1.39", "v0.1.38", []Entry{targetEntry}), "server")
+	target, err := parseManifest(manifestBytes("server", "0.4.39", "v0.4.38", []Entry{targetEntry}), "server")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1008,11 +1008,11 @@ func TestSelectChangesPreservesServerConfigsAndConfiguredWorld(t *testing.T) {
 		{Action: "archive", Path: "config/luckperms/luckperms-h2-v2.mv.db", Algorithm: "sha256", Value: sha256Text("new-database"), Source: "config/luckperms/luckperms-h2-v2.mv.db"},
 		{Action: "archive", Path: "defaultconfigs/create-server.toml", Algorithm: "sha256", Value: sha256Text("new-world-default"), Source: "defaultconfigs/create-server.toml"},
 	}
-	current, err := parseManifest(manifestBytes("server", "0.1.38", "v0.1.37", oldEntries), "server")
+	current, err := parseManifest(manifestBytes("server", "0.4.38", "v0.4.37", oldEntries), "server")
 	if err != nil {
 		t.Fatal(err)
 	}
-	target, err := parseManifest(manifestBytes("server", "0.1.39", "v0.1.38", newEntries), "server")
+	target, err := parseManifest(manifestBytes("server", "0.4.39", "v0.4.38", newEntries), "server")
 	if err != nil {
 		t.Fatal(err)
 	}

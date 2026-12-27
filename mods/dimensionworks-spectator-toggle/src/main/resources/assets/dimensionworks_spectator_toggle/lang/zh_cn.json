@@ -1,6 +1,6 @@
 {
   "key.dimensionworks_spectator_toggle.toggle": "切换旁观模式",
-  "key.categories.dimensionworks_spectator_toggle": "DimensionWorks",
+  "key.categories.dimensionworks_spectator_toggle": "维度工序",
   "message.dimensionworks_spectator_toggle.entered": "已进入旁观模式，再按一次 F4 返回。",
   "message.dimensionworks_spectator_toggle.returned": "已返回进入旁观模式前的位置和游戏模式。",
   "message.dimensionworks_spectator_toggle.recovered": "已清理旁观状态，再按 F4 可从当前位置开始新一轮旁观。",

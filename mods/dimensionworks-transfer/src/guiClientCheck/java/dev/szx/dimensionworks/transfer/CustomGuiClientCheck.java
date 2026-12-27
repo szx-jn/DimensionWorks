@@ -100,9 +100,13 @@ public final class CustomGuiClientCheck {
             server(mc, player -> {
                 try { DispatchLevel.getOrLoad(player.server, WDKeys.TRANSFER_LEVEL); }
                 catch (java.io.IOException e) { throw new AssertionError(e); }
-                player.addTag(TransferAccess.UNLOCK_TAG);
+                var progress = player.getPersistentData().getCompound(net.minecraft.world.entity.player.Player.PERSISTED_NBT_TAG);
+                progress.putBoolean(TransferAccess.STAGE_TWO, true);
+                player.getPersistentData().put(net.minecraft.world.entity.player.Player.PERSISTED_NBT_TAG, progress);
+                dev.szx.dimensionworks.transfer.tutorial.TutorialManager.setStage(player.getPersistentData(),
+                    dev.szx.dimensionworks.transfer.tutorial.TutorialPresentationFlow.COMPLETE);
                 player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DIAMOND, 7));
-                require(TransferController.enterWithKey(player), "Could not enter the test territory");
+                require(TransferController.useFromKey(player), "Could not enter the test territory");
                 terminal = DispatchController.terminal(TerritorySavedData.get(player.server.overworld()).get(traveller));
             });
         } else if (stage == 100 && ticks > 40 && mc.level.dimension().equals(WDKeys.TRANSFER_LEVEL)) {

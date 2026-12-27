@@ -185,25 +185,6 @@ def cave_scene(kind):
     return pixels
 
 
-def upgrade_card():
-    pixels = [[(0, 0, 0, 0) for _ in range(16)] for _ in range(16)]
-    for y in range(2, 14):
-        for x in range(1, 15):
-            color = BRASS if x in (1, 14) or y in (2, 13) else (63, 91, 53)
-            pixels[y][x] = (*color, 255)
-    for x in (4, 8, 12):
-        for y in range(5, 8):
-            for dx in range(-1, 2):
-                pixels[y][x + dx] = (227, 212, 167, 255)
-        pixels[6][x - 1] = (*DARK, 255)
-        pixels[6][x + 1] = (*DARK, 255)
-    for x in range(3, 13):
-        pixels[10][x] = (*GLOW, 255)
-    for y in (9, 11):
-        pixels[y][11] = (*GLOW, 255)
-    return png(pixels)
-
-
 def main():
     textures = ASSETS / "textures/block"
     for kind, name in (("front", "dispatch_terminal"), ("side", "dispatch_terminal_side"),
@@ -234,9 +215,6 @@ def main():
             for x in range(32):
                 overview[y0 + y][x0 + x] = scene[y * 82 // 35][x * 108 // 32]
     (destinations / "alexscaves.png").write_bytes(png(overview))
-    item_textures = ASSETS / "textures/item"
-    item_textures.mkdir(parents=True, exist_ok=True)
-    (item_textures / "twilight_dispatch_upgrade.png").write_bytes(upgrade_card())
 
 
 if __name__ == "__main__":

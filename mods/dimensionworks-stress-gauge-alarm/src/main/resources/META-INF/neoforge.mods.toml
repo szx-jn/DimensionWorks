@@ -4,9 +4,9 @@ license="MIT"
 [[mods]]
 modId="dimensionworks_stress_gauge_alarm"
 version="0.1.0"
-displayName="DimensionWorks Stress Gauge Alarm"
+displayName="维度工坊：应力报警"
 authors="szx-jn"
-description='''Emits a redstone signal from Create stress gauges while their kinetic network is overstressed.'''
+description='''动力网络过载时，应力表输出红石信号。'''
 [[dependencies.dimensionworks_stress_gauge_alarm]]
 modId="neoforge"
 type="required"

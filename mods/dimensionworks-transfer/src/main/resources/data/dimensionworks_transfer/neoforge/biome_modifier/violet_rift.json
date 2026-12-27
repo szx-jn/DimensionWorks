@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#minecraft:is_overworld",
+  "features": "dimensionworks_transfer:violet_rift",
+  "step": "top_layer_modification"
+}

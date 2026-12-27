@@ -49,7 +49,8 @@
 
 - [`gameplay/industrial-assessment.md`](gameplay/industrial-assessment.md)：以高中化学课程标准为参考的工业能力考核体系、任务设计规则与绕过审查
 - [`gameplay/parcel-dimension-dispatch.md`](gameplay/parcel-dimension-dispatch.md)：CMP 玩家打包、个人物流领地发运终端与开放维度旅行流程
-- [`gameplay/gear-heart-mainline.md`](gameplay/gear-heart-mainline.md)：七阶段齿轮之心重构主线、维度加工职责、工业模组分工、任务验收与首次维度钥匙演出
+- [`gameplay/relay-station.md`](gameplay/relay-station.md)：开场融合、零号中继站、局部风暴与裂谷
+- [`gameplay/gear-heart-mainline.md`](gameplay/gear-heart-mainline.md)：七阶段齿轮之心重构主线、维度加工职责、工业模组分工、任务验收与中转档案
 
 - [`dimensions.md`](dimensions.md)：六维洞穴的长期工业职责
 - [`resources.md`](resources.md)：洞穴资源与效果流体生态

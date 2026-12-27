@@ -16,8 +16,7 @@ except ImportError:  # pragma: no cover - exercised by direct sibling imports
     import pack_version
 
 MANIFEST_NAME = "dimensionworks-update-manifest.tsv"
-MANIFEST_HEADER = "# DimensionWorks update manifest 1"
-NEOFORGE_MANIFEST_HEADER = "# DimensionWorks update manifest 2"
+MANIFEST_HEADER = "# DimensionWorks update manifest 2"
 COLUMN_HEADER = "action\tpath\talgorithm\tvalue\tsource"
 KINDS = frozenset({"client", "server"})
 ACTIONS = frozenset({"remote", "archive"})
@@ -141,6 +140,8 @@ def _validate_manifest(manifest: UpdateManifest) -> None:
     if manifest.kind not in KINDS:
         raise ManifestError(f"unknown manifest kind: {manifest.kind!r}")
     _validate_version(manifest.version, "version")
+    if pack_version.PackVersion.parse(manifest.version) < pack_version.PackVersion(0, 4, 0):
+        raise ManifestError("不支持旧平台的更新清单")
     _validate_release(manifest.release, "release", manifest.version)
     _validate_release(manifest.base, "base")
 
@@ -167,8 +168,8 @@ def _decode_manifest(data: bytes) -> str:
 
 
 def _parse_header(lines: list[str]) -> tuple[str, str, str, str]:
-    if lines[0] not in (MANIFEST_HEADER, NEOFORGE_MANIFEST_HEADER):
-        raise ManifestError("invalid manifest header version")
+    if lines[0] != MANIFEST_HEADER:
+        raise ManifestError("不支持的更新清单格式")
     headers: dict[str, str] = {}
     for line in lines[1:5]:
         if not line.startswith("# "):
@@ -183,16 +184,7 @@ def _parse_header(lines: list[str]) -> tuple[str, str, str, str]:
         headers[key] = value
     if set(headers) != {"kind", "version", "release", "base"}:
         raise ManifestError("manifest headers must be kind, version, release and base")
-    if lines[0] != _manifest_header(headers["version"]):
-        raise ManifestError("manifest header does not match the release platform")
     return headers["kind"], headers["version"], headers["release"], headers["base"]
-
-
-def _manifest_header(version: str) -> str:
-    _validate_version(version, "version")
-    if pack_version.PackVersion.parse(version) >= pack_version.PackVersion(0, 4, 0):
-        return NEOFORGE_MANIFEST_HEADER
-    return MANIFEST_HEADER
 
 
 def parse_manifest(data: bytes, expected_kind: str | None = None) -> UpdateManifest:
@@ -232,7 +224,7 @@ def parse_manifest(data: bytes, expected_kind: str | None = None) -> UpdateManif
 def render_manifest(manifest: UpdateManifest) -> bytes:
     _validate_manifest(manifest)
     lines = [
-        _manifest_header(manifest.version),
+        MANIFEST_HEADER,
         f"# kind {manifest.kind}",
         f"# version {manifest.version}",
         f"# release {manifest.release}",

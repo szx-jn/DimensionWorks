@@ -25,17 +25,3 @@ dependencies {
 
 ext.gameTestCount = 1
 apply from: rootProject.file('gradle/neoforge-gametest.gradle')
-
-// 一次性迁移工具复用已锁定的 Minecraft/FTB 运行依赖，不另搭构建或下载链。
-def migrationClasspath = sourceSets.main.runtimeClasspath
-def migrationClasspathFile = rootProject.layout.buildDirectory.file('migration/classpath.txt')
-tasks.register('writeMigrationClasspath') {
-    dependsOn tasks.named('classes')
-    inputs.files(migrationClasspath)
-    outputs.file(migrationClasspathFile)
-    doLast {
-        def target = migrationClasspathFile.get().asFile
-        target.parentFile.mkdirs()
-        target.text = migrationClasspath.files.collect { it.absolutePath }.join('\n') + '\n'
-    }
-}

@@ -10,7 +10,7 @@ export const itemTexturesFor=(label:string):string[]=>{
  ['铜粉','dust_copper'],['红石','redstone'],['灌注合金','alloy_infused'],
  ['复杂链路处理器','engineering_processor'],['余烬面粉','cinder_flour'],['下界岩','netherrack'],
  ['硫粉','dust_sulfur'],['树叶','oak_leaves'],['圆石','cobblestone'],
- ['暮色木头','twilight_oak_log'],['Boss奖杯','naga_trophy'],['终端升级卡','twilight_dispatch_upgrade'],
+ ['暮色木头','twilight_oak_log'],['Boss奖杯','naga_trophy'],
  ['胶料','elastic_compound'],['钢叶带坯','steeleaf_seal_strip'],['弹跳封带','bounce_tape'],
  ['物质球','matter_ball'],['蜂蜜','honey_bottle'],['金属锭','iron_ingot'],
  ];

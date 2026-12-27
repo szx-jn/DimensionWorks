@@ -63,11 +63,10 @@ process.stdout.write(JSON.stringify({registries, recipes}));
         cls.registries = {registry["name"]: registry["definitions"] for registry in payload["registries"]}
         cls.recipes = {recipe["id"]: recipe for recipe in payload["recipes"]}
 
-    def test_chemistry_uses_ccb_registry_and_retains_legacy_mek_ids(self) -> None:
+    def test_chemistry_uses_only_ccb_registry(self) -> None:
         ccb = self.registries["createcraftedbeginning:gas"]
-        legacy = self.registries["mekanism:chemical"]
         self.assertEqual(len(ccb), 14)
-        self.assertEqual(len(legacy), 12)
+        self.assertNotIn("mekanism:chemical", self.registries)
         self.assertTrue(all(definition["id"].startswith("dimensionworks:") for definition in ccb))
         self.assertTrue(all(
             isinstance(definition["tint"], int)
@@ -75,12 +74,6 @@ process.stdout.write(JSON.stringify({registries, recipes}));
             and definition["usableInEquipment"] is True
             for definition in ccb
         ))
-        self.assertEqual(
-            {definition["id"] for definition in legacy},
-            {definition["id"] for definition in ccb if definition["id"] not in {
-                "dimensionworks:hydrogen", "dimensionworks:oxygen"
-            }},
-        )
 
     def test_all_custom_chemistry_recipe_gases_resolve_to_ccb_definitions(self) -> None:
         registered = {definition["id"] for definition in self.registries["createcraftedbeginning:gas"]}

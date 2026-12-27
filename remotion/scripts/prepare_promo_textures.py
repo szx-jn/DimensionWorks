@@ -99,12 +99,10 @@ def main():
         'gear_heart_repair_fragment_7': 'kubejs/assets/kubejs/textures/item/gear_heart_repair_fragment_7.png',
         'bounce_tape': 'kubejs/assets/kubejs/textures/item/bounce_tape.png',
         'elastic_compound': 'kubejs/assets/kubejs/textures/item/elastic_compound.png',
-        'dimension_key': 'kubejs/assets/kubejs/textures/item/dimension_key.png',
         'steeleaf_seal_strip': 'kubejs/assets/kubejs/textures/item/steeleaf_seal_strip.png',
     }
     for mod, namespace, names, category in [
         ('pressure-crystals', 'pressure_crystals', ['low_pressure_crystal', 'medium_pressure_crystal', 'high_pressure_crystal'], 'item'),
-        ('transfer', 'transfer', ['twilight_dispatch_upgrade'], 'item'),
         ('mek-stress', 'mek_stress', ['matter_ball'], 'item'),
     ]:
         for name in names:

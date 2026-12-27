@@ -1,20 +1,27 @@
 [
   {
-    "text": "故事开始于一次天地异变。",
+    "text": "零号中继站，末班货件尚未签收。",
     "startMs": 180,
     "endMs": 2133,
     "timestampMs": null,
     "confidence": null
   },
   {
-    "text": "有些变化，发生在目光之外。",
+    "text": "指尖碰到封带，齿轮之心便融入了你的胸口。",
     "startMs": 6180,
     "endMs": 8550,
     "timestampMs": null,
     "confidence": null
   },
   {
-    "text": "三万年过去，草木已看不出那一天的痕迹。",
+    "text": "一道金紫色的光，挣脱了齿轮之心。",
+    "startMs": 12180,
+    "endMs": 16700,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "它消失在天际的那一刻，风暴降临。",
     "startMs": 18180,
     "endMs": 21413,
     "timestampMs": null,
@@ -35,7 +42,7 @@
     "confidence": null
   },
   {
-    "text": "破损的齿轮之心带来便利，也让你的伤害降低百分之十。",
+    "text": "破损的齿轮之心带来便利，也限制了工业生产。",
     "startMs": 30180,
     "endMs": 34293,
     "timestampMs": null,
@@ -329,28 +336,28 @@
     "confidence": null
   },
   {
-    "text": "暮色提供弹力打包工具，以及开放六洞穴的终端升级卡。",
+    "text": "暮色材料可以用来制作弹跳封带，升级打包工具。",
     "startMs": 276180,
     "endMs": 280502,
     "timestampMs": null,
     "confidence": null
   },
   {
-    "text": "一块暮色木头，加任意三个Boss奖杯，无序合成；",
+    "text": "靠近个人发运终端的开口；",
     "startMs": 282180,
     "endMs": 286059,
     "timestampMs": null,
     "confidence": null
   },
   {
-    "text": "奖杯允许重复。",
+    "text": "包裹停稳后，选择目的地。",
     "startMs": 286059,
     "endMs": 287229,
     "timestampMs": null,
     "confidence": null
   },
   {
-    "text": "安装升级卡后，在六洞穴页面选择目的地，抵达后解包。",
+    "text": "在六洞穴页面选择目的地，抵达后解包。",
     "startMs": 288180,
     "endMs": 292794,
     "timestampMs": null,
@@ -413,7 +420,7 @@
     "confidence": null
   },
   {
-    "text": "终端升级开放六洞穴，天境仍受限；",
+    "text": "发运终端连接六洞穴，天境仍受限；",
     "startMs": 336180,
     "endMs": 339207,
     "timestampMs": null,

@@ -19,8 +19,10 @@ class ManifestRoundTripTest(unittest.TestCase):
             data = pack_manifest.render_manifest(manifest)
             self.assertEqual(pack_manifest.parse_manifest(data), manifest)
             self.assertTrue(data.startswith(b"# DimensionWorks update manifest 2\n"))
-            with self.assertRaisesRegex(pack_manifest.ManifestError, "platform"):
+            with self.assertRaisesRegex(pack_manifest.ManifestError, "格式"):
                 pack_manifest.parse_manifest(data.replace(b"manifest 2", b"manifest 1", 1))
+        with self.assertRaisesRegex(pack_manifest.ManifestError, "旧平台"):
+            pack_manifest.render_manifest(pack_manifest.UpdateManifest("server", "0.3.52", "v0.3.52", "none", ()))
 
     def test_round_trip_is_canonical_utf8_lf(self) -> None:
         manifest = pack_manifest.UpdateManifest(

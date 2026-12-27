@@ -10,9 +10,6 @@ import dev.szx.dimensionworks.cavefactory.registry.CFFluids;
 import dev.szx.dimensionworks.cavefactory.registry.CFItems;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -33,10 +30,8 @@ import java.util.List;
 
 public class FluidAmpouleItem extends Item implements IFluidAmpoule {
     public static final int DEFAULT_CAPACITY = 250;
-    public static final String FLUID_KEY = "Fluid";
     public static final String ORIGIN_KEY = "OriginDimension";
     public static final String EXPIRY_KEY = "ExpiresAtEpochMs";
-    public static final String RESIDUE_KEY = "SourceResidue";
 
     public FluidAmpouleItem(Properties properties) {
         super(properties);
@@ -44,32 +39,7 @@ public class FluidAmpouleItem extends Item implements IFluidAmpoule {
 
     public static FluidStack storedFluid(ItemStack stack) {
         AmpouleFluid value = stack.get(CFDataComponents.AMPOULE_FLUID.get());
-        if (value != null) {
-            return value.toStack();
-        }
-        CompoundTag customData = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
-        if (customData == null || !customData.contains(FLUID_KEY, Tag.TAG_COMPOUND)) {
-            return FluidStack.EMPTY;
-        }
-        CompoundTag legacy = customData.getCompound(FLUID_KEY);
-        if (!legacy.contains("FluidName", Tag.TAG_STRING) || !legacy.contains("Amount", Tag.TAG_INT)) {
-            return FluidStack.EMPTY;
-        }
-        ResourceLocation id = ResourceLocation.tryParse(legacy.getString("FluidName"));
-        if (id == null) {
-            return FluidStack.EMPTY;
-        }
-        var fluid = BuiltInRegistries.FLUID.getHolder(id).orElse(null);
-        int amount = legacy.getInt("Amount");
-        if (fluid == null || amount <= 0) {
-            return FluidStack.EMPTY;
-        }
-        FluidStack result = new FluidStack(fluid, amount);
-        CompoundTag legacyComponents = legacy.getCompound("Tag");
-        if (!legacyComponents.isEmpty()) {
-            result.set(DataComponents.CUSTOM_DATA, CustomData.of(legacyComponents));
-        }
-        return result;
+        return value == null ? FluidStack.EMPTY : value.toStack();
     }
 
     public AmpouleState readState(ItemStack stack) {
@@ -381,18 +351,15 @@ public class FluidAmpouleItem extends Item implements IFluidAmpoule {
             return result;
         }
 
-    private static void writeStoredFluid(ItemStack stack, FluidStack fluid) {
-        stack.set(CFDataComponents.AMPOULE_FLUID.get(), AmpouleFluid.of(fluid));
-        CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.remove(FLUID_KEY));
-    }
+        private static void writeStoredFluid(ItemStack stack, FluidStack fluid) {
+            stack.set(CFDataComponents.AMPOULE_FLUID.get(), AmpouleFluid.of(fluid));
+        }
 
         private static void clearStoredState(ItemStack stack) {
             stack.remove(CFDataComponents.AMPOULE_FLUID.get());
             CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> {
-            tag.remove(FLUID_KEY);
                 tag.remove(ORIGIN_KEY);
                 tag.remove(EXPIRY_KEY);
-                tag.remove(RESIDUE_KEY);
             });
         }
     }

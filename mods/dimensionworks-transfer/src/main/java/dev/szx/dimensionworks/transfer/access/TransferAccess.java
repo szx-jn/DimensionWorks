@@ -1,20 +1,16 @@
 package dev.szx.dimensionworks.transfer.access;
 
-import java.util.Collection;
-import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.entity.player.Player;
 
-/** Shared access-tag checks for the transfer dimension. */
+/** The permanent milestone written by RPM Limit, independent of the equipped item. */
 public final class TransferAccess {
-    public static final String UNLOCK_TAG = "dimensionworks_transfer.unlocked";
+    public static final String STAGE_TWO = "dimensionworks_gear_heart_stage_two";
 
     private TransferAccess() {
     }
 
-    public static boolean hasUnlockTag(Collection<String> tags) {
-        return tags.contains(UNLOCK_TAG);
-    }
-
-    public static boolean hasUnlockTag(ServerPlayer player) {
-        return hasUnlockTag(player.getTags());
+    public static boolean unlocked(CompoundTag data) {
+        return data.getCompound(Player.PERSISTED_NBT_TAG).getBoolean(STAGE_TWO);
     }
 }

@@ -29,7 +29,7 @@ public final class FrogportPlayerGameTests {
         void near() { player.setPos(frog.getX() + 2.5, frog.getY() + .5, frog.getZ() + .5); }
         void packed(boolean packed) { player.getPersistentData().putBoolean("cmp_packed_player", packed); }
         void close() {
-            TransferEvents.onPlayerLogout(new PlayerEvent.PlayerLoggedOutEvent(player));
+            FrogportRideHandler.onPlayerLogout(new PlayerEvent.PlayerLoggedOutEvent(player));
             ServerChainConveyorHandler.handleStopRidingPacket(player);
             player.discard();
         }
@@ -52,7 +52,7 @@ public final class FrogportPlayerGameTests {
         fixture.near();
         fixture.packed(true);
         player.tickCount = 5;
-        TransferEvents.onPlayerTick(new net.neoforged.neoforge.event.tick.PlayerTickEvent.Post(player));
+        FrogportRideHandler.onPlayerTick(new net.neoforged.neoforge.event.tick.PlayerTickEvent.Post(player));
         player.tickCount = 6;
         return fixture;
     }
@@ -65,31 +65,31 @@ public final class FrogportPlayerGameTests {
     public static void spitCooldownLastsFiveSecondsAndRidersAreNotSwallowed(GameTestHelper helper) {
         var f = setup(helper);
         try {
-            for (int i = 0; i < 9; i++) TransferEvents.tickFrogport(f.player());
+            for (int i = 0; i < 9; i++) FrogportRideHandler.tickFrogport(f.player());
             helper.assertTrue(ServerChainConveyorHandler.hangingPlayers.containsKey(f.player().getUUID()),
                 "Spitting must hand the player to Create's rider handler");
             ServerChainConveyorHandler.handleStopRidingPacket(f.player());
             f.near();
             f.player().tickCount = 10;
             Vec3 before = f.player().position();
-            for (int i = 0; i < 12; i++) TransferEvents.tickFrogport(f.player());
+            for (int i = 0; i < 12; i++) FrogportRideHandler.tickFrogport(f.player());
             unchanged(helper, f.player(), before, "A nearby packed player must not be swallowed again immediately");
             helper.runAtTickTime(99, () -> {
                 f.chain().setSpeed(32);
-                TransferEvents.tickFrogport(f.player());
-                TransferEvents.tickFrogport(f.player());
+                FrogportRideHandler.tickFrogport(f.player());
+                FrogportRideHandler.tickFrogport(f.player());
                 unchanged(helper, f.player(), before, "Cooldown must still block swallowing at tick 99");
             });
             helper.runAtTickTime(100, () -> {
                 try {
                     f.chain().setSpeed(32);
                     ServerChainConveyorHandler.handleTTLPacket(f.player());
-                    TransferEvents.tickFrogport(f.player());
-                    TransferEvents.tickFrogport(f.player());
+                    FrogportRideHandler.tickFrogport(f.player());
+                    FrogportRideHandler.tickFrogport(f.player());
                     unchanged(helper, f.player(), before, "A rider must remain excluded after cooldown expires");
                     ServerChainConveyorHandler.handleStopRidingPacket(f.player());
-                    TransferEvents.tickFrogport(f.player());
-                    TransferEvents.tickFrogport(f.player());
+                    FrogportRideHandler.tickFrogport(f.player());
+                    FrogportRideHandler.tickFrogport(f.player());
                     helper.assertTrue(f.player().position().distanceToSqr(before) > .01,
                         "Swallowing must resume after 100 ticks when the player has dismounted");
                     helper.succeed();
@@ -102,18 +102,18 @@ public final class FrogportPlayerGameTests {
     public static void escapingClearsPullBeforeRepackagingElsewhere(GameTestHelper helper) {
         var f = setup(helper);
         try {
-            TransferEvents.tickFrogport(f.player());
+            FrogportRideHandler.tickFrogport(f.player());
             f.packed(false);
             // Exercise the owning tick event: previously it skipped cleanup for unpacked players.
-            TransferEvents.onPlayerTick(new net.neoforged.neoforge.event.tick.PlayerTickEvent.Post(f.player()));
+            FrogportRideHandler.onPlayerTick(new net.neoforged.neoforge.event.tick.PlayerTickEvent.Post(f.player()));
             Vec3 afterEscape = f.player().position();
             f.packed(true);
-            TransferEvents.onPlayerTick(new net.neoforged.neoforge.event.tick.PlayerTickEvent.Post(f.player()));
+            FrogportRideHandler.onPlayerTick(new net.neoforged.neoforge.event.tick.PlayerTickEvent.Post(f.player()));
             unchanged(helper, f.player(), afterEscape, "Even immediate repackaging near the frog must not revive the cancelled task");
             f.player().setPos(f.frog().getX() + 100, f.frog().getY(), f.frog().getZ());
             f.packed(true);
             Vec3 before = f.player().position();
-            TransferEvents.onPlayerTick(new net.neoforged.neoforge.event.tick.PlayerTickEvent.Post(f.player()));
+            FrogportRideHandler.onPlayerTick(new net.neoforged.neoforge.event.tick.PlayerTickEvent.Post(f.player()));
             unchanged(helper, f.player(), before, "Repackaging elsewhere must not resume the previous frog's pull");
             helper.succeed();
         } finally { f.close(); }
@@ -125,7 +125,7 @@ public final class FrogportPlayerGameTests {
         try {
             far.player().setPos(far.frog().getX() + 100, far.frog().getY(), far.frog().getZ());
             Vec3 before = far.player().position();
-            TransferEvents.tickFrogport(far.player());
+            FrogportRideHandler.tickFrogport(far.player());
             unchanged(helper, far.player(), before, "A teleport out of range must cancel before any pull");
         } finally { far.close(); }
         var cross = setup(helper);
@@ -134,10 +134,10 @@ public final class FrogportPlayerGameTests {
             helper.assertTrue(nether != null, "Nether must exist for the dimension guard test");
             cross.player().setServerLevel(nether); // Deliberately bypass the dimension event to test the stored key.
             Vec3 before = cross.player().position();
-            TransferEvents.tickFrogport(cross.player());
+            FrogportRideHandler.tickFrogport(cross.player());
             unchanged(helper, cross.player(), before, "Same coordinates in another dimension must not resume an old pull");
             cross.player().setServerLevel(helper.getLevel());
-            TransferEvents.tickFrogport(cross.player());
+            FrogportRideHandler.tickFrogport(cross.player());
             unchanged(helper, cross.player(), before, "Returning to the original dimension must not revive the old task");
             helper.succeed();
         } finally { cross.close(); }
@@ -153,7 +153,7 @@ public final class FrogportPlayerGameTests {
                 if (scenario == 2) ((ChainConveyorFrogportTarget)
                     ((FrogportBlockEntity) helper.getLevel().getBlockEntity(f.frog())).target).connection = new BlockPos(5, 0, 0);
                 Vec3 before = f.player().position();
-                TransferEvents.tickFrogport(f.player());
+                FrogportRideHandler.tickFrogport(f.player());
                 unchanged(helper, f.player(), before, "Unavailable or changed chain target must cancel before moving the player");
             } finally { f.close(); }
         }
@@ -167,15 +167,15 @@ public final class FrogportPlayerGameTests {
             try {
                 if (scenario == 0) {
                     f.player().setHealth(0);
-                    TransferEvents.onPlayerTick(new net.neoforged.neoforge.event.tick.PlayerTickEvent.Post(f.player()));
+                    FrogportRideHandler.onPlayerTick(new net.neoforged.neoforge.event.tick.PlayerTickEvent.Post(f.player()));
                     f.player().setHealth(20);
                 }
-                if (scenario == 1) TransferEvents.onRespawn(new PlayerEvent.PlayerRespawnEvent(f.player(), false));
-                if (scenario == 2) TransferEvents.onPlayerLogout(new PlayerEvent.PlayerLoggedOutEvent(f.player()));
-                if (scenario == 3) TransferEvents.onChangedDimension(
+                if (scenario == 1) FrogportRideHandler.onRespawn(new PlayerEvent.PlayerRespawnEvent(f.player(), false));
+                if (scenario == 2) FrogportRideHandler.onPlayerLogout(new PlayerEvent.PlayerLoggedOutEvent(f.player()));
+                if (scenario == 3) FrogportRideHandler.onChangedDimension(
                     new PlayerEvent.PlayerChangedDimensionEvent(f.player(), Level.OVERWORLD, Level.NETHER));
                 Vec3 before = f.player().position();
-                TransferEvents.tickFrogport(f.player());
+                FrogportRideHandler.tickFrogport(f.player());
                 unchanged(helper, f.player(), before, "Lifecycle cleanup must discard the previous swallow task");
             } finally { f.close(); }
         }

@@ -17,7 +17,7 @@ func TestUpdatePlatformBoundary(t *testing.T) {
 		installed, target string
 		allowed           bool
 	}{
-		{"0.3.51", "0.3.52", true},
+		{"0.3.51", "0.3.52", false},
 		{"0.3.52", "0.4.0", false},
 		{"0.4.0", "0.3.52", false},
 		{"0.4.0", "0.4.1", true},
@@ -33,7 +33,7 @@ func TestUpdatePlatformBoundary(t *testing.T) {
 	if _, err := parseManifest(data, "server"); err != nil {
 		t.Fatal(err)
 	}
-	wrongHeader := strings.Replace(string(data), nativeManifestHeader, legacyManifestHeader, 1)
+	wrongHeader := strings.Replace(string(data), nativeManifestHeader, "# DimensionWorks update manifest 1", 1)
 	if _, err := parseManifest([]byte(wrongHeader), "server"); err == nil {
 		t.Fatal("accepted Forge header for NeoForge release")
 	}
@@ -229,10 +229,9 @@ func TestUpdateUsesRootVersionDespiteConflictingSignedState(t *testing.T) {
 			name, installed, state, target string
 			wantFailure                    bool
 		}{
-			{"upgrade with newer state", "0.3.14", "9.9.9", "0.3.15", false},
-			{"downgrade with older state", "0.3.16", "0.1.0", "0.3.15", true},
-			{"same version repair", "0.3.15", "9.9.9", "0.3.15", false},
-			{"explicit zero", "0.0.0", "9.9.9", "0.0.1", false},
+			{"upgrade with newer state", "0.4.14", "9.9.9", "0.4.15", false},
+			{"downgrade with older state", "0.4.16", "0.4.1", "0.4.15", true},
+			{"same version repair", "0.4.15", "9.9.9", "0.4.15", false},
 		} {
 			t.Run(kind+"/"+tc.name, func(t *testing.T) {
 				root := t.TempDir()
@@ -284,7 +283,7 @@ func TestUpdateRejectsInvalidRootVersionBeforeOpeningPackage(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
-			writeVersionTestState(t, root, "client", "0.3.14")
+			writeVersionTestState(t, root, "client", "0.4.14")
 			err := updateInstance(root, "client", Options{Package: filepath.Join(root, "does-not-exist.zip")})
 			if err == nil || !strings.Contains(err.Error(), filepath.Join(root, "VERSION")) {
 				t.Fatalf("invalid root VERSION did not stop the update before package access: %v", err)
@@ -295,15 +294,15 @@ func TestUpdateRejectsInvalidRootVersionBeforeOpeningPackage(t *testing.T) {
 
 func TestInvalidPackageDoesNotAdvanceRootVersion(t *testing.T) {
 	root := t.TempDir()
-	if err := os.WriteFile(filepath.Join(root, "VERSION"), []byte("0.3.14\n"), 0644); err != nil {
+	if err := os.WriteFile(filepath.Join(root, "VERSION"), []byte("0.4.14\n"), 0644); err != nil {
 		t.Fatal(err)
 	}
-	writeVersionTestState(t, root, "client", "0.3.14")
-	err := updateInstance(root, "client", Options{Package: writeVersionTestPackage(t, "client", "0.3.15", true)})
+	writeVersionTestState(t, root, "client", "0.4.14")
+	err := updateInstance(root, "client", Options{Package: writeVersionTestPackage(t, "client", "0.4.15", true)})
 	if err == nil {
 		t.Fatal("invalid package accepted")
 	}
-	if got, err := readInstalledVersion(root); err != nil || got != "0.3.14" {
+	if got, err := readInstalledVersion(root); err != nil || got != "0.4.14" {
 		t.Fatalf("failed update advanced VERSION: %q, %v", got, err)
 	}
 }
@@ -315,7 +314,7 @@ func TestInterruptedVersionTransactionIsRecoveredBeforeReading(t *testing.T) {
 	if err := os.MkdirAll(filepath.Dir(backup), 0755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(backup, []byte("0.3.14\n"), 0644); err != nil {
+	if err := os.WriteFile(backup, []byte("0.4.14\n"), 0644); err != nil {
 		t.Fatal(err)
 	}
 	if err := os.WriteFile(filepath.Join(root, "VERSION"), []byte("interrupted-invalid"), 0644); err != nil {
@@ -324,11 +323,11 @@ func TestInterruptedVersionTransactionIsRecoveredBeforeReading(t *testing.T) {
 	if err := appendTransactionJournal(work, Applied{Path: "VERSION", Backup: backup, Existed: true, TargetPath: filepath.Join(root, "VERSION"), Mode: 0644}); err != nil {
 		t.Fatal(err)
 	}
-	err := updateInstance(root, "client", Options{Package: writeVersionTestPackage(t, "client", "0.3.15", false)})
+	err := updateInstance(root, "client", Options{Package: writeVersionTestPackage(t, "client", "0.4.15", false)})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got, err := readInstalledVersion(root); err != nil || got != "0.3.15" {
+	if got, err := readInstalledVersion(root); err != nil || got != "0.4.15" {
 		t.Fatalf("update did not use recovered VERSION: %q, %v", got, err)
 	}
 }

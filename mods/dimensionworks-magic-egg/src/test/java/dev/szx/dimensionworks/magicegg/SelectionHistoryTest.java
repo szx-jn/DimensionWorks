@@ -6,10 +6,8 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.util.List;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
-import net.minecraft.nbt.StringTag;
 import net.minecraft.world.entity.player.Player;
 import org.junit.jupiter.api.Test;
 
@@ -31,26 +29,8 @@ class SelectionHistoryTest {
         replacement.put(Player.PERSISTED_NBT_TAG, otherMod);
         SelectionHistory.copy(reloaded, replacement);
         assertEquals(expected, SelectionHistory.readChoices(replacement));
-        assertEquals(List.of("minecraft:speed", "minecraft:poison"), SelectionHistory.read(replacement));
         assertTrue(replacement.getCompound(Player.PERSISTED_NBT_TAG).getBoolean("other_mod_state"));
         assertTrue(SelectionHistory.exists(replacement));
-    }
-
-    @Test
-    void oldIdOnlyHistoryIsReadAsOriginalLevelFive() {
-        CompoundTag data = new CompoundTag();
-        CompoundTag persisted = new CompoundTag();
-        ListTag legacy = new ListTag();
-        legacy.add(StringTag.valueOf("minecraft:speed"));
-        persisted.put("dw_magic_century_egg_last_selection", legacy);
-        data.put(Player.PERSISTED_NBT_TAG, persisted);
-
-        assertTrue(SelectionHistory.exists(data));
-        assertEquals(List.of(new SelectionSession.Choice("minecraft:speed", 5)),
-                SelectionHistory.readChoices(data));
-        SelectionHistory.saveChoices(data, SelectionHistory.readChoices(data));
-        assertEquals(List.of(new SelectionSession.Choice("minecraft:speed", 5)),
-                SelectionHistory.readChoices(data));
     }
 
     @Test

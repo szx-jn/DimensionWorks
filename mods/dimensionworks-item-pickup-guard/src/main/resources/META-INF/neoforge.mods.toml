@@ -4,9 +4,9 @@ license="MIT"
 [[mods]]
 modId="dimensionworks_item_pickup_guard"
 version="0.1.0"
-displayName="DimensionWorks Item Pickup Guard"
+displayName="维度工坊：拾取保护"
 authors="szx-jn"
-description='''Prevents removed ground item entities from being picked up more than once.'''
+description='''防止已经移除的地面物品被重复拾取。'''
 [[dependencies.dimensionworks_item_pickup_guard]]
 modId="neoforge"
 type="required"

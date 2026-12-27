@@ -4,9 +4,9 @@ license="MIT"
 [[mods]]
 modId="dimensionworks_version_gate"
 version="0.1.5"
-displayName="DimensionWorks Version Gate"
+displayName="维度工坊：版本检查"
 authors="szx-jn"
-description='''Checks the DimensionWorks pack version during the login handshake and offers an in-game update screen.'''
+description='''登录时检查整合包版本，并提供游戏内更新界面。'''
 [[dependencies.dimensionworks_version_gate]]
 modId="neoforge"
 type="required"

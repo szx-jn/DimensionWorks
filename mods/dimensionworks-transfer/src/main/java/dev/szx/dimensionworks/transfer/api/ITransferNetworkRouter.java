@@ -5,6 +5,8 @@ import net.minecraft.server.level.ServerPlayer;
 
 /** Application-layer server packet handlers wired into {@code TransferNetwork}. */
 public interface ITransferNetworkRouter {
+    void onStationReady(ServerPlayer player);
+
     void onToggleRequested(ServerPlayer player);
 
     void onDispatchChoice(ServerPlayer player, BlockPos pos, String route);

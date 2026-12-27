@@ -256,14 +256,14 @@ public final class ElasticParcelGameTests {
             ElasticParcelState.input(p,false,0,0);
             checkVec(h,p.getDeltaMovement(),Vec3.ZERO,"Unpacked players cannot use charge packets");
             pack(p); p.setOnGround(true);
-            var tutorial=new CompoundTag();
-            dev.szx.dimensionworks.transfer.tutorial.TutorialSavedData.get(p).put(p.getUUID(),tutorial);
+            dev.szx.dimensionworks.transfer.tutorial.TutorialManager.setStage(p.getPersistentData(),
+                dev.szx.dimensionworks.transfer.tutorial.TutorialPresentationFlow.STORY);
             ElasticParcelState.input(p,true,0,0);
             for(int i=0;i<60;i++) ElasticParcelState.tick(p);
             ElasticParcelState.input(p,false,0,0);
             checkVec(h,p.getDeltaMovement(),Vec3.ZERO,"Existing tutorial lock must also block charge");
-            tutorial.putBoolean("Done",true);
-            dev.szx.dimensionworks.transfer.tutorial.TutorialSavedData.get(p).put(p.getUUID(),tutorial);
+            dev.szx.dimensionworks.transfer.tutorial.TutorialManager.setStage(p.getPersistentData(),
+                dev.szx.dimensionworks.transfer.tutorial.TutorialPresentationFlow.ENTRY_PROMPT);
             h.succeed();
         } finally { close(p); }
     }

@@ -24,14 +24,14 @@
 	quests: [
 		{
 			id: "40917E4DCDE7F6E5"
-			description: ["你并未得到解释，只是在出生时带着一颗持续搏动的破损核心。档案里没有天地异变的结论；先从能看见的机器、物料和限制开始。"]
-			title: "异响随身"
+			description: ["零号中继站停运多年，水车却还在转。传送带突然失控，一件包裹弹起，正中你的额头。", "你眼前一黑。两侧的货件里有原木和小麦，备料架上的三只桶里还留着开工物资。"]
+			title: "末班货件"
 			rewards: [{
 				id: "4674506C79D3DB79"
 				type: "xp_levels"
 				xp_levels: 5
 			}]
-			subtitle: "随你一同来到这个世界"
+			subtitle: "封带下，传来第二道心跳"
 			tasks: [{
 				id: "19A5AAF6786B4DA0"
 				advancement: "dimensionworks_rpm_limit:gear_heart_equipped"
@@ -60,7 +60,7 @@
 			dependencies: ["C405363F17B9E624"]
 			hide_dependency_lines: false
 			id: "8E1C4BA4D5D33391"
-			description: ["用中压结晶、精密机构、控制电路和金属板恢复应力缓冲。核心因此重新识别旧中继环；钥匙是进入中转空间的检修凭证。"]
+			description: ["用中压结晶、精密机构、控制电路和金属板恢复应力缓冲。完成第二次重构后，齿轮之心会重连中继环。看完档案，按提示的快捷键进入个人中转领地。"]
 			subtitle: "解除 Create 容量限制 · 3,109 RPM · 攻击 ×1.29 · 生命 +3 心"
 			tasks: [{
 				id: "062074DDA749C95D"

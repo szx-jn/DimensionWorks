@@ -5,7 +5,6 @@ import dev.szx.dimensionworks.transfer.access.TransferAccess;
 import dev.szx.dimensionworks.transfer.compat.PlayerParcel;
 import dev.szx.dimensionworks.transfer.dispatch.AlexCavesDestination;
 import dev.szx.dimensionworks.transfer.dispatch.DispatchController;
-import dev.szx.dimensionworks.transfer.dispatch.DispatchItems;
 import dev.szx.dimensionworks.transfer.dispatch.DispatchLevel;
 import dev.szx.dimensionworks.transfer.flight.FlightMotion;
 import dev.szx.dimensionworks.transfer.flight.ParcelFlight;
@@ -15,7 +14,6 @@ import dev.szx.dimensionworks.transfer.territory.SafeLanding;
 import dev.szx.dimensionworks.transfer.territory.TerritorySavedData;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
@@ -24,18 +22,13 @@ import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.TransientCraftingContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityTravelToDimensionEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -59,12 +52,13 @@ public final class AlexDispatchGameTests {
         var level = DispatchLevel.getOrLoad(server, WDKeys.TRANSFER_LEVEL);
         var player = new ServerPlayer(server, level, new GameProfile(UUID.randomUUID(), "AlexDispatchTest"), net.minecraft.server.level.ClientInformation.createDefault());
         player.connection = new ServerGamePacketListenerImpl(server, new dev.szx.dimensionworks.transfer.FixtureConnection(), player, net.minecraft.server.network.CommonListenerCookie.createInitial(player.getGameProfile(), false));
-        player.addTag(TransferAccess.UNLOCK_TAG);
+        CompoundTag progress = new CompoundTag();
+        progress.putBoolean(TransferAccess.STAGE_TWO, true);
+        player.getPersistentData().put(Player.PERSISTED_NBT_TAG, progress);
         var territory = TerritorySavedData.get(server.overworld()).getOrAssign(player.getUUID());
         DispatchController.ensure(level, territory);
         BlockPos terminal = DispatchController.terminal(territory);
         player.setPos(terminal.getX() + .5, terminal.getY(), terminal.getZ() + .5);
-        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(DispatchItems.TWILIGHT_UPGRADE.get(), 2));
         return player;
     }
 
@@ -72,28 +66,11 @@ public final class AlexDispatchGameTests {
         return DispatchController.terminal(TerritorySavedData.get(player.server.overworld()).get(player.getUUID()));
     }
 
-    private static InteractionResult install(ServerPlayer player, BlockPos pos) {
-        return DispatchItems.TWILIGHT_UPGRADE.get().useOn(new UseOnContext(player, InteractionHand.MAIN_HAND,
-            new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false)));
-    }
-
     private static void close(ServerPlayer player) {
         DispatchController.forget(player);
         ReturnPointSavedData.get(player.server.overworld()).remove(player.getUUID());
         PlayerParcel.unpack(player);
         player.discard();
-    }
-
-    @GameTest(template = TEMPLATE)
-    public static void retiredUpgradeCardIsInertAndNotConsumed(GameTestHelper helper) throws Exception {
-        var owner = player(helper);
-        try {
-            helper.assertTrue(install(owner, terminal(owner)) == InteractionResult.FAIL,
-                "Retired card cannot alter terminal access");
-            helper.assertTrue(owner.getMainHandItem().getCount() == 2,
-                "Retired card remains unconsumed");
-        } finally { close(owner); }
-        helper.succeed();
     }
 
     @GameTest(template = TEMPLATE)
@@ -144,8 +121,12 @@ public final class AlexDispatchGameTests {
                 "Selected Alex cave dimension must be present in the server dimension directory");
             helper.assertTrue(DispatchController.send(player, terminal(player), cave.key().location().toString()),
                 "Actual dispatch must reach " + cave.key().location());
-            helper.runAfterDelay(FlightMotion.DEPARTURE + 3, () -> {
+            int flightTicks = FlightMotion.departureTicks(terminal(player).getY() + 1.5);
+            helper.runAfterDelay(flightTicks + 3, () -> {
                 try {
+                    ParcelFlight.tick(player);
+                    helper.assertTrue(player.level().dimension().equals(WDKeys.TRANSFER_LEVEL), "收到客户端确认前不得离开中转领地");
+                    ParcelFlight.departureReady(player);
                     ParcelFlight.tick(player);
                     helper.assertTrue(player.level().dimension().equals(cave.key()),
                         "Traveller must arrive in " + cave.key().location() + " but was "

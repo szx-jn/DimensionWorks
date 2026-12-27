@@ -5,9 +5,9 @@ license="MIT"
 [[mods]]
 modId="dimensionworks_mek_stress"
 version="0.3.30"
-displayName="DimensionWorks ME Mechanical Power"
+displayName="维度工坊：机械供能"
 authors="szx-jn"
-description='''ME Memory storage, global bandwidth scheduling and Mekanism/Create mechanical power routes for DimensionWorks.'''
+description='''内存存储、全局带宽调度与跨模组机械供能。'''
 
 [[dependencies.dimensionworks_mek_stress]]
 modId="neoforge"

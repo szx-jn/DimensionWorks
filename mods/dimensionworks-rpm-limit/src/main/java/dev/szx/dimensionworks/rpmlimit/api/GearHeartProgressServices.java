@@ -1,6 +1,7 @@
 package dev.szx.dimensionworks.rpmlimit.api;
 
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.server.level.ServerPlayer;
 
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicReference;
@@ -21,11 +22,18 @@ public final class GearHeartProgressServices {
     }
 
     public static int equippedStage(Player player) {
-        Objects.requireNonNull(player, "player");
+        return service().equippedStage(Objects.requireNonNull(player));
+    }
+
+    public static IGearHeartProgressService.Fusion fuse(ServerPlayer player) {
+        return service().fuse(Objects.requireNonNull(player));
+    }
+
+    private static IGearHeartProgressService service() {
         IGearHeartProgressService service = INSTALLED.get();
         if (service == null) {
             throw new IllegalStateException("Gear Heart progress service was used before initialization");
         }
-        return service.equippedStage(player);
+        return service;
     }
 }

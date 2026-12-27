@@ -1,254 +1,172 @@
 package dev.szx.dimensionworks.transfer.client;
 
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.math.Axis;
 import dev.szx.dimensionworks.transfer.WDTransfer;
 import dev.szx.dimensionworks.transfer.network.TransferNetwork;
-import dev.szx.dimensionworks.transfer.tutorial.TutorialPresentationFlow;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvents;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.minecraft.util.FormattedCharSequence;
 
-@net.neoforged.fml.common.EventBusSubscriber(modid = WDTransfer.MOD_ID, value = Dist.CLIENT)
+import static dev.szx.dimensionworks.transfer.tutorial.TutorialPresentationFlow.*;
+
+@EventBusSubscriber(modid = WDTransfer.MOD_ID, value = Dist.CLIENT)
 public final class TutorialOverlay {
-    private enum Display {
-        HIDDEN,
-        SYNCING,
-        STORY,
-        WAITING_FOR_ACK,
-        KEY_PROMPT
+    private static final ResourceLocation SKY = layer("sky");
+    private static final ResourceLocation WORKS = layer("works");
+    private static final ResourceLocation PARCEL = layer("parcel");
+    private static final ResourceLocation HEART = layer("heart");
+    private static final ResourceLocation RELAY = layer("relay");
+    private static final String PREFIX = "message.dimensionworks_transfer.tutorial_";
+    private static int stage = NOT_STARTED;
+    private static int lastCue;
+    private static long started, nextAck;
+
+    private TutorialOverlay() {}
+
+    private static ResourceLocation layer(String name) {
+        return ResourceLocation.fromNamespaceAndPath(WDTransfer.MOD_ID, "textures/gui/archive/" + name + ".png");
     }
 
-    private static final String[] SCENE_KEYS = {
-        "archive",
-        "network",
-        "relay",
-        "credential"
-    };
-    private static final int[] SCENE_ACCENTS = {
-        0xFFE6B65C,
-        0xFF57D8CF,
-        0xFF5EC8F2,
-        0xFFE6B65C
-    };
-    private static final long ACK_RETRY_MILLIS = 1_000;
-    private static boolean locked;
-    private static Display display = Display.HIDDEN;
-    private static long storyStartedAt;
-    private static long nextAckAt;
+    public static boolean isLocked() { return stage == STORY; }
+    public static boolean prompting() { return stage == ENTRY_PROMPT; }
 
-    private TutorialOverlay() {
+    public static void setPresentation(int value) {
+        if (value < STORY || value > COMPLETE) throw new IllegalArgumentException("Invalid stage: " + value);
+        stage = value;
+        started = Util.getMillis();
+        nextAck = started + STORY_DURATION_MILLIS;
+        lastCue = -1;
     }
 
-    public static void setLocked(boolean value) {
-        locked = value;
-        if (!value) {
-            display = Display.HIDDEN;
-            return;
-        }
-        if (display == Display.HIDDEN) {
-            display = Display.SYNCING;
-        }
-    }
-
-    public static boolean isLocked() {
-        return locked;
-    }
-
-    public static void setPresentation(int stage) {
-        if (!locked) {
-            return;
-        }
-        switch (stage) {
-            case TutorialPresentationFlow.STORY -> {
-                if (display != Display.STORY && display != Display.WAITING_FOR_ACK) {
-                    storyStartedAt = Util.getMillis();
-                    display = Display.STORY;
-                }
-            }
-            case TutorialPresentationFlow.KEY_PROMPT -> display = Display.KEY_PROMPT;
-            default -> throw new IllegalArgumentException("Invalid tutorial presentation stage: " + stage);
-        }
+    @SubscribeEvent
+    public static void logout(ClientPlayerNetworkEvent.LoggingOut event) {
+        stage = NOT_STARTED;
     }
 
     @SubscribeEvent
     public static void tick(ClientTickEvent.Post event) {
-        if (!locked || (display != Display.STORY && display != Display.WAITING_FOR_ACK)) {
-            return;
-        }
-
+        var mc = Minecraft.getInstance();
+        if (!isLocked() || mc.player == null || mc.isPaused()) return;
         long now = Util.getMillis();
-        if (display == Display.STORY
-            && now - storyStartedAt >= TutorialPresentationFlow.STORY_DURATION_MILLIS) {
-            display = Display.WAITING_FOR_ACK;
-            nextAckAt = 0;
+        int cue = sceneAt(now - started);
+        if (cue != lastCue && cue < SCENE_COUNT) {
+            lastCue = cue;
+            var sound = switch (cue) {
+                case 0 -> SoundEvents.IRON_TRAPDOOR_CLOSE;
+                case 1 -> SoundEvents.PISTON_EXTEND;
+                case 2 -> SoundEvents.BEACON_ACTIVATE;
+                default -> SoundEvents.AMETHYST_BLOCK_CHIME;
+            };
+            mc.player.playSound(sound, .45f, cue == 3 ? 1.2f : .76f);
         }
-        if (display == Display.WAITING_FOR_ACK && now >= nextAckAt) {
+        if (now >= nextAck) {
             TransferNetwork.completeTutorialPresentation();
-            nextAckAt = now + ACK_RETRY_MILLIS;
+            nextAck = now + 1000;
         }
     }
 
     @SubscribeEvent
-    public static void render(RenderGuiEvent.Post event) {
-        if (!locked || display == Display.HIDDEN || display == Display.SYNCING
-            || Minecraft.getInstance().player == null) {
-            return;
-        }
-        GuiGraphics graphics = event.getGuiGraphics();
-        if (display == Display.KEY_PROMPT) {
-            renderKeyPrompt(graphics);
-        } else {
-            long elapsed = Math.min(TutorialPresentationFlow.STORY_DURATION_MILLIS - 1,
-                Math.max(0, Util.getMillis() - storyStartedAt));
-            renderStory(graphics, elapsed, display == Display.WAITING_FOR_ACK);
+    public static void renderStory(RenderGuiEvent.Pre event) {
+        var mc = Minecraft.getInstance();
+        if (mc.player == null || !isLocked() || TransitSequence.flightActive()) return;
+        event.setCanceled(true);
+        archive(event.getGuiGraphics(), mc.font, Util.getMillis() - started);
+    }
+
+    @SubscribeEvent
+    public static void renderPrompt(RenderGuiEvent.Post event) {
+        var mc = Minecraft.getInstance();
+        if (prompting() && mc.player != null && mc.screen == null && !TransitSequence.flightActive()) {
+            prompt(event.getGuiGraphics(), mc.font);
         }
     }
 
-    private static void renderStory(GuiGraphics graphics, long elapsed, boolean waiting) {
-        int width = graphics.guiWidth();
-        int height = graphics.guiHeight();
-        Font font = Minecraft.getInstance().font;
-        int scene = Math.min(TutorialPresentationFlow.SCENE_COUNT - 1,
-            TutorialPresentationFlow.sceneAt(elapsed));
-        double fade = waiting ? 1 : TutorialPresentationFlow.sceneOpacity(elapsed);
-        int accent = SCENE_ACCENTS[scene];
-
-        graphics.fill(0, 0, width, height, 0xE8070C16);
-        int bandHeight = Math.max(24, height / 11);
-        graphics.fill(0, 0, width, bandHeight, 0xFF070A11);
-        graphics.fill(0, height - bandHeight, width, height, 0xFF070A11);
-        graphics.fill(0, bandHeight, 3, height - bandHeight, accent);
-        graphics.fill(3, bandHeight, 4, height - bandHeight, 0xFF263342);
-        graphics.fill(0, bandHeight - 2, width, bandHeight, accent);
-        graphics.fill(0, height - bandHeight, width, height - bandHeight + 2, accent);
-
-        int margin = Math.max(12, width / 28);
-        graphics.drawString(font,
-            Component.translatable("message.dimensionworks_transfer.tutorial_archive_label"),
-            margin, Math.max(8, bandHeight / 2 - font.lineHeight / 2), accent, false);
-        graphics.drawString(font,
-            Component.translatable("message.dimensionworks_transfer.tutorial_scene_counter", scene + 1,
-                TutorialPresentationFlow.SCENE_COUNT),
-            width - margin - font.width(Component.translatable(
-                "message.dimensionworks_transfer.tutorial_scene_counter", scene + 1,
-                TutorialPresentationFlow.SCENE_COUNT)),
-            Math.max(8, bandHeight / 2 - font.lineHeight / 2), 0xFF9EABBD, false);
-
-        drawSignalDiagram(graphics, width / 2, height / 4, Math.min(46, Math.max(20, width / 18)),
-            Util.getMillis(), scene, accent);
-
-        int contentWidth = Math.max(96, Math.min(width - 2 * margin - 12, 620));
-        int titleY = Math.max(bandHeight + 22, height / 2 - 25);
-        Component title = Component.translatable(
-            "message.dimensionworks_transfer.tutorial_scene_" + SCENE_KEYS[scene] + "_title");
-        int titleLines = drawCenteredLines(graphics, font, title, width / 2, titleY, contentWidth, accent);
-        Component body = Component.translatable(
-            "message.dimensionworks_transfer.tutorial_scene_" + SCENE_KEYS[scene] + "_body");
-        int bodyY = titleY + titleLines * (font.lineHeight + 2) + 14;
-        drawCenteredLines(graphics, font, body, width / 2, bodyY, contentWidth, 0xFFE0E7EF);
-
-        int trackWidth = Math.max(64, Math.min(width - 2 * margin, 300));
-        int trackLeft = width / 2 - trackWidth / 2;
-        int trackY = height - bandHeight / 2 - 1;
-        graphics.fill(trackLeft, trackY, trackLeft + trackWidth, trackY + 2, 0xFF27313D);
-        double progress = waiting ? 1 : Math.min(1,
-            elapsed / (double) TutorialPresentationFlow.STORY_DURATION_MILLIS);
-        graphics.fill(trackLeft, trackY, trackLeft + (int) Math.round(trackWidth * progress),
-            trackY + 2, accent);
-
-        if (waiting) {
-            Component waitingText = Component.translatable(
-                "message.dimensionworks_transfer.tutorial_archive_sync");
-            graphics.drawCenteredString(font, waitingText, width / 2,
-                height - bandHeight + 7, 0xFFB8C6D8);
-        } else {
-            int alpha = (int) Math.round(255 * Math.max(0, Math.min(1, fade)));
-            graphics.fill(0, 0, width, height, (alpha << 24));
-        }
-        graphics.flush();
-    }
-
-    private static int drawCenteredLines(GuiGraphics graphics, Font font, Component text,
-                                         int centerX, int startY, int maxWidth, int color) {
-        var lines = font.split(text, maxWidth);
-        int y = startY;
-        for (FormattedCharSequence line : lines) {
-            graphics.drawCenteredString(font, line, centerX, y, color);
-            y += font.lineHeight + 2;
-        }
-        return lines.size();
-    }
-
-    private static void drawSignalDiagram(GuiGraphics graphics, int centerX, int centerY,
-                                          int radius, long now, int scene, int accent) {
-        int rotation = (int) (now / 65);
-        for (int segment = 0; segment < 48; segment++) {
-            double angle = Math.PI * 2 * segment / 48.0 + rotation * 0.012;
-            int outerRadius = radius + (segment % 6 == 0 ? 4 : 0);
-            int x = centerX + (int) Math.round(Math.cos(angle) * outerRadius);
-            int y = centerY + (int) Math.round(Math.sin(angle) * outerRadius);
-            int color = segment % 6 == 0 ? 0xFFE6B65C : accent;
-            graphics.fill(x - 1, y - 1, x + 2, y + 2, color);
-        }
-
-        int core = Math.max(6, radius / 4);
-        graphics.fill(centerX - core, centerY - core, centerX + core, centerY + core, 0xFF101D2B);
-        graphics.fill(centerX - core + 2, centerY - core + 2,
-            centerX + core - 2, centerY + core - 2, accent);
-        graphics.fill(centerX - 2, centerY - core - radius / 2,
-            centerX + 2, centerY - core, 0xFFE6B65C);
-        graphics.fill(centerX - 2, centerY + core,
-            centerX + 2, centerY + core + radius / 2, 0xFFE6B65C);
-
-        int side = Math.max(5, radius / 4);
-        int leftX = centerX - radius * 2;
-        int rightX = centerX + radius * 2;
-        graphics.fill(leftX - side, centerY - side, leftX + side, centerY + side, 0xFF233243);
-        graphics.fill(leftX - side + 2, centerY - side + 2,
-            leftX + side - 2, centerY + side - 2, 0xFF5EC8F2);
-        graphics.fill(rightX - side, centerY - side, rightX + side, centerY + side, 0xFF3A2D1B);
-        graphics.fill(rightX - side + 2, centerY - side + 2,
-            rightX + side - 2, centerY + side - 2, 0xFFE6B65C);
-        graphics.fill(leftX + side, centerY - 1, rightX - side, centerY + 1, 0xFF576878);
-
-        if (scene == 2) {
-            for (int index = 0; index < 5; index++) {
-                int y = centerY - radius - index * 5;
-                graphics.fill(centerX + radius + 12, y, centerX + radius + 15, y + 2, 0xFF75D9EE);
+    private static void archive(GuiGraphics g, Font font, long elapsed) {
+        int w = g.guiWidth(), h = g.guiHeight();
+        float t = Math.min(4, (float) elapsed / SCENE_DURATION_MILLIS);
+        float rise = ease(t, .78f, 1.5f), open = ease(t, 1.74f, 2.46f), resolve = ease(t, 2.94f, 3.58f);
+        float pulse = (float) Math.sin(t * 18);
+        float scale = Math.max(w / 492f, h / 256f);
+        float unit = Math.min(w / 320f, h / 220f);
+        g.flush();
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        sprite(g, SKY, w / 2f, h / 2f + rise * h * .06f, 512 * scale, 256 * scale, 0, 1);
+        sprite(g, WORKS, w / 2f + (t - .6f) * 8 * scale, h / 2f + rise * h * .33f,
+            512 * scale, 256 * scale, 0, 1 - open);
+        float x = w / 2f, y = h * .43f;
+        sprite(g, PARCEL, x - (1 - t) * 12 * scale, h / 2f + (43 - 32) * scale + rise * h * .33f,
+            64 * scale, 64 * scale, 0, 1 - rise);
+        g.setColor(1, 1, 1, 1);
+        TransitBackground.render(g, open);
+        float radius = (52 * rise + 32 * open + 37 * resolve) * unit;
+        sprite(g, RELAY, x, y, 2 * radius, 2 * radius, -37 * t, rise);
+        sprite(g, RELAY, x, y, 1.43f * radius, 1.43f * radius, 52 * t, open);
+        float size = (52 + 3 * pulse - 20 * open) * unit;
+        sprite(g, HEART, x, y, size, size, 0, rise * (1 - resolve));
+        float box = (20 + 68 * resolve) * unit;
+        sprite(g, PARCEL, x, y - (4 + pulse * 2) * unit, box, box, 0, resolve);
+        g.setColor(1, 1, 1, 1);
+        g.fill(0, 0, w, h / 14, 0xff080b12);
+        g.fillGradient(0, h * 7 / 10, w, h, 0x00080b12, 0xff080b12);
+        g.fill(0, h * 13 / 14, w, h, 0xff080b12);
+        int alpha = (int) (255 * sceneOpacity(elapsed));
+        if (alpha >= 5) {
+            var lines = font.split(Component.translatable(PREFIX + "scene_" + sceneAt(elapsed)), w - 32);
+            int top = h * 85 / 100 - lines.size() * (font.lineHeight + 2) / 2;
+            for (var line : lines) {
+                g.drawString(font, line, (w - font.width(line)) / 2, top, (alpha << 24) | 0xffedd0, true);
+                top += font.lineHeight + 2;
             }
         }
+        for (int i = 0; i < SCENE_COUNT; i++) {
+            int left = w / 2 - 42 + i * 22;
+            g.fill(left, h * 95 / 100, left + 18, h * 95 / 100 + 1, 0xff384052);
+            g.fill(left, h * 95 / 100, left + (int) (18 * Math.clamp(t - i, 0, 1)), h * 95 / 100 + 1, 0xffffbd67);
+        }
     }
 
-    private static void renderKeyPrompt(GuiGraphics graphics) {
-        int width = graphics.guiWidth();
-        int height = graphics.guiHeight();
-        Font font = Minecraft.getInstance().font;
-        graphics.fill(0, 0, width, height, 0xA6070C16);
-
-        int centerX = width / 2;
-        int centerY = height / 2;
-        drawSignalDiagram(graphics, centerX, centerY - 78,
-            Math.min(35, Math.max(18, width / 24)), Util.getMillis(), 3, 0xFF5EC8F2);
-
-        Component title = Component.translatable("message.dimensionworks_transfer.tutorial_title");
-        Component action = Component.translatable("message.dimensionworks_transfer.tutorial_action");
-        int maxWidth = Math.max(100, Math.min(width - 28, 540));
-        int titleHeight = drawCenteredLines(graphics, font, title, centerX, centerY + 1, maxWidth, 0xFFFFE7B7);
-        drawCenteredLines(graphics, font, action, centerX, centerY + 6 + titleHeight * (font.lineHeight + 2),
-            maxWidth, 0xFFBFFFEF);
-        graphics.fill(centerX - 92, centerY - 8, centerX + 92, centerY - 6, 0xFF57D8CF);
+    private static float ease(float t, float start, float end) {
+        float f = Math.clamp((t - start) / (end - start), 0, 1);
+        return f * f * (3 - 2 * f);
     }
 
-    @SubscribeEvent
-    public static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
-        setLocked(false);
-        dev.szx.dimensionworks.transfer.dispatch.DispatchScreen.tutorial(false);
+    private static void sprite(GuiGraphics g, ResourceLocation image, float x, float y,
+                               float width, float height, float angle, float alpha) {
+        if (alpha <= 0) return;
+        g.pose().pushPose();
+        g.pose().translate(x, y, 0);
+        if (angle != 0) g.pose().mulPose(Axis.ZP.rotationDegrees(angle));
+        g.pose().scale(width / 256, height / 256, 1);
+        g.setColor(1, 1, 1, alpha);
+        g.blit(image, -128, -128, 0, 0, 256, 256, 256, 256);
+        g.pose().popPose();
+    }
+
+    private static void prompt(GuiGraphics g, Font font) {
+        var mapping = TransferKeyMappings.OPEN_TRANSFER;
+        Component text = mapping.isUnbound() ? Component.translatable(PREFIX + "unbound")
+            : Component.translatable(PREFIX + "enter", mapping.getTranslatedKeyMessage().copy()
+                .withStyle(style -> style.withColor(0xffc067).withBold(true)));
+        var lines = font.split(text, g.guiWidth() - 36);
+        int half = lines.stream().mapToInt(font::width).max().orElseThrow() / 2 + 10;
+        int x = g.guiWidth() / 2, y = g.guiHeight() / 3;
+        g.fill(x - half, y - 6, x + half, y + 4 + lines.size() * 11, 0xdc0a121c);
+        g.fill(x - half, y - 6, x - half + 2, y + 4 + lines.size() * 11, 0xff6cebd5);
+        for (var line : lines) {
+            g.drawString(font, line, x - font.width(line) / 2, y, 0xfff2f7fa, true);
+            y += 11;
+        }
     }
 }

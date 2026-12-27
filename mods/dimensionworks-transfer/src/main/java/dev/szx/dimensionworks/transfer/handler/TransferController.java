@@ -24,25 +24,20 @@ public final class TransferController {
     private TransferController() {
     }
 
-    /** OP 2 administrative entry point. It deliberately bypasses the unlock tag. */
+    /** OP 2 administrative entry point. It deliberately bypasses the milestone. */
     public static boolean useAdmin(ServerPlayer player) {
         return toggle(player);
     }
 
     /** Player key entry point. The server-side connection supplies this player. */
     public static boolean useFromKey(ServerPlayer player) {
-        if (!TransferAccess.hasUnlockTag(player)) {
+        if (!TransferAccess.unlocked(player.getPersistentData())) {
             player.displayClientMessage(
                     Component.translatable("message.dimensionworks_transfer.locked"), true);
             return false;
         }
         if (ParcelFlight.active(player) || DispatchController.docked(player) || ParcelDeliveryController.locksMovement(player)) return false;
-        if (!player.level().dimension().equals(WDKeys.TRANSFER_LEVEL)) {
-            return startEntryFlight(player);
-        }
-        Optional<ReturnPoint> point = ReturnPointSavedData.get(player.server.overworld()).get(player.getUUID());
-        if (point.isEmpty()) return returnToSavedPoint(player);
-        return startReturnFlight(player, point.get());
+        return toggle(player);
     }
 
     private static boolean toggle(ServerPlayer player) {
@@ -51,14 +46,6 @@ public final class TransferController {
             if (point.isEmpty()) return returnToSavedPoint(player);
             return startReturnFlight(player, point.get());
         }
-        return enterTransfer(player);
-    }
-
-    public static boolean enterWithKey(ServerPlayer player) {
-        return enterTransfer(player);
-    }
-
-    private static boolean enterTransfer(ServerPlayer player) {
         return startEntryFlight(player);
     }
 

@@ -39,9 +39,7 @@ public final class ParcelFlight {
         player.stopRiding();
         if (packingPolicy == PackingPolicy.ENSURE_PACKED && !PlayerParcel.pack(player)) return false;
         hold(player, player.position());
-        int departureAt = player.server.getTickCount() + (int) Math.ceil(
-            (FlightMotion.ascentDurationMillis(emitter.y) + FlightMotion.topSequenceDurationMillis()
-                + FlightMotion.PRELOAD_PAGE_VISIBLE_MILLIS) / 50.0);
+        int departureAt = player.server.getTickCount() + FlightMotion.departureTicks(emitter.y);
         ACTIVE.put(player.getUUID(), new Flight(player.level().dimension(), player.position(), temporary,
             travel, departureAt, player.server.getTickCount() + MAX_CINEMATIC_WAIT_TICKS, false));
         TransferNetwork.flight(player, destination, emitter);

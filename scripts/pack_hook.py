@@ -182,8 +182,8 @@ def check_update_assets() -> CheckResult:
         pack_manifest.render_manifest(
             pack_manifest.UpdateManifest(
                 kind="client",
-                version="0.0.1",
-                release="v0.0.1",
+                version="0.4.1",
+                release="v0.4.1",
                 base="none",
                 entries=(),
             )

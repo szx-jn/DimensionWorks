@@ -1,0 +1,239 @@
+package dev.szx.dimensionworks.transfer.worldgen;
+
+import com.simibubi.create.AllBlocks;
+import com.simibubi.create.AllItems;
+import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
+import com.simibubi.create.content.kinetics.belt.BeltBlockEntity;
+import net.minecraft.world.Container;
+import net.minecraft.world.item.ItemStack;
+import dev.szx.dimensionworks.transfer.WDTransfer;
+import dev.szx.dimensionworks.transfer.client.StationOpening;
+import dev.szx.dimensionworks.transfer.client.StormSky;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.client.CameraType;
+import com.simibubi.create.content.logistics.box.PackageEntity;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LightningBolt;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+
+@EventBusSubscriber(modid = WDTransfer.MOD_ID, value = Dist.CLIENT)
+public final class StationClientCheck {
+    private static final boolean ENABLED = Boolean.getBoolean("dimensionworks.stationClientCheck");
+    private static int age, sample;
+    private static volatile int flashes;
+    private static long lastFrame = -1;
+    private static long began, end;
+    private static volatile boolean finished, fixed;
+    private static volatile float lookYaw, lookPitch;
+    private static volatile String shot;
+    private static volatile boolean done;
+
+    @SubscribeEvent
+    public static void lightning(EntityJoinLevelEvent event) {
+        if (ENABLED && event.getLevel().isClientSide() && event.getEntity() instanceof LightningBolt) flashes++;
+    }
+
+    @SubscribeEvent
+    public static void server(ServerTickEvent.Post event) {
+        if (!ENABLED || done) return;
+        var level = event.getServer().overworld();
+        if (level.players().isEmpty()) return;
+        var player = level.players().getFirst();
+        var data = RelayWorldData.get(level);
+        require(data != null && data.entry() != null, "没有生成中继站");
+        var entry = data.entry();
+        age++;
+        if (age == 30) {
+            require(entry.equals(player.blockPosition()) && entry.equals(level.getSharedSpawnPos()), "未在室内出生：" + player.position());
+            require(level.getBlockState(entry.offset(0, 0, 8)).is(AllBlocks.TRACK.get()), "断桥轨道不正确");
+            require(level.getEntitiesOfClass(PackageEntity.class, new net.minecraft.world.phys.AABB(entry).inflate(9)).size() == 2,
+                "两件开工货物没有落在站内");
+            require(!level.canSeeSky(entry) && level.getBlockState(entry.below()).is(Blocks.SPRUCE_PLANKS), "值班室没有屋顶或地板");
+            var rack = (Container) level.getBlockEntity(entry.offset(4, 1, 2));
+            require(rack.countItem(AllBlocks.SHAFT.asItem()) == 6 && rack.countItem(AllItems.BELT_CONNECTOR.get()) == 2,
+                "备料架传动件不全");
+            rack.removeItem(0, 1);
+            StationEvents.arrive(new PlayerEvent.PlayerLoggedInEvent(player));
+            require(rack.countItem(AllBlocks.SHAFT.asItem()) == 5 && player.getInventory().countItem(AllBlocks.SHAFT.asItem()) == 0,
+                "重登重复补货或往玩家背包直接发货");
+            ((Container) level.getBlockEntity(entry.offset(-3, 2, 4))).setItem(0, new ItemStack(Items.WHEAT));
+            move(player, entry.offset(-12, 12, 39), -160, 11);
+            WDTransfer.LOGGER.info("站内出生和开工物资检查通过：{}", entry);
+        }
+        if (age == 110) shot = "station-inside";
+        if (age == 140) {
+            for (var offset : new BlockPos[]{entry.offset(-6, 2, 4), entry.offset(-3, 2, 2), entry.offset(-3, 1, 4)}) {
+                var machine = (KineticBlockEntity) level.getBlockEntity(offset);
+                WDTransfer.LOGGER.info("站内机器：{} 转速 {}", machine.getBlockState(), machine.getSpeed());
+                require(machine.getSpeed() != 0, "传动中断：" + machine.getBlockState());
+            }
+            for (int i = 0; i < 4; i++) {
+                var pos = data.belt().south(i);
+                var belt = (BeltBlockEntity) level.getBlockEntity(pos);
+                WDTransfer.LOGGER.info("传送带分段：{} 状态 {} 转速 {} 控制段 {} 控制转速 {}",
+                    pos, level.getBlockState(pos), belt == null ? "无方块实体" : belt.getSpeed(),
+                    belt == null ? "无" : belt.getController(), belt == null || belt.getControllerBE() == null
+                        ? "无" : belt.getControllerBE().getSpeed());
+            }
+            var belt = (BeltBlockEntity) level.getBlockEntity(data.belt());
+            require(belt != null && belt.getControllerBE() != null && Math.abs(belt.getControllerBE().getSpeed()) > 0,
+                "传送带没有接入水车动力");
+            move(player, entry.offset(0, 0, 2), 72, 4);
+        }
+        if (age == 188) shot = "station-workshop";
+        if (age == 215) move(player, entry.offset(-12, 12, 39), -160, 11);
+        if (age == 260) {
+            var output = (Container) level.getBlockEntity(entry.offset(-2, 0, 4));
+            require(output.countItem(AllItems.WHEAT_FLOUR.get()) >= 1, "站内磨石没有产出面粉");
+        }
+        if (age == 350) shot = "station-day";
+        if (age == 380) move(player, entry, 0, 3);
+        if (age == 420) {
+            require(data.stormEnd() == 0, "尚未触碰就出现风暴");
+            var record = player.server.getAdvancements().get(net.minecraft.resources.ResourceLocation.parse("dimensionworks_rpm_limit:gear_heart_equipped"));
+            require(!player.getAdvancements().getOrStartProgress(record).isDone(), "到达传送带前提前融合");
+        }
+        if (age == 470) {
+            fixed = false;
+            require(began != 0, "自动入站没有开始开场");
+            var record = player.server.getAdvancements().get(net.minecraft.resources.ResourceLocation.parse("dimensionworks_rpm_limit:gear_heart_equipped"));
+            require(player.getAdvancements().getOrStartProgress(record).isDone(), "自动撞击没有融合齿轮之心");
+            require(data.opening() && data.stormEnd() - data.stormStart() == 80_000, "开场风暴时长错误或未融合");
+            end = data.stormEnd();
+        }
+        if (age == 730) {
+            require(finished && sample == 13, "双光、落雷或镜头归位演出未完成");
+            StationEvents.runaway(player);
+            require(end == data.stormEnd(), "重复触碰延长风暴");
+        }
+        if (age == 760) move(player, entry.offset(-12, 12, 39), -160, -3);
+        if (age == 750) {
+            require(data.active(System.currentTimeMillis()) && !level.getLevelData().isRaining(), "风暴未局部生效");
+            require(StormEvents.rainingAt(level, entry) && !StormEvents.rainingAt(level, entry.offset(161, 0, 4)), "降雨超出范围");
+            var copy = RelayWorldData.load(data.save(new net.minecraft.nbt.CompoundTag(), level.registryAccess()));
+            require(copy.entry().equals(entry) && copy.stormEnd() == data.stormEnd() && !copy.firstFusion(entry, end), "站点或天气保存异常");
+            require(copy.opening() && copy.active(end - 1) && !copy.active(end), "开场风暴没有准时结束");
+            long hour = copy.stormStart() + 3_600_000;
+            require(!copy.due(hour - 1) && copy.due(hour), "后续风暴没有按现实小时调度");
+            copy.advance(hour + 123);
+            require(!copy.due(hour + 124) && copy.due(hour + 3_600_000), "后续风暴重复触发或漂移");
+            shot = "station-storm";
+        }
+        if (age == 780) move(player, entry.offset(-12, 12, 39), -70, -3);
+        if (age == 810) shot = "station-east";
+        if (age == 840) move(player, entry.offset(0, 8, 11), 0, 54);
+        if (age == 905) shot = "station-break";
+        if (age == 940) {
+            require(flashes > 0, "风暴未产生闪电");
+            level.getServer().getCommands().performPrefixedCommand(level.getServer().createCommandSourceStack(), "dw storm stop");
+            require(data.stormEnd() == 0 && !data.firstFusion(entry, end), "停止风暴或一次性标记异常");
+        }
+        if (age == 990) {
+            require(!level.isRaining(), "天气没有恢复");
+            inspectRift(level, player);
+        }
+        if (age == 1330) shot = "station-rift";
+        if (age == 1360) {
+            WDTransfer.LOGGER.info("零号中继站检查通过：入站、物资、风暴、落雷、退场、自然裂谷");
+            done = true;
+        }
+    }
+
+    private static void inspectRift(ServerLevel level, ServerPlayer player) {
+        var source = level.getChunkSource();
+        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
+            var shape = RiftShape.at(level.getSeed(), player.getBlockX() + dx * 512, player.getBlockZ() + dz * 512);
+            int x = shape.x(), z = shape.z();
+            int y = source.getGenerator().getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, level, source.randomState());
+            if (y < 66) continue;
+            for (int i = -14; i <= 14; i++) {
+                int a = x + (shape.alongX() ? 0 : i), b = z + (shape.alongX() ? i : 0);
+                if (shape.depth(a, b) < 40) continue;
+                level.getChunk(a >> 4, b >> 4);
+                int bottom = level.getHeight(Heightmap.Types.WORLD_SURFACE, a, b);
+                if (bottom > y - 30 || bottom <= level.getMinBuildHeight()) continue;
+                var rock = level.getBlockState(new BlockPos(a, bottom - 1, b));
+                if (!rock.is(Blocks.PURPLE_TERRACOTTA) && !rock.is(Blocks.BLUE_TERRACOTTA)
+                    && !rock.is(Blocks.BLACKSTONE) && !rock.is(Blocks.PURPLE_STAINED_GLASS)) continue;
+                WDTransfer.LOGGER.info("裂谷位置：{}，预期地表 {}，底部 {}", shape, y, bottom);
+                move(player, new BlockPos(a + (shape.alongX() ? -10 : 0), y + 15, b + (shape.alongX() ? 0 : -10)),
+                    shape.alongX() ? -90 : 0, 61);
+                return;
+            }
+        }
+        throw new AssertionError("探测范围内没有实生成的深裂谷");
+    }
+
+    private static void move(ServerPlayer player, BlockPos pos, float yaw, float pitch) {
+        lookYaw = yaw;
+        lookPitch = pitch;
+        fixed = true;
+        player.getAbilities().flying = true;
+        player.onUpdateAbilities();
+        player.teleportTo(player.serverLevel(), pos.getX() + .5, pos.getY(), pos.getZ() + .5, yaw, pitch);
+    }
+
+    @SubscribeEvent
+    public static void capture(net.neoforged.neoforge.client.event.RenderFrameEvent.Post event) {
+        if (!ENABLED || !Boolean.getBoolean("dimensionworks.transferDemoCapture") || began == 0) return;
+        long frame = (net.minecraft.Util.getMillis() - began) / 50;
+        if (frame > 310 || frame == lastFrame) return;
+        lastFrame = frame;
+        var mc = Minecraft.getInstance();
+        Screenshot.grab(mc.gameDirectory, "runaway-%03d.png".formatted(frame), mc.getMainRenderTarget(), message -> {});
+    }
+
+    @SubscribeEvent
+    public static void client(ClientTickEvent.Post event) {
+        if (!ENABLED) return;
+        var mc = Minecraft.getInstance();
+        if (done) { mc.stop(); return; }
+        if (mc.player == null) return;
+        if (mc.screen instanceof StationOpening) {
+            require(!finished, "本机已播放的开场再次触发");
+            if (began == 0) began = net.minecraft.Util.getMillis();
+            var elapsed = net.minecraft.Util.getMillis() - began;
+            int[] frames = {820, 1780, 2750, 3900, 5250, 6300, 6950, 7750, 8700, 9600, 10100, 11100, 12000};
+            if (sample < frames.length && elapsed >= frames[sample]) {
+                shot = "fusion-" + sample++;
+                WDTransfer.LOGGER.info("开场帧 {}：{}", sample, mc.gameRenderer.getMainCamera().getPosition());
+                if (sample == 6) require(mc.gameRenderer.getMainCamera().getPosition().y > mc.player.getY() + 35, "镜头未追上光球");
+                if (sample == 7) require(StormSky.strength(mc.level, 0) > .95 && mc.level.isRaining(),
+                    "双光尚未抵达云层，天气就绪过晚");
+            }
+        } else if (mc.screen != null) return;
+        else if (began != 0 && !finished) {
+            require(sample == 13 && mc.options.getCameraType() == CameraType.FIRST_PERSON, "没有恢复第一人称");
+            finished = true;
+        }
+        mc.options.hideGui = true;
+        if (fixed) {
+            mc.player.getAbilities().flying = true;
+            mc.player.setDeltaMovement(Vec3.ZERO);
+            mc.player.setYRot(lookYaw);
+            mc.player.setXRot(lookPitch);
+        }
+        if (shot != null) {
+            if (shot.equals("station-storm")) require(StormSky.strength(mc.level, 0) > .95 && mc.level.isRaining(), "局部降雨未同步");
+            Screenshot.grab(mc.gameDirectory, shot + ".png", mc.getMainRenderTarget(), message -> WDTransfer.LOGGER.info("{}", message.getString()));
+            shot = null;
+        }
+    }
+
+    private static void require(boolean condition, String message) {
+        if (!condition) throw new AssertionError(message);
+    }
+}

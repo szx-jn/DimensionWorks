@@ -4,9 +4,9 @@ license="MIT"
 [[mods]]
 modId="dimensionworks_cave_factory"
 version="0.1.7"
-displayName="DimensionWorks Cave Factory"
+displayName="维度工坊：洞穴工厂"
 authors="szx-jn"
-description='''Unified cave-dimension factories for DimensionWorks.'''
+description='''维度工坊的洞穴维度生产设施。'''
 [[dependencies.dimensionworks_cave_factory]]
 modId="neoforge"
 type="required"

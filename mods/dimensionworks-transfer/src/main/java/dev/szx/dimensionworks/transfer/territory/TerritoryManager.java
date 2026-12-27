@@ -39,7 +39,7 @@ public final class TerritoryManager {
         ServerLevel transfer = player.server.getLevel(WDKeys.TRANSFER_LEVEL);
         if (transfer == null) {
             player.displayClientMessage(
-                    Component.literal("The dw:transfer dimension is not loaded on this server."), false);
+                    Component.literal("服务器未加载中转维度。"), false);
             return Optional.empty();
         }
 

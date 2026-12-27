@@ -37,7 +37,11 @@ public final class TransferCinematicDemo {
                 if (client.getSingleplayerServer() != server) return;
                 var player = server.getPlayerList().getPlayer(id);
                 if (player == null) return;
-                player.addTag(TransferAccess.UNLOCK_TAG);
+                var progress = player.getPersistentData().getCompound(net.minecraft.world.entity.player.Player.PERSISTED_NBT_TAG);
+                progress.putBoolean(TransferAccess.STAGE_TWO, true);
+                player.getPersistentData().put(net.minecraft.world.entity.player.Player.PERSISTED_NBT_TAG, progress);
+                dev.szx.dimensionworks.transfer.tutorial.TutorialManager.setStage(player.getPersistentData(),
+                    dev.szx.dimensionworks.transfer.tutorial.TutorialPresentationFlow.COMPLETE);
                 player.displayClientMessage(Component.literal("转场演示：每次落地后等待 5 秒自动重播；空闲时按 Esc 暂停，按 P 手动进出。"), false);
                 ready = true;
                 WDTransfer.LOGGER.info("TRANSFER CINEMATIC DEMO READY: nested cubes, world-space trail and repeated native P-key travel");

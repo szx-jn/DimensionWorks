@@ -6,10 +6,10 @@ clientSideOnly=true
 [[mods]]
 modId="dimensionworks_shortcut_panel"
 version="0.1.2"
-displayName="DimensionWorks Shortcut Panel"
+displayName="维度工坊：快捷操作"
 authors="szx-jn"
 displayTest="IGNORE_ALL_VERSION"
-description='''按 F12 打开无按键快捷键面板，并通过 Minecraft 原生快捷键队列触发所选功能。'''
+description='''按 F12 打开快捷操作面板。'''
 
 [[dependencies.dimensionworks_shortcut_panel]]
 modId="neoforge"

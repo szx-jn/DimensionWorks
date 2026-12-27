@@ -46,7 +46,7 @@ func TestAria2EnvironmentGitHubDownload(t *testing.T) {
 	}
 	requireBundledAria2(t)
 	destination := filepath.Join(t.TempDir(), "manifest.tsv")
-	if err := downloadOnceLimited(assetURL("v0.3.24", manifestAssetName("client", "0.3.24")), destination, maxManifestBytes); err != nil {
+	if err := downloadOnceLimited(assetURL("v0.4.24", manifestAssetName("client", "0.4.24")), destination, maxManifestBytes); err != nil {
 		t.Fatal(err)
 	}
 	data, err := os.ReadFile(destination)
@@ -54,7 +54,7 @@ func TestAria2EnvironmentGitHubDownload(t *testing.T) {
 		t.Fatal(err)
 	}
 	manifest, err := parseManifest(data, "client")
-	if err != nil || manifest.Kind != "client" || manifest.Version != "0.3.24" {
+	if err != nil || manifest.Kind != "client" || manifest.Version != "0.4.24" {
 		t.Fatalf("GitHub did not return the expected update manifest: %v", err)
 	}
 }

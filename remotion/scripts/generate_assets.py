@@ -1,8 +1,14 @@
 from pathlib import Path
+from shutil import copyfile
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 PUBLIC = ROOT / "public"
+textures = ROOT.parent / 'mods/dimensionworks-transfer/src/main/resources/assets/dimensionworks_transfer/textures'
+(PUBLIC / 'station').mkdir(exist_ok=True)
+for sprite in ['gui/archive/sky', 'gui/archive/works', 'gui/archive/spark', 'gui/archive/parcel', 'environment/storm_horizon']:
+    asset = textures / f'{sprite}.png'
+    copyfile(asset, PUBLIC / 'station' / asset.name)
 source = PUBLIC / "gear_heart_normal.png"
 target = PUBLIC / "heart_red.png"
 

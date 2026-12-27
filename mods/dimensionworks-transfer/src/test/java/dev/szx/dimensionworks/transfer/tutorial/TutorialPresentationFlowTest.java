@@ -6,26 +6,33 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.entity.player.Player;
+import dev.szx.dimensionworks.transfer.access.TransferAccess;
 
 final class TutorialPresentationFlowTest {
     @Test
-    void legacyLockedStateResumesAtStoryAndPersistedPromptSurvivesReconnect() {
-        assertEquals(TutorialPresentationFlow.STORY,
-            TutorialPresentationFlow.persistedStage(false, false, 0));
-        assertEquals(TutorialPresentationFlow.KEY_PROMPT,
-            TutorialPresentationFlow.persistedStage(false, true, TutorialPresentationFlow.KEY_PROMPT));
-        assertEquals(TutorialPresentationFlow.COMPLETE,
-            TutorialPresentationFlow.persistedStage(true, true, TutorialPresentationFlow.STORY));
+    void lockedStateResumesAtStoryAndPersistedPromptSurvivesReconnect() {
+        CompoundTag data = new CompoundTag();
+        CompoundTag progress = new CompoundTag();
+        progress.putBoolean(TransferAccess.STAGE_TWO, true);
+        data.put(Player.PERSISTED_NBT_TAG, progress);
+        assertEquals(TutorialPresentationFlow.NOT_STARTED, TutorialManager.stage(data));
+        for (int stage : new int[]{TutorialPresentationFlow.STORY, TutorialPresentationFlow.ENTRY_PROMPT, TutorialPresentationFlow.COMPLETE}) {
+            TutorialManager.setStage(data, stage);
+            var replacement = new CompoundTag();
+            replacement.put(Player.PERSISTED_NBT_TAG, data.getCompound(Player.PERSISTED_NBT_TAG).copy());
+            assertEquals(stage, TutorialManager.stage(replacement));
+            assertTrue(TransferAccess.unlocked(replacement));
+        }
     }
 
     @Test
-    void keyUseWaitsForArchiveAcknowledgementAndRepeatedAcknowledgementsAreStable() {
-        assertFalse(TutorialPresentationFlow.keyUseAllowed(false, TutorialPresentationFlow.STORY));
-        int prompt = TutorialPresentationFlow.completeStory(TutorialPresentationFlow.STORY);
-        assertEquals(TutorialPresentationFlow.KEY_PROMPT, prompt);
-        assertEquals(prompt, TutorialPresentationFlow.completeStory(prompt));
-        assertTrue(TutorialPresentationFlow.keyUseAllowed(false, prompt));
-        assertTrue(TutorialPresentationFlow.keyUseAllowed(true, TutorialPresentationFlow.STORY));
+    void keyPressWaitsForArchiveAcknowledgement() {
+        assertFalse(TutorialPresentationFlow.mayRequestTransfer(TutorialPresentationFlow.NOT_STARTED));
+        assertFalse(TutorialPresentationFlow.mayRequestTransfer(TutorialPresentationFlow.STORY));
+        assertTrue(TutorialPresentationFlow.mayRequestTransfer(TutorialPresentationFlow.ENTRY_PROMPT));
+        assertTrue(TutorialPresentationFlow.mayRequestTransfer(TutorialPresentationFlow.COMPLETE));
     }
 
     @Test
@@ -37,7 +44,7 @@ final class TutorialPresentationFlowTest {
         assertTrue(TutorialPresentationFlow.mayAcknowledgeStory(
             TutorialPresentationFlow.STORY, startedAt, startedAt + duration));
         assertFalse(TutorialPresentationFlow.mayAcknowledgeStory(
-            TutorialPresentationFlow.KEY_PROMPT, startedAt, startedAt + duration));
+            TutorialPresentationFlow.ENTRY_PROMPT, startedAt, startedAt + duration));
     }
 
     @Test
@@ -57,8 +64,9 @@ final class TutorialPresentationFlowTest {
 
     @Test
     void invalidPersistedStagesFailInsteadOfSilentlySkippingTheTutorial() {
-        assertThrows(IllegalArgumentException.class,
-            () -> TutorialPresentationFlow.persistedStage(false, true, 7));
+        var data = new CompoundTag();
+        TutorialManager.setStage(data, 7);
+        assertThrows(IllegalArgumentException.class, () -> TutorialManager.stage(data));
         assertThrows(IllegalArgumentException.class,
             () -> TutorialPresentationFlow.sceneAt(-1));
     }

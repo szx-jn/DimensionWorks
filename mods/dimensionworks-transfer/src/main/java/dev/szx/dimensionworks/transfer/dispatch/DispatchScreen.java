@@ -25,7 +25,6 @@ public final class DispatchScreen extends Screen {
         dim("abyssal_chasm"), dim("forlorn_hollows"), dim("candy_cavity"));
     private final BlockPos terminal;
     private final List<ResourceLocation> dimensions;
-    private static volatile boolean tutorialLocked;
     private boolean closingForCinematic;
     private String category;
     private List<Card> cards = List.of();
@@ -49,9 +48,6 @@ public final class DispatchScreen extends Screen {
         Minecraft.getInstance().setScreen(new DispatchScreen(terminal, dimensions));
     }
 
-    public static void tutorial(boolean locked) {
-        tutorialLocked = locked;
-    }
 
     @Override
     protected void init() {
@@ -444,17 +440,6 @@ public final class DispatchScreen extends Screen {
             text = text.substring(0, text.length() - 1);
         }
         return Component.literal(text + "…");
-    }
-
-    @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        super.render(graphics, mouseX, mouseY, partialTick);
-        if (tutorialLocked) {
-            graphics.fill(0, 0, width, height, 0xAA000000);
-            graphics.drawCenteredString(font,
-                Component.translatable("message.dimensionworks_transfer.tutorial_title"),
-                width / 2, height / 2, 0xFFFFFFFF);
-        }
     }
 
     @Override

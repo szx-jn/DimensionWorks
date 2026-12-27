@@ -8,7 +8,7 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.neoforged.neoforge.event.entity.EntityTravelToDimensionEvent;
 import dev.szx.dimensionworks.transfer.dispatch.TwilightDestination;
-import dev.szx.dimensionworks.transfer.handler.TransferEvents;
+import dev.szx.dimensionworks.transfer.dispatch.DispatchEventHandler;
 import dev.szx.dimensionworks.transfer.access.TransferAccess;
 @GameTestHolder(WDTransfer.MOD_ID)
 @PrefixGameTestTemplate(false)
@@ -17,11 +17,13 @@ public class TwilightAccessGameTests {
     public static void unlockedTravelAllowedButTraditionalPortalStillBlocked(GameTestHelper h) {
         var player = new ServerPlayer(h.getLevel().getServer(), h.getLevel(), new GameProfile(UUID.randomUUID(), "AccessTest"), net.minecraft.server.level.ClientInformation.createDefault());
         var locked = new EntityTravelToDimensionEvent(player, TwilightDestination.KEY);
-        TransferEvents.blockOldTwilightPortal(locked);
+        DispatchEventHandler.blockOldTwilightPortal(locked);
         h.assertTrue(locked.isCanceled(), "Locked player must be rejected");
-        player.addTag(TransferAccess.UNLOCK_TAG);
+        var milestone = new net.minecraft.nbt.CompoundTag();
+        milestone.putBoolean(TransferAccess.STAGE_TWO, true);
+        player.getPersistentData().put(net.minecraft.world.entity.player.Player.PERSISTED_NBT_TAG, milestone);
         var unlocked = new EntityTravelToDimensionEvent(player, TwilightDestination.KEY);
-        TransferEvents.blockOldTwilightPortal(unlocked);
+        DispatchEventHandler.blockOldTwilightPortal(unlocked);
         h.assertTrue(!unlocked.isCanceled(), "Unlocked command travel must pass");
         try {
             var destination = TwilightDestination.getOrLoad(h.getLevel().getServer());

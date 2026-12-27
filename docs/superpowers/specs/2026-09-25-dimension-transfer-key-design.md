@@ -1,3 +1,5 @@
+> 历史方案，已废止。当前使用[齿轮之心第二次重构与按键引导](../../gameplay/parcel-dimension-dispatch.md)。
+
 # 中转维度钥匙设计
 
 ## 目标

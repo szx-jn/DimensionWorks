@@ -19,7 +19,6 @@ public class TerritorySavedData extends SavedData {
     private int nextSpiralIndex;
     private final Map<UUID, Territory> territories = new HashMap<>();
     private final Set<UUID> completed = new HashSet<>();
-    private final Set<UUID> alexCavesUnlocked = new HashSet<>();
 
     public static TerritorySavedData get(ServerLevel level) {
         return level.getDataStorage()
@@ -43,9 +42,7 @@ public class TerritorySavedData extends SavedData {
             for (String key : new String[]{"SpiralIndex", "GridX", "GridZ"}) {
                 if (!entry.contains(key, Tag.TAG_INT)) throw new IllegalArgumentException("Invalid saved territory coordinate: " + key);
             }
-            for (String key : new String[]{"Completed", "AlexCavesUnlocked"}) {
-                if (entry.contains(key) && !entry.contains(key, Tag.TAG_BYTE)) throw new IllegalArgumentException("Invalid saved territory flag: " + key);
-            }
+            if (!entry.contains("Completed", Tag.TAG_BYTE)) throw new IllegalArgumentException("Invalid saved territory completion flag");
             Territory territory = new Territory(entry.getInt("SpiralIndex"), entry.getInt("GridX"), entry.getInt("GridZ"));
             int index = territory.spiralIndex();
             if (index < 0 || index >= data.nextSpiralIndex || !allocated.add(index)) throw new IllegalArgumentException("Invalid or duplicate saved territory allocation");
@@ -53,7 +50,6 @@ public class TerritorySavedData extends SavedData {
             if (expected[0] != territory.gridX() || expected[1] != territory.gridZ()) throw new IllegalArgumentException("Saved territory grid differs from its allocation");
             if (data.territories.putIfAbsent(id, territory) != null) throw new IllegalArgumentException("Duplicate saved territory owner: " + id);
             if (entry.getBoolean("Completed")) data.completed.add(id);
-            if (entry.getBoolean("AlexCavesUnlocked")) data.alexCavesUnlocked.add(id);
         }
         return data;
     }
@@ -70,7 +66,6 @@ public class TerritorySavedData extends SavedData {
             entry.putInt("GridX", territory.gridX());
             entry.putInt("GridZ", territory.gridZ());
             entry.putBoolean("Completed", completed.contains(id));
-            entry.putBoolean("AlexCavesUnlocked", alexCavesUnlocked.contains(id));
             list.add(entry);
         });
         tag.put("Territories", list);
@@ -111,14 +106,6 @@ public class TerritorySavedData extends SavedData {
         if (completed.add(player)) {
             setDirty();
         }
-    }
-
-    public boolean alexCavesUnlocked(UUID player) {
-        return alexCavesUnlocked.contains(player);
-    }
-
-    public void unlockAlexCaves(UUID player) {
-        if (alexCavesUnlocked.add(player)) setDirty();
     }
 
 }

@@ -4,9 +4,9 @@ license="MIT"
 [[mods]]
 modId="dimensionworks_rpm_limit"
 version="0.4.22"
-displayName="DimensionWorks RPM Limit"
+displayName="维度工坊：转速管理"
 authors="szx-jn"
-description='''Per-player Create rotational speed limits for DimensionWorks.'''
+description='''按玩家管理机械转速、工业额度和齿轮之心重构。'''
 [[dependencies.dimensionworks_rpm_limit]]
 modId="neoforge"
 type="required"

@@ -4,9 +4,9 @@ license="MIT"
 [[mods]]
 modId="dimensionworks_spectator_toggle"
 version="0.1.1"
-displayName="DimensionWorks Spectator Toggle"
+displayName="维度工坊：旁观切换"
 authors="szx-jn"
-description='''Press F4 to enter spectator mode and press it again to return to the saved position and game mode.'''
+description='''按 F4 进入旁观模式，再次按下回到原位置和游戏模式。'''
 [[dependencies.dimensionworks_spectator_toggle]]
 modId="neoforge"
 type="required"

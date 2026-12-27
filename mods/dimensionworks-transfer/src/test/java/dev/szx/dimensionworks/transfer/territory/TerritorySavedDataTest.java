@@ -13,7 +13,6 @@ class TerritorySavedDataTest {
         for (int i = 0; i < 5; i++) {
             var id = new UUID(0, i + 1); data.getOrAssign(id);
             if (i == 1) data.markComplete(id);
-            if (i == 2) data.unlockAlexCaves(id);
         }
         return data.save(new CompoundTag(), RegistryAccess.EMPTY);
     }
@@ -22,7 +21,7 @@ class TerritorySavedDataTest {
         for (int i = 0; i < 5; i++) {
             var id = new UUID(0, i + 1); var grid = SpiralAllocator.indexToGrid(i);
             assertEquals(new Territory(i, grid[0], grid[1]), loaded.get(id));
-            assertEquals(i == 1, loaded.isComplete(id)); assertEquals(i == 2, loaded.alexCavesUnlocked(id));
+            assertEquals(i == 1, loaded.isComplete(id));
         }
         assertEquals(5, loaded.getOrAssign(new UUID(0, 6)).spiralIndex());
     }

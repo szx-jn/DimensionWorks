@@ -4,9 +4,9 @@ license="MIT"
 [[mods]]
 modId="dimensionworks_drop_lifetime"
 version="0.1.2"
-displayName="DimensionWorks Drop Lifetime"
+displayName="维度工坊：掉落物存留"
 authors="szx-jn"
-description='''Sets ground item lifetime according to the item's vanilla rarity.'''
+description='''根据物品稀有度设置掉落物存留时间。'''
 [[dependencies.dimensionworks_drop_lifetime]]
 modId="neoforge"
 type="required"

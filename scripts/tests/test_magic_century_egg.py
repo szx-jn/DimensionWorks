@@ -26,7 +26,7 @@ class MagicCenturyEggContractTest(unittest.TestCase):
         self.assertEqual(json.loads((translations / "zh_cn.json").read_text(encoding="utf-8"))[
             "rarity.dimensionworks_transfer.transcendent"], "超越级")
         self.assertEqual(json.loads((translations / "en_us.json").read_text(encoding="utf-8"))[
-            "rarity.dimensionworks_transfer.transcendent"], "Transcendent")
+            "rarity.dimensionworks_transfer.transcendent"], "超越级")
 
     def test_sequenced_assembly_is_split_into_short_loops(self) -> None:
         recipes = [
@@ -157,27 +157,17 @@ class MagicCenturyEggContractTest(unittest.TestCase):
         self.assertIn("Animation.INJECTION", screen)
 
     def test_gui_and_item_tooltips_match_thirty_minute_duration(self) -> None:
-        expected = {
-            "zh_cn": {
-                "gui": {"subtitle": "30 分钟", "confirm": "30 分钟", "duration": "30 分钟"},
-                "item": {"1": "30 分钟", "2": "30 分钟"},
-            },
-            "en_us": {
-                "gui": {"subtitle": "30 minutes", "confirm": "30 min", "duration": "30 minutes"},
-                "item": {"1": "30 minutes", "2": "30-minute"},
-            },
-        }
-        for locale, labels in expected.items():
+        for locale in ("zh_cn", "en_us"):
             gui = json.loads((
                 ROOT / "mods/dimensionworks-magic-egg/src/main/resources/assets"
                 / "dimensionworks_magic_egg/lang" / f"{locale}.json"
             ).read_text(encoding="utf-8"))
             item = json.loads((ROOT / "kubejs/assets/kubejs/lang" / f"{locale}.json")
                               .read_text(encoding="utf-8"))
-            for suffix, duration in labels["gui"].items():
-                self.assertIn(duration, gui[f"gui.dimensionworks_magic_egg.{suffix}"], locale)
-            for suffix, duration in labels["item"].items():
-                self.assertIn(duration, item[f"item.kubejs.magic_century_egg.tooltip.{suffix}"], locale)
+            for suffix in ("subtitle", "confirm", "duration"):
+                self.assertIn("30 分钟", gui[f"gui.dimensionworks_magic_egg.{suffix}"], locale)
+            for suffix in ("1", "2"):
+                self.assertIn("30 分钟", item[f"item.kubejs.magic_century_egg.tooltip.{suffix}"], locale)
 
     def test_eating_again_triggers_death_immediately(self) -> None:
         startup = (ROOT / "kubejs" / "startup_scripts" / "magic_century_egg.js").read_text(encoding="utf-8")

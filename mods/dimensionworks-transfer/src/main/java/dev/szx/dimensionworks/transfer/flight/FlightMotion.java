@@ -2,6 +2,11 @@ package dev.szx.dimensionworks.transfer.flight;
 
 /** Shared timing for the networked cabin and the client-only camera flight. */
 public final class FlightMotion {
+    public static int departureTicks(double sourceY) {
+        return (int) Math.ceil((ascentDurationMillis(sourceY) + topSequenceDurationMillis()
+            + PRELOAD_PAGE_VISIBLE_MILLIS) / 50.0);
+    }
+
     public static final int DOCK = 14;
     public static final int EJECT = 10;
     public static final int CHARGE = 20;

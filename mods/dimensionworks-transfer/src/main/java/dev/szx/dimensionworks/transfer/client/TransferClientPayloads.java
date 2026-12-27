@@ -15,12 +15,17 @@ public final class TransferClientPayloads {
         TransitSequence.selecting();
         DispatchScreen.open(packet.pos(), packet.dimensions());
     }
-    public static void tutorial(TransferNetwork.TutorialState packet) {
-        DispatchScreen.tutorial(packet.locked());
-        TutorialOverlay.setLocked(packet.locked());
-    }
     public static void tutorialPresentation(TransferNetwork.TutorialPresentationState packet) {
         TutorialOverlay.setPresentation(packet.stage());
+    }
+    public static void storm(TransferNetwork.StormState packet) {
+        StormSky.update(packet.center(), packet.start(), packet.end());
+    }
+    public static void station(TransferNetwork.StationSignal packet) {
+        StationOpening.signal(packet.belt(), packet.beat());
+    }
+    public static void flash(TransferNetwork.CloudFlash packet) {
+        StormSky.flash(packet.pos());
     }
     public static void chainRide(TransferNetwork.ChainRide packet) {
         ChainConveyorRidingHandler.embark(packet.pos(), packet.position(), packet.connection());

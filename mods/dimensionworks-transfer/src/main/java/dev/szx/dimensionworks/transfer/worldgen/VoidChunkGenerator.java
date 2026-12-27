@@ -97,6 +97,6 @@ public class VoidChunkGenerator extends ChunkGenerator {
 
     @Override
     public void addDebugScreenInfo(List<String> lines, RandomState random, BlockPos pos) {
-        lines.add("DimensionWorks transfer void");
+        lines.add("维度工序：中转虚空");
     }
 }

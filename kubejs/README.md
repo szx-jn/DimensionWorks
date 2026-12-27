@@ -63,7 +63,7 @@
 右键已装备的齿轮之心必须按 1 到 7 的顺序使用重构芯片；每次重构同时线性提升 RPM 与攻击力，并增加最大生命值（前六次每次 +1.5 颗心，最后一次 +1 颗心）。
 `kubejs:end_phase_lattice` 由末地石、AE2 末影粉和高压结晶加热混合，用于第七芯片；`server_scripts/prismatic_depths_key.js` 将棱彩深渊钥匙改为六洞穴钥匙、高压结晶与岩浆膏的 Create 机械合成。配方、维度职责、任务依赖和最终占位终点说明见[齿轮之心重构主线](../docs/gameplay/gear-heart-mainline.md)。任务只要求合成 Prismatic 钥匙并实际进入该维度；自定义 `the end` 与其 Boss 尚未实现。
 
-`data/curios/` 新增专属 `gear_heart` 槽，只接受齿轮之心；装备后由 RPM Limit 模组拦截
+`data/curios/` 新增专属 `gear_heart` 槽，只接受齿轮之心。首次进入零号中继站后，失控传送带上的包裹砸中玩家时才融合，登录不发放。装备后由 RPM Limit 模组拦截
 手动取下并设为死亡保留。齿轮之心不可摘除，初始提供交互距离 +3 格、急迫 II、夜视 I；每次重构使交互距离再增加 1 格（满级 +10），急迫在第 2、4、7 次重构分别提升至 III、IV、V，夜视始终为 I。攻击力与最大生命值按七阶段重构成长。
 
 初始上限为 32 RPM，七次修复依次使用固定档位 512、1,024、2,048、4,096、5,120、8,192、10,240 RPM。第三项立即移除矿物处理次数额度，第四项立即移除 AE2 自动合成并发额度；其他未修复项继续独立生效。物品说明显示当前连续修复阶段及其转速上限，当前玩家上限由 RPM Limit 按连续修复进度计算。
@@ -90,7 +90,7 @@ Create 的 Mixer、Press、Crushing Wheels、Saw、Deployer、Spout、Fan 等加
 
 ## 基础矿物与常规金属三路线
 
-本包将原版粗铜（`minecraft:raw_copper`）显示为“氧化铜”，粗铜块显示为“氧化铜块”；英文分别为 Copper Oxide 和 Block of Copper Oxide。语言覆盖位于 `assets/minecraft/lang/`，仅调整显示名称，物品 ID、纹理、标签、默认熔炉和高炉烧制均保留。不新增其他现实铜化合物。铜、黄铜、青铜及相关加工/用途配方盘点见 [铜配方清单](../docs/design/copper-recipe-inventory.md)。
+本包将原版粗铜（`minecraft:raw_copper`）显示为“氧化铜”，粗铜块显示为“氧化铜块”；默认语言回退也使用中文。语言覆盖位于 `assets/minecraft/lang/`，仅调整显示名称，物品 ID、纹理、标签、默认熔炉和高炉烧制均保留。不新增其他现实铜化合物。铜、黄铜、青铜及相关加工/用途配方盘点见 [铜配方清单](../docs/design/copper-recipe-inventory.md)。
 
 server_scripts/basic_mineral_propagation.js 为基础矿物目标配置 Create 固体压制与 Mekanism 合成路线。压制线要求对应目标的有限样本作为输入。
 
@@ -140,7 +140,7 @@ server_scripts/basic_mineral_propagation.js 为基础矿物目标配置 Create �
 ## 高中化学核心气体
 
 - `startup_scripts/chemistry_gases.js` 以 Create: Crafted Beginning 的 `createcraftedbeginning:gas` 注册表作为整合包化学气体定义来源。当前注册 14 种：二氧化碳、一氧化碳、氮气、氨气、一氧化氮、二氧化氮、一氧化二氮、硫化氢、甲烷、乙炔、臭氧、硝酸、氢气和氧气。
-- 同一脚本还将原有 12 个 `dimensionworks:` Mekanism Chemical ID 保留为旧存档 ChemicalStack 读取兼容项；活动配方统一改用 CCB 气体。Mekanism 自带气体（例如核废料）仍归 Mekanism 管理，不复制到 CCB。
+- 自定义化学气体只在 CCB 注册；Mekanism 自带气体（例如核废料）仍归 Mekanism 管理，不复制到 CCB。
 - `server_scripts/chemistry_gas_recipes.js` 使用 CCB `reactor_kettle` 配方，以 `GasStack` 合成气体；原有化学配方 ID、物品/流体原料、气体比例和产物数量保持不变，木炭制 CO/CO2 的原数值分别为 125/250。水电解制氢/氧是新增上游配方。
 - 铜还原与辉绿岩提纯也使用 CCB 气体：还原保持 250 CO → 250 CO2；辉绿岩提纯调整为 8,000 GU 氧气、最低 200,000 Pa（2 atm）→ 2 氧化铜。旧的工作盆 Mekanism 气体桥接仍供原生 Mekanism 化学品流程使用。
 - CCB 气体数值单位为 GU；迁移时保留原数值，但 GU 不等同于 Mekanism 的 mB ChemicalStack。获取方式是整合包工业生产线的简化模型，并非逐原子复刻实验室制备。新增气体的 CCB 翻译与颜色分开管理；颜色仅用于区分，不表示真实颜色或物态。
@@ -150,7 +150,7 @@ server_scripts/basic_mineral_propagation.js 为基础矿物目标配置 Create �
 
 ## Create 工作盆 Mekanism 气体输入与输出
 
-- 该 Mekanism ChemicalStack 桥接仍服务于 Mekanism 原生气体专用流程（如皮蛋配方中的 `mekanism:spent_nuclear_waste`）及旧存档兼容；维度工坊新增化学链和铜反应使用 CCB 气体，不再依赖此工作盆缓冲。
+- 该 Mekanism ChemicalStack 桥接服务于 Mekanism 原生气体专用流程（如皮蛋配方中的 `mekanism:spent_nuclear_waste`）；维度工坊新增化学链和铜反应使用 CCB 气体，不再依赖此工作盆缓冲。
 - 工作盆拥有独立的进气、出气缓冲，各 10,000 mB、每个缓冲只存一种气体。管道灌入进气缓冲、抽取出气缓冲。
 - Create 配方以内部物品 `dimensionworks_mek_stress:gas_output` 的 NBT `Gas`（注册 ID）和 `Amount`（mB）指定气体产出，可与普通物品同时产出，标记不会掉落。可选的 `InputGas` 与 `InputAmount` 指定进气消耗；`InputOnly: true` 表示只消耗进气、不占用出气缓冲。气体不足、气体类型不匹配或产物无空间时不能加工。可选 `ExcludeSuperheated: true` 限制配方不能在超级加热时执行，匹配与实际执行都检查。
 - 工作盆无盖或开盖时，每 20 游戏刻合计流失 200 mB，按进气、出气缓冲存量比例分摊；总量不足时清空。只有盆正上方关闭的柴油动力工作盆盖（`createdieselgenerators:basin_lid`）能阻止流失；屋顶、普通方块和搅拌器不视作密封盖。所有盆内 Mekanism 气体均遵循此规则，与气体种类无关，液体不受影响。

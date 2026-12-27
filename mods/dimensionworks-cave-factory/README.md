@@ -9,7 +9,7 @@
 - 六维特征流体分别对应极性、原生、衰变、渊海、暗相和糖晶路线。
 - 每批维度加工通过 Create 加热搅拌配方产出 `250 mB` 特征流体及对应物品副产物；消耗 `1000 mB` 特征流体的基质配方产出一枚稳定基质。
 - `fluid_ampoule` 单件容量为 `250 mB`，最大堆叠 16。离开来源维度后按配置计时，过期返还空瓶与来源残渣。
-- `IFluidAmpoule` / `AmpouleExpiry` 是安瓿状态观察、过期结算、堆叠判定与频道入库准备的公开 API。外部模组不得读取安瓿实现类或 `minecraft:custom_data` 内部键。
+- 安瓿仅用 `AMPOULE_FLUID` 数据组件存储流体及其组件，装卸使用 NeoForge 物品流体能力。`IFluidAmpoule` / `AmpouleExpiry` 是状态观察、过期结算、堆叠判定与频道入库准备的公开 API。外部模组不得读取安瓿实现类或 `minecraft:custom_data` 内部键。
 - Create 搅拌机、压力机、动力锯、磨石和粉碎轮控制器可安装 `phase_converter`。对显式映射的成功配方，每五次额外产出一份主物品结果。
 - `dimensionworks:molten_*` 熔融金属流体连续露天暴露 30 秒后结晶；源流体保持源状态，流动状态保留流量。转换只检查已登记且已加载的位置，不强制加载区块或扫描全世界。
 - `dimensionworks_cave_factory:main` 是全整合包自有物品的统一创造页，使用独立绘制的「维度工坊徽记」图标。

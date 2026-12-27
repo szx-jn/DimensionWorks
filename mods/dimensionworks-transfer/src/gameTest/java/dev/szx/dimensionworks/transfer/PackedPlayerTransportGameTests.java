@@ -6,7 +6,7 @@ import com.simibubi.create.content.kinetics.chainConveyor.ServerChainConveyorHan
 import com.simibubi.create.content.logistics.packager.PackagerBlock;
 import com.simibubi.create.content.logistics.packager.PackagerBlockEntity;
 import dev.szx.dimensionworks.transfer.compat.*;
-import dev.szx.dimensionworks.transfer.handler.TransferEvents;
+import dev.szx.dimensionworks.transfer.handler.ParcelInteractionHandler;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -111,10 +111,10 @@ public class PackedPlayerTransportGameTests {
         try {
             pack(p);
             var fall=new LivingIncomingDamageEvent(p,new net.neoforged.neoforge.common.damagesource.DamageContainer(p.damageSources().fall(),10));
-            TransferEvents.parcelDamage(fall);
+            ParcelInteractionHandler.parcelDamage(fall);
             h.assertTrue(fall.isCanceled() && PlayerParcel.isPacked(p), "Package fall must not harm or unpack");
             var hit=new LivingIncomingDamageEvent(p,new net.neoforged.neoforge.common.damagesource.DamageContainer(p.damageSources().generic(),10));
-            TransferEvents.parcelDamage(hit);
+            ParcelInteractionHandler.parcelDamage(hit);
             h.assertTrue(hit.isCanceled() && !PlayerParcel.isPacked(p), "Ordinary damage must pop package using CMP unpack");
             h.assertTrue(p.isAlive(), "Popping the package must not remove the player");
             h.succeed();

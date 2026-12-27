@@ -42,7 +42,7 @@ public final class DispatchEventHandler {
         if (event.getEntity() instanceof ServerPlayer player
             && event.getDimension().location().toString().equals("twilightforest:twilight_forest")
             && !DispatchController.authorized(player)
-            && !TransferAccess.hasUnlockTag(player)) {
+            && !TransferAccess.unlocked(player.getPersistentData())) {
             event.setCanceled(true);
         }
     }

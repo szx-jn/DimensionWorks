@@ -49,11 +49,11 @@ class ServerDeltaTest(unittest.TestCase):
             base = root / "base.zip"
             new = root / "new.zip"
             output = root / "delta.zip"
-            write_zip(base, {"mods/old.jar": b"old", "config/same.cfg": b"same"}, "0.0.1")
+            write_zip(base, {"mods/old.jar": b"old", "config/same.cfg": b"same"}, "0.4.1")
             new_manifest = write_zip(
                 new,
                 {"mods/new.jar": b"new", "config/same.cfg": b"same", "config/changed.cfg": b"changed"},
-                "0.0.2",
+                "0.4.2",
             )
             build_server_delta.build_server_delta(base, new, output, new_manifest)
             with zipfile.ZipFile(output) as archive:
@@ -75,8 +75,8 @@ class ServerDeltaTest(unittest.TestCase):
                 "kubejs/server_scripts/main.js": b"server script",
                 "mods/unchanged.jar": b"mod",
             }
-            write_zip(base, files, "0.0.1")
-            manifest = write_zip(new, files, "0.0.2")
+            write_zip(base, files, "0.4.1")
+            manifest = write_zip(new, files, "0.4.2")
 
             build_server_delta.build_server_delta(base, new, output, manifest)
 
@@ -103,8 +103,8 @@ class ServerDeltaTest(unittest.TestCase):
             base = root / "base.zip"
             new = root / "new.zip"
             output = root / "delta.zip"
-            write_zip(base, {"mods/a.jar": b"a"}, "0.0.1")
-            manifest = write_zip(new, {"mods/a.jar": b"b"}, "0.0.2")
+            write_zip(base, {"mods/a.jar": b"a"}, "0.4.1")
+            manifest = write_zip(new, {"mods/a.jar": b"b"}, "0.4.2")
             build_server_delta.build_server_delta(base, new, output, manifest)
             with zipfile.ZipFile(new) as archive:
                 self.assertNotIn(pack_manifest.MANIFEST_NAME, archive.namelist())
@@ -133,9 +133,9 @@ class ServerDeltaTest(unittest.TestCase):
             )
             manifest = pack_manifest.UpdateManifest(
                 kind="client",
-                version="0.0.2",
-                release="v0.0.2",
-                base="v0.0.1",
+                version="0.4.2",
+                release="v0.4.2",
+                base="v0.4.1",
                 entries=entries,
             )
             for path, data in (

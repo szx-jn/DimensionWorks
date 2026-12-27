@@ -1,8 +1,6 @@
 {
   "item.kubejs.incomplete_energy_plate": "未完成的能量板",
   "item.kubejs.incomplete_energy_plate.tooltip": "继续完成注液、材料装配与压制定型工序。",
-  "item.kubejs.dimension_key": "维度钥匙",
-  "item.kubejs.dimension_key.tooltip": "右键进入物流维度，成功抵达后归还原主手物品。",
   "item.kubejs.gear_heart": "奇怪的心",
   "item.kubejs.gear_heart.tooltip": "一件因诅咒而破损的至高造物。按顺序使用七种重构芯片，逐步解除工业瓶颈并强化齿轮之心。",
   "item.kubejs.gear_heart_enchanted": "全链齿轮之心",
@@ -49,9 +47,6 @@
   "message.kubejs.gear_heart.repair.success": "重构芯片生效，齿轮之心完成一次重构并解除一项工业瓶颈。",
   "message.kubejs.gear_heart.repair.already_repaired": "该阶段已经完成或顺序不正确，重构芯片未被消耗。",
   "message.kubejs.gear_heart.repair.no_target": "未找到已装备的齿轮之心，重构芯片未被消耗。",
-  "message.kubejs.dimension_key.unlocked": "维度钥匙已经生效，中转维度现已永久解锁。",
-  "message.kubejs.dimension_key.already_unlocked": "中转维度已经永久解锁。",
-  "message.kubejs.dimension_key.failed": "维度钥匙未能生效，请重试。",
   "item.kubejs.century_egg_mixture": "废核浸渗蛋",
   "item.kubejs.century_egg_smelted": "熔炼皮蛋胚",
   "item.kubejs.century_egg_washed": "洗涤皮蛋胚",

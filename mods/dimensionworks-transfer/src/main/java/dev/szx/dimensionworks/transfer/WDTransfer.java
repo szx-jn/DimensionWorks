@@ -5,7 +5,6 @@ import dev.szx.dimensionworks.transfer.api.ITransferNetworkRouter;
 import dev.szx.dimensionworks.transfer.api.TransferServices;
 import dev.szx.dimensionworks.transfer.dispatch.DispatchBlocks;
 import dev.szx.dimensionworks.transfer.dispatch.DispatchController;
-import dev.szx.dimensionworks.transfer.handler.TransferController;
 import dev.szx.dimensionworks.transfer.network.TransferNetwork;
 import dev.szx.dimensionworks.transfer.tutorial.TutorialManager;
 import dev.szx.dimensionworks.transfer.worldgen.ModChunkGenerators;
@@ -30,10 +29,13 @@ public final class WDTransfer {
             (level, terminal) -> DispatchController.ensure(level, terminal),
             new ITransferNetworkRouter() {
                 @Override
+                public void onStationReady(ServerPlayer player) {
+                    dev.szx.dimensionworks.transfer.worldgen.StationEvents.runaway(player);
+                }
+
+                @Override
                 public void onToggleRequested(ServerPlayer player) {
-                    if (!TutorialManager.locked(player)) {
-                        TransferController.useFromKey(player);
-                    }
+                    TutorialManager.requestTransfer(player);
                 }
 
                 @Override
@@ -58,10 +60,10 @@ public final class WDTransfer {
         modEventBus.addListener(dev.szx.dimensionworks.transfer.elastic.ElasticNetwork::register);
         modEventBus.addListener(dev.szx.dimensionworks.transfer.delivery.ParcelDeliveryNetwork::register);
         dev.szx.dimensionworks.transfer.elastic.PackagerItems.ITEMS.register(modEventBus);
-        dev.szx.dimensionworks.transfer.dispatch.DispatchItems.ITEMS.register(modEventBus);
         DispatchBlocks.BLOCKS.register(modEventBus);
         dev.szx.dimensionworks.transfer.flight.TransitPortalEntityTypes.ENTITY_TYPES.register(modEventBus);
         ModChunkGenerators.CHUNK_GENERATORS.register(modEventBus);
+        ModChunkGenerators.FEATURES.register(modEventBus);
         LOGGER.info("DimensionWorks Transfer loaded");
     }
 }

@@ -5,6 +5,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.szx.dimensionworks.transfer.client.ParcelThrowClient;
 import dev.szx.dimensionworks.transfer.client.ParcelThrowRig;
+import dev.szx.dimensionworks.transfer.client.StationOpening;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
@@ -21,7 +22,7 @@ abstract class ParcelThrowPlayerRendererMixin {
     private void dimensionworks$restoreThrowPose(AbstractClientPlayer player, float yaw, float partialTick,
                                                 PoseStack stack, MultiBufferSource buffers, int light,
                                                 Operation<Void> original) {
-        if (ParcelThrowClient.isThrowing(player)) {
+        if (ParcelThrowClient.isThrowing(player) || StationOpening.actor(player)) {
             ParcelThrowRig.withRestoredPose(((PlayerRenderer) (Object) this).getModel(),
                 () -> original.call(player, yaw, partialTick, stack, buffers, light));
         } else {
@@ -33,7 +34,10 @@ abstract class ParcelThrowPlayerRendererMixin {
         at = @At("HEAD"), cancellable = true)
     private void dimensionworks$orientThrower(AbstractClientPlayer player, PoseStack stack, float age, float yaw,
                                              float partialTick, float scale, CallbackInfo ci) {
-        if (ParcelThrowClient.orientThrower(player, stack)) ci.cancel();
+        if (StationOpening.actor(player)) {
+            StationOpening.orient(stack);
+            ci.cancel();
+        } else if (ParcelThrowClient.orientThrower(player, stack)) ci.cancel();
     }
 
     @Inject(method = "getRenderOffset(Lnet/minecraft/client/player/AbstractClientPlayer;F)Lnet/minecraft/world/phys/Vec3;",

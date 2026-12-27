@@ -4,10 +4,16 @@ license="MIT"
 [[mods]]
 modId="dimensionworks_transfer"
 version="0.3.22"
-displayName="DimensionWorks Transfer"
+displayName="维度工坊：中转与发运"
 authors="szx-jn"
 enumExtensions="META-INF/enumextensions.json"
-description='''Per-player isolated transfer dimension (dw:transfer) for DimensionWorks.'''
+description='''零号中继站、裂隙风暴、个人中转领地与跨维度包裹发运。'''
+[[dependencies.dimensionworks_transfer]]
+modId="dimensionworks_rpm_limit"
+type="required"
+versionRange="[0.4.22,)"
+ordering="AFTER"
+side="BOTH"
 [[dependencies.dimensionworks_transfer]]
 modId="neoforge"
 type="required"
@@ -31,12 +37,6 @@ side="BOTH"
 modId="create"
 type="required"
 versionRange="[6.0.10,6.1)"
-ordering="AFTER"
-side="BOTH"
-[[dependencies.dimensionworks_transfer]]
-modId="curios"
-type="required"
-versionRange="[9,)"
 ordering="AFTER"
 side="BOTH"
 [[dependencies.dimensionworks_transfer]]

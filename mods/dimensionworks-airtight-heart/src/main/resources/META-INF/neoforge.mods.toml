@@ -4,9 +4,9 @@ license="MIT"
 [[mods]]
 modId="dimensionworks_airtight_heart"
 version="0.1.0"
-displayName="DimensionWorks Airtight Gear Heart"
+displayName="维度工坊：气密齿轮之心"
 authors="szx-jn"
-description='''Connects Gear Heart reconstruction to Create: Crafted Beginning airtight armor upgrades and natural-air supply.'''
+description='''将齿轮之心的重构进度接入气密护甲升级和自然空气供应。'''
 [[dependencies.dimensionworks_airtight_heart]]
 modId="neoforge"
 type="required"

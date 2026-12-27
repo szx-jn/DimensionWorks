@@ -5,9 +5,9 @@ license="MIT"
 [[mods]]
 modId="dimensionworks_maid_ae_crank"
 version="0.1.0"
-displayName="DimensionWorks Maid AE2 Crank"
+displayName="维度工坊：女仆曲柄"
 authors="szx-jn"
-description='''Adds a Touhou Little Maid work task that safely operates Applied Energistics 2 wooden cranks.'''
+description='''让女仆操作应用能源的木制曲柄。'''
 
 [[dependencies.dimensionworks_maid_ae_crank]]
 modId="neoforge"

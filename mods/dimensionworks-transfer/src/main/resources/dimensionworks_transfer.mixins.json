@@ -4,6 +4,7 @@
   "package": "dev.szx.dimensionworks.transfer.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "StormPrecipitationMixin",
     "PackageThrowMixin",
     "ElasticPlayerPackingMixin",
     "ElasticToolInteractionMixin",
@@ -27,6 +28,10 @@
     "TFTeleporterAccess"
   ],
   "client": [
+    "CinematicToastMixin",
+    "StormCloudMixin",
+    "StormRainMixin",
+    "StormSkyMixin",
     "ElasticParcelRenderMixin",
     "TranscendentItemBorderMixin",
     "PackedPlayerPushMixin",

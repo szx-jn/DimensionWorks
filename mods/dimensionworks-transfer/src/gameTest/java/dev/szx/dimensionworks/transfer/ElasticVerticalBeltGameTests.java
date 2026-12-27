@@ -215,10 +215,11 @@ public final class ElasticVerticalBeltGameTests {
             h.assertTrue(ElasticVerticalBelt.findContact(p) == null, "A mounted player must not be captured");
             p.stopRiding();
             touch(h, p, segment, Direction.SOUTH, segment.getY() + .2);
-            var tutorial = new net.minecraft.nbt.CompoundTag();
-            dev.szx.dimensionworks.transfer.tutorial.TutorialSavedData.get(p).put(p.getUUID(), tutorial);
+            dev.szx.dimensionworks.transfer.tutorial.TutorialManager.setStage(p.getPersistentData(),
+                dev.szx.dimensionworks.transfer.tutorial.TutorialPresentationFlow.STORY);
             h.assertTrue(ElasticVerticalBelt.findContact(p) == null, "The tutorial movement lock must take priority");
-            tutorial.putBoolean("Done", true);
+            dev.szx.dimensionworks.transfer.tutorial.TutorialManager.setStage(p.getPersistentData(),
+                dev.szx.dimensionworks.transfer.tutorial.TutorialPresentationFlow.ENTRY_PROMPT);
             for (BeltSlope slope : new BeltSlope[]{BeltSlope.HORIZONTAL, BeltSlope.UPWARD, BeltSlope.DOWNWARD, BeltSlope.SIDEWAYS}) {
                 h.getLevel().setBlockAndUpdate(segment, h.getLevel().getBlockState(segment).setValue(BeltBlock.SLOPE, slope));
                 h.assertTrue(ElasticVerticalBelt.findContact(p) == null, "Only VERTICAL may enter the new movement path: " + slope);

@@ -1,15 +1,15 @@
 {
-  "advancement.dimensionworks_rpm_limit.gear_heart_equipped.title": "A Pulse in the Inventory",
-  "advancement.dimensionworks_rpm_limit.gear_heart_equipped.description": "The damaged Gear Heart has synchronized with its bearer.",
-  "create.gui.stressometer.overspeed_batch": "Overspeed batch x%s",
-  "create.gui.stressometer.network_rpm_limit": "Network RPM limit: %s RPM",
-  "block.dimensionworks_rpm_limit.advanced_speed_controller": "Advanced Rotation Speed Controller",
-  "gui.dimensionworks_rpm_limit.target_speed": "Target output speed",
-  "gui.dimensionworks_rpm_limit.range": "Range: -%s to %s RPM",
-  "gui.dimensionworks_rpm_limit.save_on_close": "Enter / Esc to apply · Negative reverses",
-  "gui.dimensionworks_rpm_limit.invalid": "Invalid input; previous setting will be kept",
-  "gui.dimensionworks_rpm_limit.effective_limit": "Owner effective limit: %s RPM",
-  "gui.dimensionworks_rpm_limit.external_limit": "Other external caps still limit output",
-  "commands.dimensionworks_rpm_limit.limit": "Set %s base RPM limit to %s; effective limit: %s RPM.",
-  "commands.dimensionworks_rpm_limit.external_limit": " Other external caps still apply."
+  "advancement.dimensionworks_rpm_limit.gear_heart_equipped.title": "随身的脉搏",
+  "advancement.dimensionworks_rpm_limit.gear_heart_equipped.description": "破损的齿轮之心已与持有者同步。",
+  "create.gui.stressometer.overspeed_batch": "超速并行 ×%s",
+  "create.gui.stressometer.network_rpm_limit": "网络 RPM 上限：%s RPM",
+  "block.dimensionworks_rpm_limit.advanced_speed_controller": "高级转速控制器",
+  "gui.dimensionworks_rpm_limit.target_speed": "目标输出转速",
+  "gui.dimensionworks_rpm_limit.range": "范围：-%s ～ %s RPM",
+  "gui.dimensionworks_rpm_limit.save_on_close": "回车 / Esc 关闭并应用 · 负数反转",
+  "gui.dimensionworks_rpm_limit.invalid": "输入无效，关闭时保留原设置",
+  "gui.dimensionworks_rpm_limit.effective_limit": "所有者实际生效上限：%s RPM",
+  "gui.dimensionworks_rpm_limit.external_limit": "其他外部上限仍会收紧输出",
+  "commands.dimensionworks_rpm_limit.limit": "已设置 %s 的基础转速上限为 %s RPM；实际生效上限：%s RPM。",
+  "commands.dimensionworks_rpm_limit.external_limit": " 其他外部上限仍会继续生效。"
 }

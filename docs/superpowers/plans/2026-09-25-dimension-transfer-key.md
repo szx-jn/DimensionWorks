@@ -1,3 +1,5 @@
+> 历史方案，已废止。当前使用[齿轮之心第二次重构与按键引导](../../gameplay/parcel-dimension-dispatch.md)。
+
 # Dimension Transfer Key Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.

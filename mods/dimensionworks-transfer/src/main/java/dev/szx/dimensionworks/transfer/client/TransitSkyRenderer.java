@@ -42,7 +42,8 @@ public final class TransitSkyRenderer {
         double blend = TransitSequence.starfieldBlend(client.level.dimension().location());
         if (blend <= 0.001) return;
 
-        PoseStack pose = event.getPoseStack();
+        PoseStack pose = new PoseStack();
+        pose.mulPose(event.getModelViewMatrix());
         MultiBufferSource.BufferSource buffers = client.renderBuffers().bufferSource();
         drawSkyVeil(buffers, pose.last().pose(), blend);
         buffers.endBatch(VEIL_RENDER_TYPE);
