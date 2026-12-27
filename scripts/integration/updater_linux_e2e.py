@@ -25,6 +25,10 @@ def main() -> None:
     parser.add_argument("binary", type=Path)
     args = parser.parse_args()
     binary = args.binary.resolve()
+    base_version = pack_manifest.pack_version.read_current_version()
+    update_version = base_version.next_patch()
+    update_version_text = str(update_version)
+    update_release = f"v{update_version_text}"
     with tempfile.TemporaryDirectory(prefix="dw-updater-e2e-") as temp:
         root = Path(temp)
         instance = root / "server with spaces"
@@ -32,7 +36,7 @@ def main() -> None:
         (instance / "mods").mkdir(parents=True)
         (instance / "world").mkdir()
         (instance / "world/level.dat").write_bytes(b"preserve world")
-        (instance / "VERSION").write_text("0.2.67\n")
+        (instance / "VERSION").write_text(f"{base_version}\n")
         (instance / ".dimensionworks-update").mkdir()
         (instance / ".dimensionworks-update/lock").write_text("token=stale\npid=999999\n")
         updater = instance / "update-dimensionworks-server-linux-amd64"
@@ -41,11 +45,13 @@ def main() -> None:
         web.mkdir()
         files = {"mods/e2e.jar": os.urandom(8 << 20)}
         entries = tuple(pack_manifest.ManifestEntry("archive", name, "sha256", hashlib.sha256(data).hexdigest(), name) for name, data in files.items())
-        manifest = pack_manifest.render_manifest(pack_manifest.UpdateManifest("server", "0.2.73", "v0.2.73", "none", entries))
+        manifest = pack_manifest.render_manifest(
+            pack_manifest.UpdateManifest("server", update_version_text, update_release, "none", entries)
+        )
         if isinstance(manifest, str):
             manifest = manifest.encode()
-        (web / "DimensionWorks-Server-0.2.73-update-manifest.tsv").write_bytes(manifest)
-        with zipfile.ZipFile(web / "DimensionWorks-Server-0.2.73.zip", "w") as archive:
+        (web / f"DimensionWorks-Server-{update_version_text}-update-manifest.tsv").write_bytes(manifest)
+        with zipfile.ZipFile(web / f"DimensionWorks-Server-{update_version_text}.zip", "w") as archive:
             for name, data in files.items():
                 archive.writestr(name, data)
 
@@ -68,7 +74,7 @@ def main() -> None:
         server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
         thread = threading.Thread(target=server.serve_forever, daemon=True)
         thread.start()
-        url = f"http://127.0.0.1:{server.server_port}/DimensionWorks-Server-0.2.73.zip"
+        url = f"http://127.0.0.1:{server.server_port}/DimensionWorks-Server-{update_version_text}.zip"
         process = subprocess.Popen([str(updater), "--url", url], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, cwd=root)
         selector = selectors.DefaultSelector()
         selector.register(process.stdout, selectors.EVENT_READ)
@@ -101,7 +107,7 @@ def main() -> None:
             if process.returncode != 0:
                 raise AssertionError(f"updater exited {process.returncode}")
             assert answered == {0, 1, 2}, answered
-            assert (instance / "VERSION").read_text().strip() == "0.2.73"
+            assert (instance / "VERSION").read_text().strip() == update_version_text
             assert "aria2 引擎未完成" not in text, "unexpected Go fallback"
             assert "sidecar 缺失" not in text, "embedded engine missing"
             for name, data in files.items():
