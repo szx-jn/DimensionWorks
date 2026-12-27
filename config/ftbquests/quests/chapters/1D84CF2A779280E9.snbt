@@ -1,0 +1,138 @@
+{
+  "id": "1D84CF2A779280E9",
+  "filename": "1D84CF2A779280E9",
+  "group": "3B4FCFD6681C970D",
+  "order_index": 6,
+  "icon": {"id":"dimensionworks_pressure_crystals:high_pressure_crystal"},
+  "quest_links": [
+    {
+      "id": "781F85EB8F58F233",
+      "linked_quest": "328F8A40F4E27C24",
+      "x": -2,
+      "y": 0
+    },
+    {
+      "id": "6A640B0385C28330",
+      "linked_quest": "5F7D13E684C20A96",
+      "x": 0,
+      "y": 2
+    },
+    {
+      "id": "7577711348F4E0D5",
+      "linked_quest": "4C2D92417F558B73",
+      "x": 0,
+      "y": 4
+    },
+    {
+      "id": "4CBF21FDEF00B269",
+      "linked_quest": "58D67A3ABC4FF3A2",
+      "x": 4,
+      "y": 4
+    },
+    {
+      "id": "5ADFAF757AF6F1D4",
+      "linked_quest": "73B1FB5F0660503A",
+      "x": 8,
+      "y": 0
+    },
+    {
+      "id": "0AB5BF8A8651D59C",
+      "linked_quest": "09245EAF3B93C070",
+      "x": 10,
+      "y": 0
+    },
+    {
+      "id": "3569F89620785460",
+      "linked_quest": "53B1E0EB9826807A",
+      "x": 10,
+      "y": 4
+    }
+  ],
+  "quests": [
+    {
+      "id": "745F326EDC95EDEA",
+      "tags": ["dw_supply"],
+      "x": 0,
+      "y": 0,
+      "dependencies": ["328F8A40F4E27C24"],
+      "tasks": [{"id":"4139ED9F54FE78A2","type":"item","item":"minecraft:nether_star"},{"id":"18853F4783B1F65E","type":"item","item":"draconicevolution:draconium_ingot"}]
+    },
+    {
+      "id": "6FB6F06CFD5074B6",
+      "tags": ["dw_awake"],
+      "x": 2,
+      "y": 0,
+      "dependencies": ["745F326EDC95EDEA"],
+      "tasks": [{"id":"50A8CA27DF060975","type":"item","item":"draconicevolution:awakened_draconium_ingot"}]
+    },
+    {
+      "id": "50633A3C202573EE",
+      "tags": ["dw_reactor"],
+      "x": 4,
+      "y": 0,
+      "dependencies": ["6FB6F06CFD5074B6"],
+      "tasks": [{"id":"2E07299AF4F9F7B0","type":"item","item":"draconicevolution:reactor_core"},{"id":"26D2F089DF8E3581","type":"item","item":"draconicevolution:reactor_injector"},{"id":"25758747F7AC3226","type":"item","item":"draconicevolution:reactor_stabilizer"}],
+      "optional": true
+    },
+    {
+      "id": "0005C120727CEFA6",
+      "tags": ["dw_paired"],
+      "x": 2,
+      "y": -2,
+      "dependencies": ["328F8A40F4E27C24"],
+      "tasks": [{"id":"4C5B59F79B41E0A8","type":"item","item":"dimensionworks_mek_stress:memory_card_ddr3_balanced"},{"id":"097F1CA059B16198","type":"item","item":"ae2:cell_component_16k"}]
+    },
+    {
+      "id": "3C7D7F277A0EE0C6",
+      "tags": ["dw_engineer"],
+      "x": 4,
+      "y": -2,
+      "dependencies": ["0005C120727CEFA6"],
+      "tasks": [{"id":"5CAB671A139EC79A","type":"item","item":"ae2:engineering_processor","count":2},{"id":"0AFAC72DAB658F91","type":"item","item":"ae2:logic_processor","count":2},{"id":"65C736D9AC45952B","type":"item","item":"mekanism:alloy_atomic","count":2}]
+    },
+    {
+      "id": "02D0B1CAB68BD288",
+      "tags": ["dw_spare"],
+      "x": 2,
+      "y": 3,
+      "dependencies": ["5F7D13E684C20A96","4C2D92417F558B73"],
+      "tasks": [{"id":"6CDD1D57ED4249E2","type":"advancement","advancement":"dimensionworks:shift_orders","criterion":"spare"}],
+      "icon": {"id":"minecraft:clock"},
+      "rewards": [{"id":"79AF770D6EEA9C47","type":"xp_levels","xp_levels":2}],
+      "shape": "hexagon",
+      "optional": true
+    },
+    {
+      "id": "47E08F14F7640BD4",
+      "tags": ["dw_convergence"],
+      "x": 4,
+      "y": 2,
+      "dependencies": ["328F8A40F4E27C24","58D67A3ABC4FF3A2"],
+      "tasks": [{"id":"1689E732F2813452","type":"advancement","advancement":"dimensionworks:shift_orders","criterion":"convergence"}],
+      "icon": {"id":"dimensionworks_cave_factory:crystal_matrix"},
+      "rewards": [{"id":"514EA65B110885A3","type":"xp_levels","xp_levels":2}],
+      "shape": "hexagon"
+    },
+    {
+      "id": "4A4058A048EFEB1E",
+      "tags": ["dw_assembly"],
+      "x": 6,
+      "y": 0,
+      "dependencies": ["3C7D7F277A0EE0C6","6FB6F06CFD5074B6","47E08F14F7640BD4","5F7D13E684C20A96","4C2D92417F558B73"],
+      "tasks": [{"id":"72EADBBFFAD9A0AE","type":"item","item":"mekanism:ultimate_control_circuit"},{"id":"4EA2FC4D51F75EEA","type":"item","item":"ae2:speed_card"},{"id":"795744E283EA4A26","type":"item","item":"kubejs:bounce_tape"},{"id":"09DCFB62603FC5F0","type":"item","item":"create:precision_mechanism"}],
+      "icon": {"id":"kubejs:gear_heart_repair_fragment_7"}
+    },
+    {
+      "id": "21179CD4B3E92AB5",
+      "tags": ["dw_morning"],
+      "x": 10,
+      "y": 2,
+      "dependencies": ["09245EAF3B93C070"],
+      "tasks": [{"id":"6E454D240BA409E7","type":"advancement","advancement":"dimensionworks:shift_orders","criterion":"morning"}],
+      "icon": {"id":"minecraft:clock"},
+      "rewards": [{"id":"0F2EECD8BE3180F3","type":"item","item":"minecraft:name_tag","count":1}],
+      "shape": "hexagon",
+      "hide_until_deps_complete": true
+    }
+  ]
+}

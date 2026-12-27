@@ -1,0 +1,102 @@
+{
+  "id": "72F2C2D274DF6D02",
+  "filename": "72F2C2D274DF6D02",
+  "group": "3B4FCFD6681C970D",
+  "order_index": 2,
+  "icon": {"id":"dimensionworks_pressure_crystals:low_pressure_crystal"},
+  "quest_links": [
+    {
+      "id": "3D03DFEDCA81CD9A",
+      "linked_quest": "3A9007F5D62E7557",
+      "x": -2,
+      "y": 0
+    },
+    {
+      "id": "226ABB66A0092926",
+      "linked_quest": "4405363F17B9E624",
+      "x": 10,
+      "y": 0
+    }
+  ],
+  "quests": [
+    {
+      "id": "74807FE5A4240267",
+      "tags": ["dw_blank"],
+      "x": 0,
+      "y": 0,
+      "dependencies": ["3A9007F5D62E7557"],
+      "tasks": [{"id":"757E277C02CA17C7","type":"item","item":"kubejs:calibrated_gears"}]
+    },
+    {
+      "id": "76A3FF3FDF7AC2A6",
+      "tags": ["dw_basin"],
+      "x": 2,
+      "y": -2,
+      "dependencies": ["74807FE5A4240267"],
+      "tasks": [{"id":"67DA6ADC83740611","type":"item","item":"create:basin"},{"id":"30E5511255B2BBAA","type":"item","item":"create:fluid_tank"}]
+    },
+    {
+      "id": "57D9F5D3FE35C15D",
+      "tags": ["dw_apart"],
+      "x": 2,
+      "y": 2,
+      "dependencies": ["74807FE5A4240267"],
+      "tasks": [{"id":"58AA337858EBBC1A","type":"item","item":"create:deployer"},{"id":"5DE072D70CA30AC2","type":"item","item":"create:depot"}]
+    },
+    {
+      "id": "0EC76B57658557FA",
+      "tags": ["dw_sample"],
+      "x": 4,
+      "y": -2,
+      "dependencies": ["76A3FF3FDF7AC2A6"],
+      "tasks": [{"id":"55FE7950C6881965","type":"item","item":"dimensionworks_pressure_crystals:low_pressure_crystal"}]
+    },
+    {
+      "id": "4DDD44DF73BF5A31",
+      "tags": ["dw_sort"],
+      "x": 4,
+      "y": 2,
+      "dependencies": ["57D9F5D3FE35C15D"],
+      "tasks": [{"id":"0E22F44A2496862A","type":"item","item":"create:brass_funnel"}],
+      "optional": true
+    },
+    {
+      "id": "49686B317BFF36C5",
+      "tags": ["dw_metals0"],
+      "x": 6,
+      "y": -2,
+      "dependencies": ["0EC76B57658557FA"],
+      "tasks": [{"id":"6CBC947FA9A10191","type":"item","item":"minecraft:iron_ingot"},{"id":"6EE966E34E7B223B","type":"item","item":"minecraft:copper_ingot"}],
+      "optional": true
+    },
+    {
+      "id": "20C5A623D928C3B6",
+      "tags": ["dw_metals1"],
+      "x": 6,
+      "y": 0,
+      "dependencies": ["0EC76B57658557FA"],
+      "tasks": [{"id":"65CC1AEA19A98AA7","type":"item","item":"create:zinc_ingot"},{"id":"2EB352141F75A776","type":"item","item":"minecraft:gold_ingot"}],
+      "optional": true
+    },
+    {
+      "id": "3DDCD0540C171127",
+      "tags": ["dw_metals2"],
+      "x": 6,
+      "y": 2,
+      "dependencies": ["0EC76B57658557FA"],
+      "tasks": [{"id":"71F741D3BF88BF4A","type":"item","item":"mekanism:ingot_tin"},{"id":"13BFFFB04B073DBC","type":"item","item":"mekanism:ingot_osmium"}],
+      "optional": true
+    },
+    {
+      "id": "350EBE7F6202A911",
+      "tags": ["dw_rotor"],
+      "x": 8,
+      "y": 0,
+      "dependencies": ["0EC76B57658557FA","57D9F5D3FE35C15D"],
+      "tasks": [{"id":"5CE2A359D53C1380","type":"advancement","advancement":"dimensionworks:shift_orders","criterion":"rotor"}],
+      "icon": {"id":"kubejs:gear_heart_repair_fragment_1"},
+      "rewards": [{"id":"1AB2F08616EB38B7","type":"xp_levels","xp_levels":2}],
+      "shape": "hexagon"
+    }
+  ]
+}

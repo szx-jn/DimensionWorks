@@ -8,10 +8,7 @@ function supportRecipe(recipe, path) {
   return recipe.id(SELF_PROPAGATION + 'support/' + path)
 }
 
-// Create processing machines consume one item per ingredient entry and ignore
-// per-stack counts, so a literal "2x item" entry would only ever cost one item.
-// Expanding the entries keeps the written ratio and the machine in sync with
-// Create's own recipes, which repeat the same ingredient instead of counting it.
+// Create 加工按条目逐件扣料，展开数量以免实际用量偏低。
 function expandIngredients(input) {
   if (!Array.isArray(input)) {
     return input
@@ -42,8 +39,10 @@ function createRecipes(namespace) {
 ServerEvents.recipes(event => {
   const create = createRecipes(event.recipes.create)
 
-  // Magnetic Caves: keep the first ferrouslime and neodymium samples, then
-  // rebuild the local ecosystem from ordinary metals, fluids and scrap.
+  // 磁力。废板从铁板裁余重压，钕与方铅分别补货。
+  supportRecipe(create.compacting('4x alexscaves:scrap_metal_plate', [
+    'create:iron_sheet', 'minecraft:iron_nugget', 'kubejs:basalt_grit'
+  ]), 'magnetic/scrap')
   supportRecipe(create.compacting('2x alexscaves:galena', [
     'minecraft:deepslate',
     'minecraft:iron_nugget',
@@ -100,8 +99,10 @@ ServerEvents.recipes(event => {
     'alexscaves:galena'
   ]), 'magnetic/energized_galena_recovery')
 
-  // Primordial Caves: limestone is mineralized locally, pewen trees provide
-  // the wood loop, and sap plus lichen feeds a steady pines supply.
+  // 原始。树场可直接供料，也可拿板样引种。
+  supportRecipe(create.compacting('5x alexscaves:pewen_planks', [
+    'alexscaves:pewen_planks', '#minecraft:logs', 'kubejs:growth_salt'
+  ]), 'primordial/pewen')
   selfRecipe(create.compacting('2x alexscaves:limestone', [
     'minecraft:calcite',
     'minecraft:bone_meal',
@@ -121,8 +122,7 @@ ServerEvents.recipes(event => {
     'alexscaves:pewen_planks'
   ]), 'primordial/pewen_sap_recovery')
 
-  // 星树果 is the Primordial ecologic base, so the tree farm feeds the star
-  // fruit loop instead of another wood product.
+  // 星树果与基质共用树脂，预留下一批的量。
   selfRecipe(create.mixing('2x alexscaves:tree_star', [
     'alexscaves:pewen_sap',
     'minecraft:glow_lichen',
@@ -133,8 +133,7 @@ ServerEvents.recipes(event => {
     'minecraft:glow_lichen'
   ]), 'primordial/tree_star_recovery')
 
-  // Toxic Caves: acid is drawn from the native acid sea, then used to turn
-  // reconstructed radrock into an endless uranium-shard feedstock.
+  // 毒化。酸海和化工间都能供酸。
   supportRecipe(create.compacting('2x alexscaves:radrock', [
     'minecraft:deepslate',
     'minecraft:basalt',
@@ -182,8 +181,13 @@ ServerEvents.recipes(event => {
     'alexscaves:acidic_radrock'
   ]), 'toxic/uranium_shard_recovery')
 
-  // Abyssal Chasm: mussel plates are the local seed stock. A saw and arm
-  // harvest them, while sea pigs remain the only required entity loop.
+  // 渊海。海雪保留生态采集，也能从贻贝培养工位分流。
+  supportRecipe(create.mixing('4x alexscaves:muck', [
+    'minecraft:clay_ball', 'minecraft:dried_kelp', 'kubejs:ore_binder', Fluid.of('minecraft:water', 500)
+  ]), 'abyssal/silt')
+  selfRecipe(create.mixing('4x alexscaves:marine_snow', [
+    'alexscaves:mussel', 'minecraft:bone_meal', 'minecraft:dried_kelp', Fluid.of('minecraft:water', 500)
+  ]), 'abyssal/marine_snow_primary')
   supportRecipe(create.compacting('2x alexscaves:mussel', [
     'alexscaves:mussel',
     'alexscaves:muck'
@@ -214,8 +218,7 @@ ServerEvents.recipes(event => {
     'minecraft:clay_ball'
   ]), 'abyssal/marine_snow_recovery')
 
-  // Forlorn Hollows: reconstruct guano and guanostone, keep a thornwood
-  // sapling loop, and convert a renewable dark-tatter chain into pure darkness.
+  // 孤寂。肥料改用鸟粪，避免与鸟粪本身同料冲突。
   supportRecipe(create.compacting('2x alexscaves:guano', [
     'minecraft:rotten_flesh',
     'minecraft:bone_meal',
@@ -228,9 +231,13 @@ ServerEvents.recipes(event => {
   ]), 'forlorn/guanostone')
   supportRecipe(create.compacting('2x alexscaves:fertilizer', [
     'minecraft:bone_meal',
-    'minecraft:rotten_flesh',
+    'alexscaves:guano',
+    'minecraft:wheat_seeds',
     Fluid.of('minecraft:water', 250)
   ]), 'forlorn/fertilizer')
+  supportRecipe(create.compacting('4x alexscaves:thornwood_branch', [
+    'alexscaves:thornwood_log', 'minecraft:flint'
+  ]), 'forlorn/branches')
   supportRecipe(create.compacting('alexscaves:thornwood_sapling', [
     '2x alexscaves:thornwood_branch',
     'alexscaves:fertilizer'
@@ -273,8 +280,7 @@ ServerEvents.recipes(event => {
     'minecraft:black_wool'
   ]), 'forlorn/pure_darkness_recovery')
 
-  // Candy Cavity: sugar and peppermint form the crystal base, colored
-  // gelatin shares one primary stock, and soda closes the fluid loop.
+  // 糖果。首份明胶或首桶苏打均可启动，断种时用回收线。
   supportRecipe(create.mixing('4x alexscaves:candy_cane', [
     '2x minecraft:sugar',
     'minecraft:white_dye',

@@ -1,360 +1,216 @@
 {
-	default_hide_dependency_lines: false
-	default_quest_shape: ""
-	filename: "6A7C41E0D9B58F73"
-	group: ""
-	icon: "alexscaves:abyssmarine"
-	id: "6A7C41E0D9B58F73"
-	order_index: 2
-	quest_links: [ ]
-	quests: [
-		{
-			id: "6585B0CEDB6F6242"
-			subtitle: "完成一套可循环供料的基础机械动力工序"
-			tasks: [{
-				id: "6726A9AF6243AE65"
-				item: "create:mechanical_mixer"
-				type: "item"
-			}]
-			title: "洞穴生态工业前置"
-			x: -2.0d
-			y: 5.0d
-		}
-		{
-			hide_dependency_lines: false
-			id: "234CFA93B72985F2"
-			subtitle: "用 Create 搅拌与压制维持富铁黏液和钕材料的循环供料"
-			tasks: [{
-				id: "02A3178CC235C703"
-				item: "create:mechanical_mixer"
-				type: "item"
-			}]
-			title: "磁场：搭建极性工序"
-			x: 0.0d
-			y: 0.0d
-		}
-		{
-			hide_dependency_lines: false
-			id: "5D7E1FE67847AD2B"
-			subtitle: "从首个富铁黏液样本开始建立净增长"
-			tasks: [{
-				count: 8L
-				id: "0562C7C7139060C2"
-				item: "alexscaves:ferrouslime_ball"
-				type: "item"
-			}]
-			title: "磁场：首次增殖"
-			x: 2.0d
-			y: 0.0d
-		}
-		{
-			hide_dependency_lines: false
-			id: "5976954DE868CF91"
-			optional: true
-			subtitle: "收集极性残渣并通过 Create 备链回收磁场样本"
-			tasks: [{
-				count: 4L
-				id: "4F350E46B0C7C432"
-				item: "dimensionworks_cave_factory:polarity_residue"
-				type: "item"
-			}]
-			title: "磁场：建立保底回收"
-			x: 4.0d
-			y: 0.0d
-		}
-		{
-			hide_dependency_lines: false
-			id: "33C28B9F6AB3D2FD"
-			subtitle: "维持充能方铅岩库存"
-			tasks: [{
-				count: 16L
-				id: "63DDCCC597971224"
-				item: "alexscaves:energized_galena_neutral"
-				type: "item"
-			}]
-			title: "磁场：交付稳定库存"
-			x: 6.0d
-			y: 0.0d
-		}
-		{
-			hide_dependency_lines: false
-			id: "4BA0E2FD853B28CE"
-			subtitle: "用 Create 搅拌与压制组织石灰岩、树脂和星树果供料"
-			tasks: [{
-				id: "6C5D8EEA79F0D06C"
-				item: "create:mechanical_press"
-				type: "item"
-			}]
-			title: "原始：搭建生态工序"
-			x: 0.0d
-			y: 2.0d
-		}
-		{
-			hide_dependency_lines: false
-			id: "24DF5A37DBDD0703"
-			subtitle: "从南洋杉木料中持续提取树脂"
-			tasks: [{
-				count: 8L
-				id: "253F77EF14DB0167"
-				item: "alexscaves:pewen_sap"
-				type: "item"
-			}]
-			title: "原始：首次增殖"
-			x: 2.0d
-			y: 2.0d
-		}
-		{
-			hide_dependency_lines: false
-			id: "1CE0CDB1EC966A6F"
-			optional: true
-			subtitle: "收集原生残渣并通过 Create 备链回收生态材料"
-			tasks: [{
-				count: 4L
-				id: "3D5AF765FC6EEA27"
-				item: "dimensionworks_cave_factory:genesis_residue"
-				type: "item"
-			}]
-			title: "原始：建立保底回收"
-			x: 4.0d
-			y: 2.0d
-		}
-		{
-			hide_dependency_lines: false
-			id: "69DB48CFC0A76376"
-			subtitle: "维持石灰岩库存"
-			tasks: [{
-				count: 32L
-				id: "00E304F4E675ED86"
-				item: "alexscaves:limestone"
-				type: "item"
-			}]
-			title: "原始：交付稳定库存"
-			x: 6.0d
-			y: 2.0d
-		}
-		{
-			hide_dependency_lines: false
-			id: "15CE18E51D8CD9F6"
-			subtitle: "用 Create 粉碎轮与搅拌工序处理铀样本和酸液"
-			tasks: [{
-				id: "5A58FF0A8441B4D6"
-				item: "create:crushing_wheel"
-				type: "item"
-			}]
-			title: "毒化：搭建辐射工序"
-			x: 0.0d
-			y: 4.0d
-		}
-		{
-			hide_dependency_lines: false
-			id: "1BEDF972A0B2D2EB"
-			subtitle: "从火药和酸液开始重建硫粉"
-			tasks: [{
-				count: 8L
-				id: "2C73E36C1895D813"
-				item: "alexscaves:sulfur_dust"
-				type: "item"
-			}]
-			title: "毒化：首次增殖"
-			x: 2.0d
-			y: 4.0d
-		}
-		{
-			hide_dependency_lines: false
-			id: "601E390F43936C8C"
-			optional: true
-			subtitle: "收集衰变残渣并通过 Create 备链回收辐射与核素材料"
-			tasks: [{
-				count: 4L
-				id: "2B240BEC3687555B"
-				item: "dimensionworks_cave_factory:decay_residue"
-				type: "item"
-			}]
-			title: "毒化：建立保底回收"
-			x: 4.0d
-			y: 4.0d
-		}
-		{
-			hide_dependency_lines: false
-			id: "0D6730F5810ABAA3"
-			subtitle: "维持铀晶碎片库存"
-			tasks: [{
-				count: 16L
-				id: "358F7379CF978B9E"
-				item: "alexscaves:uranium_shard"
-				type: "item"
-			}]
-			title: "毒化：交付稳定库存"
-			x: 6.0d
-			y: 4.0d
-		}
-		{
-			hide_dependency_lines: false
-			id: "1DA059F728141B4D"
-			subtitle: "机械臂负责收获贻贝和海猪投喂"
-			tasks: [{
-				id: "59E138A01688536F"
-				item: "create:mechanical_arm"
-				type: "item"
-			}]
-			title: "渊海：搭建压力工序"
-			x: 0.0d
-			y: 6.0d
-		}
-		{
-			hide_dependency_lines: false
-			id: "419AED98ADFF0BB2"
-			subtitle: "从首个贻贝板开始重建渊海石"
-			tasks: [{
-				count: 8L
-				id: "1073C8C8393CD9E7"
-				item: "alexscaves:abyssmarine"
-				type: "item"
-			}]
-			title: "渊海：首次增殖"
-			x: 2.0d
-			y: 6.0d
-		}
-		{
-			hide_dependency_lines: false
-			id: "551CD9A777A93194"
-			subtitle: "用渊压残渣补回淤泥、荧光质和海雪"
-			tasks: [{
-				count: 4L
-				id: "6BA5C280F99C61C3"
-				item: "dimensionworks_cave_factory:pressure_residue"
-				type: "item"
-			}]
-			title: "渊海：建立保底回收"
-			x: 4.0d
-			y: 6.0d
-		}
-		{
-			hide_dependency_lines: false
-			id: "28A5C1BF3B95893C"
-			subtitle: "用投喂循环维持海雪库存"
-			tasks: [{
-				count: 16L
-				id: "5656E8FD30B53199"
-				item: "alexscaves:marine_snow"
-				type: "item"
-			}]
-			title: "渊海：交付稳定库存"
-			x: 6.0d
-			y: 6.0d
-		}
-		{
-			hide_dependency_lines: false
-			id: "29A3C92B7C0BA915"
-			subtitle: "动力锯负责荆棘木循环"
-			tasks: [{
-				id: "77932AAF990FBD31"
-				item: "create:mechanical_saw"
-				type: "item"
-			}]
-			title: "异寂：搭建暗相工序"
-			x: 0.0d
-			y: 8.0d
-		}
-		{
-			hide_dependency_lines: false
-			id: "10B507C6F49D6AC6"
-			subtitle: "从粪岩和鸟粪开始重建秽岩"
-			tasks: [{
-				count: 8L
-				id: "15BC2E5BFBCBB0C8"
-				item: "alexscaves:coprolith"
-				type: "item"
-			}]
-			title: "异寂：首次增殖"
-			x: 2.0d
-			y: 8.0d
-		}
-		{
-			hide_dependency_lines: false
-			id: "153C3C055D6CA58C"
-			optional: true
-			subtitle: "收集暗相残渣并通过 Create 备链回收本地样本"
-			tasks: [{
-				count: 4L
-				id: "66D48E0F24CC5292"
-				item: "dimensionworks_cave_factory:umbral_residue"
-				type: "item"
-			}]
-			title: "异寂：建立保底回收"
-			x: 4.0d
-			y: 8.0d
-		}
-		{
-			hide_dependency_lines: false
-			id: "0F1E1AA1336173AB"
-			subtitle: "维持纯粹黑暗库存"
-			tasks: [{
-				count: 8L
-				id: "0A1C0809219ED769"
-				item: "alexscaves:pure_darkness"
-				type: "item"
-			}]
-			title: "异寂：交付稳定库存"
-			x: 6.0d
-			y: 8.0d
-		}
-		{
-			hide_dependency_lines: false
-			id: "272914221E3664BE"
-			subtitle: "用 Create 搅拌与压制组织紫色苏打和糖晶原料"
-			tasks: [{
-				id: "5B44B004C3577B8D"
-				item: "create:spout"
-				type: "item"
-			}]
-			title: "糖果：搭建糖晶工序"
-			x: 0.0d
-			y: 10.0d
-		}
-		{
-			hide_dependency_lines: false
-			id: "0A1DA35CB2A4EDDA"
-			subtitle: "从糖和薄荷粉开始重建冰糖"
-			tasks: [{
-				count: 8L
-				id: "25939D3E08BFB625"
-				item: "alexscaves:rock_candy_white"
-				type: "item"
-			}]
-			title: "糖果：首次增殖"
-			x: 2.0d
-			y: 10.0d
-		}
-		{
-			hide_dependency_lines: false
-			id: "425C2ECB8F9B9D59"
-			optional: true
-			subtitle: "收集糖晶残渣并通过 Create 备链回收本地原料"
-			tasks: [{
-				count: 4L
-				id: "23C4924210AF5DC1"
-				item: "dimensionworks_cave_factory:crystal_residue"
-				type: "item"
-			}]
-			title: "糖果：建立保底回收"
-			x: 4.0d
-			y: 10.0d
-		}
-		{
-			hide_dependency_lines: false
-			id: "360D07E8E32B7D53"
-			subtitle: "维持明胶库存"
-			tasks: [{
-				count: 16L
-				id: "722090BBCB0DCC9A"
-				item: "alexscaves:gelatin_pink"
-				type: "item"
-			}]
-			title: "糖果：交付稳定库存"
-			x: 6.0d
-			y: 10.0d
-		}
-	]
-	title: "洞穴生态工业"
+  "id": "6A7C41E0D9B58F73",
+  "filename": "6A7C41E0D9B58F73",
+  "group": "200B2C43338441EF",
+  "order_index": 1,
+  "icon": {"id":"alexscaves:abyssmarine"},
+  "quest_links": [],
+  "quests": [
+    {
+      "id": "6585B0CEDB6F6242",
+      "tasks": [{"id":"6726A9AF6243AE65","item":"create:mechanical_mixer","type":"item"}],
+      "x": -2,
+      "y": 5,
+      "tags": ["dw_harvest"],
+      "dependencies": ["582A06F8EFC4FD67"]
+    },
+    {
+      "id": "234CFA93B72985F2",
+      "tasks": [{"id":"02A3178CC235C703","item":"create:mechanical_mixer","type":"item"}],
+      "x": 0,
+      "y": 0,
+      "tags": ["dw_bench0"],
+      "dependencies": ["6585B0CEDB6F6242"]
+    },
+    {
+      "id": "5D7E1FE67847AD2B",
+      "tasks": [{"count":2,"id":"0562C7C7139060C2","item":"alexscaves:ferrouslime_ball","type":"item"}],
+      "x": 2,
+      "y": 0,
+      "tags": ["dw_seed0"],
+      "dependencies": ["234CFA93B72985F2"]
+    },
+    {
+      "id": "5976954DE868CF91",
+      "optional": true,
+      "tasks": [{"count":2,"id":"4F350E46B0C7C432","item":"dimensionworks_cave_factory:polarity_residue","type":"item"}],
+      "x": 6,
+      "y": 0,
+      "tags": ["dw_recover0"],
+      "dependencies": ["33C28B9F6AB3D2FD"]
+    },
+    {
+      "id": "33C28B9F6AB3D2FD",
+      "tasks": [{"count":4,"id":"63DDCCC597971224","item":"alexscaves:energized_galena_neutral","type":"item"}],
+      "x": 4,
+      "y": 0,
+      "tags": ["dw_stock0"],
+      "dependencies": ["5D7E1FE67847AD2B"]
+    },
+    {
+      "id": "4BA0E2FD853B28CE",
+      "tasks": [{"id":"6C5D8EEA79F0D06C","item":"create:mechanical_press","type":"item"}],
+      "x": 0,
+      "y": 2,
+      "tags": ["dw_bench1"],
+      "dependencies": ["6585B0CEDB6F6242"]
+    },
+    {
+      "id": "24DF5A37DBDD0703",
+      "tasks": [{"count":2,"id":"253F77EF14DB0167","item":"alexscaves:pewen_sap","type":"item"}],
+      "x": 2,
+      "y": 2,
+      "tags": ["dw_seed1"],
+      "dependencies": ["4BA0E2FD853B28CE"]
+    },
+    {
+      "id": "1CE0CDB1EC966A6F",
+      "optional": true,
+      "tasks": [{"count":2,"id":"3D5AF765FC6EEA27","item":"dimensionworks_cave_factory:genesis_residue","type":"item"}],
+      "x": 6,
+      "y": 2,
+      "tags": ["dw_recover1"],
+      "dependencies": ["69DB48CFC0A76376"]
+    },
+    {
+      "id": "69DB48CFC0A76376",
+      "tasks": [{"count":4,"id":"00E304F4E675ED86","item":"alexscaves:limestone","type":"item"}],
+      "x": 4,
+      "y": 2,
+      "tags": ["dw_stock1"],
+      "dependencies": ["24DF5A37DBDD0703"]
+    },
+    {
+      "id": "15CE18E51D8CD9F6",
+      "tasks": [{"id":"5A58FF0A8441B4D6","item":"create:crushing_wheel","type":"item"}],
+      "x": 0,
+      "y": 4,
+      "tags": ["dw_bench2"],
+      "dependencies": ["6585B0CEDB6F6242"]
+    },
+    {
+      "id": "1BEDF972A0B2D2EB",
+      "tasks": [{"count":2,"id":"2C73E36C1895D813","item":"alexscaves:sulfur_dust","type":"item"}],
+      "x": 2,
+      "y": 4,
+      "tags": ["dw_seed2"],
+      "dependencies": ["15CE18E51D8CD9F6"]
+    },
+    {
+      "id": "601E390F43936C8C",
+      "optional": true,
+      "tasks": [{"count":2,"id":"2B240BEC3687555B","item":"dimensionworks_cave_factory:decay_residue","type":"item"}],
+      "x": 6,
+      "y": 4,
+      "tags": ["dw_recover2"],
+      "dependencies": ["0D6730F5810ABAA3"]
+    },
+    {
+      "id": "0D6730F5810ABAA3",
+      "tasks": [{"count":4,"id":"358F7379CF978B9E","item":"alexscaves:uranium_shard","type":"item"}],
+      "x": 4,
+      "y": 4,
+      "tags": ["dw_stock2"],
+      "dependencies": ["1BEDF972A0B2D2EB"]
+    },
+    {
+      "id": "1DA059F728141B4D",
+      "tasks": [{"id":"59E138A01688536F","item":"create:mechanical_arm","type":"item"}],
+      "x": 0,
+      "y": 6,
+      "tags": ["dw_bench3"],
+      "dependencies": ["6585B0CEDB6F6242"]
+    },
+    {
+      "id": "419AED98ADFF0BB2",
+      "tasks": [{"count":2,"id":"1073C8C8393CD9E7","item":"alexscaves:abyssmarine","type":"item"}],
+      "x": 2,
+      "y": 6,
+      "tags": ["dw_seed3"],
+      "dependencies": ["1DA059F728141B4D"]
+    },
+    {
+      "id": "551CD9A777A93194",
+      "tasks": [{"count":2,"id":"6BA5C280F99C61C3","item":"dimensionworks_cave_factory:pressure_residue","type":"item"}],
+      "x": 6,
+      "y": 6,
+      "tags": ["dw_recover3"],
+      "dependencies": ["28A5C1BF3B95893C"],
+      "optional": true
+    },
+    {
+      "id": "28A5C1BF3B95893C",
+      "tasks": [{"count":4,"id":"5656E8FD30B53199","item":"alexscaves:marine_snow","type":"item"}],
+      "x": 4,
+      "y": 6,
+      "tags": ["dw_stock3"],
+      "dependencies": ["419AED98ADFF0BB2"]
+    },
+    {
+      "id": "29A3C92B7C0BA915",
+      "tasks": [{"id":"77932AAF990FBD31","item":"create:mechanical_saw","type":"item"}],
+      "x": 0,
+      "y": 8,
+      "tags": ["dw_bench4"],
+      "dependencies": ["6585B0CEDB6F6242"]
+    },
+    {
+      "id": "10B507C6F49D6AC6",
+      "tasks": [{"count":2,"id":"15BC2E5BFBCBB0C8","item":"alexscaves:coprolith","type":"item"}],
+      "x": 2,
+      "y": 8,
+      "tags": ["dw_seed4"],
+      "dependencies": ["29A3C92B7C0BA915"]
+    },
+    {
+      "id": "153C3C055D6CA58C",
+      "optional": true,
+      "tasks": [{"count":2,"id":"66D48E0F24CC5292","item":"dimensionworks_cave_factory:umbral_residue","type":"item"}],
+      "x": 6,
+      "y": 8,
+      "tags": ["dw_recover4"],
+      "dependencies": ["0F1E1AA1336173AB"]
+    },
+    {
+      "id": "0F1E1AA1336173AB",
+      "tasks": [{"count":4,"id":"0A1C0809219ED769","item":"alexscaves:pure_darkness","type":"item"}],
+      "x": 4,
+      "y": 8,
+      "tags": ["dw_stock4"],
+      "dependencies": ["10B507C6F49D6AC6"]
+    },
+    {
+      "id": "272914221E3664BE",
+      "tasks": [{"id":"5B44B004C3577B8D","item":"create:spout","type":"item"}],
+      "x": 0,
+      "y": 10,
+      "tags": ["dw_bench5"],
+      "dependencies": ["6585B0CEDB6F6242"]
+    },
+    {
+      "id": "0A1DA35CB2A4EDDA",
+      "tasks": [{"count":2,"id":"25939D3E08BFB625","item":"alexscaves:rock_candy_white","type":"item"}],
+      "x": 2,
+      "y": 10,
+      "tags": ["dw_seed5"],
+      "dependencies": ["272914221E3664BE"]
+    },
+    {
+      "id": "425C2ECB8F9B9D59",
+      "optional": true,
+      "tasks": [{"count":2,"id":"23C4924210AF5DC1","item":"dimensionworks_cave_factory:crystal_residue","type":"item"}],
+      "x": 6,
+      "y": 10,
+      "tags": ["dw_recover5"],
+      "dependencies": ["360D07E8E32B7D53"]
+    },
+    {
+      "id": "360D07E8E32B7D53",
+      "tasks": [{"count":4,"id":"722090BBCB0DCC9A","item":"alexscaves:gelatin_pink","type":"item"}],
+      "x": 4,
+      "y": 10,
+      "tags": ["dw_stock5"],
+      "dependencies": ["0A1DA35CB2A4EDDA"]
+    }
+  ]
 }

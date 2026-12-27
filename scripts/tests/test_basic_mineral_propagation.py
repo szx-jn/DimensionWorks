@@ -47,22 +47,27 @@ class BasicMineralPropagationTest(unittest.TestCase):
         self.assertEqual(len(self.lines), 10)
         self.assertNotIn("mineral_residue", self.source)
 
-    def test_every_target_has_only_two_recipe_styles(self) -> None:
+    def test_every_target_has_two_base_routes_and_only_three_have_wet_sorting(self) -> None:
         suffixes = ("mechanical_growth", "mekanism_combining")
         for line in self.lines:
             with self.subTest(item=line["item"]):
                 self.assertRegex(line["path"], r"^[a-z0-9_]+$")
                 if line["item"] == "minecraft:raw_iron":
                     self.assertEqual(line["pressingInput"], "mekanism:dust_iron")
+                    self.assertEqual(line["mekanismCarrierCount"], 2)
+                    self.assertEqual(line["mekanismCarrier"], "mekanism:dust_iron")
                     self.assertNotIn("compactingInputs", line)
                 else:
                     self.assertTrue(line["compactingInputs"])
+                    self.assertIn(line["mekanismCarrier"], ("kubejs:ore_binder", "kubejs:basalt_grit", "kubejs:growth_salt"))
+                    self.assertNotIn(line["item"], line["compactingInputs"])
                 self.assertTrue(line["mekanismCarrier"])
                 self.assertGreater(int(line["mekanismCarrierCount"]), 0)
         for suffix in suffixes:
             self.assertIn("recipePath + '" + suffix + "'", self.source)
         self.assertNotIn("residue_recovery", self.source)
-        self.assertEqual(self.source.count("recipePath + '"), 3)
+        self.assertEqual({line["path"]: line["magnetic"] for line in self.lines if "magnetic" in line},
+                         {"zinc": 7, "tin": 7, "osmium": 5})
 
     def test_mekanism_combiner_uses_counted_kubejs_integration_inputs(self) -> None:
         self.assertIn("event.recipes.mekanism.combining(", self.source)
@@ -70,14 +75,15 @@ class BasicMineralPropagationTest(unittest.TestCase):
         self.assertIn("mineral.mekanismCarrierCount + 'x ' + mineral.mekanismCarrier", self.source)
         self.assertNotIn("event.custom(JsonIO.of({", self.source)
         self.assertIn("BASIC_MINERAL_RECIPES_REGISTERED", self.source)
-        self.assertIn("BASIC_MINERAL_LINES.length * 2 + 1", self.source)
+        self.assertIn("recipePath + 'magnetic_sorting'", self.source)
         self.assertIn("iron/dust_from_raw_iron", self.source)
         self.assertIn("event.recipes.create.pressing(", self.source)
         self.assertIn("mineral.pressingInput", self.source)
         self.assertIn("'kubejs:iron_concentrate'", self.source)
 
-    def test_high_value_targets_are_not_registered_yet(self) -> None:
+    def test_high_value_targets_use_separate_supply_routes(self) -> None:
         items = {line["item"] for line in self.lines}
+        supply = SCRIPT.with_name("industrial_supply.js").read_text(encoding="utf-8")
         for item in (
             "minecraft:diamond",
             "minecraft:emerald",
@@ -85,6 +91,7 @@ class BasicMineralPropagationTest(unittest.TestCase):
             "mekanism:raw_uranium",
         ):
             self.assertNotIn(item, items)
+            self.assertRegex(supply, rf"(?:fire|heat)\('[^']+', '(?:\d+x )?{item}'")
 
     def test_mekanism_raw_item_ids_are_used_as_targets(self) -> None:
         items = {line["item"] for line in self.lines}

@@ -1,0 +1,187 @@
+{
+  "id": "4E38A66748534624",
+  "filename": "4E38A66748534624",
+  "group": "200B2C43338441EF",
+  "order_index": 0,
+  "icon": {"id":"alex_caves_dimensions:prismatic_depths_key"},
+  "quest_links": [
+    {
+      "id": "5E0D151BCA6F0D67",
+      "linked_quest": "582A06F8EFC4FD67",
+      "x": -2,
+      "y": 5
+    },
+    {
+      "id": "013944E50AAA0E75",
+      "linked_quest": "58D67A3ABC4FF3A2",
+      "x": 8,
+      "y": 5
+    }
+  ],
+  "quests": [
+    {
+      "id": "2C898E6C41D76946",
+      "tags": ["dw_visit0"],
+      "x": 0,
+      "y": 0,
+      "dependencies": ["582A06F8EFC4FD67"],
+      "tasks": [{"id":"3F3A4311C077EDD1","type":"dimension","dimension":"alex_caves_dimensions:magnetic_caves"}],
+      "icon": {"id":"alexscaves:energized_galena_neutral"}
+    },
+    {
+      "id": "146BDE52617721C0",
+      "tags": ["dw_field0"],
+      "x": 2,
+      "y": 0,
+      "dependencies": ["2C898E6C41D76946"],
+      "tasks": [{"id":"58C7C36423381F36","type":"item","item":"alexscaves:scrap_metal_plate"}],
+      "optional": true
+    },
+    {
+      "id": "37C52DFCE3F6E81D",
+      "tags": ["dw_key0"],
+      "x": 4,
+      "y": 0,
+      "dependencies": ["2C898E6C41D76946"],
+      "tasks": [{"id":"76236A26297F907B","type":"item","item":"alex_caves_dimensions:magnetic_caves_key"}]
+    },
+    {
+      "id": "00D5B45B3C6B1943",
+      "tags": ["dw_visit1"],
+      "x": 0,
+      "y": 2,
+      "dependencies": ["582A06F8EFC4FD67"],
+      "tasks": [{"id":"63C7E384E326C75D","type":"dimension","dimension":"alex_caves_dimensions:primordial_caves"}],
+      "icon": {"id":"alexscaves:tree_star"}
+    },
+    {
+      "id": "245483C9776F5BD4",
+      "tags": ["dw_field1"],
+      "x": 2,
+      "y": 2,
+      "dependencies": ["00D5B45B3C6B1943"],
+      "tasks": [{"id":"2946002895A0F3A1","type":"item","item":"alexscaves:pewen_planks"}],
+      "optional": true
+    },
+    {
+      "id": "2AD96C57916BB1B1",
+      "tags": ["dw_key1"],
+      "x": 4,
+      "y": 2,
+      "dependencies": ["00D5B45B3C6B1943"],
+      "tasks": [{"id":"34E3077160B1D5D5","type":"item","item":"alex_caves_dimensions:primordial_caves_key"}]
+    },
+    {
+      "id": "56EED060D55163E6",
+      "tags": ["dw_visit2"],
+      "x": 0,
+      "y": 4,
+      "dependencies": ["582A06F8EFC4FD67"],
+      "tasks": [{"id":"64C8F37D186844F7","type":"dimension","dimension":"alex_caves_dimensions:toxic_caves"}],
+      "icon": {"id":"alexscaves:uranium_shard"}
+    },
+    {
+      "id": "7FE8B02209B362AE",
+      "tags": ["dw_field2"],
+      "x": 2,
+      "y": 4,
+      "dependencies": ["56EED060D55163E6"],
+      "tasks": [{"id":"76FA98B8B4993A0C","type":"item","item":"alexscaves:acidic_radrock"}],
+      "optional": true
+    },
+    {
+      "id": "32EF57C85BEF1F06",
+      "tags": ["dw_key2"],
+      "x": 4,
+      "y": 4,
+      "dependencies": ["56EED060D55163E6"],
+      "tasks": [{"id":"6F4BF5C8BB976847","type":"item","item":"alex_caves_dimensions:toxic_caves_key"}]
+    },
+    {
+      "id": "32EF9ABD7FDFDED0",
+      "tags": ["dw_visit3"],
+      "x": 0,
+      "y": 6,
+      "dependencies": ["582A06F8EFC4FD67"],
+      "tasks": [{"id":"4CB629CFE4A2409B","type":"dimension","dimension":"alex_caves_dimensions:abyssal_chasm"}],
+      "icon": {"id":"alexscaves:marine_snow"}
+    },
+    {
+      "id": "56F3434950F144FF",
+      "tags": ["dw_field3"],
+      "x": 2,
+      "y": 6,
+      "dependencies": ["32EF9ABD7FDFDED0"],
+      "tasks": [{"id":"4FC7C10F2FD5CBCB","type":"item","item":"alexscaves:mussel"}],
+      "optional": true
+    },
+    {
+      "id": "5D5194C96CEE41FB",
+      "tags": ["dw_key3"],
+      "x": 4,
+      "y": 6,
+      "dependencies": ["32EF9ABD7FDFDED0"],
+      "tasks": [{"id":"6AE6B047219B9D9B","type":"item","item":"alex_caves_dimensions:abyssal_chasm_key"}]
+    },
+    {
+      "id": "33FA5FDF36618C50",
+      "tags": ["dw_visit4"],
+      "x": 0,
+      "y": 8,
+      "dependencies": ["582A06F8EFC4FD67"],
+      "tasks": [{"id":"6C26A68BE15078B9","type":"dimension","dimension":"alex_caves_dimensions:forlorn_hollows"}],
+      "icon": {"id":"alexscaves:pure_darkness"}
+    },
+    {
+      "id": "686BBD0C7ECDD82E",
+      "tags": ["dw_field4"],
+      "x": 2,
+      "y": 8,
+      "dependencies": ["33FA5FDF36618C50"],
+      "tasks": [{"id":"1102DAE4F7741D9B","type":"item","item":"alexscaves:thornwood_log"}],
+      "optional": true
+    },
+    {
+      "id": "47FB1848487D2B54",
+      "tags": ["dw_key4"],
+      "x": 4,
+      "y": 8,
+      "dependencies": ["33FA5FDF36618C50"],
+      "tasks": [{"id":"54BBBEB1A1FC64F8","type":"item","item":"alex_caves_dimensions:forlorn_hollows_key"}]
+    },
+    {
+      "id": "6B75866C924203E7",
+      "tags": ["dw_visit5"],
+      "x": 0,
+      "y": 10,
+      "dependencies": ["582A06F8EFC4FD67"],
+      "tasks": [{"id":"337F9C1EB3A577B0","type":"dimension","dimension":"alex_caves_dimensions:candy_cavity"}],
+      "icon": {"id":"alexscaves:gelatin_pink"}
+    },
+    {
+      "id": "04F04A4BDD05160B",
+      "tags": ["dw_field5"],
+      "x": 2,
+      "y": 10,
+      "dependencies": ["6B75866C924203E7"],
+      "tasks": [{"id":"712ADF29F1B0C46A","type":"item","item":"alexscaves:peppermint_powder"}],
+      "optional": true
+    },
+    {
+      "id": "4BA14E626F91EDBC",
+      "tags": ["dw_key5"],
+      "x": 4,
+      "y": 10,
+      "dependencies": ["6B75866C924203E7"],
+      "tasks": [{"id":"7CEFF6735AEBBD79","type":"item","item":"alex_caves_dimensions:candy_cavity_key"}]
+    },
+    {
+      "id": "532373D6B271A4E1",
+      "tags": ["dw_allKeys"],
+      "x": 6,
+      "y": 5,
+      "dependencies": ["37C52DFCE3F6E81D","2AD96C57916BB1B1","32EF57C85BEF1F06","5D5194C96CEE41FB","47FB1848487D2B54","4BA14E626F91EDBC","3D2B7C6CBD00D05E"],
+      "tasks": [{"id":"59E5BE27975B744A","type":"item","item":"minecraft:magma_cream"},{"id":"744F9F2B67E614A8","type":"item","item":"dimensionworks_pressure_crystals:high_pressure_crystal","count":2}]
+    }
+  ]
+}

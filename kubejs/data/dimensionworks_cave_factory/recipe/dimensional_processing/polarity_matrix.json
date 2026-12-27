@@ -9,6 +9,7 @@
     }
   ],
   "results": [
+    { "id": "dimensionworks_cave_factory:polarity_residue", "count": 1 },
     {
       "id": "dimensionworks_cave_factory:polarity_matrix",
       "count": 1

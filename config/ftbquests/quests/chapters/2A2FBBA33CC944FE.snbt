@@ -1,0 +1,100 @@
+{
+  "id": "2A2FBBA33CC944FE",
+  "filename": "2A2FBBA33CC944FE",
+  "group": "3B4FCFD6681C970D",
+  "order_index": 3,
+  "icon": {"id":"dimensionworks_pressure_crystals:medium_pressure_crystal"},
+  "quest_links": [
+    {
+      "id": "596B643E62C20D70",
+      "linked_quest": "4405363F17B9E624",
+      "x": -2,
+      "y": 0
+    },
+    {
+      "id": "53822851B9D657A8",
+      "linked_quest": "0E1C4BA4D5D33391",
+      "x": 8,
+      "y": 0
+    }
+  ],
+  "quests": [
+    {
+      "id": "320C7023DFC23909",
+      "tags": ["dw_test"],
+      "x": 0,
+      "y": 0,
+      "dependencies": ["4405363F17B9E624"],
+      "tasks": [{"id":"6BD98BE389FF1C24","type":"item","item":"create:clutch"}]
+    },
+    {
+      "id": "12E427BD2F3BAD30",
+      "tags": ["dw_pressure"],
+      "x": 2,
+      "y": -2,
+      "dependencies": ["320C7023DFC23909"],
+      "tasks": [{"id":"294ECD765B7D6FBA","type":"item","item":"dimensionworks_pressure_crystals:medium_pressure_crystal"}]
+    },
+    {
+      "id": "71219EDB660D408A",
+      "tags": ["dw_brass"],
+      "x": 2,
+      "y": 0,
+      "dependencies": ["320C7023DFC23909"],
+      "tasks": [{"id":"6C659FBA72F649E7","type":"item","item":"create:brass_sheet"},{"id":"4CA597FA50A830F0","type":"item","item":"create:iron_sheet"}]
+    },
+    {
+      "id": "343210A48A237E86",
+      "tags": ["dw_logic"],
+      "x": 2,
+      "y": 2,
+      "dependencies": ["320C7023DFC23909"],
+      "tasks": [{"id":"32FCFB97F10AFDD5","type":"item","item":"mekanism:basic_control_circuit"}]
+    },
+    {
+      "id": "09C3BA3511F23C1B",
+      "tags": ["dw_precision"],
+      "x": 4,
+      "y": 0,
+      "dependencies": ["71219EDB660D408A"],
+      "tasks": [{"id":"5B34B10A6F4AFD24","type":"item","item":"create:precision_mechanism"}]
+    },
+    {
+      "id": "6C1EEC3825B28A30",
+      "tags": ["dw_load"],
+      "x": 6,
+      "y": 0,
+      "dependencies": ["12E427BD2F3BAD30","343210A48A237E86","09C3BA3511F23C1B","44811B25F77EB645"],
+      "tasks": [{"id":"4FF12DDC38CA2C4A","type":"advancement","advancement":"dimensionworks:shift_orders","criterion":"load"}],
+      "icon": {"id":"kubejs:gear_heart_repair_fragment_2"},
+      "rewards": [{"id":"6D4B4E26720B71D0","type":"xp_levels","xp_levels":2}],
+      "shape": "hexagon"
+    },
+    {
+      "id": "582A06F8EFC4FD67",
+      "tags": ["dw_arrival"],
+      "x": 10,
+      "y": 0,
+      "dependencies": ["0E1C4BA4D5D33391"],
+      "tasks": [{"id":"53CDA63FE0960856","type":"dimension","dimension":"dw:transfer"}],
+      "icon": {"id":"kubejs:dimension_key"},
+      "rewards": [{"id":"7D561F71262CA128","type":"item","item":"minecraft:ender_pearl","count":2}]
+    },
+    {
+      "id": "3D2B7C6CBD00D05E",
+      "tags": ["dw_high"],
+      "x": 8,
+      "y": 2,
+      "dependencies": ["0E1C4BA4D5D33391"],
+      "tasks": [{"id":"68C8293920625040","type":"item","item":"dimensionworks_pressure_crystals:high_pressure_crystal"}]
+    },
+    {
+      "id": "44811B25F77EB645",
+      "tags": ["dw_bar"],
+      "x": 4,
+      "y": -2,
+      "dependencies": ["71219EDB660D408A","12E427BD2F3BAD30"],
+      "tasks": [{"id":"58D8507B3BC8AD43","type":"item","item":"kubejs:laminated_busbar","count":3}]
+    }
+  ]
+}

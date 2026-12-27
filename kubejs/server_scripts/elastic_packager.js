@@ -1,7 +1,8 @@
 // 暮色弹力封带：黏液胶料、钢叶带坯和两种铁木弹簧汇合，最终升级保留旧工具完整数据。
 ServerEvents.recipes(event => {
   event.recipes.create.mixing('2x kubejs:elastic_compound', [
-    '4x minecraft:slime_ball', 'twilightforest:fiery_blood', Fluid.of('create:honey', 250)
+    'minecraft:slime_ball', 'minecraft:slime_ball', 'minecraft:slime_ball', 'minecraft:slime_ball',
+    'twilightforest:fiery_blood', Fluid.of('create:honey', 250)
   ]).heated().id('dimensionworks:elastic/compound')
 
   event.recipes.create.cutting('2x kubejs:steeleaf_seal_strip', 'twilightforest:steeleaf_ingot')

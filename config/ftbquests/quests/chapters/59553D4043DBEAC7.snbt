@@ -1,0 +1,120 @@
+{
+  "id": "59553D4043DBEAC7",
+  "filename": "59553D4043DBEAC7",
+  "group": "7FBB211DCC1A4BC6",
+  "order_index": 2,
+  "icon": {"id":"dimensionworks_mek_stress:memory_drive_ddr3"},
+  "quest_links": [],
+  "quests": [
+    {
+      "id": "72E9A3B596A20621",
+      "tags": ["dw_split"],
+      "x": 0,
+      "y": 0,
+      "dependencies": ["0E1C4BA4D5D33391"],
+      "tasks": [{"id":"1D248354E1DAE2D8","type":"item","item":"create:clutch"},{"id":"5BE7657AEBE12FA8","type":"item","item":"create:shaft"}]
+    },
+    {
+      "id": "0402A1BEDDCA1B0E",
+      "tags": ["dw_amplify"],
+      "x": 2,
+      "y": -2,
+      "dependencies": ["72E9A3B596A20621"],
+      "tasks": [{"id":"0B4FE488A3F7AC80","type":"item","item":"ae2:engineering_processor"},{"id":"3E92A64EC312F3FA","type":"item","item":"mekanism:alloy_reinforced"}]
+    },
+    {
+      "id": "6D97D318A1E93980",
+      "tags": ["dw_driveOne"],
+      "x": 4,
+      "y": 0,
+      "dependencies": ["0402A1BEDDCA1B0E"],
+      "tasks": [{"id":"41DBB8CDC5C213E3","type":"item","item":"dimensionworks_mek_stress:memory_drive_ddr1"}]
+    },
+    {
+      "id": "68DD0E5D4E50FAE3",
+      "tags": ["dw_cardOne"],
+      "x": 6,
+      "y": 0,
+      "dependencies": ["6D97D318A1E93980"],
+      "tasks": [{"id":"3F7732BDE88FAAA5","type":"item","item":"dimensionworks_mek_stress:memory_card_ddr1_balanced"}]
+    },
+    {
+      "id": "78893C6915EB8D9C",
+      "tags": ["dw_controller"],
+      "x": 4,
+      "y": -3,
+      "dependencies": ["0402A1BEDDCA1B0E"],
+      "tasks": [{"id":"1435D612F32A5B50","type":"item","item":"dimensionworks_rpm_limit:advanced_speed_controller"}]
+    },
+    {
+      "id": "25671337FF9BFA7D",
+      "tags": ["dw_comparison"],
+      "x": 8,
+      "y": -2,
+      "dependencies": ["68DD0E5D4E50FAE3","78893C6915EB8D9C"],
+      "tasks": [{"id":"77168A319093C4E5","type":"item","item":"create:goggles"}],
+      "rewards": [{"id":"51EB53047B3A0573","type":"item","item":"minecraft:glow_ink_sac","count":2}],
+      "min_required_dependencies": 1
+    },
+    {
+      "id": "562019343BABF914",
+      "tags": ["dw_driveTwo"],
+      "x": 8,
+      "y": 0,
+      "dependencies": ["68DD0E5D4E50FAE3"],
+      "tasks": [{"id":"7094206065B8A0AD","type":"item","item":"dimensionworks_mek_stress:memory_drive_ddr2"}]
+    },
+    {
+      "id": "1C66AE51535F2AB7",
+      "tags": ["dw_cardTwo"],
+      "x": 10,
+      "y": 0,
+      "dependencies": ["562019343BABF914"],
+      "tasks": [{"id":"02BDE524FAE854A7","type":"item","item":"dimensionworks_mek_stress:memory_card_ddr2_balanced"}]
+    },
+    {
+      "id": "593CA0DB1EE1FF6E",
+      "tags": ["dw_driveThree"],
+      "x": 12,
+      "y": 0,
+      "dependencies": ["1C66AE51535F2AB7"],
+      "tasks": [{"id":"778871F7DD301162","type":"item","item":"dimensionworks_mek_stress:memory_drive_ddr3"},{"id":"74A460D1BEA89A23","type":"item","item":"dimensionworks_mek_stress:memory_card_ddr3_balanced"}],
+      "rewards": [{"id":"6600C26D0A198163","type":"xp_levels","xp_levels":3}]
+    },
+    {
+      "id": "16D95AA595ABE604",
+      "tags": ["dw_drive4"],
+      "x": 12,
+      "y": 2,
+      "dependencies": ["593CA0DB1EE1FF6E"],
+      "tasks": [{"id":"7CBDA3BBBDF744B0","type":"item","item":"dimensionworks_mek_stress:memory_drive_ddr4"},{"id":"522874D8657B9FE3","type":"item","item":"dimensionworks_mek_stress:memory_card_ddr4_balanced"}],
+      "rewards": [{"id":"1BD3E12914D0DEB1","type":"xp_levels","xp_levels":4}]
+    },
+    {
+      "id": "4E615828D37E5BED",
+      "tags": ["dw_drive5"],
+      "x": 14,
+      "y": 2,
+      "dependencies": ["16D95AA595ABE604"],
+      "tasks": [{"id":"2C04F327CBBEF825","type":"item","item":"dimensionworks_mek_stress:memory_drive_ddr5"},{"id":"342A237D5DCD100B","type":"item","item":"dimensionworks_mek_stress:memory_card_ddr5_balanced"}],
+      "rewards": [{"id":"12F189201F5B997B","type":"xp_levels","xp_levels":4}]
+    },
+    {
+      "id": "43D7AB4A6CD0B880",
+      "tags": ["dw_linkProcessor"],
+      "x": 2,
+      "y": 2,
+      "dependencies": ["72E9A3B596A20621"],
+      "tasks": [{"id":"7B671209290ABFFC","type":"item","item":"ae2omnicells:complex_link_processor"}]
+    },
+    {
+      "id": "0C720D1A2FE0B017",
+      "tags": ["dw_tablet"],
+      "x": 4,
+      "y": 2,
+      "dependencies": ["43D7AB4A6CD0B880"],
+      "tasks": [{"id":"3CC28F9F03C1BBEB","type":"item","item":"mekanism:energy_tablet"}],
+      "rewards": [{"id":"752B1E15D1C9A53E","type":"xp_levels","xp_levels":2}]
+    }
+  ]
+}

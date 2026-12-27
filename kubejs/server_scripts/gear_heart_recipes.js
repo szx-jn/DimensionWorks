@@ -42,7 +42,7 @@ ServerEvents.recipes(event => {
 
   register({
     type: 'create:sequenced_assembly',
-    ingredient: { item: 'create:andesite_alloy' },
+    ingredient: { item: 'kubejs:calibrated_gears' },
     transitional_item: { id: 'kubejs:incomplete_gear_heart_repair_fragment_1' },
     loops: 1,
     sequence: sequence,
@@ -52,8 +52,8 @@ ServerEvents.recipes(event => {
   register({
     type: 'create:compacting',
     ingredients: [
-      { item: 'create:iron_sheet' },
-      { item: 'create:brass_sheet' },
+      { item: 'kubejs:laminated_busbar' },
+      { item: 'kubejs:calibrated_gears' },
       { item: 'create:precision_mechanism' },
       { item: 'mekanism:basic_control_circuit' },
       { item: 'dimensionworks_pressure_crystals:medium_pressure_crystal' }
@@ -62,22 +62,27 @@ ServerEvents.recipes(event => {
   }, repairFragmentIds[1])
 
   register({
-    type: 'mekanism:enriching',
-    input: { item: 'dimensionworks_cave_factory:polarity_matrix', count: 1 },
-    output: { id: repairFragmentIds[2] }
+    type: 'create:compacting',
+    ingredients: [
+      { item: 'kubejs:magnetic_mesh' },
+      { item: 'alexscaves:scarlet_neodymium_ingot' },
+      { item: 'alexscaves:azure_neodymium_ingot' },
+      { item: 'create:crushed_raw_iron' },
+      { item: 'kubejs:laminated_busbar' }
+    ],
+    results: [{ id: repairFragmentIds[2] }]
   }, repairFragmentIds[2])
 
   register({
     type: 'create:mechanical_crafting',
     accept_mirrored: false,
-    pattern: ['LML', 'CPC', 'EDE'],
+    pattern: ['LBL', 'CPC', 'EBE'],
     key: {
       L: { item: 'ae2:logic_processor' },
       C: { item: 'mekanism:basic_control_circuit' },
       E: { item: 'create:electron_tube' },
       P: { item: 'create:precision_mechanism' },
-      M: { item: 'dimensionworks_cave_factory:genesis_matrix' },
-      D: { item: 'dimensionworks_cave_factory:decay_matrix' }
+      B: { item: 'kubejs:etched_board' }
     },
     result: { id: repairFragmentIds[3] }
   }, repairFragmentIds[3])
@@ -85,14 +90,14 @@ ServerEvents.recipes(event => {
   register({
     type: 'create:mechanical_crafting',
     accept_mirrored: false,
-    pattern: ['TUB', 'PDP', 'TUM'],
+    pattern: ['SUB', 'PDP', 'SUM'],
     key: {
-      T: { item: 'dimensionworks_cave_factory:pressure_matrix' },
-      U: { item: 'dimensionworks_cave_factory:umbral_matrix' },
+      S: { item: 'kubejs:pressure_seal' },
+      U: { item: 'create:fluid_pipe' },
       B: { item: 'kubejs:bounce_tape' },
-      M: { item: 'dimensionworks_mek_stress:cross_dimension_transmitter_tier1' },
+      M: { item: 'kubejs:laminated_busbar' },
       P: { item: 'create:precision_mechanism' },
-      D: { item: 'dimensionworks_mek_stress:memory_drive_ddr1' }
+      D: { item: 'ae2:engineering_processor' }
     },
     result: { id: repairFragmentIds[4] }
   }, repairFragmentIds[4])
@@ -105,15 +110,15 @@ ServerEvents.recipes(event => {
       C: { item: 'mekanism:basic_universal_cable' },
       U: { item: 'ae2:fluix_crystal' },
       E: { item: 'create:electron_tube' },
-      A: { item: 'appliedcreate:me_gearbox' },
-      G: { item: 'dimensionworks_cave_factory:crystal_matrix' }
+      A: { item: 'ae2:speed_card' },
+      G: { item: 'kubejs:crystal_oscillator' }
     },
     result: { id: repairFragmentIds[5] }
   }, repairFragmentIds[5])
 
   event.recipes.create.mixing('kubejs:end_phase_lattice', [
-    '4x minecraft:end_stone',
-    '2x ae2:ender_dust',
+    'minecraft:end_stone', 'minecraft:end_stone', 'minecraft:end_stone', 'minecraft:end_stone',
+    'ae2:ender_dust', 'ae2:ender_dust',
     'dimensionworks_pressure_crystals:high_pressure_crystal'
   ]).heated().id('dimensionworks:gear_heart/end_phase_lattice')
 
@@ -122,22 +127,22 @@ ServerEvents.recipes(event => {
     accept_mirrored: false,
     pattern: ['ABCDE', 'FGHIJ', 'KLMNO', 'PQRAB', 'CDGHI'],
     key: {
-      A: { item: 'dimensionworks_cave_factory:polarity_matrix' },
-      B: { item: 'dimensionworks_cave_factory:genesis_matrix' },
-      C: { item: 'dimensionworks_cave_factory:decay_matrix' },
-      D: { item: 'dimensionworks_cave_factory:pressure_matrix' },
-      E: { item: 'dimensionworks_cave_factory:umbral_matrix' },
-      F: { item: 'dimensionworks_cave_factory:crystal_matrix' },
+      A: { item: 'kubejs:magnetic_mesh' },
+      B: { item: 'kubejs:etched_board' },
+      C: { item: 'kubejs:pressure_seal' },
+      D: { item: 'kubejs:crystal_oscillator' },
+      E: { item: 'kubejs:calibrated_gears' },
+      F: { item: 'kubejs:laminated_busbar' },
       G: { item: 'ae2:engineering_processor' },
       H: { item: 'ae2:logic_processor' },
       I: { item: 'mekanism:alloy_atomic' },
       J: { item: 'dimensionworks_mek_stress:memory_card_ddr3_balanced' },
       K: { item: 'create:precision_mechanism' },
-      L: { item: 'draconicevolution:reactor_core' },
-      M: { item: 'draconicevolution:reactor_stabilizer' },
-      N: { item: 'draconicevolution:reactor_injector' },
-      O: { item: 'appliedcreate:me_gearbox' },
-      P: { item: 'dimensionworks_mek_stress:memory_drive_ddr3' },
+      L: { item: 'mekanism:ultimate_control_circuit' },
+      M: { item: 'draconicevolution:awakened_draconium_ingot' },
+      N: { item: 'ae2:cell_component_16k' },
+      O: { item: 'ae2:speed_card' },
+      P: { item: 'kubejs:bounce_tape' },
       Q: { item: 'kubejs:mixed_metal' },
       R: { item: 'kubejs:end_phase_lattice' }
     },

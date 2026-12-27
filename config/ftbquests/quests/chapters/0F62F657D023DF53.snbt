@@ -1,0 +1,159 @@
+{
+  "id": "0F62F657D023DF53",
+  "filename": "0F62F657D023DF53",
+  "group": "3B4FCFD6681C970D",
+  "order_index": 5,
+  "icon": {"id":"appliedcreate:me_gearbox"},
+  "quest_links": [
+    {
+      "id": "0481CA9A5392D960",
+      "linked_quest": "582A06F8EFC4FD67",
+      "x": -2,
+      "y": 0
+    },
+    {
+      "id": "2E6F1E8D77228013",
+      "linked_quest": "78B3AE9CA6F65985",
+      "x": 2,
+      "y": -2
+    },
+    {
+      "id": "6CE3C8EA8DCC778E",
+      "linked_quest": "755C22E10F4965B3",
+      "x": 4,
+      "y": 0
+    },
+    {
+      "id": "7F231B59B63273C1",
+      "linked_quest": "5F25F0301998CAA9",
+      "x": 6,
+      "y": 3
+    },
+    {
+      "id": "5428664489062E09",
+      "linked_quest": "2565E569C5BD20F6",
+      "x": 6,
+      "y": 7
+    },
+    {
+      "id": "29C4AB72D8173142",
+      "linked_quest": "328F8A40F4E27C24",
+      "x": 6,
+      "y": 10
+    }
+  ],
+  "quests": [
+    {
+      "id": "5D5735655A9D0C2C",
+      "tags": ["dw_poles"],
+      "x": 0,
+      "y": 0,
+      "dependencies": ["582A06F8EFC4FD67","2C898E6C41D76946"],
+      "tasks": [{"id":"3FD62E2A14E43DE0","type":"advancement","advancement":"dimensionworks:shift_orders","criterion":"poles"}],
+      "icon": {"id":"alexscaves:energized_galena_neutral"},
+      "rewards": [{"id":"25019CEDDD1DF114","type":"xp_levels","xp_levels":2}],
+      "shape": "hexagon"
+    },
+    {
+      "id": "3354CEFA3283174A",
+      "tags": ["dw_mineral"],
+      "x": 2,
+      "y": 0,
+      "dependencies": ["5D5735655A9D0C2C","78B3AE9CA6F65985"],
+      "tasks": [{"id":"623FA4D4DDE7E63B","type":"item","item":"kubejs:magnetic_mesh"},{"id":"0A697EB885B14CC1","type":"item","item":"create:crushed_raw_iron"},{"id":"10AA99727BB45B66","type":"item","item":"alexscaves:scarlet_neodymium_ingot"},{"id":"4FABFD28A2767191","type":"item","item":"alexscaves:azure_neodymium_ingot"}]
+    },
+    {
+      "id": "6208FB9118D8A15D",
+      "tags": ["dw_twins"],
+      "x": 0,
+      "y": 3,
+      "dependencies": ["00D5B45B3C6B1943","56EED060D55163E6"],
+      "tasks": [{"id":"0BEECACCF1488310","type":"advancement","advancement":"dimensionworks:shift_orders","criterion":"twins"}],
+      "icon": {"id":"alexscaves:tree_star"},
+      "rewards": [{"id":"38C5075D1506BAF0","type":"xp_levels","xp_levels":2}],
+      "shape": "hexagon"
+    },
+    {
+      "id": "413AFF01B1ACD4CF",
+      "tags": ["dw_circuit"],
+      "x": 2,
+      "y": 3,
+      "dependencies": ["755C22E10F4965B3"],
+      "tasks": [{"id":"2B7D0A0AF0C29A9F","type":"item","item":"ae2:logic_processor"},{"id":"5AD3F3DBC91B3EAC","type":"item","item":"create:electron_tube"}]
+    },
+    {
+      "id": "54569684B4754F13",
+      "tags": ["dw_duet"],
+      "x": 4,
+      "y": 3,
+      "dependencies": ["6208FB9118D8A15D","413AFF01B1ACD4CF","3641F69A51EF98C3","36894015B904E83C"],
+      "tasks": [{"id":"1C96093AF0440967","type":"item","item":"kubejs:etched_board","count":2},{"id":"0B753EC266880C90","type":"item","item":"mekanism:basic_control_circuit","count":2}]
+    },
+    {
+      "id": "4C5AC21FF2B5DFCC",
+      "tags": ["dw_rush"],
+      "x": 2,
+      "y": 5,
+      "dependencies": ["413AFF01B1ACD4CF"],
+      "tasks": [{"id":"5EE0E90EAB738004","type":"advancement","advancement":"dimensionworks:shift_orders","criterion":"rush"}],
+      "icon": {"id":"minecraft:clock"},
+      "rewards": [{"id":"2C0FF26ADBDC886C","type":"xp_levels","xp_levels":2}],
+      "shape": "hexagon",
+      "optional": true
+    },
+    {
+      "id": "4CCE2D1FCE748275",
+      "tags": ["dw_seal"],
+      "x": 0,
+      "y": 7,
+      "dependencies": ["32EF9ABD7FDFDED0","33FA5FDF36618C50","3E9299C6E9C75F31"],
+      "tasks": [{"id":"43E10038BBC8D23C","type":"advancement","advancement":"dimensionworks:shift_orders","criterion":"seal"}],
+      "icon": {"id":"kubejs:steeleaf_seal_strip"},
+      "rewards": [{"id":"417F4331B9733A81","type":"xp_levels","xp_levels":2}],
+      "shape": "hexagon"
+    },
+    {
+      "id": "4834C890DA635A2A",
+      "tags": ["dw_spares"],
+      "x": 2,
+      "y": 7,
+      "dependencies": ["5F25F0301998CAA9"],
+      "tasks": [{"id":"7FA84B7E35AC3C6B","type":"item","item":"dimensionworks_mek_stress:memory_drive_ddr1"},{"id":"41EF07153FBEC249","type":"item","item":"dimensionworks_mek_stress:cross_dimension_transmitter_tier1"}]
+    },
+    {
+      "id": "5DBE5EE89F7B3DAF",
+      "tags": ["dw_cross"],
+      "x": 4,
+      "y": 7,
+      "dependencies": ["4CCE2D1FCE748275","4834C890DA635A2A","6555B2413B81D350","723024829B6A4C55","48F3D181D6410909"],
+      "tasks": [{"id":"3B4613D4DE4C9D00","type":"item","item":"kubejs:pressure_seal","count":2},{"id":"595B6BD01928F914","type":"item","item":"create:precision_mechanism","count":2},{"id":"7BC7BCA38710AC97","type":"item","item":"create:fluid_pipe","count":2}]
+    },
+    {
+      "id": "0B512F793B844CBE",
+      "tags": ["dw_reserve"],
+      "x": 0,
+      "y": 10,
+      "dependencies": ["6B75866C924203E7"],
+      "tasks": [{"id":"5526A3B575652009","type":"advancement","advancement":"dimensionworks:shift_orders","criterion":"reserve"}],
+      "icon": {"id":"alexscaves:gelatin_pink"},
+      "rewards": [{"id":"56B116E291548E3A","type":"xp_levels","xp_levels":2}],
+      "shape": "hexagon"
+    },
+    {
+      "id": "1D1ACF4A8B73247B",
+      "tags": ["dw_band"],
+      "x": 2,
+      "y": 10,
+      "dependencies": ["2565E569C5BD20F6"],
+      "tasks": [{"id":"72D4D90947507842","type":"item","item":"appliedcreate:me_gearbox"},{"id":"340514207EC6D6DA","type":"item","item":"ae2:fluix_crystal"}]
+    },
+    {
+      "id": "5A34B5D64C5521D7",
+      "tags": ["dw_budget"],
+      "x": 4,
+      "y": 10,
+      "dependencies": ["0B512F793B844CBE","1D1ACF4A8B73247B","6B480B782132A2FB"],
+      "tasks": [{"id":"244E83CB50BA8F00","type":"item","item":"kubejs:crystal_oscillator","count":2},{"id":"6E8B8AF0EF05C6D4","type":"item","item":"ae2:speed_card"},{"id":"561DCCE37670E7FC","type":"item","item":"mekanism:basic_universal_cable","count":2}]
+    }
+  ]
+}

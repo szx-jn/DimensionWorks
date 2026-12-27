@@ -11,14 +11,15 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 
-/** The six pinned Dimensions of Alex's Caves destinations offered by the upgraded terminal. */
+/** 发运终端和服务端共用的洞穴航线，含六个产区及棱彩汇流点。 */
 public enum AlexCavesDestination {
     MAGNETIC("magnetic_caves"),
     PRIMORDIAL("primordial_caves"),
     TOXIC("toxic_caves"),
     ABYSSAL("abyssal_chasm"),
     FORLORN("forlorn_hollows"),
-    CANDY("candy_cavity");
+    CANDY("candy_cavity"),
+    PRISMATIC("prismatic_depths");
 
     public static final String AUTHORIZATION = "dw_dispatch_alex_caves_authorized";
     private final String path;

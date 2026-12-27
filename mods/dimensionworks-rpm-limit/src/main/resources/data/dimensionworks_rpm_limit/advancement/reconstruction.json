@@ -1,0 +1,11 @@
+{
+  "criteria": {
+    "stage_1": {"trigger": "minecraft:impossible"},
+    "stage_2": {"trigger": "minecraft:impossible"},
+    "stage_3": {"trigger": "minecraft:impossible"},
+    "stage_4": {"trigger": "minecraft:impossible"},
+    "stage_5": {"trigger": "minecraft:impossible"},
+    "stage_6": {"trigger": "minecraft:impossible"},
+    "stage_7": {"trigger": "minecraft:impossible"}
+  }
+}

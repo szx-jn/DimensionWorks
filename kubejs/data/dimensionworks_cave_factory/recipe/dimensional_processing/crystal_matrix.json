@@ -9,6 +9,7 @@
     }
   ],
   "results": [
+    { "id": "dimensionworks_cave_factory:crystal_residue", "count": 1 },
     {
       "id": "dimensionworks_cave_factory:crystal_matrix",
       "count": 1

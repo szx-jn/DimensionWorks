@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from scripts.pack_hook import check_builds, check_update_assets, has_dependency_cycle, in_repo_mods
+from scripts.pack_hook import check_builds, check_quest_graph, check_update_assets, has_dependency_cycle, in_repo_mods
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -33,6 +33,34 @@ class QuestDependencyCycleTest(unittest.TestCase):
 
     def test_ignores_missing_nodes_for_cycle_detection(self) -> None:
         self.assertFalse(has_dependency_cycle({"a": {"missing"}}))
+
+
+class QuestBookTest(unittest.TestCase):
+    def test_packaged_quests_are_connected_to_their_data(self) -> None:
+        result = check_quest_graph()
+        self.assertTrue(result.ok, result.log)
+
+    def test_reports_broken_references_and_overlaps_in_compact_json(self) -> None:
+        chapters = ROOT / 'config/ftbquests/quests/chapters'
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory)
+            (folder / 'chapters').mkdir()
+            (folder / 'lang').mkdir()
+            for source in [chapters.parent / 'chapter_groups.snbt', *chapters.glob('*.snbt'),
+                           *(chapters.parent / 'lang').glob('*.snbt')]:
+                (folder / source.relative_to(chapters.parent)).write_bytes(source.read_bytes())
+            chapter = folder / 'chapters/07DDD0CAE18A7217.snbt'
+            data = json.loads(chapter.read_text(encoding='utf-8'))
+            first = data['quests'][0]
+            first['dependencies'] = [first['id'], '1111111111111111']
+            first['tasks'][0]['criterion'] = 'missing'
+            data['quest_links'][0].update(x=first['x'], y=first['y'], linked_quest='2222222222222222')
+            chapter.write_text(json.dumps(data), encoding='utf-8')
+            with patch('scripts.pack_hook.QUEST_CHAPTER_DIR', chapter.parent):
+                result = check_quest_graph()
+            self.assertFalse(result.ok)
+            for issue in ('成环', '缺少前置', '节点重叠', '链接目标不存在', '不存在的条件'):
+                self.assertIn(issue, '\n'.join(result.log))
 
 
 class UpdaterAssetContractTest(unittest.TestCase):

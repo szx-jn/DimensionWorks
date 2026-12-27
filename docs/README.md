@@ -4,6 +4,8 @@
 
 已建立：
 
+- [`gameplay/shift-log.md`](gameplay/shift-log.md) 记录《三万年后的交接班》的剧情、七班工单、校表和旧档边界。
+
 - [`validation/2026-11-21-create-addon-candidates.md`](validation/2026-11-21-create-addon-candidates.md)：Create Aeronautics、Sable 与 Create: Crafted Beginning 的固定版本、依赖闭包、许可边界及尚未进行的运行时验证。
 - [`design/six-minute-promo-content-plan.md`](design/six-minute-promo-content-plan.md)：已确认的 6 分钟宣传片内容规划，含 60 组逐秒分镜、旁白工作稿、机制与预告边界；已据此制作 Remotion 宣传片。
 - [`design/twilight-dispatch-upgrade.md`](design/twilight-dispatch-upgrade.md)：已归档的暮色发运门槛方案；当前终端对所有已注册维度开放。

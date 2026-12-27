@@ -1,0 +1,84 @@
+{
+  "id": "73DCD089D90BADC2",
+  "filename": "73DCD089D90BADC2",
+  "group": "200B2C43338441EF",
+  "order_index": 2,
+  "icon": {"id":"kubejs:bounce_tape"},
+  "quest_links": [
+    {
+      "id": "7B63A9F130EC5952",
+      "linked_quest": "48F3D181D6410909",
+      "x": 8,
+      "y": 0
+    }
+  ],
+  "quests": [
+    {
+      "id": "25EB4F5B9F74619D",
+      "tags": ["dw_forest"],
+      "x": 0,
+      "y": 0,
+      "dependencies": ["582A06F8EFC4FD67"],
+      "tasks": [{"id":"2F6DD37A889938E5","type":"dimension","dimension":"twilightforest:twilight_forest"}],
+      "icon": {"id":"twilightforest:steeleaf_ingot"}
+    },
+    {
+      "id": "1E3E303C20B02316",
+      "tags": ["dw_blood"],
+      "x": 2,
+      "y": -2,
+      "dependencies": ["25EB4F5B9F74619D"],
+      "tasks": [{"id":"15EACB009D5E315B","type":"item","item":"twilightforest:fiery_blood"},{"id":"150159AB146D2BF2","type":"item","item":"minecraft:slime_ball"}]
+    },
+    {
+      "id": "6E190D2F1A698E0F",
+      "tags": ["dw_glue"],
+      "x": 4,
+      "y": -2,
+      "dependencies": ["1E3E303C20B02316"],
+      "tasks": [{"id":"399CB488D6D67E8B","type":"item","item":"kubejs:elastic_compound","count":2}]
+    },
+    {
+      "id": "3E9299C6E9C75F31",
+      "tags": ["dw_strip"],
+      "x": 2,
+      "y": 0,
+      "dependencies": ["25EB4F5B9F74619D"],
+      "tasks": [{"id":"3B295E99D51841F4","type":"item","item":"kubejs:steeleaf_seal_strip"}]
+    },
+    {
+      "id": "0B4FDF4234D67270",
+      "tags": ["dw_springs"],
+      "x": 2,
+      "y": 2,
+      "dependencies": ["25EB4F5B9F74619D"],
+      "tasks": [{"id":"52C7F21136939BC8","type":"item","item":"vintageimprovements:ironwood_spring"},{"id":"4D998B8F4622BB42","type":"item","item":"vintageimprovements:small_ironwood_spring"}]
+    },
+    {
+      "id": "41CFC4C84A2D3594",
+      "tags": ["dw_fur"],
+      "x": 4,
+      "y": 2,
+      "dependencies": ["25EB4F5B9F74619D"],
+      "tasks": [{"id":"04AC1D4E6A46642D","type":"item","item":"twilightforest:arctic_fur"}]
+    },
+    {
+      "id": "3F5A4236C584A798",
+      "tags": ["dw_tapeStock"],
+      "x": 6,
+      "y": 0,
+      "dependencies": ["6E190D2F1A698E0F","0B4FDF4234D67270","3E9299C6E9C75F31","41CFC4C84A2D3594"],
+      "tasks": [{"id":"57F20ACF921EDCA0","type":"item","item":"twilightforest:steeleaf_ingot"}]
+    },
+    {
+      "id": "5807472E00D797A9",
+      "tags": ["dw_elastic"],
+      "x": 10,
+      "y": 0,
+      "dependencies": ["48F3D181D6410909"],
+      "tasks": [{"id":"78A0DCC6DE212FA9","type":"item","item":"dimensionworks_transfer:elastic_packager"}],
+      "rewards": [{"id":"188027C6740893C6","type":"xp_levels","xp_levels":3}],
+      "optional": true
+    }
+  ]
+}

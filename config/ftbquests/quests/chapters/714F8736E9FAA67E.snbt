@@ -1,0 +1,109 @@
+{
+  "id": "714F8736E9FAA67E",
+  "filename": "714F8736E9FAA67E",
+  "group": "7FBB211DCC1A4BC6",
+  "order_index": 6,
+  "icon": {"id":"minecraft:nether_star"},
+  "quest_links": [],
+  "quests": [
+    {
+      "id": "70C386A55203C629",
+      "tags": ["dw_stoneBudget"],
+      "x": 0,
+      "y": 0,
+      "dependencies": ["3D2B7C6CBD00D05E"],
+      "tasks": [{"id":"6A9D86E2993B0B7E","type":"item","item":"minecraft:coal_block","count":2},{"id":"4DFE4D166C26D70E","type":"item","item":"minecraft:amethyst_shard"}]
+    },
+    {
+      "id": "6BA510925C5F67B0",
+      "tags": ["dw_gem"],
+      "x": 2,
+      "y": 0,
+      "dependencies": ["70C386A55203C629"],
+      "tasks": [{"id":"51C8E4657BC7EDAE","type":"item","item":"minecraft:diamond"},{"id":"28C1BFF2DE171EDE","type":"item","item":"minecraft:emerald","count":2}]
+    },
+    {
+      "id": "6A1FA46786EF2F9F",
+      "tags": ["dw_saltU"],
+      "x": 4,
+      "y": 0,
+      "dependencies": ["6BA510925C5F67B0"],
+      "tasks": [{"id":"0517122A529076CB","type":"item","item":"mekanism:raw_uranium","count":2},{"id":"0E5E78BB6A824F90","type":"item","item":"mekanism:fluorite_gem","count":2}]
+    },
+    {
+      "id": "3AF41C368A437DAA",
+      "tags": ["dw_netherStock"],
+      "x": 6,
+      "y": 0,
+      "dependencies": ["6A1FA46786EF2F9F"],
+      "tasks": [{"id":"4706DE84B5BEC4E6","type":"item","item":"minecraft:ancient_debris","count":2},{"id":"51A1971DA4FE2D2D","type":"item","item":"minecraft:netherite_scrap","count":2}]
+    },
+    {
+      "id": "5B0AC35E9DA72A87",
+      "tags": ["dw_starStock"],
+      "x": 8,
+      "y": 0,
+      "dependencies": ["3AF41C368A437DAA"],
+      "tasks": [{"id":"03A8B66B057F0FE7","type":"item","item":"minecraft:nether_star","count":2}],
+      "rewards": [{"id":"0BFE9EBECD76E2C0","type":"xp_levels","xp_levels":3}]
+    },
+    {
+      "id": "166F735B151383C8",
+      "tags": ["dw_sky"],
+      "x": 0,
+      "y": 3,
+      "dependencies": ["328F8A40F4E27C24"],
+      "tasks": [{"id":"65DFDE4C4A178B2A","type":"item","item":"ae2:sky_stone_block","count":5},{"id":"206051AF37EEC6A3","type":"item","item":"ae2:certus_quartz_crystal","count":4}]
+    },
+    {
+      "id": "06566C83F4949CA6",
+      "tags": ["dw_endSupply"],
+      "x": 2,
+      "y": 3,
+      "dependencies": ["166F735B151383C8"],
+      "tasks": [{"id":"627DCB0E7D8582B0","type":"item","item":"minecraft:end_stone","count":5},{"id":"609B4B455F161EE6","type":"item","item":"minecraft:chorus_fruit","count":4}]
+    },
+    {
+      "id": "0295A2B4AC858C2A",
+      "tags": ["dw_fluixOrder"],
+      "x": 4,
+      "y": 3,
+      "dependencies": ["06566C83F4949CA6"],
+      "tasks": [{"id":"08801BBDEED31F28","type":"item","item":"ae2:fluix_crystal","count":12}]
+    },
+    {
+      "id": "030EA902B8FD324F",
+      "tags": ["dw_dragonStock"],
+      "x": 6,
+      "y": 3,
+      "dependencies": ["0295A2B4AC858C2A"],
+      "tasks": [{"id":"7C235388116AC650","type":"item","item":"draconicevolution:draconium_dust","count":3}],
+      "rewards": [{"id":"070AA0D4D692668D","type":"xp_levels","xp_levels":3}]
+    },
+    {
+      "id": "0A91C0B373B7AC1F",
+      "tags": ["dw_underwater"],
+      "x": 0,
+      "y": 6,
+      "dependencies": ["5A34B5D64C5521D7"],
+      "tasks": [{"id":"104F0CE5B2120F5D","type":"item","item":"minecraft:nautilus_shell","count":3},{"id":"4F7856902E879A86","type":"item","item":"minecraft:heart_of_the_sea","count":2}]
+    },
+    {
+      "id": "0054281C73318C4E",
+      "tags": ["dw_vault"],
+      "x": 2,
+      "y": 6,
+      "dependencies": ["0A91C0B373B7AC1F"],
+      "tasks": [{"id":"591784871DCA9AEB","type":"item","item":"minecraft:echo_shard","count":2},{"id":"24390C597CC42A55","type":"item","item":"minecraft:shulker_shell","count":2}]
+    },
+    {
+      "id": "03CE8C2F56A0BCB1",
+      "tags": ["dw_metallurgy"],
+      "x": 4,
+      "y": 6,
+      "dependencies": ["0054281C73318C4E"],
+      "tasks": [{"id":"302CF8BE61BF9BAB","type":"item","item":"l2complements:totemic_gold_ingot"},{"id":"492F7B7310DE664A","type":"item","item":"l2complements:poseidite_ingot"},{"id":"2CD623951A644093","type":"item","item":"l2complements:shulkerate_ingot"},{"id":"5C4F0CEA5C025A14","type":"item","item":"l2complements:sculkium_ingot"},{"id":"4E422C8DBC8B93A7","type":"item","item":"l2complements:eternium_ingot"}],
+      "rewards": [{"id":"590BEB48705A01EB","type":"xp_levels","xp_levels":3}]
+    }
+  ]
+}

@@ -1,0 +1,124 @@
+{
+  "id": "52BA1608A440A840",
+  "filename": "52BA1608A440A840",
+  "group": "7FBB211DCC1A4BC6",
+  "order_index": 7,
+  "icon": {"id":"minecraft:writable_book"},
+  "quest_links": [
+    {
+      "id": "69F3F757D5DF99AD",
+      "linked_quest": "78B3AE9CA6F65985",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "id": "143A32275DD5B748",
+      "linked_quest": "3641F69A51EF98C3",
+      "x": 0,
+      "y": 2
+    },
+    {
+      "id": "637E5D8F31344EFF",
+      "linked_quest": "36894015B904E83C",
+      "x": 0,
+      "y": 4
+    },
+    {
+      "id": "6FFCEE7D619CE52D",
+      "linked_quest": "6555B2413B81D350",
+      "x": 8,
+      "y": 0
+    },
+    {
+      "id": "4DE5C0E2DC6FE34B",
+      "linked_quest": "723024829B6A4C55",
+      "x": 8,
+      "y": 2
+    },
+    {
+      "id": "3A70677E70ED21D6",
+      "linked_quest": "6B480B782132A2FB",
+      "x": 8,
+      "y": 4
+    }
+  ],
+  "quests": [
+    {
+      "id": "186CB656FFA945F4",
+      "tags": ["dw_letter_magnetic"],
+      "x": 2,
+      "y": 0,
+      "dependencies": ["78B3AE9CA6F65985"],
+      "tasks": [{"id":"1F7AD198F2D5225D","type":"advancement","advancement":"dimensionworks:shift_orders","criterion":"letter_magnetic"}],
+      "icon": {"id":"alexscaves:scrap_metal_plate"},
+      "rewards": [{"id":"099F276DABD9246B","type":"xp_levels","xp_levels":3}],
+      "shape": "hexagon"
+    },
+    {
+      "id": "548B777EB1DD4580",
+      "tags": ["dw_letter_primordial"],
+      "x": 2,
+      "y": 2,
+      "dependencies": ["3641F69A51EF98C3"],
+      "tasks": [{"id":"5D82163F0CB4F7CF","type":"advancement","advancement":"dimensionworks:shift_orders","criterion":"letter_primordial"}],
+      "icon": {"id":"alexscaves:pewen_sap"},
+      "rewards": [{"id":"38CE44FE364A15FD","type":"xp_levels","xp_levels":3}],
+      "shape": "hexagon"
+    },
+    {
+      "id": "682632C94B747447",
+      "tags": ["dw_letter_toxic"],
+      "x": 2,
+      "y": 4,
+      "dependencies": ["36894015B904E83C"],
+      "tasks": [{"id":"0CA613D75F1430E6","type":"advancement","advancement":"dimensionworks:shift_orders","criterion":"letter_toxic"}],
+      "icon": {"id":"alexscaves:acidic_radrock"},
+      "rewards": [{"id":"743CB40823A021CA","type":"xp_levels","xp_levels":3}],
+      "shape": "hexagon"
+    },
+    {
+      "id": "3871F0A4B9567C4D",
+      "tags": ["dw_letter_abyssal"],
+      "x": 6,
+      "y": 0,
+      "dependencies": ["6555B2413B81D350"],
+      "tasks": [{"id":"73F67BEEA87CF256","type":"advancement","advancement":"dimensionworks:shift_orders","criterion":"letter_abyssal"}],
+      "icon": {"id":"alexscaves:abyssmarine"},
+      "rewards": [{"id":"4783A9F5091A9A14","type":"xp_levels","xp_levels":3}],
+      "shape": "hexagon"
+    },
+    {
+      "id": "0C8E9AB841BB77D7",
+      "tags": ["dw_letter_forlorn"],
+      "x": 6,
+      "y": 2,
+      "dependencies": ["723024829B6A4C55"],
+      "tasks": [{"id":"51308DF9ABEEAFE1","type":"advancement","advancement":"dimensionworks:shift_orders","criterion":"letter_forlorn"}],
+      "icon": {"id":"alexscaves:dark_tatters"},
+      "rewards": [{"id":"2DE858BB5DF3B64B","type":"xp_levels","xp_levels":3}],
+      "shape": "hexagon"
+    },
+    {
+      "id": "23AE840BA9824934",
+      "tags": ["dw_letter_candy"],
+      "x": 6,
+      "y": 4,
+      "dependencies": ["6B480B782132A2FB"],
+      "tasks": [{"id":"2DDEC8D70628CEB6","type":"advancement","advancement":"dimensionworks:shift_orders","criterion":"letter_candy"}],
+      "icon": {"id":"alexscaves:rock_candy_white"},
+      "rewards": [{"id":"319466C42A85A0E3","type":"xp_levels","xp_levels":3}],
+      "shape": "hexagon"
+    },
+    {
+      "id": "7D29EE69D581CD4D",
+      "tags": ["dw_letter_reply"],
+      "x": 4,
+      "y": 2,
+      "dependencies": ["186CB656FFA945F4","548B777EB1DD4580","682632C94B747447","3871F0A4B9567C4D","0C8E9AB841BB77D7","23AE840BA9824934"],
+      "tasks": [{"id":"794775CBA75F28CF","type":"advancement","advancement":"dimensionworks:shift_orders","criterion":"letter_reply"}],
+      "icon": {"id":"alexscaves:uranium_shard"},
+      "rewards": [{"id":"291E603045EE1A11","type":"item","item":"minecraft:writable_book","count":1}],
+      "shape": "hexagon"
+    }
+  ]
+}
