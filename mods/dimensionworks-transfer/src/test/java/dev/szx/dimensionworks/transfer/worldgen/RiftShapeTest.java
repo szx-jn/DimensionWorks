@@ -10,12 +10,12 @@ class RiftShapeTest {
             for (int[] region : new int[][]{{0, 0}, {-1, 2}, {3, -4}, {-5, -6}}) {
                 RiftShape rift = RiftShape.at(seed, region[0] * RiftShape.CELL, region[1] * RiftShape.CELL);
 
-                assertTrue(2 * rift.halfLength() >= 2_500);
-                assertTrue(2 * rift.halfLength() <= 4_000);
-                assertTrue(2 * rift.halfWidth() >= 96);
-                assertTrue(2 * rift.halfWidth() <= 192);
-                assertTrue(rift.peakDepth() >= 112);
-                assertTrue(rift.peakDepth() <= 160);
+                assertTrue(2 * rift.halfLength() >= 6_000);
+                assertTrue(2 * rift.halfLength() <= 9_000);
+                assertTrue(2 * rift.halfWidth() >= 192);
+                assertTrue(2 * rift.halfWidth() <= 384);
+                assertTrue(rift.peakDepth() >= 224);
+                assertTrue(rift.peakDepth() <= 320);
                 assertTrue(rift.depth(rift.x(), rift.z()) >= 80);
                 assertEquals(rift.peakDepth(), rift.depth(rift.x(), rift.z()));
 

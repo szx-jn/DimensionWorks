@@ -11,8 +11,6 @@ import com.simibubi.create.content.decoration.palettes.AllPaletteBlocks;
 import com.simibubi.create.content.kinetics.belt.item.BeltConnectorItem;
 import com.simibubi.create.content.logistics.box.PackageEntity;
 import com.simibubi.create.content.logistics.box.PackageItem;
-import com.simibubi.create.content.trains.track.TrackBlock;
-import com.simibubi.create.content.trains.track.TrackShape;
 import java.util.List;
 import java.util.HashMap;
 import net.minecraft.world.level.ChunkPos;
@@ -33,9 +31,9 @@ import net.minecraft.world.level.levelgen.Heightmap;
 final class RelayStation {
     private final ServerLevel level;
     private final BlockPos floor;
-    private static final Block MASONRY = Blocks.COBBLED_DEEPSLATE;
-    private static final Block FLOOR = Blocks.ANDESITE;
-    private static final Block TIMBER = Blocks.DARK_OAK_LOG;
+    private static final Block MASONRY = Blocks.DEEPSLATE_BRICKS;
+    private static final Block FLOOR = Blocks.POLISHED_ANDESITE;
+    private static final Block TIMBER = Blocks.SPRUCE_LOG;
     private static final Block GIRDER = AllBlocks.METAL_GIRDER.get();
     private static final Block CASING = AllBlocks.ANDESITE_CASING.get();
     private static final Block GLASS = AllPaletteBlocks.FRAMED_GLASS.get();
@@ -295,9 +293,16 @@ final class RelayStation {
                     for (int y = 1; y <= 4; y++) put(x, y, z, Blocks.AIR);
                 }
                 if ((Math.abs(x) == 3 && z > 7) || z == 23) put(x, 1, z, Blocks.IRON_BARS);
-                if (x == 0 && z < 22) state(x, 1, z, AllBlocks.TRACK.getDefaultState().setValue(TrackBlock.SHAPE, TrackShape.ZO));
             }
         }
+        // 断桥中央改成真正工作的 Create 物流线：传送带、蛙港、滑槽和分拣漏斗。
+        BeltConnectorItem.createBelts(level, floor.offset(0, 1, 6), floor.offset(0, 1, 21));
+        put(-2, 1, 10, AllBlocks.DEPOT.get());
+        put(2, 1, 13, AllBlocks.DEPOT.get());
+        put(-2, 2, 10, AllBlocks.CHUTE.get());
+        state(2, 1, 14, AllBlocks.ANDESITE_BELT_FUNNEL.getDefaultState());
+        put(2, 1, 18, AllBlocks.PACKAGE_FROGPORT.get());
+        state(-2, 1, 18, AllBlocks.ANDESITE_FUNNEL.getDefaultState());
         for (int x : new int[]{-3, 3}) {
             put(x, 1, 23, MASONRY);
             put(x, 2, 23, Blocks.SOUL_LANTERN);

@@ -23,6 +23,8 @@ public final class StormSky {
     private static final Vec3 SKY = new Vec3(.13, .06, .22);
     private static final Vec3 CLOUD = new Vec3(.25, .13, .37);
     private static final Vec3 HAZE = new Vec3(.27, .14, .36);
+    static final int OPENING_LIGHTNING_COUNT = 50;
+    private static final double OPENING_LIGHTNING_RADIUS = 12;
 
     private StormSky() {}
 
@@ -41,7 +43,23 @@ public final class StormSky {
     static void flash(BlockPos pos) {
         var level = Minecraft.getInstance().level;
         if (strength(level, 0) <= .05) return;
+        spawnVisualBolt(level, pos);
+    }
+
+    static void openingFlash(BlockPos anchor, int index) {
+        var level = Minecraft.getInstance().level;
+        if (level == null) return;
+        double angle = index * 2.399963229728653;
+        double radius = 12 + OPENING_LIGHTNING_RADIUS * index / (OPENING_LIGHTNING_COUNT - 1.0);
+        int x = anchor.getX() + (int) Math.round(Math.cos(angle) * radius);
+        int z = anchor.getZ() + (int) Math.round(Math.sin(angle) * radius);
+        int y = anchor.getY() + 18 + (index % 9) * 4;
+        spawnVisualBolt(level, new BlockPos(x, y, z));
+    }
+
+    private static void spawnVisualBolt(ClientLevel level, BlockPos pos) {
         var bolt = EntityType.LIGHTNING_BOLT.create(level);
+        if (bolt == null) return;
         bolt.setVisualOnly(true);
         bolt.moveTo(Vec3.atBottomCenterOf(pos));
         level.addEntity(bolt);

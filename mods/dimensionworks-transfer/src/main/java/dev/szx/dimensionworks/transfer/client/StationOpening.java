@@ -45,6 +45,7 @@ public final class StationOpening extends Screen {
     private final long started = Util.getMillis();
     private double last = -1;
     private boolean returned;
+    private int openingLightning;
 
     private StationOpening(Minecraft mc, boolean storm) {
         super(Component.literal("末班货件"));
@@ -196,7 +197,11 @@ public final class StationOpening extends Screen {
         if (storm) {
             cue(t, 7.29, SoundEvents.AMETHYST_BLOCK_CHIME, .6f, 1.76f);
             cue(t, 7.83, SoundEvents.RESPAWN_ANCHOR_CHARGE, .63f, .61f);
-            if (last < FusionMotion.STRIKE && t >= FusionMotion.STRIKE) StormSky.flash(belt.south(12));
+            int expectedLightning = (int) Math.floor(Math.clamp((t - 1.2) / (duration() - 1.2), 0, 1)
+                * StormSky.OPENING_LIGHTNING_COUNT);
+            while (openingLightning < expectedLightning) {
+                StormSky.openingFlash(belt.south(12), ++openingLightning);
+            }
             cue(t, 10.41, SoundEvents.LIGHTNING_BOLT_THUNDER, .67f, .72f);
         } else {
             cue(t, 6.82, SoundEvents.AMETHYST_BLOCK_CHIME, .6f, 1.36f);

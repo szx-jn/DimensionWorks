@@ -13,7 +13,7 @@ record RiftShape(
     double phase,
     double slope
 ) {
-    static final int CELL = 8192;
+    static final int CELL = 16384;
 
     static RiftShape at(long seed, int x, int z) {
         int cx = Math.floorDiv(x, CELL);
@@ -23,9 +23,9 @@ record RiftShape(
             cx * CELL + CELL / 2 + random.nextInt(257) - 128,
             cz * CELL + CELL / 2 + random.nextInt(257) - 128,
             random.nextBoolean(),
-            1250 + random.nextInt(751),
-            48 + random.nextInt(49),
-            112 + random.nextInt(49),
+            3000 + random.nextInt(1501),
+            96 + random.nextInt(97),
+            224 + random.nextInt(97),
             random.nextDouble() * Math.PI * 2,
             random.nextDouble() * .12 - .06
         );

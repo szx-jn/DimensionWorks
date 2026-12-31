@@ -61,13 +61,16 @@ public final class StationClientCheck {
         age++;
         if (age == 30) {
             require(entry.equals(player.blockPosition()) && entry.equals(level.getSharedSpawnPos()), "未在室内出生：" + player.position());
-            require(level.getBlockState(entry.offset(0, 0, 8)).is(AllBlocks.TRACK.get()), "断桥轨道不正确");
+            require(level.getBlockState(entry.offset(0, 0, 8)).is(AllBlocks.BELT.get())
+                && level.getBlockState(entry.offset(2, 0, 20)).is(AllBlocks.PACKAGE_FROGPORT.get()),
+                "断桥 Create 物流线不正确：belt=" + level.getBlockState(entry.offset(0, 0, 8))
+                    + " frogport=" + level.getBlockState(entry.offset(2, 0, 20)));
             require(level.getEntitiesOfClass(PackageEntity.class, new net.minecraft.world.phys.AABB(entry).inflate(9)).size() == 2,
                 "两件开工货物没有落在站内");
             require(!level.getBlockState(entry.offset(0, 14, 0)).isAir()
                 && level.getBlockState(entry.below()).is(Blocks.SPRUCE_PLANKS), "值班室没有屋顶或地板");
             require(level.getBlockState(entry.offset(1, 14, 0)).is(AllPaletteBlocks.FRAMED_GLASS.get())
-                && level.getBlockState(entry.offset(17, 5, 2)).is(Blocks.COBBLED_DEEPSLATE),
+                && level.getBlockState(entry.offset(17, 5, 2)).is(Blocks.DEEPSLATE_BRICKS),
                 "仓库采光屋脊或服务翼未生成");
             var firstStair = level.getBlockState(entry.offset(21, -1, 2));
             require(level.getBlockState(entry.offset(0, 8, 11)).isAir(), "装卸场视点没有留空");
@@ -181,7 +184,7 @@ public final class StationClientCheck {
         if (age == 840) move(player, entry.offset(0, 8, 11), 0, 54);
         if (age == 905) shot = "station-break";
         if (age == 940) {
-            require(flashes > 0, "风暴未产生闪电");
+            require(flashes >= 40, "开场雷电数量未达到 50 倍目标：" + flashes);
             level.getServer().getCommands().performPrefixedCommand(level.getServer().createCommandSourceStack(), "dw storm stop");
             require(data.stormEnd() == 0 && !data.firstFusion(entry, end), "停止风暴或一次性标记异常");
         }
@@ -231,10 +234,9 @@ public final class StationClientCheck {
                 bestBottom = bottom;
             }
             if (depth < 80 || bottom <= level.getMinBuildHeight()) continue;
-            var rock = level.getBlockState(new BlockPos(a, bottom - 1, b));
-            if (!rock.is(Blocks.PURPLE_TERRACOTTA) && !rock.is(Blocks.BLUE_TERRACOTTA)
-                && !rock.is(Blocks.BLACKSTONE) && !rock.is(Blocks.PURPLE_STAINED_GLASS)) continue;
-            WDTransfer.LOGGER.info("裂谷位置：{}，原始地表 {}，底部 {}，实际深度 {}", shape, surface, bottom, depth);
+            if (!level.getBlockState(new BlockPos(a, bottom - 1, b)).is(Blocks.BEDROCK)) continue;
+            WDTransfer.LOGGER.info("裂谷位置：{}，原始地表 {}，底部 {}，实际深度 {}，基岩贯通=true",
+                shape, surface, bottom, depth);
             move(player, new BlockPos(a + (shape.alongX() ? -10 : 0), surface + 15, b + (shape.alongX() ? 0 : -10)),
                 shape.alongX() ? -90 : 0, 61);
             return;

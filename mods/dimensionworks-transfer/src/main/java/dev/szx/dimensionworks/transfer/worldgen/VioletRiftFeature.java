@@ -35,24 +35,34 @@ final class VioletRiftFeature extends Feature<NoneFeatureConfiguration> {
                 int top = level.getHeight(Heightmap.Types.WORLD_SURFACE, i, j) - 1;
                 int ground = level.getHeight(Heightmap.Types.OCEAN_FLOOR, i, j) - 1;
                 if (ground <= level.getSeaLevel() || top - ground > 3) continue;
-                int bottom = Math.max(ground - depth, level.getMinBuildHeight() + 8);
+                int bedrock = level.getMinBuildHeight();
                 if (!pieces.isEmpty()) {
-                    var column = new BoundingBox(i, bottom - 14, j, i, top, j);
+                    var column = new BoundingBox(i, bedrock, j, i, top, j);
                     if (pieces.stream().anyMatch(column::intersects)) continue;
                 }
-                placed |= carve(level, i, j, top, bottom);
+                placed |= carveToBedrock(level, i, j, top, bedrock);
             }
         }
         return placed;
     }
 
     static boolean carve(LevelAccessor level, int x, int z, int top, int bottom) {
+        return carve(level, x, z, top, bottom, false);
+    }
+
+    private static boolean carveToBedrock(LevelAccessor level, int x, int z, int top, int bedrockY) {
+        if (!carve(level, x, z, top, bedrockY, true)) return false;
+        level.setBlock(new BlockPos(x, bedrockY, z), Blocks.BEDROCK.defaultBlockState(), Block.UPDATE_CLIENTS);
+        return true;
+    }
+
+    private static boolean carve(LevelAccessor level, int x, int z, int top, int bottom, boolean toBedrock) {
         if (bottom + 2 >= top) return false;
         var pos = new BlockPos.MutableBlockPos();
         for (int y = top; y >= bottom - 2; --y) {
             var state = level.getBlockState(pos.set(x, y, z));
-            if (state.hasBlockEntity() || state.is(Blocks.BEDROCK)) return false;
-            if (!state.getFluidState().isEmpty()) {
+            if (state.hasBlockEntity() || (!toBedrock && state.is(Blocks.BEDROCK))) return false;
+            if (!toBedrock && !state.getFluidState().isEmpty()) {
                 bottom = y + 3;
                 break;
             }
@@ -63,7 +73,7 @@ final class VioletRiftFeature extends Feature<NoneFeatureConfiguration> {
             pos.set(x, y, z);
             if (!level.isEmptyBlock(pos)) level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
         }
-        int lining = Math.min(14, Math.max(3, (top - bottom) / 2));
+        int lining = toBedrock ? 0 : Math.min(14, Math.max(3, (top - bottom) / 2));
         for (int y = bottom; y > bottom - lining; --y) {
             var original = level.getBlockState(pos.set(x, y, z));
             if (original.hasBlockEntity() || original.is(Blocks.BEDROCK) || !original.getFluidState().isEmpty()) break;
