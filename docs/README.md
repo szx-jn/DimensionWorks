@@ -2,6 +2,10 @@
 
 用于保存整合包的设计资料。
 
+新增方案：
+
+- [`design/2026-12-27-logistics-worldgen-expansion.md`](design/2026-12-27-logistics-worldgen-expansion.md)：开场物流仓库、Tectonic 兼容边界、巨型裂谷与主世界/下界/Alex 洞穴前哨的建筑和奖励规格。
+
 已建立：
 
 - [`gameplay/shift-log.md`](gameplay/shift-log.md) 记录《三万年后的交接班》的剧情、七班工单、校表和旧档边界。

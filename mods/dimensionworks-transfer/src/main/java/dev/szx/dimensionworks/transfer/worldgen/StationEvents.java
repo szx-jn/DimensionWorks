@@ -7,6 +7,8 @@ import dev.szx.dimensionworks.rpmlimit.api.IGearHeartProgressService.Fusion;
 import dev.szx.dimensionworks.transfer.network.TransferNetwork.StationBeat;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.EventPriority;
@@ -45,10 +47,15 @@ public final class StationEvents {
         var data = RelayWorldData.get(level);
         if (data == null) return;
         StormEvents.sync(player, data);
-        TransferNetwork.station(player, data.belt(), StationBeat.ARRIVAL);
         var progress = player.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG);
-        if (progress.getBoolean(ARRIVED)) return;
-        enter(player, data);
+        if (progress.getBoolean(ARRIVED)) {
+            if (!data.firstArrivalClaimed()) data.claimFirstArrival();
+            return;
+        }
+        boolean first = data.claimFirstArrival();
+        boolean atStation = first && enter(player, data);
+        BlockPos openingOrigin = atStation ? data.belt() : safeOpeningPosition(level, player);
+        TransferNetwork.station(player, openingOrigin, StationBeat.ARRIVAL);
         progress.putBoolean(ARRIVED, true);
         player.getPersistentData().put(Player.PERSISTED_NBT_TAG, progress);
     }
@@ -58,8 +65,7 @@ public final class StationEvents {
         if (level.dimension() != Level.OVERWORLD || player instanceof FakePlayer) return;
         var data = RelayWorldData.get(level);
         if (data == null || data.entry() == null) return;
-        // 不以可被拆走的机器为进度凭据，后来的玩家也能在原站址融合。
-        if (!player.isAlive() || player.isSpectator() || player.distanceToSqr(data.entry().getBottomCenter()) > 4) {
+        if (!player.isAlive() || player.isSpectator()) {
             TransferNetwork.station(player, data.belt(), StationBeat.FAILED);
             return;
         }
@@ -79,16 +85,43 @@ public final class StationEvents {
         if (!(event.getEntity() instanceof ServerPlayer player) || event.isEndConquered()) return;
         var data = RelayWorldData.get(player.server.overworld());
         if (data == null) return;
-        if (player.getRespawnPosition() == null && player.level().dimension() == Level.OVERWORLD
-            && data.entry().equals(player.serverLevel().getSharedSpawnPos())) enter(player, data);
+        if (player.getRespawnPosition() == null && player.level().dimension() == Level.OVERWORLD) {
+            if (!data.firstArrivalClaimed() && data.entry().equals(player.serverLevel().getSharedSpawnPos())) {
+                enter(player, data);
+            } else {
+                safeOpeningPosition(player.serverLevel(), player);
+            }
+        }
         StormEvents.sync(player, data);
     }
 
-    private static void enter(ServerPlayer player, RelayWorldData data) {
+    private static boolean enter(ServerPlayer player, RelayWorldData data) {
         var level = player.server.overworld();
         var pos = data.entry();
-        if (!level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), net.minecraft.core.Direction.UP)) return;
-        if (!level.isEmptyBlock(pos) || !level.isEmptyBlock(pos.above())) return;
+        if (!level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), net.minecraft.core.Direction.UP)) return false;
+        if (!level.isEmptyBlock(pos) || !level.isEmptyBlock(pos.above())) return false;
         player.teleportTo(level, pos.getX() + .5, pos.getY(), pos.getZ() + .5, 0, 0);
+        return true;
+    }
+
+    private static BlockPos safeOpeningPosition(ServerLevel level, ServerPlayer player) {
+        BlockPos anchor = player.blockPosition();
+        for (int radius = 0; radius <= 16; radius++) {
+            for (int dx = -radius; dx <= radius; dx++) {
+                for (int dz = -radius; dz <= radius; dz++) {
+                    if (Math.max(Math.abs(dx), Math.abs(dz)) != radius) continue;
+                    int x = anchor.getX() + dx;
+                    int z = anchor.getZ() + dz;
+                    int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+                    BlockPos candidate = new BlockPos(x, y, z);
+                    if (!level.getFluidState(candidate).isEmpty() || !level.getFluidState(candidate.above()).isEmpty()) continue;
+                    if (!level.getBlockState(candidate.below()).isFaceSturdy(level, candidate.below(), net.minecraft.core.Direction.UP)) continue;
+                    if (!level.isEmptyBlock(candidate) || !level.isEmptyBlock(candidate.above())) continue;
+                    player.teleportTo(level, x + .5, y, z + .5, player.getYRot(), player.getXRot());
+                    return candidate;
+                }
+            }
+        }
+        return player.blockPosition();
     }
 }

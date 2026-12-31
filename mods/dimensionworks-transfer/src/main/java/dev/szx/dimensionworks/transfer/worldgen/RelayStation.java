@@ -2,6 +2,8 @@ package dev.szx.dimensionworks.transfer.worldgen;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.content.decoration.girder.GirderBlock;
@@ -31,7 +33,9 @@ import net.minecraft.world.level.levelgen.Heightmap;
 final class RelayStation {
     private final ServerLevel level;
     private final BlockPos floor;
-    private static final Block STEEL = AllBlocks.INDUSTRIAL_IRON_BLOCK.get();
+    private static final Block MASONRY = Blocks.COBBLED_DEEPSLATE;
+    private static final Block FLOOR = Blocks.ANDESITE;
+    private static final Block TIMBER = Blocks.DARK_OAK_LOG;
     private static final Block GIRDER = AllBlocks.METAL_GIRDER.get();
     private static final Block CASING = AllBlocks.ANDESITE_CASING.get();
     private static final Block GLASS = AllPaletteBlocks.FRAMED_GLASS.get();
@@ -48,10 +52,15 @@ final class RelayStation {
         station.fault();
         station.platform();
         station.hall();
+        station.serviceWing();
+        station.resourceBays();
+        station.groundStairs();
+        station.loadingCanopy();
         station.bridge();
         station.tower();
         station.workshop();
         station.cargo();
+        station.wastelandDetails();
         BlockPos entry = site.offset(0, 1, -2);
         level.setDefaultSpawnPos(entry, 0);
         return entry;
@@ -68,11 +77,11 @@ final class RelayStation {
     private static BlockPos findSite(ServerLevel level, BlockPos spawn) {
         BlockPos best = null;
         int score = Integer.MAX_VALUE;
-        sites: for (int dz : new int[]{0, -16, 16}) for (int dx : new int[]{0, -16, 16}) {
+        sites: for (int dz : new int[]{0, -24, 24}) for (int dx : new int[]{0, -24, 24}) {
             int x = spawn.getX() + dx, z = spawn.getZ() + dz;
             int low = level.getMaxBuildHeight(), high = level.getMinBuildHeight();
             int penalty = 0;
-            for (int i = -12; i <= 12; i += 4) for (int j = -8; j <= 12; j += 4) {
+            for (int i = -20; i <= 20; i += 5) for (int j = -15; j <= 23; j += 5) {
                 int y = surface(level, x + i, z + j);
                 low = Math.min(low, y);
                 high = Math.max(high, y);
@@ -87,7 +96,7 @@ final class RelayStation {
         }
         int y = Math.max(level.getMinBuildHeight() + 2, best.getY());
         // 避让世界生成的结构和容器，必要时在最高方块上方架站。
-        for (int x = -12; x <= 12; x++) for (int z = -8; z <= 13; z++) {
+        for (int x = -20; x <= 20; x++) for (int z = -15; z <= 23; z++) {
             var pos = best.offset(x, 0, z);
             int top = level.getHeight(Heightmap.Types.WORLD_SURFACE, pos.getX(), pos.getZ());
             if (level.getChunkAt(pos).hasAnyStructureReferences()) y = Math.max(y, top);
@@ -99,101 +108,225 @@ final class RelayStation {
     }
 
     private void platform() {
-        for (int x = -12; x <= 12; x++) for (int z = -8; z <= 9; z++) {
-            boolean rim = Math.abs(x) == 12 || z == -8 || z == 9;
-            boolean beam = x % 4 == 0 && (z == -8 || z == 2 || z == 9);
-            for (int y = 1; y <= 12; y++) put(x, y, z, Blocks.AIR);
-            put(x, 0, z, rim ? STEEL : Math.abs(x) == 2 ? AllBlocks.WEATHERED_IRON_BLOCK.get()
-                : Math.abs(x) <= 1 ? Blocks.SPRUCE_PLANKS : Blocks.POLISHED_ANDESITE);
-            if (beam || rim) {
-                for (int y = -1; y >= (beam ? -24 : -2) && floor.getY() + y > level.getMinBuildHeight(); y--) {
+        for (int x = -20; x <= 20; x++) for (int z = -15; z <= 14; z++) {
+            boolean rim = Math.abs(x) == 20 || z == -15 || z == 14;
+            boolean pier = x % 10 == 0 && (z == -15 || z == 0 || z == 14)
+                || Math.abs(x) == 20 && z % 7 == 0;
+            for (int y = 1; y <= 16; y++) put(x, y, z, Blocks.AIR);
+            Block deck = rim ? MASONRY : x == 0 ? Blocks.SPRUCE_PLANKS
+                : Math.abs(x) <= 2 ? Blocks.CYAN_TERRACOTTA : FLOOR;
+            put(x, 0, z, deck);
+            if (pier || rim && Math.abs(x) % 5 == 0) {
+                for (int y = -1; y >= (pier ? -32 : -2) && floor.getY() + y > level.getMinBuildHeight(); y--) {
                     var pos = floor.offset(x, y, z);
                     if (level.getBlockState(pos).isSolidRender(level, pos)) break;
-                    put(x, y, z, beam ? GIRDER : Blocks.DEEPSLATE_BRICKS);
+                    put(x, y, z, pier && y % 4 == 0 ? GIRDER : MASONRY);
                 }
             }
-            if (rim && !(Math.abs(x) == 12 && Math.abs(z) <= 1) && !(z == 9 && Math.abs(x) <= 2)) {
+            boolean entrance = z == -15 && Math.abs(x) <= 2
+                || x == 20 && z >= -1 && z <= 1;
+            boolean loadingOpening = z == 14 && Math.abs(x) <= 10;
+            if (rim && !entrance && !loadingOpening) {
                 put(x, 1, z, Blocks.IRON_BARS);
-            }
-        }
-        for (int side : new int[]{-1, 1}) {
-            int x = 12 * side;
-            int bottom = Math.max(level.getMinBuildHeight() + 1, surface(level, floor.getX() + x + side, floor.getZ()));
-            for (int y = 0; floor.getY() + y >= bottom; y--) {
-                put(x, y, 0, Blocks.DEEPSLATE_BRICKS);
-                state(x + side, y, 0, AllBlocks.ANDESITE_LADDER.getDefaultState().setValue(BlockStateProperties.HORIZONTAL_FACING,
-                    side > 0 ? Direction.EAST : Direction.WEST));
             }
         }
     }
 
     private void hall() {
-        for (int x = -10; x <= 10; x++) for (int z = -7; z <= 6; z++) {
+        for (int x = -13; x <= 13; x++) {
             int ax = Math.abs(x);
-            boolean truss = z == -6 || z == 5 || z == -2;
-            boolean column = ax == 9 && truss || ax == 4 && (z == -6 || z == 5);
-            if (column) {
-                for (int y = 1; y <= 6; y++) put(x, y, z, y == 1 ? STEEL : GIRDER);
-            } else if ((z == -6 && ax < 9) || (ax == 9 && z > -6 && z < 5 && Math.abs(z) > 1)) {
-                for (int y = 1; y <= 5; y++) put(x, y, z, y == 1 || y == 5 ? STEEL : GLASS);
-            }
-            int roof = ax <= 3 ? 9 : 7;
-            if (ax == 3) for (int y = 7; y < 9; y++) put(x, y, z, y == 7 ? STEEL : GLASS);
-            if (truss) state(x, 6, z, GIRDER.defaultBlockState().setValue(GirderBlock.X, true));
-            put(x, roof, z, ax == 10 || ax == 3 || z == -7 || z == 6 ? STEEL
-                : ax == 1 || ax == 7 ? GLASS : z % 3 == 0 ? Blocks.CYAN_TERRACOTTA : Blocks.DARK_PRISMARINE);
-        }
-        for (int side : new int[]{-1, 1}) {
-            for (int z : new int[]{-4, 4}) {
-                for (int x : new int[]{2, 7}) {
-                    for (int y = 5; y < (x == 2 ? 9 : 7); y++) put(x * side, y, z, Blocks.CHAIN);
-                    state(x * side, 4, z, Blocks.LANTERN.defaultBlockState().setValue(BlockStateProperties.HANGING, true));
+            int roof = roofHeight(ax);
+            for (int z = -9; z <= 8; z++) {
+                boolean sideWall = ax == 13;
+                boolean rearWall = z == -9;
+                boolean frontWall = z == 8;
+                boolean post = sideWall && (z % 4 == 0 || z == -9 || z == 8)
+                    || (rearWall || frontWall) && x % 6 == 0;
+                if (sideWall || rearWall || frontWall) {
+                    boolean doorway = rearWall && ax <= 2 || frontWall && ax <= 8;
+                    boolean wingDoor = sideWall && Math.abs(z) <= 1;
+                    if (!doorway && !wingDoor) {
+                        put(x, 1, z, MASONRY);
+                        if (post) {
+                            for (int y = 2; y <= 8; y++) put(x, y, z, TIMBER);
+                        } else {
+                            for (int y = 2; y <= 3; y++) put(x, y, z, MASONRY);
+                            for (int y = 4; y <= 6; y++) put(x, y, z, GLASS);
+                            put(x, 7, z, Blocks.CRACKED_DEEPSLATE_BRICKS);
+                            put(x, 8, z, TIMBER);
+                        }
+                    }
+                }
+                Block roofBlock = ax <= 1 ? GLASS : ax == 2 || ax == 8 ? Blocks.DEEPSLATE_TILES
+                    : ax >= 10 ? MASONRY : Blocks.DEEPSLATE_BRICKS;
+                put(x, roof, z, roofBlock);
+                if (z == -8 || z == -2 || z == 4 || z == 8) {
+                    if (ax == 0 || ax == 12) state(x, roof, z, GIRDER.defaultBlockState().setValue(GirderBlock.X, true));
+                    else if (ax > 1) state(x, roof, z, TIMBER.defaultBlockState()
+                        .setValue(BlockStateProperties.AXIS, Direction.Axis.X));
                 }
             }
-            for (int z = -5; z <= 5; z++) state(side * 4, 5, z, GIRDER.defaultBlockState().setValue(GirderBlock.Z, true));
-            for (int x = 5; x <= 8; x++) {
-                put(x * side, 1, 5, STEEL);
-                put(x * side, 5, 5, STEEL);
-                for (int y = 2; y <= 4; y++) put(x * side, y, 5, GLASS);
+        }
+        for (int x = -1; x <= 1; x++) {
+            for (int z = -8; z <= 8; z++) put(x, roofHeight(Math.abs(x)) - 1, z, GLASS);
+        }
+        for (int z : new int[]{-8, -2, 4, 8}) {
+            for (int x : new int[]{-13, 13}) {
+                for (int y = 1; y <= 8; y++) put(x, y, z, MASONRY);
+                put(x, 9, z, TIMBER);
             }
         }
-        for (int x = -3; x <= 3; x++) for (int y = 7; y <= 8; y++) put(x, y, 5, GLASS);
-        state(0, 7, 6, AllBlocks.LARGE_COGWHEEL.getDefaultState().setValue(BlockStateProperties.AXIS, Direction.Axis.Z));
+        for (int side : new int[]{-1, 1}) {
+            for (int z : new int[]{-6, 5}) {
+                for (int y = 5; y <= 7; y++) put(side * 4, y, z, Blocks.CHAIN);
+                state(side * 4, 4, z, Blocks.LANTERN.defaultBlockState().setValue(BlockStateProperties.HANGING, true));
+            }
+            for (int x = 5; x <= 8; x++) {
+                put(x * side, 1, 5, MASONRY);
+                put(x * side, 7, 5, TIMBER);
+                for (int y = 2; y <= 6; y++) put(x * side, y, 5, GLASS);
+            }
+        }
+    }
+
+    private int roofHeight(int absX) {
+        return 10 + Math.max(0, 5 - absX * 5 / 13);
+    }
+
+    private void serviceWing() {
+        for (int side : new int[]{-1, 1}) {
+            for (int ax = 14; ax <= 20; ax++) {
+                int x = side * ax;
+                for (int z = -7; z <= 4; z++) {
+                    boolean endWall = ax == 14 || ax == 20 || z == -7 || z == 4;
+                    boolean doorway = ax == 14 && Math.abs(z) <= 1
+                        || side > 0 && ax == 20 && Math.abs(z) <= 1;
+                    if (endWall && !doorway) {
+                        boolean post = ax == 20 || z == -7 || z == 4 || z % 3 == 0;
+                        if (post) {
+                            for (int y = 1; y <= 5; y++) put(x, y, z, y == 1 ? MASONRY : TIMBER);
+                        } else {
+                            put(x, 1, z, MASONRY);
+                            put(x, 2, z, MASONRY);
+                            for (int y = 3; y <= 4; y++) put(x, y, z, GLASS);
+                            put(x, 5, z, TIMBER);
+                        }
+                    }
+                    put(x, 6, z, ax == 20 || z == -7 || z == 4 ? Blocks.DEEPSLATE_TILES : MASONRY);
+                }
+            }
+            for (int z : new int[]{-5, -2, 1, 3}) {
+                put(side * 18, 1, z, Blocks.BARREL);
+            }
+        }
+    }
+
+    private void resourceBays() {
+        for (int side : new int[]{-1, 1}) {
+            Direction facing = side < 0 ? Direction.EAST : Direction.WEST;
+            if (side < 0) {
+                put(side * 18, 2, -2, Blocks.CYAN_TERRACOTTA);
+                state(side * 18, 3, -2, Blocks.LANTERN.defaultBlockState()
+                    .setValue(BlockStateProperties.HANGING, true));
+                stockAt(side * 18, 1, -2, facing,
+                    new ItemStack(Items.STONE_PICKAXE),
+                    new ItemStack(Items.STONE_AXE),
+                    new ItemStack(Items.BREAD, 8),
+                    new ItemStack(Items.TORCH, 16),
+                    new ItemStack(Items.WATER_BUCKET),
+                    new ItemStack(Items.LAVA_BUCKET),
+                    new ItemStack(Items.WHEAT_SEEDS, 8));
+            } else {
+                put(side * 18, 2, 1, Blocks.CYAN_TERRACOTTA);
+                state(side * 18, 3, 1, Blocks.LANTERN.defaultBlockState()
+                    .setValue(BlockStateProperties.HANGING, true));
+                stockAt(side * 18, 1, 1, facing,
+                    new ItemStack(Items.SPRUCE_PLANKS, 32),
+                    new ItemStack(Items.COBBLESTONE, 32));
+            }
+        }
+    }
+
+    private void loadingCanopy() {
+        for (int x = -10; x <= 10; x++) for (int z = 10; z <= 14; z++) {
+            boolean support = Math.abs(x) == 10 && (z == 10 || z == 12 || z == 14);
+            if (support) {
+                for (int y = 1; y <= 8; y++) put(x, y, z, y == 8 ? GIRDER : MASONRY);
+            }
+            put(x, 9, z, Math.abs(x) <= 1 ? GLASS : z % 2 == 0 ? MASONRY : Blocks.DEEPSLATE_TILES);
+        }
+        for (int x = -8; x <= 8; x += 4) {
+            state(x, 8, 10, Blocks.CHAIN.defaultBlockState());
+            state(x, 7, 10, Blocks.LANTERN.defaultBlockState().setValue(BlockStateProperties.HANGING, true));
+        }
+    }
+
+    private void groundStairs() {
+        int firstX = 21;
+        int groundY = surface(level, floor.getX() + firstX, floor.getZ());
+        int stairCount = Math.max(2, floor.getY() - groundY + 2);
+        int lastX = firstX + stairCount - 1;
+
+        for (int x = firstX; x <= lastX; x++) {
+            int y = -(x - firstX);
+            for (int z = -1; z <= 1; z++) {
+                int ground = surface(level, floor.getX() + x, floor.getZ() + z) - floor.getY();
+                state(x, y, z, Blocks.POLISHED_ANDESITE_STAIRS.defaultBlockState()
+                    .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST));
+                for (int clearY = y + 1; clearY <= y + 3; clearY++) put(x, clearY, z, Blocks.AIR);
+                for (int supportY = y - 1; supportY >= ground; supportY--) put(x, supportY, z, MASONRY);
+            }
+            for (int z : new int[]{-2, 2}) {
+                state(x, y + 1, z, Blocks.SPRUCE_FENCE.defaultBlockState());
+            }
+        }
+        for (int z = -1; z <= 1; z++) {
+            int endX = lastX + 1;
+            int endY = groundY - floor.getY() - 1;
+            put(endX, endY, z, FLOOR);
+        }
     }
 
     private void bridge() {
-        for (int z = 5; z <= 13; z++) {
-            for (int x = -2; x <= 2; x++) {
+        for (int z = 5; z <= 23; z++) {
+            for (int x = -3; x <= 3; x++) {
                 if (z > 9) {
-                    put(x, 0, z, Math.abs(x) == 2 ? STEEL : Blocks.POLISHED_ANDESITE);
+                    if (!(z >= 22 && Math.abs(x) < 2)) put(x, 0, z, Math.abs(x) == 3 ? MASONRY : FLOOR);
                     for (int y = 1; y <= 4; y++) put(x, y, z, Blocks.AIR);
                 }
-                if (Math.abs(x) == 2 && z > 7 || z == 13) put(x, 1, z, Blocks.IRON_BARS);
-                if (x == 0 && z < 13) state(x, 1, z, AllBlocks.TRACK.getDefaultState().setValue(TrackBlock.SHAPE, TrackShape.ZO));
+                if ((Math.abs(x) == 3 && z > 7) || z == 23) put(x, 1, z, Blocks.IRON_BARS);
+                if (x == 0 && z < 22) state(x, 1, z, AllBlocks.TRACK.getDefaultState().setValue(TrackBlock.SHAPE, TrackShape.ZO));
             }
         }
-        for (int x : new int[]{-2, 2}) {
-            put(x, 1, 13, STEEL);
-            put(x, 2, 13, Blocks.SOUL_LANTERN);
+        for (int x : new int[]{-3, 3}) {
+            put(x, 1, 23, MASONRY);
+            put(x, 2, 23, Blocks.SOUL_LANTERN);
         }
     }
 
     private void tower() {
-        for (int x : new int[]{-10, 10}) {
-            for (int y = 1; y <= 12; y++) put(x, y, 8, y % 4 == 0 ? STEEL : GIRDER);
-            for (int i = -1; i <= 1; i++) {
-                put(x + i, 12, 8, STEEL);
-                put(x + i, 13, 8, i == 0 ? STEEL : Blocks.SHROOMLIGHT);
-                put(x + i, 14, 8, STEEL);
+        for (int x : new int[]{-18, 18}) {
+            for (int y = 1; y <= 12; y++) {
+                put(x, y, 11, y <= 2 ? MASONRY : TIMBER);
             }
-            put(x, 15, 8, Blocks.LIGHTNING_ROD);
+            for (int z : new int[]{9, 13}) {
+                for (int y = 1; y <= 10; y++) put(x, y, z, y <= 2 ? MASONRY : TIMBER);
+            }
+            for (int z : new int[]{10, 12}) {
+                state(x, 3, z, TIMBER.defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.Z));
+                state(x, 8, z, TIMBER.defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.Z));
+            }
+            put(x, 13, 11, Blocks.LIGHTNING_ROD);
         }
-        for (int x = -10; x <= 10; x++) {
-            state(x, 9, 8, GIRDER.defaultBlockState().setValue(GirderBlock.X, true));
-            if (x % 5 == 0) put(x, 10, 8, STEEL);
+        for (int x = -18; x <= 18; x++) {
+            if (Math.abs(x) == 18 || x == 0) {
+                state(x, 12, 11, GIRDER.defaultBlockState().setValue(GirderBlock.X, true));
+            } else {
+                state(x, 12, 11, TIMBER.defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.X));
+            }
         }
-        for (int y = 6; y <= 8; y++) put(0, y, 8, Blocks.CHAIN);
-        put(0, 5, 8, AllBlocks.ANDESITE_CASING.get());
+        for (int y = 7; y <= 11; y++) put(0, y, 11, Blocks.CHAIN);
+        put(0, 6, 11, CASING);
     }
 
     private void fault() {
@@ -239,16 +372,73 @@ final class RelayStation {
         put(-6, 4, 3, Blocks.WATER);
         level.scheduleTick(floor.offset(-6, 4, 3), net.minecraft.world.level.material.Fluids.WATER, 1);
         for (int z = -3; z <= 3; z++) {
-            put(4, 1, z, z == 0 ? Blocks.CRAFTING_TABLE : z == 1 ? Blocks.FURNACE : STEEL);
-            put(4, 4, z, STEEL);
-            if (Math.abs(z) == 3) for (int y = 2; y < 4; y++) put(4, y, z, GIRDER);
+            put(4, 1, z, z == 0 ? Blocks.CRAFTING_TABLE : z == 1 ? Blocks.FURNACE : MASONRY);
+            put(4, 4, z, TIMBER);
+            if (Math.abs(z) == 3) {
+                for (int y = 2; y < 4; y++) put(4, y, z, TIMBER);
+                put(4, 4, z, GIRDER);
+            }
         }
-        stock(-2, AllItems.WRENCH.asStack(), new ItemStack(Items.STONE_PICKAXE), new ItemStack(Items.STONE_AXE),
-            new ItemStack(Items.BREAD, 5), new ItemStack(Items.TORCH, 8));
-        stock(0, AllBlocks.SHAFT.asStack(6), AllBlocks.COGWHEEL.asStack(4), AllBlocks.LARGE_COGWHEEL.asStack(),
-            AllBlocks.GEARBOX.asStack(), AllItems.BELT_CONNECTOR.asStack(2), AllBlocks.ANDESITE_FUNNEL.asStack(2));
-        stock(2, AllItems.ANDESITE_ALLOY.asStack(6), new ItemStack(Items.IRON_INGOT, 6), new ItemStack(Items.COPPER_INGOT, 4),
-            new ItemStack(Items.COAL, 4));
+        stock(-2, AllItems.WRENCH.asStack(), AllBlocks.SHAFT.asStack(4), AllBlocks.COGWHEEL.asStack(2),
+            AllItems.BELT_CONNECTOR.asStack(), AllItems.ANDESITE_ALLOY.asStack(4));
+        stock(0, AllBlocks.SHAFT.asStack(4), AllBlocks.COGWHEEL.asStack(2));
+        stock(2, new ItemStack(Items.IRON_INGOT, 4), new ItemStack(Items.COPPER_INGOT, 4),
+            new ItemStack(Items.COAL, 8), modItem("createdieselgenerators:wood_chip", 16));
+    }
+
+    private void wastelandDetails() {
+        // 失修的水车仍牵着工坊主轴，但外围木架已经断裂，蛛网挂在断口和屋檐上。
+        state(-8, 3, 3, TIMBER.defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.Z));
+        state(-8, 4, 3, TIMBER.defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.Z));
+        put(-7, 5, 3, Blocks.COBWEB);
+        put(-8, 5, 3, Blocks.COBWEB);
+        put(-7, 4, 4, Blocks.COBWEB);
+        for (int z : new int[]{-8, -2, 4, 8}) {
+            put(-12, 11, z, Blocks.COBWEB);
+            put(12, 11, z, Blocks.COBWEB);
+        }
+        for (int x : new int[]{-10, -4, 4, 10}) {
+            int webY = roofHeight(Math.abs(x)) + 1;
+            put(x, webY, -8, Blocks.COBWEB);
+            put(x, webY, 8, Blocks.COBWEB);
+        }
+        for (int side : new int[]{-1, 1}) {
+            put(side * 19, 6, -6, Blocks.COBWEB);
+            put(side * 19, 6, 3, Blocks.COBWEB);
+        }
+
+        // 压机东侧接一台鼓风机，风口前留下熔炼后凝固的黑曜石和熔渣。
+        state(-2, 3, 4, AllBlocks.ENCASED_FAN.getDefaultState()
+            .setValue(BlockStateProperties.FACING, Direction.EAST));
+        state(-2, 2, 4, AllBlocks.SHAFT.getDefaultState().setValue(BlockStateProperties.AXIS, Direction.Axis.Y));
+        put(-1, 1, 5, Blocks.OBSIDIAN);
+        put(-1, 0, 5, Blocks.MAGMA_BLOCK);
+        put(0, 1, 5, Blocks.OBSIDIAN);
+
+        // 墙角保留粗铁和煤炭的临时堆料，给玩家留下“有人在这里抢修过”的痕迹。
+        Block roughIron = AllBlocks.INDUSTRIAL_IRON_BLOCK.get();
+        put(-11, 1, -7, roughIron);
+        put(-10, 1, -7, roughIron);
+        put(-11, 2, -7, roughIron);
+        put(10, 1, 6, Blocks.COAL_BLOCK);
+        put(11, 1, 6, Blocks.COAL_BLOCK);
+        put(10, 2, 6, Blocks.COAL_BLOCK);
+
+        // 物流线旁的漏斗、滑槽和分拣口保持可读的 Create 机械链，不把装饰当成另一套机器。
+        state(1, 1, 3, AllBlocks.ANDESITE_BELT_FUNNEL.getDefaultState());
+        state(6, 2, -4, AllBlocks.CHUTE.getDefaultState());
+        put(6, 1, -4, AllBlocks.DEPOT.get());
+        state(7, 1, -4, AllBlocks.ANDESITE_FUNNEL.getDefaultState());
+        put(8, 1, -4, AllBlocks.ITEM_VAULT.get());
+        put(-12, 0, -7, Blocks.GRAVEL);
+        put(12, 0, 6, Blocks.GRAVEL);
+        put(-10, 0, 6, Blocks.COARSE_DIRT);
+
+        // 旧工坊留下的一箱熟矿，数量很少，只作为叙事道具和低阶补充。
+        stockChest(8, 1, -7, Direction.SOUTH,
+            new ItemStack(Items.IRON_INGOT, 2),
+            new ItemStack(Items.COPPER_INGOT, 2),
+            new ItemStack(Items.GOLD_INGOT, 1));
     }
 
     private void cargo() {
@@ -271,9 +461,27 @@ final class RelayStation {
     }
 
     private void stock(int z, ItemStack... parts) {
-        state(4, 2, z, Blocks.BARREL.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.WEST));
-        var barrel = (Container) level.getBlockEntity(floor.offset(4, 2, z));
+        stockAt(4, 2, z, Direction.WEST, parts);
+    }
+
+    private void stockAt(int x, int y, int z, Direction facing, ItemStack... parts) {
+        state(x, y, z, Blocks.BARREL.defaultBlockState().setValue(BlockStateProperties.FACING, facing));
+        var barrel = (Container) level.getBlockEntity(floor.offset(x, y, z));
         for (int i = 0; i < parts.length; i++) barrel.setItem(i, parts[i]);
+    }
+
+    private void stockChest(int x, int y, int z, Direction facing, ItemStack... parts) {
+        state(x, y, z, Blocks.CHEST.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, facing));
+        var chest = (Container) level.getBlockEntity(floor.offset(x, y, z));
+        for (int i = 0; i < parts.length; i++) chest.setItem(i, parts[i]);
+    }
+
+    private static ItemStack modItem(String id, int count) {
+        var item = BuiltInRegistries.ITEM.get(ResourceLocation.parse(id));
+        if (item == net.minecraft.world.item.Items.AIR) {
+            throw new IllegalStateException("缺少开场物资注册项: " + id);
+        }
+        return new ItemStack(item, count);
     }
 
     private void put(int x, int y, int z, Block block) {

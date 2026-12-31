@@ -5,19 +5,45 @@ import org.junit.jupiter.api.Test;
 
 class RiftShapeTest {
     @Test
-    void independentChunksAgreeOnTheSameCutIncludingNegativeCoordinates() {
-        for (int x : new int[]{-513, -1, 0, 512}) {
-            RiftShape rift = RiftShape.at(7, x, -75);
-            int deepest = 0;
-            for (int i = -170; i <= 170; i++) for (int j = -170; j <= 170; j++) {
-                int a = rift.x() + i, b = rift.z() + j;
-                int depth = rift.depth(a, b);
-                if (depth == 0) continue;
-                assertEquals(rift, RiftShape.at(7, a, b));
-                assertTrue(rift.near((a & ~15) + 8, (b & ~15) + 8));
-                deepest = Math.max(deepest, depth);
+    void regionShapeHasWorldScaleLengthWidthAndDepth() {
+        for (long seed : new long[]{0, 7, 923_781}) {
+            for (int[] region : new int[][]{{0, 0}, {-1, 2}, {3, -4}, {-5, -6}}) {
+                RiftShape rift = RiftShape.at(seed, region[0] * RiftShape.CELL, region[1] * RiftShape.CELL);
+
+                assertTrue(2 * rift.halfLength() >= 2_500);
+                assertTrue(2 * rift.halfLength() <= 4_000);
+                assertTrue(2 * rift.halfWidth() >= 96);
+                assertTrue(2 * rift.halfWidth() <= 192);
+                assertTrue(rift.peakDepth() >= 112);
+                assertTrue(rift.peakDepth() <= 160);
+                assertTrue(rift.depth(rift.x(), rift.z()) >= 80);
+                assertEquals(rift.peakDepth(), rift.depth(rift.x(), rift.z()));
+
+                int centerX = rift.x() + (rift.alongX() ? 0 : rift.halfWidth() - 1);
+                int centerZ = rift.z() + (rift.alongX() ? rift.halfWidth() - 1 : 0);
+                assertTrue(rift.depth(centerX, centerZ) > 0);
+                centerX = rift.x() + (rift.alongX() ? 0 : rift.halfWidth());
+                centerZ = rift.z() + (rift.alongX() ? rift.halfWidth() : 0);
+                assertEquals(0, rift.depth(centerX, centerZ));
             }
-            assertTrue(deepest >= 50);
+        }
+    }
+
+    @Test
+    void everyChunkInOneRegionReconstructsTheSameContinuousPath() {
+        for (long seed : new long[]{1, 7, 42}) {
+            for (int[] region : new int[][]{{0, 0}, {-1, 0}, {0, -1}, {-3, 2}}) {
+                RiftShape rift = RiftShape.at(seed, region[0] * RiftShape.CELL, region[1] * RiftShape.CELL);
+                for (int u = -rift.halfLength(); u <= rift.halfLength(); u += 64) {
+                    int lateral = (int) Math.round(rift.axisOffset(u));
+                    int x = rift.x() + (rift.alongX() ? u : lateral);
+                    int z = rift.z() + (rift.alongX() ? lateral : u);
+                    assertEquals(rift, RiftShape.at(seed, x, z));
+                    assertEquals(region[0], Math.floorDiv(x, RiftShape.CELL));
+                    assertEquals(region[1], Math.floorDiv(z, RiftShape.CELL));
+                    assertTrue(rift.near((x & ~15) + 8, (z & ~15) + 8));
+                }
+            }
         }
     }
 

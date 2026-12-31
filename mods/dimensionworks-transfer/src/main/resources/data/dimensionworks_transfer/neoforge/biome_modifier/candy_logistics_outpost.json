@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "alexscaves:candy_cavity",
+  "features": "dimensionworks_transfer:candy_logistics_outpost",
+  "step": "top_layer_modification"
+}

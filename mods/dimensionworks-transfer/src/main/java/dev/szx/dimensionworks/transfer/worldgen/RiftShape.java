@@ -2,33 +2,57 @@ package dev.szx.dimensionworks.transfer.worldgen;
 
 import java.util.Random;
 
-/** 各区块独立从世界坐标还原同一条裂谷，不读邻区块。 */
-record RiftShape(int x, int z, boolean alongX, int halfLength, double phase, double slope) {
-    static final int CELL = 512;
+/** 每个大区格内固定一条连续裂谷，任意区块都能独立还原形状。 */
+record RiftShape(
+    int x,
+    int z,
+    boolean alongX,
+    int halfLength,
+    int halfWidth,
+    int peakDepth,
+    double phase,
+    double slope
+) {
+    static final int CELL = 8192;
 
     static RiftShape at(long seed, int x, int z) {
-        int cx = Math.floorDiv(x, CELL), cz = Math.floorDiv(z, CELL);
+        int cx = Math.floorDiv(x, CELL);
+        int cz = Math.floorDiv(z, CELL);
         Random random = new Random(seed ^ (341873128712L * cx + 132897987541L * cz));
-        return new RiftShape(cx * CELL + 192 + random.nextInt(128), cz * CELL + 192 + random.nextInt(128),
-            random.nextBoolean(), 96 + random.nextInt(64), random.nextDouble() * Math.PI * 2, random.nextDouble() - .5);
+        return new RiftShape(
+            cx * CELL + CELL / 2 + random.nextInt(257) - 128,
+            cz * CELL + CELL / 2 + random.nextInt(257) - 128,
+            random.nextBoolean(),
+            1250 + random.nextInt(751),
+            48 + random.nextInt(49),
+            112 + random.nextInt(49),
+            random.nextDouble() * Math.PI * 2,
+            random.nextDouble() * .12 - .06
+        );
     }
 
     boolean near(int blockX, int blockZ) {
         int u = alongX ? blockX - x : blockZ - z;
         int v = alongX ? blockZ - z : blockX - x;
-        return Math.abs(u) <= halfLength + 8 && Math.abs(v - slope * u) <= 48;
+        return Math.abs(u) <= halfLength + 32 && Math.abs(v - axisOffset(u)) <= halfWidth + 32;
     }
 
     int depth(int blockX, int blockZ) {
         int u = alongX ? blockX - x : blockZ - z;
         int v = alongX ? blockZ - z : blockX - x;
-        if (Math.abs(u) >= halfLength) return 0;
-        double axis = u * slope + 10 * Math.sin(u * .05 + phase) + 2.3 * Math.sin(u * .21);
-        double taper = Math.sin((u + halfLength) * Math.PI / (halfLength * 2));
-        double width = (10 + 2.5 * Math.sin(.09 * u + phase) + Math.cos(.47 * u)) * Math.sqrt(taper);
-        double edge = Math.abs(v - axis) / width;
+        int absoluteU = Math.abs(u);
+        if (absoluteU >= halfLength) return 0;
+
+        double taperStart = halfLength * .82;
+        double taper = absoluteU <= taperStart ? 1 : (halfLength - absoluteU) / (halfLength - taperStart);
+        double edge = Math.abs(v - axisOffset(u)) / halfWidth;
         if (edge >= 1) return 0;
-        return (int) ((52 + 9 * Math.cos(.08 * u) + 3 * Math.sin(.41 * u))
-            * Math.sqrt(taper) * Math.pow(1 - edge * edge, .52));
+        return (int) (peakDepth * Math.sqrt(taper) * Math.pow(1 - edge * edge, .55));
+    }
+
+    double axisOffset(int u) {
+        return u * slope
+            + 14 * (Math.sin(u * .005 + phase) - Math.sin(phase))
+            + 4 * (Math.sin(u * .021 + phase * 1.7) - Math.sin(phase * 1.7));
     }
 }

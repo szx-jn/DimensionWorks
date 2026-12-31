@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "alexscaves:toxic_caves",
+  "features": "dimensionworks_transfer:toxic_logistics_outpost",
+  "step": "top_layer_modification"
+}

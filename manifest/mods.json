@@ -1688,6 +1688,28 @@
       "url": "https://github.com/szx-jn/TrueUUID-DimensionWorks/tree/5c72e224c3bb4f21681303858a1ac72cc3fa2eb9"
     },
     {
+      "id": "lithostitched",
+      "name": "Lithostitched",
+      "required": true,
+      "environment": "both",
+      "source": "modrinth",
+      "project_id": "XaDC71GB",
+      "version": "1.8.1-neoforge-21.1",
+      "version_id": "cZu4cHY3",
+      "url": "https://modrinth.com/mod/lithostitched"
+    },
+    {
+      "id": "tectonic",
+      "name": "Tectonic",
+      "required": true,
+      "environment": "both",
+      "source": "modrinth",
+      "project_id": "lWDHr9jE",
+      "version": "3.0.28-neoforge-21.1",
+      "version_id": "n4iyW7aB",
+      "url": "https://modrinth.com/mod/tectonic"
+    },
+    {
       "id": "twilightforest",
       "name": "The Twilight Forest",
       "required": true,

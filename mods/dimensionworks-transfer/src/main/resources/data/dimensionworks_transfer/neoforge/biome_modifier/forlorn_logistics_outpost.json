@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "alexscaves:forlorn_hollows",
+  "features": "dimensionworks_transfer:forlorn_logistics_outpost",
+  "step": "top_layer_modification"
+}

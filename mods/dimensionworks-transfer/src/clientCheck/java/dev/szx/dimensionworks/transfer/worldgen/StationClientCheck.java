@@ -4,6 +4,7 @@ import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.content.kinetics.belt.BeltBlockEntity;
+import com.simibubi.create.content.decoration.palettes.AllPaletteBlocks;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 import dev.szx.dimensionworks.transfer.WDTransfer;
@@ -15,11 +16,13 @@ import com.simibubi.create.content.logistics.box.PackageEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -61,13 +64,52 @@ public final class StationClientCheck {
             require(level.getBlockState(entry.offset(0, 0, 8)).is(AllBlocks.TRACK.get()), "断桥轨道不正确");
             require(level.getEntitiesOfClass(PackageEntity.class, new net.minecraft.world.phys.AABB(entry).inflate(9)).size() == 2,
                 "两件开工货物没有落在站内");
-            require(!level.canSeeSky(entry) && level.getBlockState(entry.below()).is(Blocks.SPRUCE_PLANKS), "值班室没有屋顶或地板");
-            var rack = (Container) level.getBlockEntity(entry.offset(4, 1, 2));
-            require(rack.countItem(AllBlocks.SHAFT.asItem()) == 6 && rack.countItem(AllItems.BELT_CONNECTOR.get()) == 2,
-                "备料架传动件不全");
-            rack.removeItem(0, 1);
+            require(!level.getBlockState(entry.offset(0, 14, 0)).isAir()
+                && level.getBlockState(entry.below()).is(Blocks.SPRUCE_PLANKS), "值班室没有屋顶或地板");
+            require(level.getBlockState(entry.offset(1, 14, 0)).is(AllPaletteBlocks.FRAMED_GLASS.get())
+                && level.getBlockState(entry.offset(17, 5, 2)).is(Blocks.COBBLED_DEEPSLATE),
+                "仓库采光屋脊或服务翼未生成");
+            var firstStair = level.getBlockState(entry.offset(21, -1, 2));
+            require(level.getBlockState(entry.offset(0, 8, 11)).isAir(), "装卸场视点没有留空");
+            require(level.getBlockState(entry.offset(0, 8, 12)).is(AllPaletteBlocks.FRAMED_GLASS.get()),
+                "装卸雨棚没有采光玻璃");
+            require(level.getBlockState(entry.offset(20, 1, 2)).isAir(), "服务翼东侧门被堵");
+            require(firstStair.is(Blocks.POLISHED_ANDESITE_STAIRS)
+                && firstStair.getValue(BlockStateProperties.HORIZONTAL_FACING) == Direction.WEST,
+                "地面入口第一格阶梯错误，入口=" + entry + "，目标=" + firstStair
+                    + "，上层=" + level.getBlockState(entry.offset(21, 0, 2))
+                    + "，下层=" + level.getBlockState(entry.offset(21, -2, 2))
+                    + "，后一格=" + level.getBlockState(entry.offset(22, -2, 2)));
+            require(level.getBlockState(entry.offset(-18, 1, 0)).is(Blocks.CYAN_TERRACOTTA)
+                && level.getBlockState(entry.offset(-18, 2, 0)).is(Blocks.LANTERN)
+                && level.getBlockState(entry.offset(18, 1, 3)).is(Blocks.CYAN_TERRACOTTA),
+                "服务翼资源桶的青色标记或吊灯没有生成");
+            var survival = (Container) level.getBlockEntity(entry.offset(-18, 0, 0));
+            require(survival.countItem(Items.WATER_BUCKET) == 1
+                && survival.countItem(Items.LAVA_BUCKET) == 1
+                && survival.countItem(Items.BREAD) == 8,
+                "黄铜协奏曲式生存包物资不全");
+            require(level.getBlockState(entry.offset(-2, 2, 6)).is(AllBlocks.ENCASED_FAN.get())
+                && level.getBlockState(entry.offset(-1, -1, 7)).is(Blocks.MAGMA_BLOCK)
+                && level.getBlockState(entry.offset(-1, 0, 7)).is(Blocks.OBSIDIAN),
+                "废土工坊的鼓风机与黑曜石熔渣没有生成");
+            require(level.getBlockState(entry.offset(-11, 0, -5)).is(AllBlocks.INDUSTRIAL_IRON_BLOCK.get())
+                && level.getBlockState(entry.offset(10, 0, 8)).is(Blocks.COAL_BLOCK)
+                && level.getBlockState(entry.offset(-12, 10, -6)).is(Blocks.COBWEB),
+                "废土风的蛛网或角落堆料没有生成");
+            var oreChest = (Container) level.getBlockEntity(entry.offset(8, 0, -5));
+            require(oreChest.countItem(Items.IRON_INGOT) == 2
+                && oreChest.countItem(Items.COPPER_INGOT) == 2
+                && oreChest.countItem(Items.GOLD_INGOT) == 1,
+                "遗留熟矿箱内容不正确");
+            var rack = (Container) level.getBlockEntity(entry.offset(4, 1, 0));
+            require(rack.countItem(AllBlocks.SHAFT.asItem()) == 4
+                && rack.countItem(AllItems.BELT_CONNECTOR.get()) == 1
+                && rack.countItem(AllItems.ANDESITE_ALLOY.get()) == 4,
+                "备料架工坊件不全");
+            rack.removeItem(1, 1);
             StationEvents.arrive(new PlayerEvent.PlayerLoggedInEvent(player));
-            require(rack.countItem(AllBlocks.SHAFT.asItem()) == 5 && player.getInventory().countItem(AllBlocks.SHAFT.asItem()) == 0,
+            require(rack.countItem(AllBlocks.SHAFT.asItem()) == 3 && player.getInventory().countItem(AllBlocks.SHAFT.asItem()) == 0,
                 "重登重复补货或往玩家背包直接发货");
             ((Container) level.getBlockEntity(entry.offset(-3, 2, 4))).setItem(0, new ItemStack(Items.WHEAT));
             move(player, entry.offset(-12, 12, 39), -160, 11);
@@ -102,9 +144,11 @@ public final class StationClientCheck {
         if (age == 350) shot = "station-day";
         if (age == 380) move(player, entry, 0, 3);
         if (age == 420) {
-            require(data.stormEnd() == 0, "尚未触碰就出现风暴");
-            var record = player.server.getAdvancements().get(net.minecraft.resources.ResourceLocation.parse("dimensionworks_rpm_limit:gear_heart_equipped"));
-            require(!player.getAdvancements().getOrStartProgress(record).isDone(), "到达传送带前提前融合");
+            if (began == 0) {
+                require(data.stormEnd() == 0, "尚未触碰就出现风暴");
+                var record = player.server.getAdvancements().get(net.minecraft.resources.ResourceLocation.parse("dimensionworks_rpm_limit:gear_heart_equipped"));
+                require(!player.getAdvancements().getOrStartProgress(record).isDone(), "到达传送带前提前融合");
+            }
         }
         if (age == 470) {
             fixed = false;
@@ -154,27 +198,50 @@ public final class StationClientCheck {
 
     private static void inspectRift(ServerLevel level, ServerPlayer player) {
         var source = level.getChunkSource();
-        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
-            var shape = RiftShape.at(level.getSeed(), player.getBlockX() + dx * 512, player.getBlockZ() + dz * 512);
-            int x = shape.x(), z = shape.z();
-            int y = source.getGenerator().getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, level, source.randomState());
-            if (y < 66) continue;
-            for (int i = -14; i <= 14; i++) {
-                int a = x + (shape.alongX() ? 0 : i), b = z + (shape.alongX() ? i : 0);
-                if (shape.depth(a, b) < 40) continue;
-                level.getChunk(a >> 4, b >> 4);
-                int bottom = level.getHeight(Heightmap.Types.WORLD_SURFACE, a, b);
-                if (bottom > y - 30 || bottom <= level.getMinBuildHeight()) continue;
-                var rock = level.getBlockState(new BlockPos(a, bottom - 1, b));
-                if (!rock.is(Blocks.PURPLE_TERRACOTTA) && !rock.is(Blocks.BLUE_TERRACOTTA)
-                    && !rock.is(Blocks.BLACKSTONE) && !rock.is(Blocks.PURPLE_STAINED_GLASS)) continue;
-                WDTransfer.LOGGER.info("裂谷位置：{}，预期地表 {}，底部 {}", shape, y, bottom);
-                move(player, new BlockPos(a + (shape.alongX() ? -10 : 0), y + 15, b + (shape.alongX() ? 0 : -10)),
-                    shape.alongX() ? -90 : 0, 61);
-                return;
-            }
+        var shape = RiftShape.at(level.getSeed(), player.getBlockX(), player.getBlockZ());
+        record Candidate(int x, int z, int surface) {}
+        var candidates = new java.util.ArrayList<Candidate>();
+        var visited = new java.util.HashSet<Long>();
+        for (int u = -shape.halfLength() + 64; u <= shape.halfLength() - 64; u += 16) {
+            int axis = (int) Math.round(shape.axisOffset(u));
+            int x = shape.alongX() ? shape.x() + u : shape.x() + axis;
+            int z = shape.alongX() ? shape.z() + axis : shape.z() + u;
+            if (shape.depth(x, z) < 80) continue;
+            long chunk = net.minecraft.world.level.ChunkPos.asLong(x >> 4, z >> 4);
+            if (!visited.add(chunk)) continue;
+            int surface = source.getGenerator().getBaseHeight(
+                x, z, Heightmap.Types.OCEAN_FLOOR_WG, level, source.randomState());
+            if (surface >= 66) candidates.add(new Candidate(x, z, surface));
         }
-        throw new AssertionError("探测范围内没有实生成的深裂谷");
+        candidates.sort(java.util.Comparator.comparingInt(Candidate::surface).reversed());
+        int bestDepth = Integer.MIN_VALUE;
+        BlockPos bestPos = BlockPos.ZERO;
+        int bestSurface = 0, bestBottom = 0;
+        int attempts = 0;
+        for (var candidate : candidates) {
+            if (attempts++ == 24) break;
+            int a = candidate.x(), b = candidate.z(), surface = candidate.surface();
+            level.getChunk(a >> 4, b >> 4);
+            int bottom = level.getHeight(Heightmap.Types.WORLD_SURFACE, a, b);
+            int depth = surface - bottom;
+            if (depth > bestDepth) {
+                bestDepth = depth;
+                bestPos = new BlockPos(a, bottom, b);
+                bestSurface = surface;
+                bestBottom = bottom;
+            }
+            if (depth < 80 || bottom <= level.getMinBuildHeight()) continue;
+            var rock = level.getBlockState(new BlockPos(a, bottom - 1, b));
+            if (!rock.is(Blocks.PURPLE_TERRACOTTA) && !rock.is(Blocks.BLUE_TERRACOTTA)
+                && !rock.is(Blocks.BLACKSTONE) && !rock.is(Blocks.PURPLE_STAINED_GLASS)) continue;
+            WDTransfer.LOGGER.info("裂谷位置：{}，原始地表 {}，底部 {}，实际深度 {}", shape, surface, bottom, depth);
+            move(player, new BlockPos(a + (shape.alongX() ? -10 : 0), surface + 15, b + (shape.alongX() ? 0 : -10)),
+                shape.alongX() ? -90 : 0, 61);
+            return;
+        }
+        throw new AssertionError("探测范围内没有实际深度至少 80 格的裂谷核心：shape=" + shape
+            + "，候选区块=" + candidates.size() + "，best=" + bestPos + "，实际深度=" + bestDepth
+            + "，原始地表=" + bestSurface + "，裂谷底=" + bestBottom);
     }
 
     private static void move(ServerPlayer player, BlockPos pos, float yaw, float pitch) {

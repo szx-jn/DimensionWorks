@@ -1,0 +1,15 @@
+{
+  "feature": "dimensionworks_transfer:abyssal_logistics_outpost",
+  "placement": [
+    {
+      "type": "minecraft:rarity_filter",
+      "chance": 128
+    },
+    {
+      "type": "minecraft:in_square"
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

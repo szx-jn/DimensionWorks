@@ -19,6 +19,15 @@ dependencies {
     testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.10.2'
 }
+if (project.hasProperty('worldgenIntegrationCheck')
+        || project.findProperty('transferClientCheck')?.toString() == 'station') {
+    dependencies {
+        runtimeOnly project(':dimensionworks-cave-factory')
+        runtimeOnly 'maven.modrinth:lithostitched:cZu4cHY3'
+        runtimeOnly 'maven.modrinth:tectonic:n4iyW7aB'
+        runtimeOnly 'maven.modrinth:create-diesel-generators:UoPH8lO1'
+    }
+}
 apply from: rootProject.file('gradle/neoforge-cmp.gradle')
 
 test { useJUnitPlatform() }
