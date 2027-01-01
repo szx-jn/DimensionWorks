@@ -147,18 +147,18 @@ public final class StationOpening extends Screen {
         int y = (int) ((h + 12) * (1 - ease(t, .54, 2.45)));
         if (y > 0) {
             for (int i = y; i > 0; i -= 12) {
-                g.fillGradient(0, i - 12, w, i - 1, 0xff26323b, 0xff11161e);
-                g.fill(0, i - 1, w, i, 0xff070a10);
+                g.fillGradient(0, i - 12, w, i - 1, 0xff28332f, 0xff111816);
+                g.fill(0, i - 1, w, i, 0xff070b09);
             }
             for (int x = -16; x < w; x += 22) for (int i = 0; i < 6; i++) {
-                g.fill(x + i, y - i - 1, x + i + 11, y - i, 0xffc58939);
+                g.fill(x + i, y - i - 1, x + i + 11, y - i, 0xffaa824a);
             }
-            g.fill(0, y, w, y + 1, 0xffffd088);
+            g.fill(0, y, w, y + 1, 0xffd3b77f);
         }
         int a = (int) (255 * ease(t, 0, .35) * (1 - ease(t, 2.7, 3.25)));
         if (a > 4) {
-            g.fillGradient(0, h * 2 / 3, w, h, 0x00090e16, (a * 3 / 4) << 24 | 0x090e16);
-            g.drawCenteredString(mc.font, "零号中继站", w / 2, h * 4 / 5, a << 24 | 0xffdb91);
+            g.fillGradient(0, h * 2 / 3, w, h, 0x000b100d, (a * 3 / 4) << 24 | 0x0b100d);
+            g.drawCenteredString(mc.font, "零号中继站", w / 2, h * 4 / 5, a << 24 | 0xffc4a36c);
             g.drawCenteredString(mc.font, "停运后的第七年。", w / 2, h * 4 / 5 + 14, a << 24 | 0xfffaf2);
         }
     }
@@ -222,13 +222,13 @@ public final class StationOpening extends Screen {
         double t = seconds();
         double end = duration();
         int bars = (int) (height * .074 * ease(t, 0, .38) * (1 - ease(t, end - .58, end)));
-        g.fill(0, 0, width, bars, 0xff070911);
-        g.fill(0, height - bars, width, height, 0xff070911);
+        g.fill(0, 0, width, bars, 0xff070b09);
+        g.fill(0, height - bars, width, height, 0xff070b09);
         double impact = ease(t, HIT - .035, HIT + .02) - ease(t, HIT + .02, HIT + .19);
-        if (impact > 0) g.fill(0, bars, width, height - bars, ((int) (66 * impact) << 24) | 0xffdfa0);
+        if (impact > 0) g.fill(0, bars, width, height - bars, ((int) (66 * impact) << 24) | 0xffcba56d);
         double fade = Math.max(1 - ease(t, 0, .36), ease(t, end - 1.03, end - .63) * (1 - ease(t, end - .42, end)));
         if (storm) fade = Math.max(fade, ease(t, 8.86, 9.01) - ease(t, 9.1, 9.34));
-        if (fade > .005) g.fill(0, 0, width, height, ((int) (255 * fade) << 24) | 0x130f24);
+        if (fade > .005) g.fill(0, 0, width, height, ((int) (255 * fade) << 24) | 0x0d1712);
     }
 
     public static TransitSequence.CameraFrame camera() {

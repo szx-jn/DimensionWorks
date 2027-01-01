@@ -92,6 +92,12 @@ final class FlightMotionTest {
         assertEquals(1, FlightMotion.portalOpenProgress(
             FlightMotion.PORTAL_OPEN_DELAY_MILLIS + FlightMotion.PORTAL_OPEN_MILLIS), 1.0e-9);
 
+        assertEquals(0, FlightMotion.portalShowcaseProgress(FlightMotion.PORTAL_SHOWCASE_START_MILLIS), 1.0e-9);
+        assertEquals(1, FlightMotion.portalShowcaseProgress(
+            FlightMotion.PORTAL_SHOWCASE_START_MILLIS + FlightMotion.PORTAL_SHOWCASE_MILLIS), 1.0e-9);
+        assertEquals(FlightMotion.PORTAL_REVEAL_MILLIS,
+            FlightMotion.PORTAL_ENTRY_START_MILLIS
+                - FlightMotion.PORTAL_OPEN_DELAY_MILLIS - FlightMotion.PORTAL_OPEN_MILLIS);
         assertEquals(0, FlightMotion.portalEntryProgress(FlightMotion.PORTAL_ENTRY_START_MILLIS), 1.0e-9);
         assertTrue(FlightMotion.portalEntryProgress(FlightMotion.PORTAL_ENTRY_START_MILLIS + 300) > 0);
         assertEquals(1, FlightMotion.portalEntryProgress(
@@ -117,7 +123,7 @@ final class FlightMotionTest {
         assertTrue(FlightMotion.loadingContentProgress(
             FlightMotion.LOADING_CONTENT_FADE_START_MILLIS + 200) > 0);
         assertEquals(1, FlightMotion.loadingContentProgress(FlightMotion.topSequenceDurationMillis()), 1.0e-9);
-        assertEquals(3_750, FlightMotion.topSequenceDurationMillis());
+        assertEquals(4_150, FlightMotion.topSequenceDurationMillis());
 
         double previousCamera = 0;
         double previousPortal = 0;

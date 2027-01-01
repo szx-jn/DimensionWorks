@@ -53,8 +53,8 @@ public final class StormFrontRenderer {
             draw(pose, SHELF, -ticks / 24000, opacity * (.94 - .36 * flash), 1, 1, 1);
             double goldEcho = StationOpening.cloudEcho(6.7, 7.05, 7.58);
             double violetEcho = StationOpening.cloudEcho(7.23, 7.55, 8.12);
-            if (goldEcho > .01) draw(pose, DISCHARGE, ticks * .009, opacity * goldEcho * .74, 1, .68f, .14f);
-            if (violetEcho > .01) draw(pose, DISCHARGE, -ticks * .011, opacity * violetEcho * .82, .74f, .36f, 1);
+            if (goldEcho > .01) draw(pose, DISCHARGE, ticks * .009, opacity * goldEcho * .74, .72f, .55f, .30f);
+            if (violetEcho > .01) draw(pose, DISCHARGE, -ticks * .011, opacity * violetEcho * .82, .36f, .68f, .57f);
             if (flash > 0) draw(pose, DISCHARGE, Math.floor(ticks / 20) * .173, flash * opacity, 1, 1, 1);
         } finally {
             RenderSystem.disableBlend();

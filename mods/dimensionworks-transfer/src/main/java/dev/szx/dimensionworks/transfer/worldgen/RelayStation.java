@@ -11,6 +11,10 @@ import com.simibubi.create.content.decoration.palettes.AllPaletteBlocks;
 import com.simibubi.create.content.kinetics.belt.item.BeltConnectorItem;
 import com.simibubi.create.content.logistics.box.PackageEntity;
 import com.simibubi.create.content.logistics.box.PackageItem;
+import com.simibubi.create.content.kinetics.chainConveyor.ChainConveyorBlockEntity;
+import com.simibubi.create.content.logistics.packagePort.PackagePortTarget.ChainConveyorFrogportTarget;
+import com.simibubi.create.content.logistics.packagePort.frogport.FrogportBlockEntity;
+import com.kreidev.cmpackagecouriers.plane.CardboardPlaneItem;
 import java.util.List;
 import java.util.HashMap;
 import net.minecraft.world.level.ChunkPos;
@@ -23,12 +27,15 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.network.chat.Component;
 
 /** 只在新世界完成地形装饰之后施工。局部坐标原点为值班室地板，正南是断桥。 */
 final class RelayStation {
+    private static final String OUTPOST_ADDRESS = "前哨";
     private final ServerLevel level;
     private final BlockPos floor;
     private static final Block MASONRY = Blocks.DEEPSLATE_BRICKS;
@@ -52,12 +59,14 @@ final class RelayStation {
         station.hall();
         station.serviceWing();
         station.resourceBays();
+        station.workshop();
         station.groundStairs();
         station.loadingCanopy();
         station.bridge();
-        station.tower();
-        station.workshop();
         station.cargo();
+        station.configureFrogportRoute();
+        station.configurePaperPlaneRoute();
+        station.tower();
         station.wastelandDetails();
         BlockPos entry = site.offset(0, 1, -2);
         level.setDefaultSpawnPos(entry, 0);
@@ -102,7 +111,7 @@ final class RelayStation {
                 if (level.getBlockState(pos.atY(k)).hasBlockEntity()) y = k + 1;
             }
         }
-        return best.atY(Math.min(y, level.getMaxBuildHeight() - 16));
+        return best.atY(Math.min(y, level.getMaxBuildHeight() - 17));
     }
 
     private void platform() {
@@ -112,7 +121,7 @@ final class RelayStation {
                 || Math.abs(x) == 20 && z % 7 == 0;
             for (int y = 1; y <= 16; y++) put(x, y, z, Blocks.AIR);
             Block deck = rim ? MASONRY : x == 0 ? Blocks.SPRUCE_PLANKS
-                : Math.abs(x) <= 2 ? Blocks.CYAN_TERRACOTTA : FLOOR;
+                : Math.abs(x) <= 2 ? Blocks.POLISHED_DEEPSLATE : FLOOR;
             put(x, 0, z, deck);
             if (pier || rim && Math.abs(x) % 5 == 0) {
                 for (int y = -1; y >= (pier ? -32 : -2) && floor.getY() + y > level.getMinBuildHeight(); y--) {
@@ -155,14 +164,25 @@ final class RelayStation {
                         }
                     }
                 }
-                Block roofBlock = ax <= 1 ? GLASS : ax == 2 || ax == 8 ? Blocks.DEEPSLATE_TILES
-                    : ax >= 10 ? MASONRY : Blocks.DEEPSLATE_BRICKS;
+                Block roofBlock = ax <= 1 ? GLASS : Blocks.DEEPSLATE_TILES;
                 put(x, roof, z, roofBlock);
                 if (z == -8 || z == -2 || z == 4 || z == 8) {
                     if (ax == 0 || ax == 12) state(x, roof, z, GIRDER.defaultBlockState().setValue(GirderBlock.X, true));
                     else if (ax > 1) state(x, roof, z, TIMBER.defaultBlockState()
                         .setValue(BlockStateProperties.AXIS, Direction.Axis.X));
                 }
+            }
+        }
+        for (int z : new int[]{-9, 8}) {
+            for (int x = -12; x <= 12; x++) {
+                int roof = roofHeight(Math.abs(x));
+                for (int y = 9; y < roof; y++) put(x, y, z, GLASS);
+                if (roof > 9) {
+                    state(x, 9, z, TIMBER.defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.X));
+                }
+            }
+            for (int x : new int[]{-6, 0, 6}) {
+                for (int y = 10; y < roofHeight(Math.abs(x)); y++) put(x, y, z, TIMBER);
             }
         }
         for (int x = -1; x <= 1; x++) {
@@ -188,7 +208,7 @@ final class RelayStation {
     }
 
     private int roofHeight(int absX) {
-        return 10 + Math.max(0, 5 - absX * 5 / 13);
+        return 9 + Math.max(0, 7 - absX * 7 / 13);
     }
 
     private void serviceWing() {
@@ -222,27 +242,30 @@ final class RelayStation {
     private void resourceBays() {
         for (int side : new int[]{-1, 1}) {
             Direction facing = side < 0 ? Direction.EAST : Direction.WEST;
-            if (side < 0) {
-                put(side * 18, 2, -2, Blocks.CYAN_TERRACOTTA);
-                state(side * 18, 3, -2, Blocks.LANTERN.defaultBlockState()
+            for (int z : new int[]{-5, -2, 1, 3}) {
+                put(side * 18, 2, z, Blocks.CYAN_TERRACOTTA);
+                state(side * 18, 3, z, Blocks.LANTERN.defaultBlockState()
                     .setValue(BlockStateProperties.HANGING, true));
-                stockAt(side * 18, 1, -2, facing,
-                    new ItemStack(Items.STONE_PICKAXE),
-                    new ItemStack(Items.STONE_AXE),
-                    new ItemStack(Items.BREAD, 8),
-                    new ItemStack(Items.TORCH, 16),
-                    new ItemStack(Items.WATER_BUCKET),
-                    new ItemStack(Items.LAVA_BUCKET),
-                    new ItemStack(Items.WHEAT_SEEDS, 8));
-            } else {
-                put(side * 18, 2, 1, Blocks.CYAN_TERRACOTTA);
-                state(side * 18, 3, 1, Blocks.LANTERN.defaultBlockState()
-                    .setValue(BlockStateProperties.HANGING, true));
-                stockAt(side * 18, 1, 1, facing,
-                    new ItemStack(Items.SPRUCE_PLANKS, 32),
-                    new ItemStack(Items.COBBLESTONE, 32));
             }
         }
+        stockAt(-18, 1, -5, Direction.EAST,
+            new ItemStack(Items.STONE_PICKAXE), new ItemStack(Items.STONE_AXE),
+            new ItemStack(Items.STONE_SWORD), new ItemStack(Items.BREAD, 24),
+            new ItemStack(Items.TORCH, 32), new ItemStack(Items.WATER_BUCKET),
+            new ItemStack(Items.WHEAT_SEEDS, 16), new ItemStack(Items.WHEAT, 16));
+        stockAt(-18, 1, -2, Direction.EAST,
+            new ItemStack(Items.COOKED_BEEF, 16), new ItemStack(Items.COOKED_COD, 16),
+            new ItemStack(Items.COAL, 16), new ItemStack(Items.OAK_SAPLING, 8),
+            new ItemStack(Items.CARROT, 16), new ItemStack(Items.POTATO, 16));
+        stockAt(18, 1, -5, Direction.WEST,
+            new ItemStack(Items.SPRUCE_PLANKS, 64), new ItemStack(Items.COBBLESTONE, 64),
+            new ItemStack(Items.POLISHED_ANDESITE, 32), new ItemStack(Items.GLASS, 32),
+            new ItemStack(Items.SPRUCE_LOG, 16), new ItemStack(Items.LADDER, 16));
+        stockAt(18, 1, 1, Direction.WEST,
+            AllItems.WRENCH.asStack(), AllBlocks.SHAFT.asStack(16), AllBlocks.COGWHEEL.asStack(8),
+            AllBlocks.LARGE_COGWHEEL.asStack(4), AllBlocks.BELT.asStack(2),
+            AllItems.BELT_CONNECTOR.asStack(4), AllItems.ANDESITE_ALLOY.asStack(16),
+            AllBlocks.DEPOT.asStack(2), AllBlocks.CHUTE.asStack());
     }
 
     private void loadingCanopy() {
@@ -287,26 +310,124 @@ final class RelayStation {
 
     private void bridge() {
         for (int z = 5; z <= 23; z++) {
-            for (int x = -3; x <= 3; x++) {
+            for (int x = -4; x <= 4; x++) {
                 if (z > 9) {
-                    if (!(z >= 22 && Math.abs(x) < 2)) put(x, 0, z, Math.abs(x) == 3 ? MASONRY : FLOOR);
+                    if (!(z >= 22 && Math.abs(x) < 2)) put(x, 0, z, Math.abs(x) == 4 ? MASONRY : FLOOR);
                     for (int y = 1; y <= 4; y++) put(x, y, z, Blocks.AIR);
                 }
-                if ((Math.abs(x) == 3 && z > 7) || z == 23) put(x, 1, z, Blocks.IRON_BARS);
+                if ((Math.abs(x) == 4 && z > 7) || z == 23) put(x, 1, z, Blocks.IRON_BARS);
             }
         }
-        // 断桥中央改成真正工作的 Create 物流线：传送带、蛙港、滑槽和分拣漏斗。
+        // 装卸雨棚内的小水轮驱动侧轴系和竖轴链轮，避免与主工坊传动支路抢位。
+        put(-6, 1, 10, MASONRY);
+        put(-6, 2, 10, MASONRY);
+        state(-6, 3, 10, AllBlocks.WATER_WHEEL.getDefaultState()
+            .setValue(BlockStateProperties.FACING, Direction.EAST));
+        containWheelWater(-6, 10);
+        put(-6, 4, 11, Blocks.WATER);
+        level.scheduleTick(floor.offset(-6, 4, 11), net.minecraft.world.level.material.Fluids.WATER, 1);
+        state(-5, 3, 10, AllBlocks.GEARBOX.getDefaultState()
+            .setValue(BlockStateProperties.AXIS, Direction.Axis.Y));
+        for (int z = 11; z <= 20; z++) {
+            if (z == 20) {
+                state(-4, 3, z, AllBlocks.GEARBOX.getDefaultState()
+                    .setValue(BlockStateProperties.AXIS, Direction.Axis.Z));
+            } else {
+                state(-5, 3, z, AllBlocks.SHAFT.getDefaultState()
+                    .setValue(BlockStateProperties.AXIS, Direction.Axis.Z));
+            }
+        }
         BeltConnectorItem.createBelts(level, floor.offset(0, 1, 6), floor.offset(0, 1, 21));
+        BlockPos source = floor.offset(-2, 2, 10);
+        BlockPos receiver = floor.offset(2, 2, 20);
         put(-2, 1, 10, AllBlocks.DEPOT.get());
-        put(2, 1, 13, AllBlocks.DEPOT.get());
-        put(-2, 2, 10, AllBlocks.CHUTE.get());
-        state(2, 1, 14, AllBlocks.ANDESITE_BELT_FUNNEL.getDefaultState());
-        put(2, 1, 18, AllBlocks.PACKAGE_FROGPORT.get());
-        state(-2, 1, 18, AllBlocks.ANDESITE_FUNNEL.getDefaultState());
-        for (int x : new int[]{-3, 3}) {
+        put(-2, 2, 10, AllBlocks.PACKAGE_FROGPORT.get());
+        put(2, 1, 20, AllBlocks.DEPOT.get());
+        put(2, 2, 20, AllBlocks.PACKAGE_FROGPORT.get());
+        state(-2, 1, 9, AllBlocks.ANDESITE_FUNNEL.getDefaultState());
+        state(2, 1, 21, AllBlocks.ANDESITE_BELT_FUNNEL.getDefaultState());
+        for (int z : new int[]{10, 20}) {
+            if (z == 10) {
+                state(-4, 3, z, AllBlocks.GEARBOX.getDefaultState()
+                    .setValue(BlockStateProperties.AXIS, Direction.Axis.Z));
+            }
+            put(-4, 4, z, AllBlocks.CHAIN_CONVEYOR.get());
+            state(-3, 4, z, TIMBER.defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.X));
+        }
+        for (int x : new int[]{-4, 4}) {
             put(x, 1, 23, MASONRY);
             put(x, 2, 23, Blocks.SOUL_LANTERN);
         }
+    }
+
+    private void configureFrogportRoute() {
+        BlockPos firstChain = floor.offset(-4, 4, 10);
+        BlockPos secondChain = floor.offset(-4, 4, 20);
+        var first = (ChainConveyorBlockEntity) level.getBlockEntity(firstChain);
+        var second = (ChainConveyorBlockEntity) level.getBlockEntity(secondChain);
+        first.connectionStats = new HashMap<>();
+        second.connectionStats = new HashMap<>();
+        if (!first.addConnectionTo(secondChain) || !second.addConnectionTo(firstChain)) {
+            throw new IllegalStateException("无法连接出生站的蛙港链式传送带");
+        }
+
+        BlockPos sourcePos = floor.offset(-2, 2, 10);
+        BlockPos receiverPos = floor.offset(2, 2, 20);
+        var source = (FrogportBlockEntity) level.getBlockEntity(sourcePos);
+        var receiver = (FrogportBlockEntity) level.getBlockEntity(receiverPos);
+        source.addressFilter = "发件台";
+        receiver.addressFilter = OUTPOST_ADDRESS;
+        source.target = new ChainConveyorFrogportTarget(firstChain.subtract(sourcePos), 0, (BlockPos) null, false);
+        receiver.target = new ChainConveyorFrogportTarget(secondChain.subtract(receiverPos), 0, (BlockPos) null, false);
+        source.target.setup(source, level, sourcePos);
+        receiver.target.setup(receiver, level, receiverPos);
+
+        var addressedPackage = PackageItem.containing(List.of(
+            new ItemStack(Items.IRON_INGOT, 8),
+            new ItemStack(Items.COPPER_INGOT, 8),
+            AllItems.ANDESITE_ALLOY.asStack(8)));
+        PackageItem.addAddress(addressedPackage, OUTPOST_ADDRESS);
+        source.inventory.setStackInSlot(0, addressedPackage);
+        source.notifyUpdate();
+        receiver.notifyUpdate();
+        first.notifyUpdate();
+        second.notifyUpdate();
+    }
+
+    private void containWheelWater(int x, int z) {
+        for (int channelZ = z + 1; channelZ <= z + 2; channelZ++) {
+            put(x, 2, channelZ, MASONRY);
+            put(x, 1, channelZ, MASONRY);
+        }
+        put(x - 1, 4, z + 1, MASONRY);
+        put(x + 1, 4, z + 1, MASONRY);
+        put(x, 4, z, MASONRY);
+        put(x, 4, z + 2, MASONRY);
+        put(x - 1, 3, z + 1, MASONRY);
+        put(x + 1, 3, z + 1, MASONRY);
+        put(x, 3, z + 2, MASONRY);
+    }
+
+    private void configurePaperPlaneRoute() {
+        put(3, 1, 20, AllBlocks.DEPOT.get());
+        state(4, 1, 20, Blocks.OAK_WALL_SIGN.defaultBlockState()
+            .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST));
+        var sign = (SignBlockEntity) level.getBlockEntity(floor.offset(4, 1, 20));
+        sign.setText(sign.getFrontText().setMessage(0, Component.literal(OUTPOST_ADDRESS)), true);
+        sign.setChanged();
+        level.sendBlockUpdated(sign.getBlockPos(), sign.getBlockState(), sign.getBlockState(), Block.UPDATE_ALL);
+
+        var addressedPackage = PackageItem.containing(List.of(
+            new ItemStack(Items.IRON_INGOT, 8),
+            new ItemStack(Items.BREAD, 8),
+            new ItemStack(Items.TORCH, 16)));
+        PackageItem.addAddress(addressedPackage, OUTPOST_ADDRESS);
+        var plane = CardboardPlaneItem.withPackage(addressedPackage);
+        stockAt(18, 1, -2, Direction.WEST,
+            plane,
+            modItem("cmpackagecouriers:cardboard_plane_parts", 8),
+            modItem("cmpackagecouriers:location_transmitter", 1),
+            modItem("cmpackagecouriers:location_transmitter", 1));
     }
 
     private void tower() {
@@ -374,6 +495,7 @@ final class RelayStation {
         state(-3, 1, 2, Blocks.HOPPER.defaultBlockState().setValue(net.minecraft.world.level.block.HopperBlock.FACING, Direction.EAST));
         state(-2, 1, 2, Blocks.BARREL.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.EAST));
         put(-3, 3, 2, Blocks.HOPPER);
+        containWheelWater(-6, 2);
         put(-6, 4, 3, Blocks.WATER);
         level.scheduleTick(floor.offset(-6, 4, 3), net.minecraft.world.level.material.Fluids.WATER, 1);
         for (int z = -3; z <= 3; z++) {
@@ -398,26 +520,13 @@ final class RelayStation {
         put(-7, 5, 3, Blocks.COBWEB);
         put(-8, 5, 3, Blocks.COBWEB);
         put(-7, 4, 4, Blocks.COBWEB);
-        for (int z : new int[]{-8, -2, 4, 8}) {
-            put(-12, 11, z, Blocks.COBWEB);
-            put(12, 11, z, Blocks.COBWEB);
-        }
-        for (int x : new int[]{-10, -4, 4, 10}) {
-            int webY = roofHeight(Math.abs(x)) + 1;
-            put(x, webY, -8, Blocks.COBWEB);
-            put(x, webY, 8, Blocks.COBWEB);
-        }
-        for (int side : new int[]{-1, 1}) {
-            put(side * 19, 6, -6, Blocks.COBWEB);
-            put(side * 19, 6, 3, Blocks.COBWEB);
-        }
 
         // 压机东侧接一台鼓风机，风口前留下熔炼后凝固的黑曜石和熔渣。
         state(-2, 3, 4, AllBlocks.ENCASED_FAN.getDefaultState()
             .setValue(BlockStateProperties.FACING, Direction.EAST));
         state(-2, 2, 4, AllBlocks.SHAFT.getDefaultState().setValue(BlockStateProperties.AXIS, Direction.Axis.Y));
         put(-1, 1, 5, Blocks.OBSIDIAN);
-        put(-1, 0, 5, Blocks.MAGMA_BLOCK);
+        put(-1, 0, 5, Blocks.POLISHED_BLACKSTONE);
         put(0, 1, 5, Blocks.OBSIDIAN);
 
         // 墙角保留粗铁和煤炭的临时堆料，给玩家留下“有人在这里抢修过”的痕迹。

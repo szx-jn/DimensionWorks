@@ -20,9 +20,9 @@ import net.neoforged.neoforge.client.event.ViewportEvent;
 public final class StormSky {
     private static long start, end;
     private static BlockPos center = BlockPos.ZERO;
-    private static final Vec3 SKY = new Vec3(.13, .06, .22);
-    private static final Vec3 CLOUD = new Vec3(.25, .13, .37);
-    private static final Vec3 HAZE = new Vec3(.27, .14, .36);
+    private static final Vec3 SKY = new Vec3(.09, .11, .11);
+    private static final Vec3 CLOUD = new Vec3(.15, .19, .17);
+    private static final Vec3 HAZE = new Vec3(.24, .24, .20);
     static final int OPENING_LIGHTNING_COUNT = 50;
     private static final double OPENING_LIGHTNING_RADIUS = 12;
 

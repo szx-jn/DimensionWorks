@@ -51,12 +51,12 @@ public final class MemoryDriveLedRenderer implements BlockEntityRenderer<MemoryD
 
     private static int color(MemoryCardType type) {
         return switch (type) {
-            case DEFECTIVE -> 0x969EAA;
-            case ECONOMY -> 0x35D0A4;
-            case BALANCED -> 0x31DAEF;
-            case HIGH_SPEED -> 0xF640C6;
-            case LOW_LOSS -> 0xB169F9;
-            case FINAL -> 0xFFDE64;
+            case DEFECTIVE -> 0x786A58;
+            case ECONOMY -> 0x8B9657;
+            case BALANCED -> 0x5F9A83;
+            case HIGH_SPEED -> 0xB8754D;
+            case LOW_LOSS -> 0x71908E;
+            case FINAL -> 0xD0B477;
         };
     }
 }

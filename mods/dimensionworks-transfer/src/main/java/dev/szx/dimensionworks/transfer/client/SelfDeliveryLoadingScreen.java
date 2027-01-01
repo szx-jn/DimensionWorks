@@ -56,7 +56,7 @@ final class SelfDeliveryLoadingScreen extends ReceivingLevelScreen {
         ParcelUiDrawing.plate(g, 10, 10, width - 20, height - 20);
         drawHeader(g, width);
 
-        drawCardFrame(g, leftCenter, cardTop, cardSize, cardHeight, 0xFF91C86F);
+        drawCardFrame(g, leftCenter, cardTop, cardSize, cardHeight, ParcelUiDrawing.BRASS);
         int faceSize = cardSize - 20;
         int faceX = leftCenter - faceSize / 2;
         int faceY = cardTop + 9;
@@ -109,11 +109,11 @@ final class SelfDeliveryLoadingScreen extends ReceivingLevelScreen {
         int railY = centerY + 1;
         g.fill(left, railY - 4, right, railY + 6, 0xFF0A100D);
         g.fill(left + 1, railY - 2, right - 1, railY + 4, 0xFF253326);
-        g.fill(left + 2, railY, right - 2, railY + 2, 0xFF4D6345);
+        g.fill(left + 2, railY, right - 2, railY + 2, 0xFF52665B);
         int filledRight = left + 2 + (int) ((right - left - 4) * amount);
         if (filledRight > left + 2) {
-            g.fill(left + 2, railY, filledRight, railY + 2, 0xFF9FDA6B);
-            g.fill(left + 2, railY - 1, filledRight, railY, 0xFFE0F7B1);
+            g.fill(left + 2, railY, filledRight, railY + 2, ParcelUiDrawing.GREEN);
+            g.fill(left + 2, railY - 1, filledRight, railY, 0xFFB7C8B6);
         }
 
         float pulse = .6f + .4f * (float) Math.sin(now * .006);
@@ -121,17 +121,18 @@ final class SelfDeliveryLoadingScreen extends ReceivingLevelScreen {
         int orbSize = Math.max(34, Math.min(48, cardSize / 2));
         int glow = (int) (30 + 40 * pulse);
         g.fill(orbX - orbSize / 2 - 7, railY - orbSize / 2 - 7,
-            orbX + orbSize / 2 + 7, railY + orbSize / 2 + 7, (glow << 24) | 0x79CF59);
+            orbX + orbSize / 2 + 7, railY + orbSize / 2 + 7,
+            (glow << 24) | (ParcelUiDrawing.GREEN & 0x00FFFFFF));
         drawElasticPackageFace(g, orbX - orbSize / 2, railY - orbSize / 2, orbSize);
-        g.fill(left - 2, railY - 7, left + 2, railY + 9, 0xFF9AC26C);
+        g.fill(left - 2, railY - 7, left + 2, railY + 9, ParcelUiDrawing.BRASS);
         g.fill(right - 2, railY - 7, right + 2, railY + 9, amount >= 1 ? ParcelUiDrawing.GREEN : 0xFF816A4A);
     }
 
     private static void drawElasticPackageFace(GuiGraphics g, int x, int y, int size) {
         g.fill(x - 2, y - 2, x + size + 2, y + size + 2, 0xFF080D0A);
-        g.fill(x - 1, y - 1, x + size + 1, y + size + 1, 0xFF78985A);
-        g.fill(x, y, x + size, y + size, 0xFF263A27);
-        RenderSystem.setShaderColor(.58f, 1.15f, .42f, 1f);
+        g.fill(x - 1, y - 1, x + size + 1, y + size + 1, 0xFF9C8051);
+        g.fill(x, y, x + size, y + size, 0xFF28332E);
+        RenderSystem.setShaderColor(.72f, .88f, .80f, 1f);
         try {
             // This is the actual north-face UV used by Create's 12x12 cardboard package model.
             g.blit(PACKAGE_FACE, x + 1, y + 1, size - 2, size - 2,
@@ -169,11 +170,11 @@ final class SelfDeliveryLoadingScreen extends ReceivingLevelScreen {
             int x = Math.floorMod(seed ^ seed >>> 13, Math.max(1, width - 24)) + 12;
             int y = Math.floorMod(seed * 31 ^ seed >>> 7, Math.max(1, height - 24)) + 12;
             int alpha = 35 + (int) (Math.floorMod(now / 220 + i * 7L, 5) * 15);
-            int color = alpha << 24 | (i % 6 == 0 ? 0xA7DDF0 : 0xBEE9B0);
+            int color = alpha << 24 | (i % 6 == 0 ? 0x75A99C : 0xC3AE7C);
             g.fill(x, y, x + (i % 12 == 0 ? 2 : 1), y + (i % 12 == 0 ? 2 : 1), color);
         }
         int band = (int) (now / 28 % Math.max(1, width));
-        g.fill(band, height - 13, band + 18, height - 12, 0x4579CF59);
+        g.fill(band, height - 13, band + 18, height - 12, 0x455D9B83);
     }
 
     private static String dimensionName(net.minecraft.resources.ResourceLocation dimension) {

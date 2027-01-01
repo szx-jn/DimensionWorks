@@ -50,7 +50,7 @@ public final class FusionLight {
             for (int i = 0; i < 12; i++) {
                 double u = (t * 2.3 + i * .37) % 1;
                 var p = path.belt().add((i % 2 == 0 ? 1 : -1) * (.42 + .24 * u), .24 + .46 * Math.sin(u * Math.PI), -.65 * u);
-                draw(event, STAR, p, .13 * (1 - u), i * 12, 0xff9b26, 1 - ease(t, LEAP, 1.51));
+                draw(event, STAR, p, .13 * (1 - u), i * 12, 0xb58a4e, 1 - ease(t, LEAP, 1.51));
             }
         }
         if (t >= HIT && t < HIT + .54) {
@@ -58,14 +58,14 @@ public final class FusionLight {
             for (int i = 0; i < 14; i++) {
                 Vec3 point = path.box(HIT).add(.82 * u * Math.cos(i * 2.4), (1.29 + .26 * (i % 4)) * u - 2.69 * u * u,
                     1.07 * u * Math.sin(i * 2.4));
-                draw(event, STAR, point, .24 * (1 - u), 330 * u + 21 * i, i % 2 == 0 ? 0xf49d47 : 0xffebbb, 1 - u);
+                draw(event, STAR, point, .24 * (1 - u), 330 * u + 21 * i, i % 2 == 0 ? 0xb58a4e : 0xb6d0bf, 1 - u);
             }
             var heart = path.box(HIT).lerp(path.chest(), ease(t, HIT, HIT + .16)).add(.27, 0, 0);
             draw(event, HEART, heart, .55 * (1 - u), 0, 0xffffff, 1 - u);
         }
         if (t >= HIT) {
-            light(event, path, t, 1, 0xffbe09, 0xfff495);
-            light(event, path, t, -1, 0x9a20ff, 0xedb2ff);
+            light(event, path, t, 1, 0xb58a4e, 0xe1c37d);
+            light(event, path, t, -1, 0x477f70, 0x9bc8b1);
         }
         var source = mc.renderBuffers().bufferSource();
         source.endBatch(STAR);

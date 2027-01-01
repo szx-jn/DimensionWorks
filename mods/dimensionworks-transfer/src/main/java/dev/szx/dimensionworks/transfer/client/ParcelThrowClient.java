@@ -43,7 +43,7 @@ public final class ParcelThrowClient {
     private static final ResourceLocation OVERCHARGE_SOUND =
         ResourceLocation.fromNamespaceAndPath(WDTransfer.MOD_ID, "parcel_overcharge");
     private static final DustParticleOptions PURSUIT_SPARK =
-        new DustParticleOptions(new Vector3f(.2f, .95f, 1), .85f);
+        new DustParticleOptions(new Vector3f(.24f, .67f, .58f), .85f);
     private static final long TICK_NANOS = 50_000_000;
     private static final double ROLL_TICKS = 12;
     private static ParcelDeliveryNetwork.Visual visual;

@@ -13,7 +13,6 @@ import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.util.FastColor;
 import net.minecraft.world.phys.Vec3;
 
 /** Entity renderer for the client-local, model-layer based transit portal. */
@@ -48,25 +47,21 @@ final class TransitPortalRenderer extends EntityRenderer<TransitPortalVisualEnti
         model.renderIris(pose, frame, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
 
         model.renderConduits(pose, frame, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
-        int glowPulse = (int) (48 + 12 * (0.5 + 0.5 * Math.sin(elapsed * 0.003)));
-        int glowColor = FastColor.ARGB32.color(glowPulse, 100, 198, 255);
         VertexConsumer glow = buffers.getBuffer(RenderType.eyes(TransitPortalModel.TEXTURE));
-        model.renderStator(pose, glow, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, glowColor);
-        model.renderRotor(pose, glow, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, glowColor);
-        model.renderIris(pose, glow, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, glowColor);
-        drawAperture(buffers.getBuffer(RenderType.entityTranslucent(TransitBackground.TEXTURE)), pose,
+        model.renderConduitGlow(pose, glow, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, elapsed);
+        drawAperture(buffers.getBuffer(RenderType.entityTranslucentEmissive(TransitBackground.TEXTURE)), pose,
             entity, partialTick, scale);
         pose.popPose();
     }
 
     static float visualScale() {
         double pulse = 0.975 + Math.sin(TransitSequence.topElapsedMillis() * 0.0042) * 0.025;
-        return (float) (TransitSequence.portalOpenProgress() * pulse * 1.2);
+        return (float) (TransitSequence.portalOpenProgress() * pulse * TransitPortalModel.VISUAL_SCALE);
     }
 
     private static void drawAperture(VertexConsumer surface, PoseStack pose,
                                      TransitPortalVisualEntity entity, float partialTick, float scale) {
-        int alpha = (int) (255 * (0.8 + 0.2 * FlightMotion.cameraEnterProgress(
+        int alpha = (int) (255 * (0.92 + 0.08 * FlightMotion.cameraEnterProgress(
             TransitSequence.topElapsedMillis())));
         double radius = TransitPortalModel.APERTURE_RADIUS_BLOCKS * scale;
         Minecraft client = Minecraft.getInstance();
@@ -80,8 +75,8 @@ final class TransitPortalRenderer extends EntityRenderer<TransitPortalVisualEnti
             double start = Math.PI * 2 * segment / 64;
             double end = Math.PI * 2 * (segment + 1) / 64;
             apertureVertex(surface, pose, 0, 0, alpha, uScale, vScale);
-            apertureVertex(surface, pose, (float) Math.cos(start), (float) Math.sin(start), alpha, uScale, vScale);
             apertureVertex(surface, pose, (float) Math.cos(end), (float) Math.sin(end), alpha, uScale, vScale);
+            apertureVertex(surface, pose, (float) Math.cos(start), (float) Math.sin(start), alpha, uScale, vScale);
             apertureVertex(surface, pose, 0, 0, alpha, uScale, vScale);
         }
     }
@@ -93,7 +88,7 @@ final class TransitPortalRenderer extends EntityRenderer<TransitPortalVisualEnti
                 y * TransitPortalModel.APERTURE_RADIUS_BLOCKS, 0)
             .setColor(255, 255, 255, alpha)
             .setUv((float) (0.5 + x * 0.5 * uScale), (float) (0.5 - y * 0.5 * vScale))
-            .setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(0, 0, 1);
+            .setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(0, 0, -1);
     }
 
     @Override

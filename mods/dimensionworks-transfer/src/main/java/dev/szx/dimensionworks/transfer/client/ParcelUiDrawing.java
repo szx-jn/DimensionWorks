@@ -11,7 +11,7 @@ import net.minecraft.sounds.SoundEvents;
 final class ParcelUiDrawing {
     static final int PAPER = 0xFFEDE3C9;
     static final int MUTED = 0xFFADB5A3;
-    static final int GREEN = 0xFFA8E477;
+    static final int GREEN = 0xFF5D9B83;
     static final int BRASS = 0xFFCDA76B;
     static final int INK = 0xFF0F1514;
 
@@ -43,11 +43,11 @@ final class ParcelUiDrawing {
     }
 
     static void inset(GuiGraphics g, int x, int y, int width, int height, boolean selected, boolean enabled) {
-        int edge = !enabled ? 0xFF4F574B : selected ? GREEN : 0xFF7F8766;
+        int edge = !enabled ? 0xFF4F574B : selected ? GREEN : 0xFF65786B;
         cutRect(g, x, y, width, height, 0xFF080D0A);
         cutRect(g, x + 1, y + 1, width - 2, height - 2, edge);
-        cutRect(g, x + 2, y + 2, width - 4, height - 4, selected ? 0xFF304332 : 0xFF263027);
-        g.fill(x + 3, y + 3, x + width - 3, y + 4, selected ? 0xFF64855A : 0xFF46543E);
+        cutRect(g, x + 2, y + 2, width - 4, height - 4, selected ? 0xFF2D3B34 : 0xFF263027);
+        g.fill(x + 3, y + 3, x + width - 3, y + 4, selected ? 0xFF58796A : 0xFF46554B);
         g.fill(x + 3, y + height - 5, x + width - 3, y + height - 3, 0xFF17231A);
         if (selected && enabled) {
             g.fill(x + 5, y + 6, x + 7, y + height - 6, GREEN);
@@ -59,7 +59,7 @@ final class ParcelUiDrawing {
         int width = font.width(text) + 10;
         g.fill(x, y, x + width, y + 13, 0xFF0C1711);
         g.fill(x, y, x + width, y + 1, color);
-        g.fill(x, y + 12, x + width, y + 13, 0xFF3D5139);
+        g.fill(x, y + 12, x + width, y + 13, 0xFF36483D);
         g.drawString(font, text, x + 5, y + 3, color, false);
     }
 
@@ -78,13 +78,13 @@ final class ParcelUiDrawing {
 
     static void rule(GuiGraphics g, int left, int right, int y) {
         g.fill(left, y, right, y + 1, 0xFF101B15);
-        g.fill(left, y + 1, right, y + 2, 0xFF59634B);
+        g.fill(left, y + 1, right, y + 2, 0xFF59635A);
     }
 
     static void springIcon(GuiGraphics g, int centerX, int top, int scale) {
         int x = centerX - 10 * scale;
-        int dark = 0xFF31552F;
-        int light = 0xFFCEECA4;
+        int dark = 0xFF304238;
+        int light = 0xFFB8CAB9;
         rect(g, x + 9 * scale, top, 2 * scale, 10 * scale, GREEN);
         for (int i = 0; i < 4; i++) {
             rect(g, x + (8 - i) * scale, top + (1 + i) * scale, scale, scale, light);
@@ -93,7 +93,7 @@ final class ParcelUiDrawing {
         rect(g, x + 4 * scale, top + 10 * scale, 12 * scale, 9 * scale, dark);
         rect(g, x + 5 * scale, top + 10 * scale, 10 * scale, 7 * scale, GREEN);
         rect(g, x + 6 * scale, top + 11 * scale, 3 * scale, 2 * scale, light);
-        rect(g, x + 9 * scale, top + 10 * scale, 2 * scale, 8 * scale, 0xFF729653);
+        rect(g, x + 9 * scale, top + 10 * scale, 2 * scale, 8 * scale, 0xFF648B76);
         for (int i = 0; i < 3; i++) {
             rect(g, x + (i % 2 == 0 ? 6 : 8) * scale, top + (20 + i * 2) * scale,
                 7 * scale, scale, i == 2 ? BRASS : light);
@@ -113,17 +113,17 @@ final class ParcelUiDrawing {
         rect(g, x + 21 * scale, top + 2 * scale, 7 * scale, 7 * scale, 0xFF514D3C);
         rect(g, x + 22 * scale, top + 2 * scale, 5 * scale, 5 * scale, PAPER);
         rect(g, x + 20 * scale, top + 9 * scale, 9 * scale, 2 * scale, GREEN);
-        rect(g, x - 2 * scale, top + 26 * scale, 31 * scale, scale, 0xFF5F714C);
-        rect(g, x + 3 * scale, top + 28 * scale, 20 * scale, scale, 0xFF384A35);
+        rect(g, x - 2 * scale, top + 26 * scale, 31 * scale, scale, 0xFF53695B);
+        rect(g, x + 3 * scale, top + 28 * scale, 20 * scale, scale, 0xFF35483B);
     }
 
     static void parcelIcon(GuiGraphics g, int x, int y, int scale) {
-        rect(g, x, y, 14 * scale, 12 * scale, 0xFF31522C);
+        rect(g, x, y, 14 * scale, 12 * scale, 0xFF2D4035);
         rect(g, x + scale, y, 12 * scale, 10 * scale, GREEN);
-        rect(g, x + 2 * scale, y + scale, 9 * scale, scale, 0xFFE3F5AF);
-        rect(g, x + 5 * scale, y, 3 * scale, 10 * scale, 0xFF779A50);
+        rect(g, x + 2 * scale, y + scale, 9 * scale, scale, 0xFFB8CAB9);
+        rect(g, x + 5 * scale, y, 3 * scale, 10 * scale, 0xFF648B76);
         rect(g, x + 2 * scale, y + 5 * scale, 3 * scale, 3 * scale, PAPER);
-        rect(g, x + 2 * scale, y + 11 * scale, 11 * scale, scale, 0xFF182B1C);
+        rect(g, x + 2 * scale, y + 11 * scale, 11 * scale, scale, 0xFF18241D);
     }
 
     /** A crisp, front-facing parcel portrait that reads like a Minecraft player-head icon. */
@@ -131,24 +131,24 @@ final class ParcelUiDrawing {
         pixel(g, x, y, size, 2, 3, 12, 12, 0xFF080D0A);
         pixel(g, x, y, size, 3, 2, 10, 1, 0xFF080D0A);
         pixel(g, x, y, size, 4, 14, 9, 1, 0xFF080D0A);
-        pixel(g, x, y, size, 3, 3, 10, 11, 0xFF31522C);
-        pixel(g, x, y, size, 4, 4, 8, 9, 0xFFA8E477);
-        pixel(g, x, y, size, 4, 4, 2, 8, 0xFFD6F2A6);
-        pixel(g, x, y, size, 6, 4, 1, 1, 0xFFF0FFD2);
-        pixel(g, x, y, size, 12, 4, 1, 9, 0xFF678E4B);
-        pixel(g, x, y, size, 4, 12, 9, 1, 0xFF739B4B);
+        pixel(g, x, y, size, 3, 3, 10, 11, 0xFF2D4035);
+        pixel(g, x, y, size, 4, 4, 8, 9, GREEN);
+        pixel(g, x, y, size, 4, 4, 2, 8, 0xFFAFC5B5);
+        pixel(g, x, y, size, 6, 4, 1, 1, 0xFFE0E2D8);
+        pixel(g, x, y, size, 12, 4, 1, 9, 0xFF628675);
+        pixel(g, x, y, size, 4, 12, 9, 1, 0xFF668A70);
 
         // The crossed elastic straps and bright clasp are the parcel's front-view signature.
-        pixel(g, x, y, size, 7, 3, 3, 12, 0xFF3C6736);
-        pixel(g, x, y, size, 8, 3, 1, 12, 0xFFC8EE91);
-        pixel(g, x, y, size, 3, 8, 11, 3, 0xFF3C6736);
-        pixel(g, x, y, size, 3, 9, 11, 1, 0xFFC8EE91);
-        pixel(g, x, y, size, 7, 8, 3, 3, 0xFF23432A);
+        pixel(g, x, y, size, 7, 3, 3, 12, 0xFF344B3D);
+        pixel(g, x, y, size, 8, 3, 1, 12, 0xFF81B398);
+        pixel(g, x, y, size, 3, 8, 11, 3, 0xFF344B3D);
+        pixel(g, x, y, size, 3, 9, 11, 1, 0xFF81B398);
+        pixel(g, x, y, size, 7, 8, 3, 3, 0xFF243329);
         pixel(g, x, y, size, 8, 9, 1, 1, 0xFFFFD982);
-        pixel(g, x, y, size, 5, 5, 1, 1, 0xFFEEFFD0);
-        pixel(g, x, y, size, 11, 5, 1, 1, 0xFF91C86F);
-        pixel(g, x, y, size, 5, 11, 1, 1, 0xFF91C86F);
-        pixel(g, x, y, size, 11, 11, 1, 1, 0xFF416B36);
+        pixel(g, x, y, size, 5, 5, 1, 1, 0xFFDDE5D7);
+        pixel(g, x, y, size, 11, 5, 1, 1, 0xFF6F9E86);
+        pixel(g, x, y, size, 5, 11, 1, 1, 0xFF6F9E86);
+        pixel(g, x, y, size, 11, 11, 1, 1, 0xFF375541);
     }
 
     static void arrow(GuiGraphics g, int x, int y, boolean right, int color) {

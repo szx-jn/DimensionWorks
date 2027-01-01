@@ -94,15 +94,15 @@ public final class MemoryDriveScreen extends AbstractContainerScreen<MemoryDrive
         drawMetric(graphics, "metric.cards", Component.literal(Integer.toString(menu.cardCount())),
             132, 28, 132, 38, 0xFFFFFF);
         drawMetric(graphics, "metric.total", Component.literal(compact(menu.networkCapacitySu())),
-            90, 53, 90, 63, 0xFFD166);
+            90, 53, 90, 63, 0xC4A36C);
         drawMetric(graphics, "metric.allocated", Component.literal(compact(menu.networkAllocatedSu())),
-            132, 53, 132, 63, 0x7EC8E3);
+            132, 53, 132, 63, 0x6FAF93);
         drawMetric(graphics, "metric.remaining", Component.literal(compact(menu.networkAvailableSu()) + "/"
             + compact(menu.networkEffectiveCapacitySu())),
             90, 78, 90, 88, 0xFFFFFF);
         drawMetric(graphics, "metric.bandwidth", Component.literal(compact(menu.networkBandwidthRpm())),
             132, 78, 132, 88, 0xFFFFFF);
-        int statusColor = menu.status() == MemoryNetworkStatus.OK ? 0x286B39 : 0xAA3333;
+        int statusColor = menu.status() == MemoryNetworkStatus.OK ? 0x547C66 : 0x9A5848;
         drawSmallString(graphics, Component.translatable("gui.dimensionworks_mek_stress.status_short."
             + menu.status().name().toLowerCase()), 91, 105, statusColor);
         graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, 0x404040, false);

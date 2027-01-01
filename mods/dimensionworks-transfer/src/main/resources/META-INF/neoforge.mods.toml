@@ -39,6 +39,13 @@ type="required"
 versionRange="[6.0.10,6.1)"
 ordering="AFTER"
 side="BOTH"
+
+[[dependencies.dimensionworks_transfer]]
+modId="cmpackagecouriers"
+type="required"
+versionRange="[2.3.1,)"
+ordering="AFTER"
+side="BOTH"
 [[dependencies.dimensionworks_transfer]]
 modId="create_mobile_packages"
 type="required"

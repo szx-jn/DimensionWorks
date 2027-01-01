@@ -118,22 +118,22 @@ public final class TutorialOverlay {
         float box = (20 + 68 * resolve) * unit;
         sprite(g, PARCEL, x, y - (4 + pulse * 2) * unit, box, box, 0, resolve);
         g.setColor(1, 1, 1, 1);
-        g.fill(0, 0, w, h / 14, 0xff080b12);
-        g.fillGradient(0, h * 7 / 10, w, h, 0x00080b12, 0xff080b12);
-        g.fill(0, h * 13 / 14, w, h, 0xff080b12);
+        g.fill(0, 0, w, h / 14, 0xff0a0e0d);
+        g.fillGradient(0, h * 7 / 10, w, h, 0x000a0e0d, 0xff0a0e0d);
+        g.fill(0, h * 13 / 14, w, h, 0xff0a0e0d);
         int alpha = (int) (255 * sceneOpacity(elapsed));
         if (alpha >= 5) {
             var lines = font.split(Component.translatable(PREFIX + "scene_" + sceneAt(elapsed)), w - 32);
             int top = h * 85 / 100 - lines.size() * (font.lineHeight + 2) / 2;
             for (var line : lines) {
-                g.drawString(font, line, (w - font.width(line)) / 2, top, (alpha << 24) | 0xffedd0, true);
+                g.drawString(font, line, (w - font.width(line)) / 2, top, (alpha << 24) | 0xffe4dfd0, true);
                 top += font.lineHeight + 2;
             }
         }
         for (int i = 0; i < SCENE_COUNT; i++) {
             int left = w / 2 - 42 + i * 22;
-            g.fill(left, h * 95 / 100, left + 18, h * 95 / 100 + 1, 0xff384052);
-            g.fill(left, h * 95 / 100, left + (int) (18 * Math.clamp(t - i, 0, 1)), h * 95 / 100 + 1, 0xffffbd67);
+            g.fill(left, h * 95 / 100, left + 18, h * 95 / 100 + 1, 0xff36423b);
+            g.fill(left, h * 95 / 100, left + (int) (18 * Math.clamp(t - i, 0, 1)), h * 95 / 100 + 1, 0xffc4a36c);
         }
     }
 
@@ -158,14 +158,14 @@ public final class TutorialOverlay {
         var mapping = TransferKeyMappings.OPEN_TRANSFER;
         Component text = mapping.isUnbound() ? Component.translatable(PREFIX + "unbound")
             : Component.translatable(PREFIX + "enter", mapping.getTranslatedKeyMessage().copy()
-                .withStyle(style -> style.withColor(0xffc067).withBold(true)));
+                .withStyle(style -> style.withColor(0xffc4a36c).withBold(true)));
         var lines = font.split(text, g.guiWidth() - 36);
         int half = lines.stream().mapToInt(font::width).max().orElseThrow() / 2 + 10;
         int x = g.guiWidth() / 2, y = g.guiHeight() / 3;
-        g.fill(x - half, y - 6, x + half, y + 4 + lines.size() * 11, 0xdc0a121c);
-        g.fill(x - half, y - 6, x - half + 2, y + 4 + lines.size() * 11, 0xff6cebd5);
+        g.fill(x - half, y - 6, x + half, y + 4 + lines.size() * 11, 0xdc0b110e);
+        g.fill(x - half, y - 6, x - half + 2, y + 4 + lines.size() * 11, 0xff639b83);
         for (var line : lines) {
-            g.drawString(font, line, x - font.width(line) / 2, y, 0xfff2f7fa, true);
+            g.drawString(font, line, x - font.width(line) / 2, y, 0xffe6e6dd, true);
             y += 11;
         }
     }

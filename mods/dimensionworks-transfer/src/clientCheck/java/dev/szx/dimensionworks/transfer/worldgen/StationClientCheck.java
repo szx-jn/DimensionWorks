@@ -4,7 +4,14 @@ import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.content.kinetics.belt.BeltBlockEntity;
+import com.simibubi.create.content.kinetics.chainConveyor.ChainConveyorBlockEntity;
 import com.simibubi.create.content.decoration.palettes.AllPaletteBlocks;
+import com.simibubi.create.content.logistics.depot.DepotBlockEntity;
+import com.simibubi.create.content.logistics.box.PackageItem;
+import com.simibubi.create.content.logistics.packagePort.frogport.FrogportBlockEntity;
+import com.kreidev.cmpackagecouriers.CourierTarget;
+import com.kreidev.cmpackagecouriers.plane.CardboardPlaneManager;
+import com.kreidev.cmpackagecouriers.plane.CardboardPlaneItem;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 import dev.szx.dimensionworks.transfer.WDTransfer;
@@ -62,9 +69,64 @@ public final class StationClientCheck {
         if (age == 30) {
             require(entry.equals(player.blockPosition()) && entry.equals(level.getSharedSpawnPos()), "未在室内出生：" + player.position());
             require(level.getBlockState(entry.offset(0, 0, 8)).is(AllBlocks.BELT.get())
-                && level.getBlockState(entry.offset(2, 0, 20)).is(AllBlocks.PACKAGE_FROGPORT.get()),
+                && level.getBlockState(entry.offset(2, 1, 22)).is(AllBlocks.PACKAGE_FROGPORT.get()),
                 "断桥 Create 物流线不正确：belt=" + level.getBlockState(entry.offset(0, 0, 8))
-                    + " frogport=" + level.getBlockState(entry.offset(2, 0, 20)));
+                    + " frogport=" + level.getBlockState(entry.offset(2, 1, 22)));
+            var sourcePort = (FrogportBlockEntity) level.getBlockEntity(entry.offset(-2, 1, 12));
+            var receivingPort = (FrogportBlockEntity) level.getBlockEntity(entry.offset(2, 1, 22));
+            var firstChainPos = entry.offset(-4, 3, 12);
+            var secondChainPos = entry.offset(-4, 3, 22);
+            var firstChain = (ChainConveyorBlockEntity) level.getBlockEntity(firstChainPos);
+            var secondChain = (ChainConveyorBlockEntity) level.getBlockEntity(secondChainPos);
+            require(sourcePort != null && receivingPort != null
+                    && "发件台".equals(sourcePort.addressFilter)
+                    && "前哨".equals(receivingPort.addressFilter)
+                    && sourcePort.target != null && receivingPort.target != null,
+                "蛙港地址或链式目标未配置");
+            require(firstChain != null && secondChain != null
+                    && firstChain.connections.contains(secondChainPos.subtract(firstChainPos))
+                    && secondChain.connections.contains(firstChainPos.subtract(secondChainPos)),
+                "蛙港链式传送带未互连");
+            var routeProbe = PackageItem.containing(java.util.List.of(new ItemStack(Items.IRON_INGOT)));
+            PackageItem.addAddress(routeProbe, "前哨");
+            require(firstChain.routingTable.getExitFor(routeProbe).equals(secondChainPos.subtract(firstChainPos)),
+                "蛙港链式传送带没有把“前哨”路由到收件端");
+            var bridgeShaft = (KineticBlockEntity) level.getBlockEntity(entry.offset(-5, 2, 17));
+            var bridgeGearbox = (KineticBlockEntity) level.getBlockEntity(entry.offset(-5, 2, 12));
+            var waterwheel = (KineticBlockEntity) level.getBlockEntity(entry.offset(-6, 2, 12));
+            WDTransfer.LOGGER.info("蛙港动力：首端={} 末端={} 桥轴={} 桥齿轮箱={} 水轮={}",
+                firstChain.getSpeed(), secondChain.getSpeed(), bridgeShaft.getSpeed(),
+                bridgeGearbox.getSpeed(), waterwheel.getSpeed());
+            require(firstChain.getSpeed() != 0 && secondChain.getSpeed() != 0,
+                "蛙港链式传送带未接入水轮动力：首端=" + firstChain.getSpeed()
+                    + "，末端=" + secondChain.getSpeed());
+            require(level.getFluidState(entry.offset(-6, 0, 5)).isEmpty()
+                    && level.getFluidState(entry.offset(-6, 0, 13)).isEmpty(),
+                "水轮导水槽向桥下漏水");
+            var paperKit = (Container) level.getBlockEntity(entry.offset(18, 0, 0));
+            var plane = paperKit.getItem(0);
+            var planePackage = CardboardPlaneItem.getPackage(plane);
+            var paperTarget = CourierTarget.getActiveTarget("前哨");
+            var paperSign = level.getBlockState(entry.offset(4, 0, 22));
+            require(plane.getItem() instanceof CardboardPlaneItem
+                    && PackageItem.isPackage(planePackage)
+                    && "前哨".equals(PackageItem.getAddress(planePackage))
+                    && paperKit.getItem(1).getCount() == 8
+                    && paperKit.getItem(2).getCount() == 1
+                    && paperKit.getItem(3).getCount() == 1
+                    && paperTarget != null,
+                "纸飞机目标无效：plane=" + plane.getItem()
+                    + " package=" + planePackage.getItem()
+                    + " address=" + PackageItem.getAddress(planePackage)
+                    + " parts=" + paperKit.getItem(1).getCount()
+                    + " locators=" + paperKit.getItem(2).getCount()
+                    + "+" + paperKit.getItem(3).getCount()
+                    + " target=" + CourierTarget.activeTargets.keySet()
+                    + " sign=" + paperSign);
+            require(((CardboardPlaneItem) plane.getItem()).fire(plane, level,
+                    new Vec3(entry.getX() + .5, entry.getY() + 1, entry.getZ() + .5),
+                    player.getYRot(), player.getXRot()),
+                "纸飞机没有接受有效收件置物台并起飞");
             require(level.getEntitiesOfClass(PackageEntity.class, new net.minecraft.world.phys.AABB(entry).inflate(9)).size() == 2,
                 "两件开工货物没有落在站内");
             require(!level.getBlockState(entry.offset(0, 14, 0)).isAir()
@@ -87,18 +149,22 @@ public final class StationClientCheck {
                 && level.getBlockState(entry.offset(-18, 2, 0)).is(Blocks.LANTERN)
                 && level.getBlockState(entry.offset(18, 1, 3)).is(Blocks.CYAN_TERRACOTTA),
                 "服务翼资源桶的青色标记或吊灯没有生成");
-            var survival = (Container) level.getBlockEntity(entry.offset(-18, 0, 0));
+            var survival = (Container) level.getBlockEntity(entry.offset(-18, 0, -3));
             require(survival.countItem(Items.WATER_BUCKET) == 1
-                && survival.countItem(Items.LAVA_BUCKET) == 1
-                && survival.countItem(Items.BREAD) == 8,
-                "黄铜协奏曲式生存包物资不全");
+                && survival.countItem(Items.BREAD) == 24
+                && survival.countItem(Items.STONE_PICKAXE) == 1
+                && survival.countItem(Items.TORCH) == 32,
+                "西侧开工补给桶物资不全");
+            var food = (Container) level.getBlockEntity(entry.offset(-18, 0, 0));
+            require(food.countItem(Items.COOKED_BEEF) == 16 && food.countItem(Items.COOKED_COD) == 16,
+                "西侧食物补给桶物资不全");
             require(level.getBlockState(entry.offset(-2, 2, 6)).is(AllBlocks.ENCASED_FAN.get())
-                && level.getBlockState(entry.offset(-1, -1, 7)).is(Blocks.MAGMA_BLOCK)
+                && level.getBlockState(entry.offset(-1, -1, 7)).is(Blocks.POLISHED_BLACKSTONE)
                 && level.getBlockState(entry.offset(-1, 0, 7)).is(Blocks.OBSIDIAN),
                 "废土工坊的鼓风机与黑曜石熔渣没有生成");
             require(level.getBlockState(entry.offset(-11, 0, -5)).is(AllBlocks.INDUSTRIAL_IRON_BLOCK.get())
                 && level.getBlockState(entry.offset(10, 0, 8)).is(Blocks.COAL_BLOCK)
-                && level.getBlockState(entry.offset(-12, 10, -6)).is(Blocks.COBWEB),
+                && level.getBlockState(entry.offset(-7, 4, 5)).is(Blocks.COBWEB),
                 "废土风的蛛网或角落堆料没有生成");
             var oreChest = (Container) level.getBlockEntity(entry.offset(8, 0, -5));
             require(oreChest.countItem(Items.IRON_INGOT) == 2
@@ -137,6 +203,12 @@ public final class StationClientCheck {
             require(belt != null && belt.getControllerBE() != null && Math.abs(belt.getControllerBE().getSpeed()) > 0,
                 "传送带没有接入水车动力");
             move(player, entry.offset(0, 0, 2), 72, 4);
+        }
+        if (age == 90) {
+            var delivered = ((DepotBlockEntity) level.getBlockEntity(entry.offset(3, 0, 22))).getHeldItem();
+            require(PackageItem.isPackage(delivered)
+                    && "前哨".equals(PackageItem.getAddress(delivered)),
+                "纸飞机未把包裹送到带地址牌的收件置物台");
         }
         if (age == 188) shot = "station-workshop";
         if (age == 215) move(player, entry.offset(-12, 12, 39), -160, 11);

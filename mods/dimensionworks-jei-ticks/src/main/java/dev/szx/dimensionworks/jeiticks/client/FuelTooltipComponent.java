@@ -48,17 +48,17 @@ public final class FuelTooltipComponent implements ClientTooltipComponent {
 
     @Override
     public void renderImage(Font font, int x, int y, GuiGraphics graphics) {
-        graphics.drawString(font, Component.translatable("tooltip.dimensionworks_jei_ticks.fuel_title"), x, y, 0xFFE2B746, false);
+        graphics.drawString(font, Component.translatable("tooltip.dimensionworks_jei_ticks.fuel_title"), x, y, 0xFFC4A36C, false);
         int lineY = y + font.lineHeight + 4;
         for (Row row : rows) {
             row.entry().icon().draw(graphics, x, lineY);
-            int textY = lines(graphics, font, row.name(), x + 20, lineY, 0xFFFFFFFF);
+            int textY = lines(graphics, font, row.name(), x + 20, lineY, 0xFFE2E4DA);
             textY = Math.max(lineY + 18, textY);
-            textY = lines(graphics, font, row.rate(), x + 20, textY, 0xFFFFD479);
-            lines(graphics, font, row.condition(), x + 20, textY, 0xFFAAAAAA);
+            textY = lines(graphics, font, row.rate(), x + 20, textY, 0xFFC4A36C);
+            lines(graphics, font, row.condition(), x + 20, textY, 0xFF879087);
             lineY += row.height();
         }
-        lines(graphics, font, font.split(footer, width), x, lineY, 0xFF888888);
+        lines(graphics, font, font.split(footer, width), x, lineY, 0xFF72796F);
     }
 
     private static int lines(GuiGraphics graphics, Font font, List<FormattedCharSequence> lines,

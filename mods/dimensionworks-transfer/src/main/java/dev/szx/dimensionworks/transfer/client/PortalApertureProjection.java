@@ -12,6 +12,12 @@ final class PortalApertureProjection {
         return apertureRadius * VIEWPORT_COVERAGE_MARGIN / halfDiagonalFactor;
     }
 
+    static double fullFrameDistance(double frameRadius, double verticalFovDegrees, double aspectRatio) {
+        double limitingViewportFactor = Math.tan(Math.toRadians(verticalFovDegrees / 2))
+            * Math.min(1, aspectRatio);
+        return frameRadius * 1.2 / limitingViewportFactor;
+    }
+
     static double textureScaleX(double apertureRadius, double cameraDistance,
                                 double verticalFovDegrees, double aspectRatio) {
         return cameraDistance * Math.tan(Math.toRadians(verticalFovDegrees / 2)) * aspectRatio
@@ -27,5 +33,12 @@ final class PortalApertureProjection {
         double viewportHalfDiagonal = cameraDistance * Math.tan(Math.toRadians(verticalFovDegrees / 2))
             * Math.hypot(1, aspectRatio);
         return viewportHalfDiagonal < apertureRadius;
+    }
+
+    static boolean fitsFrame(double frameRadius, double cameraDistance,
+                             double verticalFovDegrees, double aspectRatio) {
+        double limitingViewportRadius = cameraDistance * Math.tan(Math.toRadians(verticalFovDegrees / 2))
+            * Math.min(1, aspectRatio);
+        return frameRadius < limitingViewportRadius;
     }
 }

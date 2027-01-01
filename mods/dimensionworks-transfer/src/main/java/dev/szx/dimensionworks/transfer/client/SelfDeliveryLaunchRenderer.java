@@ -37,17 +37,17 @@ public final class SelfDeliveryLaunchRenderer {
     private static final int RING_SEGMENTS = 40;
     private static final long TRAIL_WINDOW_MS = 520;
     private static final DustParticleOptions CHARGE_GREEN =
-        new DustParticleOptions(new Vector3f(.55f, .96f, .34f), .9f);
+        new DustParticleOptions(new Vector3f(.24f, .65f, .54f), .9f);
     private static final DustParticleOptions CHARGE_MINT =
-        new DustParticleOptions(new Vector3f(.82f, 1f, .68f), .72f);
+        new DustParticleOptions(new Vector3f(.55f, .76f, .65f), .72f);
     private static final DustParticleOptions CHARGE_GOLD =
-        new DustParticleOptions(new Vector3f(1f, .77f, .39f), .78f);
+        new DustParticleOptions(new Vector3f(.76f, .58f, .31f), .78f);
     private static final DustParticleOptions BURST_GREEN =
-        new DustParticleOptions(new Vector3f(.55f, 1f, .32f), 1.05f);
+        new DustParticleOptions(new Vector3f(.28f, .71f, .58f), 1.05f);
     private static final DustParticleOptions BURST_GOLD =
-        new DustParticleOptions(new Vector3f(1f, .68f, .25f), 1.15f);
+        new DustParticleOptions(new Vector3f(.82f, .61f, .33f), 1.15f);
     private static final DustParticleOptions BURST_MINT =
-        new DustParticleOptions(new Vector3f(.63f, .96f, 1f), .95f);
+        new DustParticleOptions(new Vector3f(.59f, .76f, .71f), .95f);
     private static final long[] IMPACT_WAVE_TIMES = {0, 180, 420};
     private static final ArrayDeque<TrailSample> ARRIVAL_TRAIL = new ArrayDeque<>();
     private static long impactEffectStartedAt = Long.MIN_VALUE;
@@ -249,10 +249,10 @@ public final class SelfDeliveryLaunchRenderer {
 
     private static int trailColor(int strand) {
         return switch (strand % TRAIL_STRANDS) {
-            case 0 -> 0xFFFFDA79;
-            case 1, 4 -> 0xFFFF792D;
-            case 2 -> 0xFFFF3F25;
-            default -> 0xFFFFA42F;
+            case 0 -> 0xFFC4A36C;
+            case 1, 4 -> 0xFF718F7D;
+            case 2 -> 0xFF486459;
+            default -> 0xFF9B7848;
         };
     }
 
@@ -318,7 +318,7 @@ public final class SelfDeliveryLaunchRenderer {
         for (int layer = 0; layer < 3; layer++) {
             double radius = .3 + progress * (2.4 + layer * .34);
             double spin = layer * .14 + elapsed * .0008;
-            int color = layer == 1 ? 0xA5F9FF : layer == 2 ? 0x79CF59 : 0xFFE7A1;
+            int color = layer == 1 ? 0x91C5B1 : layer == 2 ? 0x477F70 : 0xD0B276;
             float alpha = (float) ((1 - progress) * (layer == 1 ? .92 : .56));
             for (int step = 0; step < RING_SEGMENTS; step++) {
                 double a = spin + Math.PI * 2 * step / RING_SEGMENTS;

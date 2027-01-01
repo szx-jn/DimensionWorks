@@ -31,17 +31,17 @@ public final class TickArrowRenderer {
         double progress = (Util.getMillis() % cycle) / (double) cycle;
         graphics.pose().pushPose();
         try {
-            shape(graphics, left, top, arrowWidth, arrowHeight, direction, 0xFF555555);
+            shape(graphics, left, top, arrowWidth, arrowHeight, direction, 0xFF48514A);
             // Fill progress along the arrow's axis without changing its outline.
             int extent = vertical ? arrowHeight : arrowWidth;
             int filled = (int) (progress * extent);
             for (int i = 0; i < filled; i++) {
                 int axis = direction == Direction.LEFT ? extent - 1 - i : i;
-                slice(graphics, left, top, arrowWidth, arrowHeight, direction, axis, 0xFFE2B746);
+                slice(graphics, left, top, arrowWidth, arrowHeight, direction, axis, 0xFFBFA16B);
             }
             graphics.pose().translate(left + arrowWidth / 2.0F, top + arrowHeight / 2.0F, 1);
             graphics.pose().scale(scale, scale, 1);
-            graphics.drawString(font, text, -textWidth / 2, -font.lineHeight / 2, 0xFFFFFFFF, true);
+            graphics.drawString(font, text, -textWidth / 2, -font.lineHeight / 2, 0xFFE4E2D5, true);
         } finally {
             graphics.pose().popPose();
         }

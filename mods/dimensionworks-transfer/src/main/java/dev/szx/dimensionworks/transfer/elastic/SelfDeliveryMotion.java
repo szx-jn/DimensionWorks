@@ -5,7 +5,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** Pure, shared geometry. Time is milliseconds, independent of render rate. */
 public final class SelfDeliveryMotion {
-    public static final int COLOR = 0x79CF59;
+    public static final int COLOR = 0x5D9B83;
     public static final int DEPARTURE_MILLIS = 3_000;
     public static final int CHARGE_MILLIS = 900;
     public static final int ARRIVAL_TICKS = 30;

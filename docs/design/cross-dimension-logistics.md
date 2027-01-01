@@ -51,7 +51,7 @@
 | --- | --- |
 | AE2 量子网络桥 | 在 `QuantumCluster.updateStatus` 的网格连接创建点检查两端维度；源码确认此处在尝试重建时先销毁原连接。无线终端不经过此点。Mixin 已实现，待完整启动验证。 |
 | Mekanism 量子纠缠传输器 | 频率包含物品、流体、能量、热与化学能力；在频率激活新端点前拒绝不允许的维度，并从被拒端点的 `getFreq()` 隐藏该全局频率。Mixin 已实现，待混合维度频率游戏验证。 |
-| Create More: Package Couriers 2.2.1 | 纸飞机的发件维度与目的地维度分别记录；默认允许跨维。`CardboardPlaneManager.addPlane` 创建路线时按同一白名单拒绝目的地，保留原版三维间路线。Mixin 已实现，待运行验证。 |
+| Create More: Package Couriers 2.3.1 | 纸壳飞机可由带地址包裹制作，经弹射置物台或手动长按右键发射；目标可以是携带定位器的玩家，或地址匹配且已加载区块内的置物台。纸飞机跨维能力继续受中转模组维度白名单限制。 |
 | Create Mobile Packages 0.6.1-dimensionworks.11 | 固定版本源码显示机器人数据保存于每个 `ServerLevel` 的 `SavedData`，且 `EntityTravelToDimensionEvent` 明确取消 Robo 实体的维度旅行；没有发现全服跨维共享库存。 |
 | Create: Additional Logistics 1.4.5 / 其他物流附属 | 当前 jar 的功能集中在包裹地址、加速器、现金登记与列车物流，没有发现可直接跨维传输的固定端点。完整整合包仍需回归。 |
 | AE2 Wireless Terminals | 保留原版无线终端行为，属于用户明确要求的例外；不将量子桥白名单扩大到手持终端之外的固定网络连接。 |

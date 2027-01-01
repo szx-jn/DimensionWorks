@@ -26,7 +26,11 @@ public final class FlightMotion {
     public static final long CAMERA_PULL_MILLIS = 1_250;
     public static final long PORTAL_OPEN_DELAY_MILLIS = 150;
     public static final long PORTAL_OPEN_MILLIS = 900;
-    public static final long PORTAL_ENTRY_START_MILLIS = 1_250;
+    public static final long PORTAL_SHOWCASE_START_MILLIS = PORTAL_OPEN_DELAY_MILLIS + 100;
+    public static final long PORTAL_SHOWCASE_MILLIS = 600;
+    public static final long PORTAL_REVEAL_MILLIS = 600;
+    public static final long PORTAL_ENTRY_START_MILLIS =
+        PORTAL_OPEN_DELAY_MILLIS + PORTAL_OPEN_MILLIS + PORTAL_REVEAL_MILLIS;
     public static final long PORTAL_ENTRY_MILLIS = 600;
     public static final long CAMERA_ENTER_START_MILLIS = PORTAL_ENTRY_START_MILLIS + PORTAL_ENTRY_MILLIS;
     public static final long CAMERA_ENTER_MILLIS = 900;
@@ -84,6 +88,10 @@ public final class FlightMotion {
 
     public static double portalOpenProgress(long topElapsedMillis) {
         return smooth(progress(topElapsedMillis - PORTAL_OPEN_DELAY_MILLIS, PORTAL_OPEN_MILLIS));
+    }
+
+    public static double portalShowcaseProgress(long topElapsedMillis) {
+        return smooth(progress(topElapsedMillis - PORTAL_SHOWCASE_START_MILLIS, PORTAL_SHOWCASE_MILLIS));
     }
 
     public static double portalEntryProgress(long topElapsedMillis) {

@@ -101,25 +101,25 @@ public final class CrossDimensionTransportScreen extends AbstractContainerScreen
     }
 
     @Override protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
-        graphics.fill(leftPos, topPos, leftPos + imageWidth, topPos + imageHeight, 0xF01B232A);
-        graphics.fill(leftPos + 1, topPos + 1, leftPos + imageWidth - 1, topPos + imageHeight - 1, 0xFF303B43);
+        graphics.fill(leftPos, topPos, leftPos + imageWidth, topPos + imageHeight, 0xF0161C1B);
+        graphics.fill(leftPos + 1, topPos + 1, leftPos + imageWidth - 1, topPos + imageHeight - 1, 0xFF303630);
     }
 
     @Override protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         graphics.drawString(font, title, 12, 10, 0xFFFFFF, false);
         graphics.drawString(font, Component.translatable("gui.dimensionworks_mek_stress.transport.bound",
-            menu.channel() == 0 ? "—" : menu.channel(), menu.tier()), 14, 25, 0xD8E7EC, false);
+            menu.channel() == 0 ? "—" : menu.channel(), menu.tier()), 14, 25, 0xD5D8CE, false);
         graphics.drawString(font, Component.translatable("gui.dimensionworks_mek_stress.transport.su_status",
             mode(menu.powerMode()), String.format(java.util.Locale.ROOT, "%.2f", menu.coefficient()),
-            priority(menu.priority())), 14, 59, 0xFFD166, false);
+            priority(menu.priority())), 14, 59, 0xC4A36C, false);
         graphics.drawString(font, Component.translatable("gui.dimensionworks_mek_stress.transport.io_status",
             mode(menu.itemMode()), mode(menu.fluidMode())),
-            14, 148, 0xD8E7EC, false);
+            14, 148, 0xD5D8CE, false);
         graphics.drawString(font, Component.translatable("gui.dimensionworks_mek_stress.transport.rates",
-            itemRate(menu.tier()), fluidRate(menu.tier())), 14, 163, 0xFFD166, false);
+            itemRate(menu.tier()), fluidRate(menu.tier())), 14, 163, 0xC4A36C, false);
         graphics.drawString(font, Component.translatable("gui.dimensionworks_mek_stress.transport.output_status",
             menu.outputRpm(), menu.outputCapacity(), menu.itemKinds(), menu.fluidAmount(), menu.upgradesUsed()),
-            14, 178, 0xA9C7D2, false);
+            14, 178, 0x99B8A5, false);
     }
 
     private static int itemRate(int tier) { return switch (tier) { case 1 -> 50; case 2 -> 150; default -> 300; }; }

@@ -21,7 +21,7 @@ final class SelfDeliveryDepartureScreen extends Screen {
         int panelX = width / 2 - PANEL_WIDTH / 2;
         int panelY = 18;
         int accent = age < dev.szx.dimensionworks.transfer.elastic.SelfDeliveryMotion.CHARGE_MILLIS
-            ? 0xFF79CF59 : 0xFFFFC96A;
+            ? 0xFF5D9B83 : 0xFFCDA76B;
         int edgeAlpha = (int) (215 * Math.sin(Math.PI * Math.min(1, departure * 1.35)));
         int edge = (Math.max(96, edgeAlpha) << 24) | (accent & 0x00FFFFFF);
 
@@ -51,7 +51,7 @@ final class SelfDeliveryDepartureScreen extends Screen {
                 if (i < filled) graphics.fill(x, cellY, x + 9, cellY + 4, accent);
             }
         }
-        graphics.drawString(font, Component.literal("3×"), panelX + PANEL_WIDTH - 47, cellY - 4, 0xFF9DE879, true);
+        graphics.drawString(font, Component.literal("3×"), panelX + PANEL_WIDTH - 47, cellY - 4, 0xFFADB5A3, true);
     }
 
     @Override public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {}

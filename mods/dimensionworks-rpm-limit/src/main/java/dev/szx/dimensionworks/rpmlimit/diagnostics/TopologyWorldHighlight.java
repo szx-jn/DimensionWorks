@@ -66,7 +66,7 @@ public final class TopologyWorldHighlight {
         pose.translate(-camera.x, -camera.y, -camera.z);
         RenderType lines = RenderType.lines();
         VertexConsumer consumer = minecraft.renderBuffers().bufferSource().getBuffer(lines);
-        LevelRenderer.renderLineBox(pose, consumer, outline, 1.0F, 0.82F, 0.12F, 1.0F);
+        LevelRenderer.renderLineBox(pose, consumer, outline, 0.36F, 0.68F, 0.57F, 1.0F);
         minecraft.renderBuffers().bufferSource().endBatch(lines);
         pose.popPose();
     }

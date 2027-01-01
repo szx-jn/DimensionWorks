@@ -61,13 +61,13 @@ public final class DispatchScreen extends Screen {
             result.add(new Card("alex", Component.translatable("dispatch.dimensionworks_transfer.category.alex"),
                 Component.translatable("dispatch.dimensionworks_transfer.alex_count", (int) alexCount),
                 Component.translatable("dispatch.dimensionworks_transfer.category.alex_hint"),
-                ALEX, null, 0x38BDF8, null));
+                ALEX, null, 0x718A9A, null));
         }
         result.add(new Card("final_destination",
             Component.translatable("dispatch.dimensionworks_transfer.final_destination"),
             Component.translatable("dispatch.dimensionworks_transfer.final_destination_subtitle"),
             Component.translatable("dispatch.dimensionworks_transfer.final_destination_hint"),
-            texture("final_destination_0"), null, 0xB38BFF, null));
+            texture("final_destination_0"), null, 0xB69A61, null));
         return List.copyOf(result);
     }
 
@@ -126,18 +126,18 @@ public final class DispatchScreen extends Screen {
 
     private static int accent(ResourceLocation dimension) {
         return switch (dimension.toString()) {
-            case "minecraft:overworld" -> 0x58D7B0;
-            case "minecraft:the_nether" -> 0xFF7048;
-            case "minecraft:the_end" -> 0xB18AFF;
-            case "dw:transfer" -> 0x59C9FF;
-            case "twilightforest:twilight_forest" -> 0xA5D653;
-            case "alex_caves_dimensions:magnetic_caves" -> 0x4BB8FF;
-            case "alex_caves_dimensions:primordial_caves" -> 0xFFC857;
-            case "alex_caves_dimensions:toxic_caves" -> 0x91D84E;
-            case "alex_caves_dimensions:abyssal_chasm" -> 0x9C7BFF;
-            case "alex_caves_dimensions:forlorn_hollows" -> 0x54D6C5;
-            case "alex_caves_dimensions:candy_cavity" -> 0xFF6FB5;
-            default -> hsv(Math.floorMod(dimension.toString().hashCode(), 360), 0.72F, 1.0F);
+            case "minecraft:overworld" -> 0x699D86;
+            case "minecraft:the_nether" -> 0xA65F46;
+            case "minecraft:the_end" -> 0xA39A78;
+            case "dw:transfer" -> 0x69B59A;
+            case "twilightforest:twilight_forest" -> 0x76915D;
+            case "alex_caves_dimensions:magnetic_caves" -> 0x6D9697;
+            case "alex_caves_dimensions:primordial_caves" -> 0xB69A61;
+            case "alex_caves_dimensions:toxic_caves" -> 0x7F9659;
+            case "alex_caves_dimensions:abyssal_chasm" -> 0x718A9A;
+            case "alex_caves_dimensions:forlorn_hollows" -> 0x79A99A;
+            case "alex_caves_dimensions:candy_cavity" -> 0xAC7E72;
+            default -> hsv(Math.floorMod(dimension.toString().hashCode(), 360), 0.42F, 0.68F);
         };
     }
 

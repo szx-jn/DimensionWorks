@@ -84,7 +84,7 @@ public final class UnpackFireworks {
         for (int i = 0; i < DUST_PER_BURST; i++) {
             Vec3 offset = randomOffset(level);
             float hue = (burstIndex + i / (float) DUST_PER_BURST) % 1.0F;
-            Vector3f color = hsvToRgb(hue);
+            Vector3f color = signalPalette(hue);
             DustParticleOptions dust = new DustParticleOptions(
                 color,
                 0.75F + level.random.nextFloat() * 0.35F
@@ -117,23 +117,13 @@ public final class UnpackFireworks {
         );
     }
 
-    private static Vector3f hsvToRgb(float hue) {
-        float scaled = hue * 6.0F;
-        int sector = (int) scaled;
-        float fraction = scaled - sector;
-        float value = 1.0F;
-        float saturation = 0.85F;
-        float p = value * (1.0F - saturation);
-        float q = value * (1.0F - fraction * saturation);
-        float t = value * (1.0F - (1.0F - fraction) * saturation);
-        return switch (sector % 6) {
-            case 0 -> new Vector3f(value, t, p);
-            case 1 -> new Vector3f(q, value, p);
-            case 2 -> new Vector3f(p, value, t);
-            case 3 -> new Vector3f(p, q, value);
-            case 4 -> new Vector3f(t, p, value);
-            default -> new Vector3f(value, p, q);
-        };
+    private static Vector3f signalPalette(float phase) {
+        float blend = (float) (0.5 - 0.5 * Math.cos(phase * Math.PI * 2));
+        return new Vector3f(
+            0.76F + (0.28F - 0.76F) * blend,
+            0.58F + (0.68F - 0.58F) * blend,
+            0.31F + (0.57F - 0.31F) * blend
+        );
     }
 
     private record Active(ServerLevel level, Vec3 center, long startTick, long endTick, long nextBurstTick) {

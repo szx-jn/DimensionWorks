@@ -17,6 +17,8 @@ import net.minecraft.resources.ResourceLocation;
 
 /** Runtime adaptation of the editable Blockbench transit portal model. */
 final class TransitPortalModel extends EntityModel<TransitPortalVisualEntity> {
+    static final float VISUAL_SCALE = 1.2f;
+    static final float OUTER_FRAME_RADIUS_MODEL_UNITS = 180;
     static final float APERTURE_RADIUS_BLOCKS = 60 / 16.0f;
     static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(
         WDTransfer.MOD_ID, "textures/entity/transit_portal.png");
@@ -44,40 +46,46 @@ final class TransitPortalModel extends EntityModel<TransitPortalVisualEntity> {
         PartDefinition iris = root.addOrReplaceChild("iris", CubeListBuilder.create(), PartPose.ZERO);
         PartDefinition conduits = root.addOrReplaceChild("conduits", CubeListBuilder.create(), PartPose.ZERO);
 
-        // Fixed outer structure: 20 armored arcs, a 16-piece inner rail, radial braces, and service housings.
-        addRing(stator, "outer_arc", 20, 146, 49, 20, 24, 0, 0, 0, 256);
-        addRing(stator, "inner_rail", 16, 121, 50, 9, 16, 1, 0.5, 64, 320);
-        for (int i = 0; i < 8; i++) {
-            double angle = Math.PI * 2 * i / 8.0;
-            addCube(stator, "radial_brace_" + i,
-                133 * Math.cos(angle), 133 * Math.sin(angle), 0,
-                32, 8, 14, angle, 0, 384);
-            double housingAngle = Math.PI * 2 * (i + 0.5) / 8.0;
-            addCube(stator, "service_housing_" + i,
-                143 * Math.cos(housingAngle), 143 * Math.sin(housingAngle), 0,
-                30, 24, 26, housingAngle + Math.PI / 2, 96, 256);
+        // Forged graphite stator, outer calibration track, and the fixed inner guide.
+        addRing(stator, "outer_armour", 18, 150, 52, 34, 38, 0, 0, 0, 0);
+        addRing(stator, "calibration_rail", 20, 170, 50, 9, 16, 2, 0.5, 192, 0);
+        addRing(stator, "inner_rail", 16, 124, 50, 14, 18, 1, 0, 0, 128);
+        for (int i = 0; i < 6; i++) {
+            double angle = Math.PI * 2 * i / 6.0;
+            double x = 150 * Math.cos(angle);
+            double y = 150 * Math.sin(angle);
+            addCube(stator, "radial_lock_arm_" + i,
+                137 * Math.cos(angle), 137 * Math.sin(angle), 0,
+                44, 18, 28, angle, 0, 256);
+            addCube(stator, "logistics_lock_" + i, x, y, 0,
+                42, 46, 40, angle + Math.PI / 2, 144, 128);
+            addCube(stator, "lock_brass_insert_" + i, x, y, -21.5,
+                36, 30, 3, angle + Math.PI / 2, 192, 0);
+            addCube(stator, "lock_ceramic_inset_" + i, x, y, -23.5,
+                22, 14, 2, angle + Math.PI / 2, 336, 0);
         }
 
-        // Two independently animated rings surround a clear center for the player's light orb.
-        addRing(rotor, "rotor_arc", 16, 105, 44, 11, 13, -4, 0.5, 128, 384);
-        for (int i = 0; i < 8; i++) {
-            double angle = Math.PI * 2 * i / 8.0;
+        // Independently animated payload rotor and inner iris leave a clear 60-unit bore.
+        addRing(rotor, "rotor_arc", 14, 100, 50, 24, 30, -5, 0, 160, 256);
+        for (int i = 0; i < 7; i++) {
+            double angle = Math.PI * 2 * (i + 0.5) / 7.0;
             addCube(rotor, "rotor_tooth_" + i,
                 99 * Math.cos(angle), 99 * Math.sin(angle), -5,
-                14, 25, 9, angle + Math.PI / 2, 256, 256);
+                18, 27, 12, angle + Math.PI / 2, 160, 256);
         }
-        addRing(iris, "iris_arc", 12, 70, 39, 9, 11, -3, 0.5, 64, 384);
+        addRing(iris, "iris_arc", 12, 72, 38, 12, 18, -3, 0, 320, 256);
 
-        // Eight emissive field nodes and their short bus bars carry the cyan accent color.
-        for (int i = 0; i < 8; i++) {
-            double angle = Math.PI * 2 * i / 8.0;
+        // Six ceramic energy nodes and bus bars align with the logistics lock seats.
+        for (int i = 0; i < 6; i++) {
+            double angle = Math.PI * 2 * i / 6.0;
             addCube(conduits, "field_node_" + i,
-                132 * Math.cos(angle), 132 * Math.sin(angle), -2,
-                20, 22, 15, angle + Math.PI / 2, 256, 320);
+                150 * Math.cos(angle), 150 * Math.sin(angle), -23,
+                14, 16, 8, angle + Math.PI / 2, 0, 384);
             addCube(conduits, "bus_bar_" + i,
-                118 * Math.cos(angle), 118 * Math.sin(angle), -2,
-                16, 4, 7, angle, 320, 320);
+                137 * Math.cos(angle), 137 * Math.sin(angle), -20,
+                20, 5, 6, angle, 80, 384);
         }
+        addRing(conduits, "bore_field_arc", 24, 65, 10, 4, 5, -7, 0, 0, 384);
 
         return LayerDefinition.create(mesh, 512, 512);
     }
@@ -104,8 +112,8 @@ final class TransitPortalModel extends EntityModel<TransitPortalVisualEntity> {
     }
 
     void animate(long elapsedMillis) {
-        rotor.zRot = elapsedMillis * 0.00046f;
-        iris.zRot = -elapsedMillis * 0.00094f;
+        rotor.zRot = -elapsedMillis * 0.00031f;
+        iris.zRot = elapsedMillis * 0.00072f;
     }
 
     void renderStator(PoseStack pose, VertexConsumer vertices, int packedLight, int packedOverlay) {
@@ -134,6 +142,23 @@ final class TransitPortalModel extends EntityModel<TransitPortalVisualEntity> {
 
     void renderConduits(PoseStack pose, VertexConsumer vertices, int packedLight, int packedOverlay) {
         conduits.render(pose, vertices, packedLight, packedOverlay, 0xFFFFFFFF);
+    }
+
+    void renderConduitGlow(PoseStack pose, VertexConsumer vertices, int packedLight,
+                           int packedOverlay, long elapsedMillis) {
+        for (int i = 0; i < 6; i++) {
+            float wave = (float) (0.5 + 0.5 * Math.sin(elapsedMillis * 0.0035 - i * 0.82));
+            int alpha = (int) (52 + 136 * wave);
+            int color = net.minecraft.util.FastColor.ARGB32.color(alpha, 142, 223, 213);
+            conduits.getChild("field_node_" + i).render(pose, vertices, packedLight, packedOverlay, color);
+            conduits.getChild("bus_bar_" + i).render(pose, vertices, packedLight, packedOverlay, color);
+        }
+        for (int i = 0; i < 24; i++) {
+            float wave = (float) (0.5 + 0.5 * Math.sin(elapsedMillis * 0.004 - i * 0.38));
+            int alpha = (int) (88 + 156 * wave);
+            int color = net.minecraft.util.FastColor.ARGB32.color(alpha, 97, 229, 221);
+            conduits.getChild("bore_field_arc_" + i).render(pose, vertices, packedLight, packedOverlay, color);
+        }
     }
 
     @Override

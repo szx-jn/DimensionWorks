@@ -72,13 +72,13 @@ public final class ControllerScreen extends AbstractContainerScreen<AdvancedCont
         g.drawCenteredString(font, title, imageWidth/2, 16, 0xfff1dfb8);
         g.drawString(font, Component.translatable("gui.dimensionworks_rpm_limit.target_speed"), 26, 38, 0xff292c27, false);
         boolean valid = parsed() != null;
-        g.drawCenteredString(font, Component.translatable("gui.dimensionworks_rpm_limit.range", menu.maximum, menu.maximum), 124, 102, valid ? 0xff303c30 : 0xff8f2420);
-        g.drawCenteredString(font, Component.translatable(valid ? "gui.dimensionworks_rpm_limit.save_on_close" : "gui.dimensionworks_rpm_limit.invalid"), 124, 119, valid ? 0xff34372f : 0xff8f2420);
+        g.drawCenteredString(font, Component.translatable("gui.dimensionworks_rpm_limit.range", menu.maximum, menu.maximum), 124, 102, valid ? 0xff547c66 : 0xff9a5848);
+        g.drawCenteredString(font, Component.translatable(valid ? "gui.dimensionworks_rpm_limit.save_on_close" : "gui.dimensionworks_rpm_limit.invalid"), 124, 119, valid ? 0xff547c66 : 0xff9a5848);
         g.drawCenteredString(font, Component.translatable("gui.dimensionworks_rpm_limit.effective_limit",
             menu.effectiveMaximum), 124, 135, 0xff34372f);
         if (menu.effectiveMaximum < menu.maximum)
             g.drawCenteredString(font, Component.translatable("gui.dimensionworks_rpm_limit.external_limit"),
-                124, 148, 0xff7b331c);
+                124, 148, 0xff9b6341);
     }
     @Override public void render(GuiGraphics g, int mouseX, int mouseY, float partialTicks) {
         super.render(g, mouseX, mouseY, partialTicks);

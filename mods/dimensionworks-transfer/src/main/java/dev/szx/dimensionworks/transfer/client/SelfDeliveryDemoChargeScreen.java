@@ -13,11 +13,11 @@ final class SelfDeliveryDemoChargeScreen extends Screen {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         graphics.fill(0, 0, width, 52, 0x9A07100D);
-        graphics.fill(0, 50, width, 52, 0xC279CF59);
-        graphics.drawCenteredString(font, title, width / 2, 10, 0xFFE7FFCF);
+        graphics.fill(0, 50, width, 52, 0xC25D9B83);
+        graphics.drawCenteredString(font, title, width / 2, 10, 0xFFEDE3C9);
         graphics.drawCenteredString(font,
             Component.translatable("screen.dimensionworks_transfer.self_delivery.demo_hint"),
-            width / 2, 27, 0xFFC4DDB2);
+            width / 2, 27, 0xFFADB5A3);
         var mc = net.minecraft.client.Minecraft.getInstance();
         ParcelChargeHud.renderElastic(graphics, SelfDeliveryClient.phaseAge() / 50f,
             Math.max(mc.gui.leftHeight, mc.gui.rightHeight));

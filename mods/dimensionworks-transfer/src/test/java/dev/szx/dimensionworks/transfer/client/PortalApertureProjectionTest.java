@@ -30,4 +30,17 @@ class PortalApertureProjectionTest {
         assertEquals(1, PortalApertureProjection.textureScaleY(radius, distance, fov)
             * radius / (distance * tanHalfFov), 1.0e-12);
     }
+
+    @Test
+    void obliqueShowcaseStandOffKeepsTheCircularFrameInsideTheViewport() {
+        double radius = TransitPortalModel.OUTER_FRAME_RADIUS_MODEL_UNITS / 16.0
+            * TransitPortalModel.VISUAL_SCALE * 1.025;
+        for (double fov : new double[] {70, 100, 110}) {
+            for (double aspect : new double[] {4.0 / 3.0, 16.0 / 9.0, 21.0 / 9.0}) {
+                double standOff = PortalApertureProjection.fullFrameDistance(radius, fov, aspect) * 0.96;
+                double planeDistance = standOff * 0.97;
+                assertTrue(PortalApertureProjection.fitsFrame(radius, planeDistance, fov, aspect));
+            }
+        }
+    }
 }

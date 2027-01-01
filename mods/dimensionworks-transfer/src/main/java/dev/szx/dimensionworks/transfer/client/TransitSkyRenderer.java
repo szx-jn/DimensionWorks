@@ -81,10 +81,10 @@ public final class TransitSkyRenderer {
             float size = (float) (star.size * (0.8 + twinkle * 0.2));
             pose.scale(size, size, size);
             Matrix4f model = pose.last().pose();
-            vertex(out, model, -0.5f, -0.5f, 0, 0, 1, 204, 232, 255, alpha);
-            vertex(out, model, 0.5f, -0.5f, 0, 1, 1, 204, 232, 255, alpha);
-            vertex(out, model, 0.5f, 0.5f, 0, 1, 0, 255, 255, 255, alpha);
-            vertex(out, model, -0.5f, 0.5f, 0, 0, 0, 255, 255, 255, alpha);
+            vertex(out, model, -0.5f, -0.5f, 0, 0, 1, 151, 205, 184, alpha);
+            vertex(out, model, 0.5f, -0.5f, 0, 1, 1, 151, 205, 184, alpha);
+            vertex(out, model, 0.5f, 0.5f, 0, 1, 0, 210, 184, 135, alpha);
+            vertex(out, model, -0.5f, 0.5f, 0, 0, 0, 210, 184, 135, alpha);
             pose.popPose();
         }
     }

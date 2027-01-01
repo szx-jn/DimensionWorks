@@ -140,14 +140,14 @@ public final class TopologyScreen extends Screen {
             double[] a = positions.get(parent), b = positions.get(i);
             int x1 = sx(a[0]), y1 = sy(a[1]), x2 = sx(b[0]), y2 = sy(b[1]);
             // The parent is the source, so the arrow on the connecting line points toward this child.
-            g.fill(Math.min(x1, x2), y1, Math.max(x1, x2) + 1, y1 + 1, 0xff718999);
-            g.fill(x2, Math.min(y1, y2), x2 + 1, Math.max(y1, y2) + 1, 0xff718999);
-            drawRightArrow(g, (x1 + x2) / 2, y1, 0xffb7d9e8);
+            g.fill(Math.min(x1, x2), y1, Math.max(x1, x2) + 1, y1 + 1, 0xff66746a);
+            g.fill(x2, Math.min(y1, y2), x2 + 1, Math.max(y1, y2) + 1, 0xff66746a);
+            drawRightArrow(g, (x1 + x2) / 2, y1, 0xffaab8a9);
         }
         for (int i = 0; i < snapshot.nodes().size(); i++) {
             NetworkSnapshot.Node n = snapshot.nodes().get(i);
             double[] p = positions.get(i); int x = sx(p[0]), y = sy(p[1]);
-            int color = n.overloaded() ? 0xffe15b64 : n.capacity() > 0 ? 0xff62d39b : n.virtual() ? 0xffb998f0 : 0xff77bce8;
+            int color = n.overloaded() ? 0xffb55b49 : n.capacity() > 0 ? 0xff6d9b82 : n.virtual() ? 0xffb29663 : 0xff758783;
             int half = nodeHalfSize();
             if (selected == i) g.fill(x - half - 2, y - half - 2, x + half + 3, y + half + 3, 0xffffffff);
             g.fill(x - half, y - half, x + half + 1, y + half + 1, color);
@@ -174,17 +174,17 @@ public final class TopologyScreen extends Screen {
             "未加载成员 " + snapshot.unloadedMembers(),
             "source 边 " + edges.sourceEdges() + " · 本页可解析 " + edges.resolvableEdges(),
             "跨页/缺失上游 " + edges.unresolvedParents()};
-        for (String line : summary) { g.drawString(font, line, x, y, 0xffd8e6ed, false); y += 12; }
+        for (String line : summary) { g.drawString(font, line, x, y, 0xffd5d8ce, false); y += 12; }
         if (selected >= 0 && selected < snapshot.nodes().size()) {
             NetworkSnapshot.Node n = snapshot.nodes().get(selected); y += 8;
             String[] detail = {Component.translatable(n.name()).getString(), "位置 " + pos(n.pos()), "上游 " + pos(n.parent()),
                 "理论 RPM " + number(n.rpm()), "实际 RPM " + number(n.actualRpm()), "个人/继承上限 " + n.limit(),
                 "负载 " + number(n.stress()) + " SU", "自然容量 " + number(n.capacity()) + " SU",
                 n.overloaded() ? "状态：过载" : "状态：未过载", n.virtual() ? "虚拟/非当前世界实体" : "世界动力方块"};
-            for (String line : detail) { g.drawString(font, font.plainSubstrByWidth(line, 202), x, y, 0xfff1d49b, false); y += 12; }
+            for (String line : detail) { g.drawString(font, font.plainSubstrByWidth(line, 202), x, y, 0xffcdb47b, false); y += 12; }
         }
         g.disableScissor();
-        g.drawString(font, "拖动平移 · 滚轮缩放 · 点击节点查看 · 绿色来源 · 紫色虚拟 · 右栏可滚动", 8, height - 19, 0xffc1d6df, false);
+        g.drawString(font, "拖动平移 · 滚轮缩放 · 点击节点查看 · 青绿来源 · 黄铜虚拟 · 右栏可滚动", 8, height - 19, 0xffaab7a8, false);
     }
     @Override public boolean mouseClicked(double x, double y, int button) {
         if (super.mouseClicked(x, y, button)) return true;

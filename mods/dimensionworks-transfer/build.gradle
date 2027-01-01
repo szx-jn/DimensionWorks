@@ -8,6 +8,8 @@ apply from: rootProject.file('gradle/neoforge-create.gradle')
 repositories { maven { url = 'https://www.cursemaven.com'; content { includeGroup 'curse.maven' } } }
 dependencies {
     implementation project(':dimensionworks-rpm-limit')
+    compileOnly 'maven.modrinth:create-more-package-couriers:aG9jHA8l'
+    runtimeOnly 'maven.modrinth:create-more-package-couriers:aG9jHA8l'
     implementation 'maven.modrinth:item-borders:WjErgKWV'
     runtimeOnly 'maven.modrinth:prism-lib:kMcz2lDj'
     implementation 'maven.modrinth:iceberg:IMssx9du'
@@ -88,6 +90,13 @@ if (project.hasProperty('transferClientCheck')) {
     def clientRunDir = project.file(
         project.findProperty('transferClientRunDir') ?: 'run-client-' + mode
     )
+    if (mode == 'transfer') {
+        dependencies {
+            runtimeOnly 'maven.modrinth:alexs-caves-unofficial-port:pC1MYhqR'
+            runtimeOnly 'maven.modrinth:citadel-1.21.1-port:mIylVpkN'
+            runtimeOnly 'maven.modrinth:create-diesel-generators:UoPH8lO1'
+        }
+    }
     def checks = [elastic: ['dimensionworks.elasticClientCheck', 'ELASTIC_CLIENT_CHECK_PASS:'],
                   packager: ['dimensionworks.packagerClientCheck', 'PACKAGER_CLIENT_CHECK_PASS:'],
                   vertical: ['dimensionworks.elasticVerticalBeltClientCheck', 'ELASTIC_VERTICAL_BELT_CLIENT_CHECK_PASS:'],

@@ -75,13 +75,15 @@ public final class TransferTravelClientCheck {
         boolean entry = stage == 4;
         if (!entry && stage != 6) return;
         if (entry ? entryPortalCaptured : returnPortalCaptured) return;
+        require(TransitSequence.portalOuterFrameFitsViewport(),
+            "The complete circular frame must fit before portal entry");
         if (entry) entryPortalCaptured = true;
         else returnPortalCaptured = true;
         event.getGuiGraphics().flush();
         var client = Minecraft.getInstance();
-        Screenshot.grab(client.gameDirectory, entry ? "entry-portal-glow.png" : "return-portal-glow.png",
+        Screenshot.grab(client.gameDirectory, entry ? "entry-portal-full-ring.png" : "return-portal-full-ring.png",
             client.getMainRenderTarget(),
-            message -> WDTransfer.LOGGER.info("Portal render sample: {}", message.getString()));
+            message -> WDTransfer.LOGGER.info("Complete portal frame captured: {}", message.getString()));
     }
 
     @SubscribeEvent

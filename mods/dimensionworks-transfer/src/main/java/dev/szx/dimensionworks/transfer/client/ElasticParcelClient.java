@@ -97,7 +97,7 @@ public final class ElasticParcelClient {
         @Override public VertexConsumer addVertex(float x, float y, float z) { delegate.addVertex(x, y, z); return this; }
         @Override public VertexConsumer setColor(int r, int g, int b, int a) {
             int shade = (r + g + b) / 3;
-            delegate.setColor((int)(shade * 0.58), Math.min(255, (int)(shade * 1.15)), (int)(shade * 0.42), (int)(a * 0.88));
+            delegate.setColor((int)(shade * 0.43), (int)(shade * 0.72), (int)(shade * 0.62), (int)(a * 0.88));
             return this;
         }
         @Override public VertexConsumer setUv(float u, float v) { delegate.setUv(u, v); return this; }

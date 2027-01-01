@@ -30,7 +30,7 @@ public final class TransitSequence {
     private static final LoadingProgressAnimation LOADING_ANIMATION = new LoadingProgressAnimation();
     private static Phase phase = Phase.IDLE;
     private static int ticks;
-    private static int color = 0x59C9FF;
+    private static int color = 0x69B59A;
     private static Vec3 emitter = Vec3.ZERO;
     private static Vec3 arrival;
     private static float cameraYaw;
@@ -43,6 +43,9 @@ public final class TransitSequence {
     private static int loadedChunks;
     private static int loadingSampleTicks;
     private static final int LOADING_SAMPLE_INTERVAL_TICKS = 10;
+    private static final double PORTAL_FRAME_SHOWCASE_DISTANCE_FACTOR = 0.96;
+    private static final double PORTAL_FRAME_SHOWCASE_HORIZONTAL_FACTOR = 0.25;
+    private static final double PORTAL_FRAME_SHOWCASE_VERTICAL_FACTOR = 0.97;
     private static int cabinExitTicks;
     private static int successfulFlights;
     private static long flightStartedAt;
@@ -245,6 +248,28 @@ public final class TransitSequence {
         return PortalApertureProjection.coversViewport(minimumRadius, distance, fov, aspect);
     }
 
+    public static boolean portalOuterFrameFitsViewport() {
+        Minecraft client = Minecraft.getInstance();
+        double aspect = client.getWindow().getWidth() / (double) client.getWindow().getHeight();
+        double fov = client.options.fov().get();
+        CameraFrame frame = cameraFrame(0);
+        if (frame == null || frame.absolutePosition() == null) return false;
+        double distance = Math.abs(frame.absolutePosition().y - portalCenter().y);
+        double radius = TransitPortalModel.OUTER_FRAME_RADIUS_MODEL_UNITS / 16.0
+            * TransitPortalModel.VISUAL_SCALE * 1.025;
+        return PortalApertureProjection.fitsFrame(radius, distance, fov, aspect);
+    }
+
+    private static double portalFrameStandOff() {
+        Minecraft client = Minecraft.getInstance();
+        double aspect = client.getWindow().getWidth() / (double) client.getWindow().getHeight();
+        double fov = client.options.fov().get();
+        double radius = TransitPortalModel.OUTER_FRAME_RADIUS_MODEL_UNITS / 16.0
+            * TransitPortalModel.VISUAL_SCALE * 1.025;
+        return PortalApertureProjection.fullFrameDistance(radius, fov, aspect)
+            * PORTAL_FRAME_SHOWCASE_DISTANCE_FACTOR;
+    }
+
     private static double portalCameraStandOff() {
         Minecraft client = Minecraft.getInstance();
         double aspect = client.getWindow().getWidth() / (double) client.getWindow().getHeight();
@@ -308,6 +333,18 @@ public final class TransitSequence {
             float pitch = cameraPitch + (-38 - cameraPitch) * (float) pull;
             Vec3 position = orb.add(viewOffset);
             if (phase == Phase.FLIGHT) {
+                double showcase = FlightMotion.portalShowcaseProgress(topElapsedMillis());
+                if (showcase > 0) {
+                    double standOff = portalFrameStandOff();
+                    Vec3 fullFrameView = portalCenter().add(
+                        standOff * PORTAL_FRAME_SHOWCASE_HORIZONTAL_FACTOR,
+                        -standOff * PORTAL_FRAME_SHOWCASE_VERTICAL_FACTOR, 0);
+                    position = position.lerp(fullFrameView, showcase);
+                    Vec3 focus = portalCenter().subtract(position);
+                    double horizontal = focus.horizontalDistance();
+                    if (horizontal > 1.0e-6) yaw = (float) Math.toDegrees(Math.atan2(-focus.x, focus.z));
+                    pitch = (float) -Math.toDegrees(Math.atan2(focus.y, horizontal));
+                }
                 double entry = FlightMotion.cameraEnterProgress(topElapsedMillis());
                 Vec3 apertureApproach = portalCenter().add(0, -portalCameraStandOff(), 0);
                 position = position.lerp(apertureApproach, entry);

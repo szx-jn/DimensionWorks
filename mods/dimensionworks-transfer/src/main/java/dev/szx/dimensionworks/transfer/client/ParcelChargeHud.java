@@ -70,16 +70,16 @@ final class ParcelChargeHud {
         mesh.bevel(left - 2, right + 2, y, 9, 8, 0xB0150D13, 0x8010070B);
         if (surge > 0 || elastic && power > 0) {
             float energy = elastic ? Math.max(power * .42f, surge) : surge;
-            int glow = tint(elastic ? 0x79CF59 : 0xFF5934,
+            int glow = tint(elastic ? 0x5D9B83 : 0xB57C4D,
                 energy * (.37f + .08f * Mth.sin(age * .24f)));
             mesh.bevel(left - 5, right + 5, y, GAUGE_HALF_HEIGHT, 11, glow,
-                elastic ? 0x0D79CF59 : 0x0DFF361F);
+                elastic ? 0x0D5D9B83 : 0x0DB57C4D);
         }
         mesh.bevel(left, right, y, 7, 6,
-            elastic ? 0xFFB4D98A : overcharged ? 0xFFFFB38D : 0xFFA78164,
-            elastic ? 0xFF456842 : 0xFF4A3542);
+            elastic ? 0xFFAFC9B5 : overcharged ? 0xFFC88169 : 0xFFB58B5D,
+            elastic ? 0xFF3E5246 : 0xFF4E3931);
         mesh.bevel(left + 1, right - 1, y, 6, 5,
-            elastic ? 0xF42D3D31 : 0xF42D252D, elastic ? 0xFA17211B : 0xFA13131C);
+            elastic ? 0xF42B332C : 0xF42B2924, elastic ? 0xFA17211B : 0xFA151A18);
 
         for (int i = 0; i < POWER_CELLS + SURGE_CELLS; i++) {
             boolean hot = i >= POWER_CELLS;
@@ -87,30 +87,30 @@ final class ParcelChargeHud {
             float x = first + i * stride;
             float length = stride - 2;
             float cellHeight = hot ? 3.5f : 3;
-            int emptyTop = elastic ? (i % 2 == 0 ? 0xFF344A34 : 0xFF3C5238)
-                : hot ? 0xFF5B3036 : 0xFF4D4140;
-            mesh.cell(x, y, length, cellHeight, emptyTop, elastic ? 0xFF19261E : 0xFF29212B);
+            int emptyTop = elastic ? (i % 2 == 0 ? 0xFF39483F : 0xFF3F4D42)
+                : hot ? 0xFF593A35 : 0xFF48433A;
+            mesh.cell(x, y, length, cellHeight, emptyTop, elastic ? 0xFF1C2722 : 0xFF252722);
             if (filled > 0) {
-                int top = elastic ? 0xFFE4FFC6 : hot ? overcharged ? 0xFFFFE0AB : 0xFFFF9C79 : 0xFFFFE4A6;
-                int bottom = elastic ? 0xFF61B64A : hot ? 0xFFFF5137 : 0xFFC88B4C;
+                int top = elastic ? 0xFFDAE2D4 : hot ? overcharged ? 0xFFE2C49A : 0xFFC88A68 : 0xFFDBC28E;
+                int bottom = elastic ? 0xFF5D9B83 : hot ? 0xFFAC5F4D : 0xFFAF844F;
                 mesh.cell(x, y, length * filled, cellHeight, top, bottom);
             }
         }
 
         // The two latches close at distinct thresholds, so progress is legible by silhouette too.
-        drawLatch(mesh, joint - 1, y, power >= 1, elastic ? 0xFFDAF6B0 : 0xFFFFDF98);
+        drawLatch(mesh, joint - 1, y, power >= 1, elastic ? 0xFFD2D8BE : 0xFFCBAE73);
         drawLatch(mesh, right - 6, y, overcharged,
-            elastic ? 0xFF9CF074 : 0xFFFFAE84);
-        mesh.diamond(left + 9, y, 5, 4.5f, elastic ? 0xFF9BCB6C : 0xFFF0BB82,
-            elastic ? 0xFF365B39 : 0xFF694444);
-        mesh.diamond(left + 9, y, 3.5f, 3, elastic ? 0xFF1C2A20 : 0xFF2D242D, 0xFF17131A);
+            elastic ? 0xFF82B199 : 0xFFB6805A);
+        mesh.diamond(left + 9, y, 5, 4.5f, elastic ? 0xFF5D9B83 : 0xFFB58A4E,
+            elastic ? 0xFF384A3E : 0xFF4E3931);
+        mesh.diamond(left + 9, y, 3.5f, 3, elastic ? 0xFF1C2722 : 0xFF252722, 0xFF171C1A);
         if (power > 0) mesh.diamond(left + 9, y, 2.8f * power, 2.4f * power,
-            elastic ? 0xFFF0FFD9 : overcharged ? 0xFFFFF2CC : 0xFFFFD89C,
-            elastic ? 0xFF60BC48 : surge > 0 ? 0xFFFF6544 : 0xFFE0A262);
+            elastic ? 0xFFE0E2D8 : overcharged ? 0xFFD8C9A6 : 0xFFE0C794,
+            elastic ? 0xFF5D9B83 : surge > 0 ? 0xFFB8614F : 0xFFB58A4E);
     }
 
     private static void drawLatch(Mesh mesh, float x, float y, boolean closed, int color) {
-        int tip = closed ? color : 0xFFA58370;
+        int tip = closed ? color : 0xFF8C8575;
         float inner = closed ? 3.7f : 7f;
         mesh.quad(x - 3, y - 9, x, y - inner, x + 3, y - 9, x, y - 10.5f, tip, tip);
         mesh.quad(x + 3, y + 9, x, y + inner, x - 3, y + 9, x, y + 10.5f, tip, tip);
@@ -169,8 +169,8 @@ final class ParcelChargeHud {
                 float widthAlong = 1.2f + strength * 1.1f;
                 float pulseLength = length * (.54f + .46f * Mth.sin(age * .11f + point * .72f + ring));
                 float alpha = strength * pulse * (ring == 0 ? .24f : ring == 1 ? .38f : .56f);
-                int core = tint(ring == 1 ? 0xB9F8A1 : 0x79CF59, alpha);
-                int rim = tint(0xDFFFCB, alpha * .42f);
+                int core = tint(ring == 1 ? 0xAABFAF : 0x5D9B83, alpha);
+                int rim = tint(0xD8E0D2, alpha * .42f);
                 float endX = x + normalX * pulseLength;
                 float endY = y + normalY * pulseLength;
                 mesh.quad(x - tangentX * widthAlong, y - tangentY * widthAlong,
@@ -182,8 +182,8 @@ final class ParcelChargeHud {
                     float spark = Mth.sin(age * .2f + point + ring * 3) * .5f + .5f;
                     mesh.diamond(x + normalX * pulseLength * .58f, y + normalY * pulseLength * .58f,
                         .8f + spark * 1.6f, 2 + spark * 2.4f,
-                        tint(0xF0FFD8, alpha * (0.35f + .65f * spark)),
-                        tint(0x86E66C, alpha * .4f));
+                        tint(0xE0E2D8, alpha * (0.35f + .65f * spark)),
+                        tint(0x6F9E86, alpha * .4f));
                 }
             }
         }
@@ -192,8 +192,8 @@ final class ParcelChargeHud {
 
     private static void drawElasticGaugeCorners(Mesh mesh, float centerX, float centerY, float halfWidth,
                                                 float strength, float age) {
-        int color = tint(0xA8EC82, strength * (.34f + .16f * Mth.sin(age * .27f)));
-        int bright = tint(0xECFFD4, strength * (.32f + .2f * Mth.sin(age * .27f + 1.2f)));
+        int color = tint(0x5D9B83, strength * (.34f + .16f * Mth.sin(age * .27f)));
+        int bright = tint(0xD8E0D2, strength * (.32f + .2f * Mth.sin(age * .27f + 1.2f)));
         for (int corner = 0; corner < 4; corner++) {
             float sx = (corner & 1) == 0 ? -1 : 1;
             float sy = (corner & 2) == 0 ? -1 : 1;
@@ -208,16 +208,16 @@ final class ParcelChargeHud {
                 float offset = 3 + mark * 4;
                 float alpha = strength * (.18f + .24f * (.5f + .5f * Mth.sin(phase)));
                 mesh.diamond(x + sx * offset, y + sy * offset, 1.2f, 2.4f,
-                    tint(0xEDFFD7, alpha), tint(0x74C654, alpha * .55f));
+                    tint(0xE0E2D8, alpha), tint(0x6F9E86, alpha * .55f));
             }
         }
     }
 
     private static void drawEdge(Mesh mesh, float start, float finish, float depth, float strength,
                                  float age, float seed, boolean elastic) {
-        int accent = elastic ? 0x79CF59 : 0xB62532;
+        int accent = elastic ? 0x5D9B83 : 0x9A5848;
         mesh.quad(start, 0, start, depth, finish, depth, finish, 0,
-            tint(accent, .53f * strength), elastic ? 0x0079CF59 : 0x00E73D32);
+            tint(accent, .53f * strength), elastic ? 0x005D9B83 : 0x009A5848);
         int count = Mth.clamp(Math.round((finish - start) / 40), 2, 12);
         float spacing = (finish - start) / count;
         for (int i = 0; i < count; i++) {
@@ -235,8 +235,8 @@ final class ParcelChargeHud {
             float sparkX = origin + drift * travel * 1.1f;
             float sparkY = length * (.22f + travel * .96f);
             mesh.diamond(sparkX, sparkY, .8f + .65f * glint, 1.6f + 1.3f * glint,
-                tint(elastic ? 0xE8FFD5 : 0xFFDC9D, glint * .8f),
-                tint(elastic ? 0x8FD86A : 0xFA4B44, glint * .2f));
+                tint(elastic ? 0xE0E2D8 : 0xD8C49A, glint * .8f),
+                tint(elastic ? 0x6F9E86 : 0xA95E4C, glint * .2f));
         }
     }
 
@@ -244,17 +244,17 @@ final class ParcelChargeHud {
                                    float strength, float phase, boolean elastic) {
         float previousX = origin;
         float previousWidth = girth;
-        int previousCore = tint(elastic ? 0x96E878 : 0xF45043, strength * .58f);
+        int previousCore = tint(elastic ? 0x78AA91 : 0xB76D55, strength * .58f);
         float previousY = 0;
-        int rim = 0x00FF503D;
+        int rim = 0x009A5848;
         for (int step = 1; step <= RIBBON_STEPS; step++) {
             float t = step / (float) RIBBON_STEPS;
             float y = length * t;
             float x = origin + drift * smooth(t) + Mth.sin(phase - t * 4) * girth * 2 * t * (1 - t);
             float width = .12f + girth * (1 - t) * (1 - .7f * t);
             float opacity = strength * (1 - t) * (.58f + .31f * Mth.sin(t * Mth.PI));
-            int core = tint(elastic ? (t > .28f ? 0xA4D77A : 0xE5FFD0)
-                : (t > .28f ? 0xFFA575 : 0xFF614B), opacity);
+            int core = tint(elastic ? (t > .28f ? 0x78AA91 : 0xD8E0D2)
+                : (t > .28f ? 0xB76D55 : 0x8E5144), opacity);
             mesh.quad(previousX - previousWidth, previousY, x - width, y, x, y, previousX, previousY,
                 rim, rim, core, previousCore);
             mesh.quad(previousX, previousY, x, y, x + width, y, previousX + previousWidth, previousY,

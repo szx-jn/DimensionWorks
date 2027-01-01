@@ -16,15 +16,15 @@ import java.util.Map;
 )
 public final class CaveFactoryClientEvents {
     static final Map<String, Integer> MOLTEN_COLORS = Map.ofEntries(
-        Map.entry("iron", 0xD77A42), Map.entry("copper", 0xE07845), Map.entry("gold", 0xFFD34D),
-        Map.entry("netherite", 0x51454A), Map.entry("zinc", 0xB7C6C7), Map.entry("brass", 0xE5BE48),
-        Map.entry("tin", 0xC7D8DE), Map.entry("lead", 0x777F91), Map.entry("osmium", 0xA6D9D1),
-        Map.entry("uranium", 0x8DC65A), Map.entry("bronze", 0xB97943), Map.entry("steel", 0xAAB3BF),
-        Map.entry("refined_obsidian", 0x51446D), Map.entry("refined_glowstone", 0xF6D66B),
-        Map.entry("scarlet_neodymium", 0xC94B55), Map.entry("azure_neodymium", 0x4B83D1),
-        Map.entry("totemic_gold", 0xE9C85A), Map.entry("poseidite", 0x4C9CC4),
-        Map.entry("shulkerate", 0xA47CC2), Map.entry("sculkium", 0x397B78),
-        Map.entry("eternium", 0xE6E1D0)
+        Map.entry("iron", 0xC0764A), Map.entry("copper", 0xB76744), Map.entry("gold", 0xC8A95E),
+        Map.entry("netherite", 0x61534D), Map.entry("zinc", 0xA1AA9E), Map.entry("brass", 0xB79C5C),
+        Map.entry("tin", 0xABB6B1), Map.entry("lead", 0x757E7C), Map.entry("osmium", 0x81988F),
+        Map.entry("uranium", 0x7E9152), Map.entry("bronze", 0x996C4A), Map.entry("steel", 0x9BA39A),
+        Map.entry("refined_obsidian", 0x6A617A), Map.entry("refined_glowstone", 0xC2A25E),
+        Map.entry("scarlet_neodymium", 0xA95C53), Map.entry("azure_neodymium", 0x6D8B8F),
+        Map.entry("totemic_gold", 0xB8A069), Map.entry("poseidite", 0x628B95),
+        Map.entry("shulkerate", 0x8A748C), Map.entry("sculkium", 0x427A6B),
+        Map.entry("eternium", 0xC1C0AE)
     );
 
     private CaveFactoryClientEvents() {}
